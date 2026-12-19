@@ -147,6 +147,8 @@ export class OpenPlay implements Mode {
       if (this.form.bound.includes(e)) { e.state = 'bound'; e.timer = 0.9; e.offX = -3; }
     }
     for (const d of m.opp) d.mark = this.form.marks.get(d) || null;
+    const d9 = m.opp.find((d) => d.pos === 9);
+    if (d9) d9.mark = nine;
     sfx.beat();
   }
 
@@ -250,8 +252,13 @@ export class OpenPlay implements Mode {
     this.chaseT -= dt;
     if (this.chaseT <= 0) {
       this.chaseT = 0.2;
+      this.remark();
       const n = L >= 8 ? 2 : 1;
-      this.chasers = m.opp.filter((d) => d.canAct).sort((a, c) => a.dist(focusX, focusY) - c.dist(focusX, focusY)).slice(0, b.state === 'air' || b.state === 'loose' ? n + 1 : n);
+      const near = m.opp.filter((d) => d.canAct).sort((a, c) => a.dist(focusX, focusY) - c.dist(focusX, focusY));
+      // 1 contra 1: placa primero el defensor que marca al portador; los demás siguen a su hombre
+      const own = target ? m.opp.find((d) => d.canAct && d.mark === target && d.dist(target.x, target.y) < 14) : undefined;
+      const extra = b.state === 'air' || b.state === 'loose' ? n + 1 : n;
+      this.chasers = own ? [own, ...near.filter((d) => d !== own).slice(0, extra - 1)] : near.slice(0, extra);
     }
     const lineSpeed = 1.8 + L * 0.32;
     for (const d of m.opp) {
@@ -266,7 +273,7 @@ export class OpenPlay implements Mode {
       if (b.state === 'pass' && b.pass) {
         // la defensa se desliza hacia el receptor
         const r = b.pass.to;
-        if (this.chasers.includes(d)) { d.moveTo(r.x + 0.5, r.y, sp, dt); continue; }
+        if (d.mark === r || this.chasers.includes(d)) { d.moveTo(r.x + 0.8, r.y, sp, dt); continue; }
       }
       if (!target) { d.moveTo(d.x, d.y, sp * 0.3, dt); continue; }
       if (this.chasers.includes(d)) {
@@ -277,12 +284,27 @@ export class OpenPlay implements Mode {
       } else if (d.mark && d.mark.canAct) {
         const mk = d.mark;
         const near = d.dist(target.x, target.y) < 10;
-        const tx = Math.max(mk.x + 1.4, target.x - 2);
-        const ty = mk.y + Math.sign(target.y - mk.y) * 1.0;
+        // frente a su hombre, cerrando por dentro (hacia el balón) y subiendo para placarle si recibe
+        const gapX = clamp(mk.dist(target.x, target.y) * 0.12, 1.2, 3.5);
+        const tx = Math.max(mk.x + gapX, target.x - 2);
+        const ty = mk.y + Math.sign(target.y - mk.y) * 0.8;
         d.moveTo(tx, ty, near ? sp : Math.min(sp, lineSpeed), dt);
       } else {
         d.moveTo(target.x + 3, target.y + (d.y - target.y) * 0.8, sp * 0.8, dt);
       }
+    }
+  }
+
+  /** Reasigna marcas 1 contra 1: quien pierde a su hombre (placado, caído) coge al atacante libre más cercano. */
+  private remark() {
+    const m = this.m;
+    const free = m.user.filter((a) => a.canAct && !m.opp.some((d) => d.canAct && d.mark === a));
+    for (const d of m.opp) {
+      if (!d.canAct || d.pos === 15) continue;
+      if (d.mark && d.mark.canAct) continue;
+      free.sort((a, c) => d.dist(a.x, a.y) - d.dist(c.x, c.y));
+      const a = free.shift();
+      d.mark = a || null;
     }
   }
 

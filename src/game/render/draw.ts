@@ -114,3 +114,35 @@ export function ellipse(ctx: CanvasRenderingContext2D, cx: number, cy: number, r
     ctx.fillRect(cx - w, cy + dy, w * 2 + 1, 1);
   }
 }
+
+/**
+ * Balón de rugby ovalado en pixel art.
+ * rLong: semieje largo, rShort: semieje corto, ang: giro del eje largo (0 = vertical, de pie).
+ */
+export function rugbyBall(ctx: CanvasRenderingContext2D, cx: number, cy: number, rLong: number, rShort: number, ang: number) {
+  const c = Math.cos(ang), sn = Math.sin(ang);
+  const R = Math.ceil(rLong) + 1;
+  const inside = (x: number, y: number, grow: number) => {
+    const u = x * c + y * sn; // a lo ancho
+    const v = -x * sn + y * c; // a lo largo
+    return (u * u) / ((rShort + grow) * (rShort + grow)) + (v * v) / ((rLong + grow) * (rLong + grow)) <= 1;
+  };
+  cx = Math.round(cx); cy = Math.round(cy);
+  for (let y = -R; y <= R; y++) {
+    for (let x = -R; x <= R; x++) {
+      const px = x + 0.5, py = y + 0.5;
+      if (inside(px, py, 0)) {
+        const u = px * c + py * sn, v = -px * sn + py * c;
+        // luz a un lado, sombra al otro, costuras en las puntas
+        let col = u < -rShort * 0.35 ? '#E0904A' : u > rShort * 0.45 ? '#9A4E1E' : '#C46A2B';
+        if (Math.abs(v) > rLong * 0.62 && Math.abs(u) < 0.8) col = '#F2E6D8';
+        if (Math.abs(u) < 0.6 && Math.abs(v) < rLong * 0.38) col = '#F2E6D8'; // cordones
+        ctx.fillStyle = col;
+        ctx.fillRect(cx + x, cy + y, 1, 1);
+      } else if (inside(px, py, 1)) {
+        ctx.fillStyle = '#111';
+        ctx.fillRect(cx + x, cy + y, 1, 1);
+      }
+    }
+  }
+}

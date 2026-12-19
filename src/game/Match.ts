@@ -5,7 +5,7 @@ import { Ball, Ent, type SetKind } from './entities';
 import { Rng, clamp, lerp } from './rng';
 import { sfx } from './audio';
 import { buildStadium, drawBarHut, drawBBQ, drawFan, drawPosts, type Fan, drawScoreboard, drawSmoke, updateSmoke, type Smoke, type StadiumTheme } from './render/field';
-import { bubble, ellipse, text, textOutline } from './render/draw';
+import { bubble, ellipse, rugbyBall, text, textOutline } from './render/draw';
 import { makeSprite, spriteKey } from './render/sprites';
 import { OpenPlay } from './modes/OpenPlay';
 import { OppDrive } from './modes/OppDrive';
@@ -470,14 +470,9 @@ export class Match {
     if (b.state === 'held' && b.holder?.state === 'down' && this.mode.name !== 'PHASE_PLAY') return;
     const s = this.toScreen(b.x, b.y, b.z);
     const x = Math.round(s.sx), y = Math.round(s.sy) - 2;
-    const spin = Math.floor(this.t * 12) % 2;
-    ctx.fillStyle = '#000';
-    ctx.fillRect(x - 3, y - 1, 6, 4);
-    ctx.fillStyle = '#C46A2B';
-    ctx.fillRect(x - 2, y, 4, 2);
-    ctx.fillStyle = '#F2E6D8';
-    if (b.state === 'air' || b.state === 'pass') ctx.fillRect(x - 1 + spin, y, 1, 2);
-    else ctx.fillRect(x - 1, y, 2, 1);
+    // Ovalado: en el aire gira; en mano o suelo, tumbado
+    const ang = b.state === 'air' || b.state === 'pass' ? this.t * 10 : Math.PI / 2;
+    rugbyBall(ctx, x, y + 1, 3.2, 2.1, ang);
   }
 
   drawLinier(ctx: CanvasRenderingContext2D) {

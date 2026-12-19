@@ -2,7 +2,7 @@ import type { Match, Mode } from '../Match';
 import { COLORS, CROSSBAR, G, HUD_H, POST_HALF, VIEW_W } from '../constants';
 import { clamp } from '../rng';
 import { sfx } from '../audio';
-import { dotted, text, textOutline } from '../render/draw';
+import { dotted, rugbyBall, text, textOutline } from '../render/draw';
 import { FRAME } from '../render/sprites';
 import { displayName } from '../../data/positions';
 
@@ -169,22 +169,34 @@ export class GoalKick implements Mode {
     ctx.drawImage(img, Math.round(kx - (kk.sprite.w * sc) / 2), Math.round(ky - kk.sprite.h * sc), kk.sprite.w * sc, kk.sprite.h * sc);
     const tee = this.proj(0, 0, 0);
     const teeColor = kk.p.appearance.teeColor || '#FFB300';
+    // tee: base, columna y copa
+    const tx = Math.round(tee.x), ty = Math.round(tee.y);
+    ctx.fillStyle = '#111';
+    ctx.fillRect(tx - 6, ty - 3, 12, 4);
+    ctx.fillRect(tx - 3, ty - 8, 6, 6);
+    ctx.fillRect(tx - 5, ty - 10, 10, 3);
     ctx.fillStyle = teeColor;
-    ctx.fillRect(Math.round(tee.x) - 4, Math.round(tee.y) - 3, 8, 3);
-    ctx.fillRect(Math.round(tee.x) - 2, Math.round(tee.y) - 5, 4, 2);
+    ctx.fillRect(tx - 5, ty - 2, 10, 2);
+    ctx.fillRect(tx - 2, ty - 7, 4, 5);
+    ctx.fillRect(tx - 4, ty - 9, 8, 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(tx - 4, ty - 2, 3, 1);
 
     // Balón
     const bp = this.proj(this.ball.d, this.ball.l, this.ball.h);
     const gs = this.proj(this.ball.d, this.ball.l, 0);
-    const r = Math.max(1, Math.round(bp.s * 0.18));
+    const r = Math.max(2, bp.s * 0.18);
+    const onTee = this.state === 'aim' || (this.ball.d < 0.3 && this.ball.h < 0.4);
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.fillRect(Math.round(gs.x - r), Math.round(gs.y), r * 2, Math.max(1, Math.round(r / 2)));
-    ctx.fillStyle = '#000';
-    ctx.fillRect(Math.round(bp.x - r) - 1, Math.round(bp.y - r * 1.4) - 1, r * 2 + 2, Math.round(r * 2.8) + 2);
-    ctx.fillStyle = '#C46A2B';
-    ctx.fillRect(Math.round(bp.x - r), Math.round(bp.y - r * 1.4), r * 2, Math.round(r * 2.8));
-    ctx.fillStyle = '#F2E6D8';
-    ctx.fillRect(Math.round(bp.x) - (r > 2 ? 1 : 0), Math.round(bp.y - r), 1, Math.max(1, r));
+    ctx.fillRect(Math.round(gs.x - r), Math.round(gs.y), Math.round(r * 2), Math.max(1, Math.round(r / 2)));
+    if (onTee) {
+      // de pie sobre el tee, ligeramente inclinado hacia los palos
+      const rl = Math.max(4, r * 1.55), rs = Math.max(3, r);
+      rugbyBall(ctx, tx, ty - 9 - rl + 1, rl, rs, 0.12);
+    } else {
+      // en vuelo: gira sobre sí mismo
+      rugbyBall(ctx, bp.x, bp.y - r, Math.max(2.5, r * 1.5), Math.max(1.6, r), this.t * 9);
+    }
 
     // Viento
     const wkmh = Math.round(Math.abs(this.wind) * 3.6);
@@ -204,8 +216,8 @@ export class GoalKick implements Mode {
         dotted(ctx, tee.x, tee.y, tee.x + Math.sin(ang) * 160, tee.y - Math.cos(ang) * 160, 'rgba(255,255,255,0.6)', 5);
       } else {
         const bob = Math.round(Math.sin(this.t * 5) * 3);
-        textOutline(ctx, 'DESLIZA HACIA ARRIBA', VIEW_W / 2, 130 + bob, '#FFFFFF');
-        text(ctx, 'DIRECCIÓN = ÁNGULO · LONGITUD/VELOCIDAD = POTENCIA', VIEW_W / 2, 150, '#FFD54F', 'center');
+        textOutline(ctx, 'DESLIZA HACIA ARRIBA', VIEW_W / 2, 96 + bob, '#FFFFFF');
+        text(ctx, 'DIRECCIÓN = ÁNGULO · LONGITUD/VELOCIDAD = POTENCIA', VIEW_W / 2, 116, '#FFD54F', 'center');
       }
     }
   }
