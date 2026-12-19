@@ -5,14 +5,35 @@ import { mulberry32, hashStr } from '../game/rng';
 
 const FIRST = ['Álvaro', 'Diego', 'Javier', 'Pablo', 'Sergio', 'Daniel', 'Adrián', 'Hugo', 'Mario', 'Rubén', 'Iván', 'Marcos', 'Jorge', 'Raúl', 'Víctor', 'Nacho', 'Óscar', 'Luis', 'Carlos', 'Andrés', 'Miguel', 'Íñigo', 'Gonzalo', 'Tomás', 'Bruno', 'Alberto', 'Fernando', 'Manu', 'Héctor', 'Samuel'];
 const LAST = ['García', 'Martín', 'López', 'Sánchez', 'Gómez', 'Ruiz', 'Díaz', 'Moreno', 'Muñoz', 'Álvarez', 'Romero', 'Navarro', 'Torres', 'Domínguez', 'Gil', 'Vázquez', 'Serrano', 'Ramos', 'Blanco', 'Molina', 'Castro', 'Ortega', 'Delgado', 'Rubio', 'Marín', 'Iglesias', 'Medina', 'Garrido', 'Cortés', 'Santos'];
-const PROFILE: Record<string, Partial<Record<AttrKey, number>>> = {
-  FRONT: { speed: -1.6, passing: -1, tackling: 0.8, kicking: -2.5, catching: -0.8, scrum: 2, lineout: 0.5, strength: 2 },
-  LOCK: { speed: -1, passing: -0.6, tackling: 0.8, kicking: -2.2, catching: 0.4, scrum: 1.5, lineout: 2.2, strength: 1.6 },
-  LOOSE: { speed: 0.3, tackling: 1.8, kicking: -1.6, catching: 0.3, scrum: 1, lineout: 0.8, strength: 1 },
-  HALF: { speed: 0.8, passing: 2, tackling: -0.4, kicking: 1.2, catching: 0.8, scrum: -2.2, lineout: -2.2, strength: -1.2 },
-  CENTRE: { speed: 0.8, passing: 0.8, tackling: 0.8, catching: 0.6, scrum: -2, lineout: -2, strength: 0.6 },
-  BACK3: { speed: 1.8, passing: 0.2, tackling: -0.3, kicking: 0.8, catching: 1.5, scrum: -2.5, lineout: -2, strength: -0.5 },
+/** Plantilla por puesto (misma que scripts/build-data.mjs): media 6,5-7, puntos fuertes según el puesto. */
+const TEMPLATE: Record<string, Record<AttrKey, number>> = {
+  FRONT: { speed: 4.5, passing: 5.5, tackling: 7.5, stamina: 7, kicking: 3.5, catching: 6, scrum: 9, lineout: 8, strength: 9 },
+  LOCK: { speed: 5.5, passing: 6, tackling: 7.5, stamina: 7, kicking: 4, catching: 7, scrum: 8, lineout: 9, strength: 8.5 },
+  LOOSE: { speed: 7, passing: 6.5, tackling: 8.3, stamina: 7.8, kicking: 4.5, catching: 7, scrum: 7, lineout: 7, strength: 7.5 },
+  HALF: { speed: 7.5, passing: 8.5, tackling: 6, stamina: 8, kicking: 8, catching: 8, scrum: 4, lineout: 4, strength: 5 },
+  CENTRE: { speed: 8, passing: 7.5, tackling: 7.5, stamina: 7.5, kicking: 7, catching: 7.5, scrum: 4, lineout: 4, strength: 6.5 },
+  BACK3: { speed: 8.5, passing: 7, tackling: 6, stamina: 7.5, kicking: 7.5, catching: 8, scrum: 3.5, lineout: 4, strength: 5.5 },
 };
+
+function shapeAttrs(g: string, dev: Partial<Record<AttrKey, number>>, targetMean: number): Record<AttrKey, number> {
+  const T = TEMPLATE[g];
+  const raw = {} as Record<AttrKey, number>;
+  for (const a of ATTR_KEYS) raw[a] = T[a] + (dev[a] || 0);
+  const mean = ATTR_KEYS.reduce((t, a) => t + raw[a], 0) / ATTR_KEYS.length;
+  const cap = (a: AttrKey) => Math.min(10, Math.round(T[a] + 1 + Math.max(0, dev[a] || 0)));
+  const out = {} as Record<AttrKey, number>;
+  for (const a of ATTR_KEYS) out[a] = clamp(Math.round(raw[a] + targetMean - mean), 1, cap(a));
+  for (let guard = 0; guard < 30; guard++) {
+    const m = ATTR_KEYS.reduce((t, a) => t + out[a], 0) / ATTR_KEYS.length;
+    if (m > 7.0) { const a = ATTR_KEYS.filter((k) => out[k] > 1).sort((x, y) => (out[y] - T[y]) - (out[x] - T[x]))[0]; out[a]--; }
+    else if (m < 6.5) {
+      const a = ATTR_KEYS.filter((k) => out[k] < cap(k)).sort((x, y) => (out[x] - T[x]) - (out[y] - T[y]))[0];
+      if (!a) break;
+      out[a]++;
+    } else break;
+  }
+  return out;
+}
 const group = (n: number) => (n <= 3 ? 'FRONT' : n <= 5 ? 'LOCK' : n <= 8 ? 'LOOSE' : n <= 10 ? 'HALF' : n === 12 || n === 13 ? 'CENTRE' : 'BACK3');
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
@@ -23,8 +44,11 @@ export function generateRoster(team: Team, level: number): Player[] {
   const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 1, 2, 3, 4, 6, 9, 10, 12];
   return nums.map((n, i) => {
     const g = group(n);
-    const attributes = {} as Record<AttrKey, number>;
-    for (const a of ATTR_KEYS) attributes[a] = clamp(Math.round(2.6 + level * 0.58 + (PROFILE[g][a] || 0) + (rnd() * 2 - 1)), 1, 10);
+    const target = clamp(6.2 + level * 0.08 + (rnd() * 0.3 - 0.15), 6.5, 7.0);
+    const dev: Partial<Record<AttrKey, number>> = {};
+    for (const a of ATTR_KEYS) dev[a] = (rnd() * 2 - 1) * 0.9;
+    if (rnd() < 0.3) { const k = pick([...ATTR_KEYS]); dev[k] = (dev[k] || 0) + 1.6; }
+    const attributes = shapeAttrs(g, dev, target);
     return {
       id: `${team.teamId.toLowerCase()}-${String(i + 1).padStart(2, '0')}`,
       teamId: team.teamId, dorsal: i < 15 ? n : 16 + (i - 15), name: `${pick(FIRST)} ${pick(LAST)}`, nickname: '',

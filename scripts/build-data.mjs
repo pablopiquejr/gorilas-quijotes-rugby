@@ -84,6 +84,7 @@ function parseFacial(t, hairColor) {
 // ---------- Plantilla real Gorilas Quijotes ----------
 function buildGQJ() {
   const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'source', 'roster_gorilas_quijotes.json'), 'utf8'));
+  SRC_PLAYERS = src;
   const seen = new Set();
   return src.map((p) => {
     let id = p.id;
@@ -117,7 +118,7 @@ function buildGQJ() {
     return {
       id, teamId: 'GQJ', dorsal: p.dorsal, name: p.name, nickname: p.nickname || '',
       position: p.position, preferredPositions: preferred, playablePositions: playable,
-      line: p.line, attributes: p.attributes, appearance: ap, appearanceNotes: notes,
+      line: p.line, attributes: rebalanceGQJ(p), appearance: ap, appearanceNotes: notes,
       specialRole, bio, traits,
     };
   });
@@ -141,15 +142,74 @@ const HAIRS = ['short', 'short', 'fringe', 'buzz', 'bald', 'curly', 'long', 'mul
 const HCOL = ['black', 'black', 'dark-brown', 'brown', 'brown', 'light-brown', 'blond', 'gray'];
 const FACIAL = ['none', 'none', 'none', 'stubble', 'beard', 'full-beard', 'goatee', 'moustache'];
 const ATTRS = ['speed', 'passing', 'tackling', 'stamina', 'kicking', 'catching', 'scrum', 'lineout', 'strength'];
-const PROFILE = {
-  FRONT: { speed: -1.6, passing: -1, tackling: 0.8, kicking: -2.5, catching: -0.8, scrum: 2, lineout: 0.5, strength: 2 },
-  LOCK: { speed: -1, passing: -0.6, tackling: 0.8, kicking: -2.2, catching: 0.4, scrum: 1.5, lineout: 2.2, strength: 1.6 },
-  LOOSE: { speed: 0.3, passing: 0, tackling: 1.8, kicking: -1.6, catching: 0.3, scrum: 1, lineout: 0.8, strength: 1 },
-  HALF: { speed: 0.8, passing: 2, tackling: -0.4, kicking: 1.2, catching: 0.8, scrum: -2.2, lineout: -2.2, strength: -1.2 },
-  CENTRE: { speed: 0.8, passing: 0.8, tackling: 0.8, kicking: 0, catching: 0.6, scrum: -2, lineout: -2, strength: 0.6 },
-  BACK3: { speed: 1.8, passing: 0.2, tackling: -0.3, kicking: 0.8, catching: 1.5, scrum: -2.5, lineout: -2, strength: -0.5 },
-};
 const GROUP = (n) => (n <= 3 ? 'FRONT' : n <= 5 ? 'LOCK' : n <= 8 ? 'LOOSE' : n <= 10 ? 'HALF' : n <= 13 && n >= 12 ? 'CENTRE' : 'BACK3');
+
+/** Gorilas: plantilla del puesto + sus rasgos propios del roster original (lo que destaca o flojea). */
+let GQJ_REF_MEAN = null;
+let SRC_PLAYERS = [];
+function rebalanceGQJ(p) {
+  const mean = (a) => ATTRS.reduce((t, k) => t + a[k], 0) / ATTRS.length;
+  if (GQJ_REF_MEAN === null) {
+    const all = SRC_PLAYERS.map((x) => mean(x.attributes));
+    GQJ_REF_MEAN = all.reduce((t, v) => t + v, 0) / all.length;
+  }
+  const om = mean(p.attributes);
+  const dev = {};
+  for (const a of ATTRS) dev[a] = 0.85 * (p.attributes[a] - om);
+  const kicker = /tee .*rosa/i.test(p.bio || '');
+  if (kicker) dev.kicking += 1.5; // pateadores del equipo
+  const g = GROUP_OF_NAME(p.position);
+  // ningún valor supera ni su dato original ni el de su puesto (salvo +1 en patada para los pateadores)
+  const maxOf = {};
+  for (const a of ATTRS) maxOf[a] = Math.max(p.attributes[a], Math.round(TEMPLATE[g][a])) + (kicker && a === 'kicking' ? 1 : 0);
+  return shapeAttrs(g, dev, clamp(6.75 + 0.35 * (om - GQJ_REF_MEAN), 6.5, 7.0), maxOf);
+}
+
+// ---------------------------------------------------------------------------
+// Modelo de estadísticas por puesto (media general 6,5-7; los 8-9 son puntos fuertes reales)
+// orden: speed, passing, tackling, stamina, kicking, catching, scrum, lineout, strength
+const TEMPLATE = {
+  FRONT:  { speed: 4.5, passing: 5.5, tackling: 7.5, stamina: 7,   kicking: 3.5, catching: 6,   scrum: 9,   lineout: 8,   strength: 9 },
+  LOCK:   { speed: 5.5, passing: 6,   tackling: 7.5, stamina: 7,   kicking: 4,   catching: 7,   scrum: 8,   lineout: 9,   strength: 8.5 },
+  LOOSE:  { speed: 7,   passing: 6.5, tackling: 8.3, stamina: 7.8, kicking: 4.5, catching: 7,   scrum: 7,   lineout: 7,   strength: 7.5 },
+  HALF:   { speed: 7.5, passing: 8.5, tackling: 6,   stamina: 8,   kicking: 8,   catching: 8,   scrum: 4,   lineout: 4,   strength: 5 },
+  CENTRE: { speed: 8,   passing: 7.5, tackling: 7.5, stamina: 7.5, kicking: 7,   catching: 7.5, scrum: 4,   lineout: 4,   strength: 6.5 },
+  BACK3:  { speed: 8.5, passing: 7,   tackling: 6,   stamina: 7.5, kicking: 7.5, catching: 8,   scrum: 3.5, lineout: 4,   strength: 5.5 },
+};
+const GROUP_OF_NAME = (pos) => {
+  const s = pos.toLowerCase();
+  if (/pilier|talonador/.test(s)) return 'FRONT';
+  if (/segunda/.test(s)) return 'LOCK';
+  if (/flanker|número 8|numero 8|tercera/.test(s)) return 'LOOSE';
+  if (/medio|apertura/.test(s)) return 'HALF';
+  if (/centro/.test(s)) return 'CENTRE';
+  return 'BACK3';
+};
+/**
+ * Estadísticas finales = plantilla del puesto + rasgos propios (desviación respecto a su media),
+ * desplazadas para que la media del jugador sea targetMean (6,5..7).
+ */
+function shapeAttrs(group, dev, targetMean, maxOf = null) {
+  const T = TEMPLATE[group];
+  const raw = {};
+  for (const a of ATTRS) raw[a] = T[a] + (dev[a] || 0);
+  const mean = ATTRS.reduce((t, a) => t + raw[a], 0) / ATTRS.length;
+  // tope: nada sube más de 1 punto sobre su puesto salvo que sea un punto fuerte propio
+  const cap = (a) => Math.min(10, maxOf ? maxOf[a] : Math.round(T[a] + 1 + Math.max(0, dev[a] || 0)));
+  const out = {};
+  for (const a of ATTRS) out[a] = clamp(Math.round(raw[a] + targetMean - mean), 1, cap(a));
+  // ajusta para que la media quede en [6.5, 7.0]: sube primero lo que está por debajo de su puesto
+  for (let guard = 0; guard < 30; guard++) {
+    const m = ATTRS.reduce((t, a) => t + out[a], 0) / ATTRS.length;
+    if (m > 7.0) { const a = ATTRS.filter((k) => out[k] > 1).sort((x, y) => (out[y] - T[y]) - (out[x] - T[x]))[0]; out[a]--; }
+    else if (m < 6.5) {
+      const a = ATTRS.filter((k) => out[k] < cap(k)).sort((x, y) => (out[x] - T[x]) - (out[y] - T[y]))[0];
+      if (!a) break;
+      out[a]++;
+    } else break;
+  }
+  return out;
+}
 const PLAYABLE = {
   1: [3, 2], 2: [1, 3], 3: [1], 4: [5, 6], 5: [4, 7], 6: [7, 8], 7: [6, 8], 8: [6, 7], 9: [10], 10: [12, 15, 9],
   11: [14, 15], 12: [13, 10], 13: [12, 11], 14: [11, 15], 15: [14, 11, 10],
@@ -169,9 +229,12 @@ function genRoster(team, lang, level) {
     do { nm = `${pick(names.first)} ${pick(names.last)}`; } while (used.has(nm));
     used.add(nm);
     const g = GROUP(n);
-    const base = 3.0 + level * 0.58;
-    const attributes = {};
-    for (const a of ATTRS) attributes[a] = clamp(Math.round(base + (PROFILE[g][a] || 0) + (rnd() * 2 - 1)), 1, 10);
+    // media del jugador según nivel del equipo (nivel 10 ≈ 7,0; nivel 4 ≈ 6,5) con algo de variación
+    const target = clamp(6.2 + level * 0.08 + (rnd() * 0.3 - 0.15), 6.5, 7.0);
+    const dev = {};
+    for (const a of ATTRS) dev[a] = (rnd() * 2 - 1) * 0.9;
+    if (rnd() < 0.3) dev[pick(ATTRS)] += 1.6; // un punto fuerte de vez en cuando
+    const attributes = shapeAttrs(g, dev, target);
     const fwd = n <= 8;
     const height = g === 'LOCK' ? 'tall' : g === 'FRONT' ? pick(['short', 'medium']) : g === 'HALF' ? pick(['short', 'medium']) : pick(['medium', 'medium', 'tall']);
     const build = g === 'FRONT' || g === 'LOCK' ? 'heavy' : g === 'LOOSE' ? pick(['heavy', 'slim']) : pick(['slim', 'slim', 'heavy']);
