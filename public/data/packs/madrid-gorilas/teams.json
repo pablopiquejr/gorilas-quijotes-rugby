@@ -1,0 +1,173 @@
+[
+  {
+    "teamId": "GQJ",
+    "name": "Gorilas Quijotes",
+    "leagueName": "Quijote - Gorilas",
+    "shortName": "Gorilas",
+    "city": "Yuncos",
+    "stadium": "Ceferino Toribio de Yuncos",
+    "colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#FF4FA3",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#1E7F43",
+      "awaySecondary": "#D9F99D",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": true,
+    "aiLevel": null,
+    "logo": "GQJ.png"
+  },
+  {
+    "teamId": "ALC",
+    "name": "Rugby Alcalá Rojo",
+    "leagueName": "Rugby Alcalá Rojo",
+    "shortName": "Alcalá",
+    "city": "Alcalá de Henares",
+    "stadium": "Campo de Rugby de Alcalá",
+    "colors": {
+      "primary": "#C8102E",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#C8102E",
+      "awayShorts": "#C8102E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9,
+    "logo": "ALC.png"
+  },
+  {
+    "teamId": "CAU",
+    "name": "CAU Madrid",
+    "leagueName": "CAU Madrid",
+    "shortName": "CAU",
+    "city": "Madrid",
+    "stadium": "Campo del CAU Madrid",
+    "colors": {
+      "primary": "#1E5B32",
+      "secondary": "#F2C94C",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#F2C94C",
+      "awaySecondary": "#1E5B32",
+      "awayShorts": "#1E5B32"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8,
+    "logo": "CAU.png"
+  },
+  {
+    "teamId": "CIS",
+    "name": "Complutense Cisneros Sixto",
+    "leagueName": "Complutense Cisneros Sixto",
+    "shortName": "Cisneros",
+    "city": "Madrid",
+    "stadium": "Campo Central Complutense",
+    "colors": {
+      "primary": "#1B2A4A",
+      "secondary": "#E2B23A",
+      "shorts": "#1B2A4A",
+      "awayPrimary": "#E2B23A",
+      "awaySecondary": "#1B2A4A",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6,
+    "logo": "CIS.png"
+  },
+  {
+    "teamId": "SIL",
+    "name": "Silicius Alcobendas C",
+    "leagueName": "Silicius Alcobendas C",
+    "shortName": "Alcobendas",
+    "city": "Alcobendas",
+    "stadium": "Campo de Rugby de Alcobendas",
+    "colors": {
+      "primary": "#7A1F2B",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#7A1F2B",
+      "awayShorts": "#7A1F2B"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6,
+    "logo": "SIL.png"
+  },
+  {
+    "teamId": "CAN",
+    "name": "Real Canoe N.C.",
+    "leagueName": "Real Canoe N.C.",
+    "shortName": "Canoe",
+    "city": "Madrid",
+    "stadium": "Campo del Real Canoe",
+    "colors": {
+      "primary": "#12306B",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#12306B",
+      "awayShorts": "#12306B"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6,
+    "logo": "CAN.png"
+  },
+  {
+    "teamId": "VAL",
+    "name": "Ahorramas Vallecas R.U. Rojo",
+    "leagueName": "Ahorramas Vallecas R.U. Rojo",
+    "shortName": "Vallecas",
+    "city": "Madrid",
+    "stadium": "Campo de Vallecas",
+    "colors": {
+      "primary": "#D7262E",
+      "secondary": "#111111",
+      "shorts": "#111111",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#D7262E",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 5,
+    "logo": "VAL.png"
+  },
+  {
+    "teamId": "MAD",
+    "name": "MAD Boadilla - Rugby Alcorcón",
+    "leagueName": "MAD Boadilla - Rugby Alcorcón",
+    "shortName": "MAD",
+    "city": "Boadilla del Monte",
+    "stadium": "Campo de Boadilla",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#2E8B3D",
+      "shorts": "#111111",
+      "awayPrimary": "#2E8B3D",
+      "awaySecondary": "#111111",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 4,
+    "logo": "MAD.png"
+  },
+  {
+    "teamId": "OSO",
+    "name": "Osos del Pardo B",
+    "leagueName": "Osos del Pardo B",
+    "shortName": "Osos",
+    "city": "El Pardo",
+    "stadium": "Campo de El Pardo",
+    "colors": {
+      "primary": "#F07D1A",
+      "secondary": "#1F3C88",
+      "shorts": "#1F3C88",
+      "awayPrimary": "#1F3C88",
+      "awaySecondary": "#F07D1A",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 2,
+    "logo": "OSO.png"
+  }
+]

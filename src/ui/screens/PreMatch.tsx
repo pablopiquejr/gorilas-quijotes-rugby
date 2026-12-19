@@ -1,0 +1,200 @@
+import { useMemo, useState } from 'react';
+import type { Fixture, KitChoice, Lineup, Pack, Player, SeasonSave, Settings } from '../../data/types';
+import { kitOf } from '../../data/types';
+import { POSITIONS, POS_SHORT, autoLineup, displayName, playerAverage, positionFit, bestKicker } from '../../data/positions';
+import { loadLineup, saveLineup } from '../../save/storage';
+import { teamById, teamLevel, seedFor } from '../../season/season';
+import { Crest, KitSwatch, Portrait, colorDistance, goFullscreen } from '../common';
+import { sfx } from '../../game/audio';
+
+export interface MatchSetup {
+  userXV: Player[]; userBench: Player[]; oppXV: Player[]; oppBench: Player[];
+  userKit: KitChoice; oppKit: KitChoice; kickerId: string | null; receiver: 0 | 1; seed: number; oppLevel: number;
+}
+
+function validLineup(l: Lineup | null, players: Player[]): Lineup | null {
+  if (!l) return null;
+  const ids = new Set(players.map((p) => p.id));
+  if (l.starters.length !== 15 || l.starters.some((id) => !id || !ids.has(id))) return null;
+  return { ...l, bench: l.bench.filter((id) => ids.has(id) && !l.starters.includes(id)), kicker: l.kicker && ids.has(l.kicker) ? l.kicker : null };
+}
+
+export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
+  pack: Pack; save: SeasonSave; fixture: Fixture; settings: Settings; onBack: () => void; onStart: (s: MatchSetup) => void;
+}) {
+  const meId = save.controlledTeamId;
+  const home = fixture.homeTeamId === meId;
+  const me = teamById(pack, meId)!;
+  const opp = teamById(pack, home ? fixture.awayTeamId : fixture.homeTeamId)!;
+  const players = useMemo(() => pack.roster.filter((p) => p.teamId === meId), [pack, meId]);
+  const oppPlayers = useMemo(() => pack.roster.filter((p) => p.teamId === opp.teamId), [pack, opp]);
+  const [lineup, setLineup] = useState<Lineup>(() => validLineup(loadLineup(pack.meta.id, meId), players) || autoLineup(players));
+  const [slot, setSlot] = useState<number | null>(null); // 0..14 titulares, 15..22 banquillo
+  const [kit, setKit] = useState<KitChoice>(home ? 'home' : 'away');
+  const [step, setStep] = useState<'lineup' | 'toss'>('lineup');
+  const [toss, setToss] = useState<{ call?: 'cara' | 'cruz'; result?: 'cara' | 'cruz'; won?: boolean; flipping?: boolean }>({});
+  const byId = (id: string | null) => players.find((p) => p.id === id) || null;
+
+  const oppKitChoice: KitChoice = useMemo(() => {
+    const myShirt = kitOf(me, kit).shirt;
+    // El rival viste su primera equipación salvo choque de colores con la nuestra
+    return colorDistance(myShirt, kitOf(opp, 'home').shirt) < 110 ? 'away' : 'home';
+  }, [kit, me, opp, home]);
+
+  const assign = (p: Player) => {
+    if (slot === null) return;
+    const l: Lineup = { starters: [...lineup.starters], bench: [...lineup.bench], kicker: lineup.kicker };
+    const cur = slot < 15 ? l.starters[slot] : l.bench[slot - 15] ?? null;
+    const si = l.starters.indexOf(p.id), bi = l.bench.indexOf(p.id);
+    if (si >= 0) l.starters[si] = cur;
+    else if (bi >= 0) { if (cur) l.bench[bi] = cur; else l.bench.splice(bi, 1); }
+    if (slot < 15) l.starters[slot] = p.id; else { if (slot - 15 < l.bench.length) l.bench[slot - 15] = p.id; else l.bench.push(p.id); }
+    l.bench = l.bench.filter((x) => x && !l.starters.includes(x)) as string[];
+    if (l.kicker && !l.starters.includes(l.kicker)) l.kicker = bestKicker(l.starters.map(byId).filter(Boolean) as Player[]);
+    setLineup(l);
+    setSlot(null);
+    sfx.click();
+  };
+
+  const candidates = useMemo(() => {
+    if (slot === null) return [];
+    const pi = slot < 15 ? slot : -1;
+    return [...players].sort((a, b) => (pi >= 0 ? positionFit(b, pi) - positionFit(a, pi) : 0) || playerAverage(b) - playerAverage(a));
+  }, [slot, players]);
+
+  const startersOk = lineup.starters.every((id) => !!id);
+
+  const begin = (receiver: 0 | 1) => {
+    saveLineup(pack.meta.id, meId, lineup);
+    const ol = autoLineup(oppPlayers);
+    const oxv = ol.starters.map((id) => oppPlayers.find((p) => p.id === id)!).filter(Boolean);
+    goFullscreen();
+    onStart({
+      userXV: lineup.starters.map((id) => byId(id)!),
+      userBench: lineup.bench.map(byId).filter(Boolean) as Player[],
+      oppXV: oxv.length === 15 ? oxv : oppPlayers.slice(0, 15),
+      oppBench: ol.bench.map((id) => oppPlayers.find((p) => p.id === id)!).filter(Boolean).slice(0, 8),
+      userKit: kit, oppKit: oppKitChoice, kickerId: lineup.kicker, receiver,
+      seed: seedFor(save.createdAt, fixture.id, Date.now()),
+      oppLevel: teamLevel(pack, opp.teamId, settings),
+    });
+  };
+
+  const flip = (call: 'cara' | 'cruz') => {
+    sfx.unlock(); sfx.click();
+    setToss({ call, flipping: true });
+    setTimeout(() => {
+      const result: 'cara' | 'cruz' = Math.random() < 0.5 ? 'cara' : 'cruz';
+      const won = result === call;
+      setToss({ call, result, won, flipping: false });
+      if (!won) setTimeout(() => begin(Math.random() < 0.5 ? 0 : 1), 1400);
+    }, 900);
+  };
+
+  const selPlayer = slot !== null ? (slot < 15 ? byId(lineup.starters[slot]) : byId(lineup.bench[slot - 15] ?? null)) : null;
+
+  return (
+    <div className="screen">
+      <div className="row between">
+        <div className="row"><Crest team={me} /><b className="pink">{me.teamId}</b><span className="muted">vs</span><b>{opp.teamId}</b><Crest team={opp} />
+          <span className="small muted">J{fixture.round} · {fixture.venue}</span></div>
+        <div className="row"><button className="dark sm" onClick={onBack}>Volver</button></div>
+      </div>
+      {step === 'lineup' && (
+        <div className="row grow" style={{ alignItems: 'stretch', minHeight: 0 }}>
+          <div className="panel col scroll" style={{ flex: '0 0 44%' }}>
+            <div className="row between"><h3>Alineación</h3><button className="dark sm" onClick={() => setLineup(autoLineup(players))}>Auto</button></div>
+            {POSITIONS.map((pos, i) => {
+              const p = byId(lineup.starters[i]);
+              const fit = p ? positionFit(p, i) : 0;
+              return (
+                <div key={i} className={'list-item' + (slot === i ? ' sel' : '')} onClick={() => setSlot(i)}>
+                  <span className="gold" style={{ width: 26 }}>{i + 1}</span>
+                  <span className="small muted" style={{ width: 22 }}>{POS_SHORT[i]}</span>
+                  <span className="grow">{p ? displayName(p) : <i className="red">—vacío—</i>}</span>
+                  {p && <span className={'small ' + (fit === 3 ? 'lime' : fit === 2 ? 'gold' : 'red')}>{fit === 3 ? '★' : fit === 2 ? '◆' : '!'}</span>}
+                  {p && lineup.kicker === p.id && <span className="small pink">PAT</span>}
+                </div>
+              );
+            })}
+            <h3>Banquillo</h3>
+            {Array.from({ length: 8 }, (_, j) => {
+              const p = byId(lineup.bench[j] ?? null);
+              return (
+                <div key={j} className={'list-item' + (slot === 15 + j ? ' sel' : '')} onClick={() => setSlot(15 + j)}>
+                  <span className="gold" style={{ width: 26 }}>{16 + j}</span><span className="grow">{p ? displayName(p) : <span className="muted">—</span>}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="panel col grow" style={{ minHeight: 0 }}>
+            {slot === null ? (
+              <>
+                <div className="row" style={{ alignItems: 'flex-start' }}>
+                  <div className="col center">
+                    <Portrait ap={(byId(lineup.starters[9]) || players[0]).appearance} kit={kitOf(me, kit)} scale={4} />
+                  </div>
+                  <div className="col grow">
+                    <h3>Equipación</h3>
+                    <div className="row">
+                      <button className={'sm dark ' + (kit === 'home' ? 'active' : '')} onClick={() => setKit('home')}><KitSwatch kit={kitOf(me, 'home')} /> Kit 1</button>
+                      <button className={'sm dark ' + (kit === 'away' ? 'active' : '')} onClick={() => setKit('away')}><KitSwatch kit={kitOf(me, 'away')} /> Kit 2</button>
+                    </div>
+                    <div className="small muted row">Rival: <KitSwatch kit={kitOf(opp, oppKitChoice)} /> {oppKitChoice === 'home' ? 'Kit 1' : 'Kit 2'}</div>
+                    <h3>Pateador</h3>
+                    <select value={lineup.kicker || ''} onChange={(e) => setLineup({ ...lineup, kicker: e.target.value })}>
+                      {(lineup.starters.map(byId).filter(Boolean) as Player[]).sort((a, b) => b.attributes.kicking - a.attributes.kicking).map((p) => (
+                        <option key={p.id} value={p.id}>{displayName(p)} (Pat {p.attributes.kicking})</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="small muted">Toca un puesto para cambiar al jugador. ★ posición favorita · ◆ jugable · ! fuera de posición.</div>
+                <div className="small">Nivel rival: <b className="gold">{teamLevel(pack, opp.teamId, settings).toFixed(1)}</b> · Dificultad: {settings.difficulty}</div>
+                <button className="green" disabled={!startersOk} onClick={() => { sfx.click(); setStep('toss'); }}>Sorteo y al campo</button>
+              </>
+            ) : (
+              <>
+                <div className="row between"><h3>{slot < 15 ? `${slot + 1} · ${POSITIONS[slot]}` : `Banquillo ${slot + 1}`}</h3><button className="dark sm" onClick={() => setSlot(null)}>Cerrar</button></div>
+                {selPlayer && <div className="small muted">Actual: {displayName(selPlayer)}</div>}
+                <div className="scroll">
+                  {candidates.map((p) => {
+                    const fit = slot < 15 ? positionFit(p, slot) : -1;
+                    const inXV = lineup.starters.indexOf(p.id);
+                    return (
+                      <div key={p.id} className="list-item" onClick={() => assign(p)}>
+                        <span className="gold" style={{ width: 22 }}>{p.dorsal}</span>
+                        <span className="grow">{displayName(p)} <span className="small muted">{p.position}</span></span>
+                        {fit >= 0 && <span className={'small ' + (fit === 3 ? 'lime' : fit === 2 ? 'gold' : 'red')}>{fit === 3 ? '★' : fit === 2 ? '◆' : '!'}</span>}
+                        <span className="small">{playerAverage(p).toFixed(1)}</span>
+                        <span className="small muted" style={{ width: 34 }}>{inXV >= 0 ? `#${inXV + 1}` : lineup.bench.includes(p.id) ? 'BANQ' : ''}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+      {step === 'toss' && (
+        <div className="panel pinkb col grow center" style={{ gap: 10 }}>
+          <h2>Lanzamiento de moneda</h2>
+          <div className="huge gold" style={{ transform: toss.flipping ? 'scaleX(0.2)' : 'none', transition: 'transform 0.15s' }}>
+            {toss.flipping ? '◎' : toss.result ? toss.result.toUpperCase() : '?'}
+          </div>
+          {!toss.call && (
+            <div className="row"><button onClick={() => flip('cara')}>Cara</button><button className="dark" onClick={() => flip('cruz')}>Cruz</button></div>
+          )}
+          {toss.result && toss.won && (
+            <>
+              <div className="lime">¡Has ganado el sorteo!</div>
+              <div className="row"><button className="green" onClick={() => begin(0)}>Recibir</button><button className="dark" onClick={() => begin(1)}>Sacar</button></div>
+            </>
+          )}
+          {toss.result && !toss.won && <div className="red">Sorteo para {opp.shortName || opp.name}… ¡al campo!</div>}
+        </div>
+      )}
+    </div>
+  );
+}

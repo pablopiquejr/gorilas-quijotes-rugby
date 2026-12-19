@@ -1,0 +1,1488 @@
+[
+  {
+    "id": "gqj-01",
+    "teamId": "GQJ",
+    "dorsal": 2,
+    "name": "Francisco Alcocer Zaplana",
+    "nickname": "Kiko",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "1",
+      "3"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 7.7,
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "Blanco algo moreno",
+      "hair": "Gris flequillo",
+      "facialHair": "Larga gris"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-02",
+    "teamId": "GQJ",
+    "dorsal": 11,
+    "name": "Roberto Alonso Ruiz",
+    "nickname": "Roger",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "11",
+      "14",
+      "13"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 8
+    },
+    "average": 7.2,
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "Blanco",
+      "hair": "Flequillo negro",
+      "facialHair": "Larga negra"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-03",
+    "teamId": "GQJ",
+    "dorsal": 4,
+    "name": "Sebastián Andrade",
+    "nickname": "Patito",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 9
+    },
+    "average": 8.2,
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "Largo Negro",
+      "facialHair": "Barba poco poblada"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-04",
+    "teamId": "GQJ",
+    "dorsal": 10,
+    "name": "Oier Astorkia Azkuna",
+    "nickname": "Vasco",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "10",
+      "12",
+      "13",
+      "15"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 7
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "Blanco",
+      "hair": "Flequillo marron",
+      "facialHair": "Sombra de barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-05",
+    "teamId": "GQJ",
+    "dorsal": 4,
+    "name": "Enrique Blasco Serrano",
+    "nickname": "Kike",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "4",
+      "5"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 6,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 7
+    },
+    "average": 6.9,
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "Blanco",
+      "hair": "Calvo",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-06",
+    "teamId": "GQJ",
+    "dorsal": 4,
+    "name": "Samir Bouzouh El Kahlaoui",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "4",
+      "5"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "Moreno",
+      "hair": "Negro normal",
+      "facialHair": "Barga negra"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-09",
+    "teamId": "GQJ",
+    "dorsal": 4,
+    "name": "Ignacio Cortiguera Sanchez",
+    "nickname": "Ñoki",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "4",
+      "5"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 7
+    },
+    "average": 7.4,
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "Blanco",
+      "hair": "Negro normal",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-11",
+    "teamId": "GQJ",
+    "dorsal": 15,
+    "name": "Marco Diaz Maceda",
+    "nickname": "",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "11",
+      "14",
+      "15"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 7
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "Blanco",
+      "hair": "Marron",
+      "facialHair": "Barba marron"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-12",
+    "teamId": "GQJ",
+    "dorsal": 3,
+    "name": "Javier Fernández Irizar",
+    "nickname": "Argala",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "1",
+      "3"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 8
+    },
+    "average": 7.4,
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "Algo moreno",
+      "hair": "Marron ya con canas",
+      "facialHair": "Barba marron con canas"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-13",
+    "teamId": "GQJ",
+    "dorsal": 69,
+    "name": "Sergio Flor Luche",
+    "nickname": "Strudel",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "6",
+      "7",
+      "8",
+      "2"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 4,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 9
+    },
+    "average": 7.6,
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "Mullet marron",
+      "facialHair": "Barba marron poblada"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-14",
+    "teamId": "GQJ",
+    "dorsal": 9,
+    "name": "Gaston Gallego Diaz",
+    "nickname": "Gas",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "9",
+      "10",
+      "12"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 9,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 7,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 7
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "Blanco",
+      "hair": "Calvo",
+      "facialHair": "Barba Gris"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-15",
+    "teamId": "GQJ",
+    "dorsal": 3,
+    "name": "Guillermo Garcia Fernandez",
+    "nickname": "Martillito",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "1",
+      "3"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 9,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 8.2,
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "Flequillo marron oscuro",
+      "facialHair": "Barba marron oscura"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-17",
+    "teamId": "GQJ",
+    "dorsal": 8,
+    "name": "Guillermo Garcia Peyrona",
+    "nickname": "Magestad",
+    "position": "Número 8",
+    "preferredPositions": [
+      "Número 8"
+    ],
+    "playablePositions": [
+      "6",
+      "7",
+      "8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 9,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 9,
+      "lineout": 8,
+      "strength": 9
+    },
+    "average": 8.6,
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "Moreno",
+      "hair": "Negro normal",
+      "facialHair": "Barba negra"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-18",
+    "teamId": "GQJ",
+    "dorsal": 7,
+    "name": "Francisco Gomez Costa",
+    "nickname": "Frankie",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "11",
+      "14",
+      "6",
+      "7"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 9,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 8.2,
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "Moreno",
+      "hair": "Negro normal",
+      "facialHair": "Bigote y perilla negro"
+    },
+    "bio": "Lleva casco blanco a veces"
+  },
+  {
+    "id": "gqj-19",
+    "teamId": "GQJ",
+    "dorsal": 3,
+    "name": "Ruben Gonzalez Bravo",
+    "nickname": "Churro",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "1",
+      "3"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 9,
+      "lineout": 8,
+      "strength": 9
+    },
+    "average": 8.2,
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "Negro normal",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-20",
+    "teamId": "GQJ",
+    "dorsal": 15,
+    "name": "Jose Carlos Gutierrez Valmorisco",
+    "nickname": "Badajoz",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "15",
+      "11",
+      "14",
+      "12",
+      "13"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 8.1,
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "Blanco",
+      "hair": "Negro normal",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-21",
+    "teamId": "GQJ",
+    "dorsal": 3,
+    "name": "Gonzalo Hernández Rodríguez",
+    "nickname": "Gonza",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "1",
+      "2",
+      "3"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "Blanco claro",
+      "hair": "Marron claro",
+      "facialHair": "Sin  barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-22",
+    "teamId": "GQJ",
+    "dorsal": 14,
+    "name": "Sergio Hervias Campos",
+    "nickname": "Lolei",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "11",
+      "14",
+      "15"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 7
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "Blaco",
+      "hair": "Largo marron",
+      "facialHair": "Barba marron"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-23",
+    "teamId": "GQJ",
+    "dorsal": 3,
+    "name": "Alberto Hilario Serrano",
+    "nickname": "Label",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "1",
+      "3"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 7.7,
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "Flequillo medio marron",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-24",
+    "teamId": "GQJ",
+    "dorsal": 4,
+    "name": "Hugo Jimenez Astorga",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "4",
+      "5"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 9,
+      "strength": 7
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "Algo moreno",
+      "hair": "Pelo negro",
+      "facialHair": "Sin barba"
+    },
+    "bio": "el mas alto del equipo junto a golum (2m)"
+  },
+  {
+    "id": "gqj-25",
+    "teamId": "GQJ",
+    "dorsal": 96,
+    "name": "Rodrigo Lazaro De Miguel",
+    "nickname": "Rodri",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "9",
+      "13"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 9,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 7
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "Algo moreno",
+      "hair": "Pelo tipo libro abierto marron",
+      "facialHair": "Perilla y bigote"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-27",
+    "teamId": "GQJ",
+    "dorsal": 7,
+    "name": "Maximiliano López De Guevara",
+    "nickname": "Ano",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "6",
+      "7",
+      "8",
+      "12"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 8.2,
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "Blanco",
+      "hair": "Normal negro",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-28",
+    "teamId": "GQJ",
+    "dorsal": 3,
+    "name": "Carlos Lopez Saldaña",
+    "nickname": "Buho",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "1",
+      "3"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 9
+    },
+    "average": 8.2,
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "marron oscuro",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-30",
+    "teamId": "GQJ",
+    "dorsal": 4,
+    "name": "Alejandro Martinez-Falero Arrabe",
+    "nickname": "Alex",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "4",
+      "5"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "Calvo",
+      "facialHair": "Barba y bigote juntos color negro"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-32",
+    "teamId": "GQJ",
+    "dorsal": 10,
+    "name": "Liset Molleda Rivero",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "10",
+      "12",
+      "13",
+      "15"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 7
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "Blanco",
+      "hair": "Algo de entradas marron",
+      "facialHair": "Sombra de barba"
+    },
+    "bio": "A veces lleva un casco rojo, El tee con el que patea es rosa fosforito"
+  },
+  {
+    "id": "gqj-33",
+    "teamId": "GQJ",
+    "dorsal": 71,
+    "name": "Pablo Montero Poyatos",
+    "nickname": "Fimo",
+    "position": "Segundo Centro",
+    "preferredPositions": [
+      "Segundo Centro"
+    ],
+    "playablePositions": [
+      "12",
+      "13",
+      "14",
+      "11",
+      "15"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 5,
+      "stamina": 8,
+      "kicking": 9,
+      "catching": 8,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 8
+    },
+    "average": 7.6,
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "Algo de entradas marron",
+      "facialHair": "Sin barba"
+    },
+    "bio": "El tee con e que patea es rosa fosforito"
+  },
+  {
+    "id": "gqj-40",
+    "teamId": "GQJ",
+    "dorsal": 4,
+    "name": "Bruno Pardos Obon",
+    "nickname": "Pechopa",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "4",
+      "5"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 7.7,
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "Mullet marron con los lados casi rapados",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-41",
+    "teamId": "GQJ",
+    "dorsal": 3,
+    "name": "Ismael Pintor Lopez De La Mota",
+    "nickname": "Pintor",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "1",
+      "3"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 7.7,
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "Calvo con sombra de entradas",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-42",
+    "teamId": "GQJ",
+    "dorsal": 4,
+    "name": "Davis Pubulis",
+    "nickname": "Golum",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "4",
+      "5"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 9,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 9,
+      "strength": 8
+    },
+    "average": 8.2,
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "Blanco",
+      "hair": "Pelo rubio rizado",
+      "facialHair": "Sin barba"
+    },
+    "bio": "Ojos azules, el mas alto del equipo junto a hugo (2m)"
+  },
+  {
+    "id": "gqj-43",
+    "teamId": "GQJ",
+    "dorsal": 12,
+    "name": "David Razazi Aparicio",
+    "nickname": "Raz",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "12",
+      "13",
+      "14",
+      "11",
+      "15"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 9,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 9,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 8.2,
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "Blanco claro",
+      "hair": "Pelo negro normal",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-44",
+    "teamId": "GQJ",
+    "dorsal": 3,
+    "name": "Fabrizio Reyes Rendon",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "1",
+      "3"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "Piel morena",
+      "hair": "Pelo negro normal",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-45",
+    "teamId": "GQJ",
+    "dorsal": 3,
+    "name": "Jose Andres Ruiz De La Oliva",
+    "nickname": "Peps",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 8
+    },
+    "average": 7.7,
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "Piel algo blanca",
+      "hair": "Pelo negro normal",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-46",
+    "teamId": "GQJ",
+    "dorsal": 4,
+    "name": "Fernando Serrano Peciña",
+    "nickname": "Junior",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "4",
+      "5"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 7.7,
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "Blanco",
+      "hair": "Pelo mrron algo entradas",
+      "facialHair": "Barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-47",
+    "teamId": "GQJ",
+    "dorsal": 11,
+    "name": "Ivan Sierra Garcia",
+    "nickname": "Nurse",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "11",
+      "14",
+      "15"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 8.1,
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "Pelo negro",
+      "facialHair": "Barba negra"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-48",
+    "teamId": "GQJ",
+    "dorsal": 3,
+    "name": "Dhiraj Tejwani Jethani",
+    "nickname": "Vaca Sagrada",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "1",
+      "3"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "Oscuro pero no negro",
+      "hair": "Calvo con sombra de entradas",
+      "facialHair": "Barba negra"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-49",
+    "teamId": "GQJ",
+    "dorsal": 4,
+    "name": "Iago Tenes Dapena",
+    "nickname": "Bimbo",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "Blanco",
+      "hair": "Pelo negro algo rizado",
+      "facialHair": "Barba negra"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-50",
+    "teamId": "GQJ",
+    "dorsal": 7,
+    "name": "Uriel Maximo Tonietti",
+    "nickname": "Uri",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "6",
+      "7",
+      "8",
+      "12",
+      "13"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 8
+    },
+    "average": 7.9,
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "Pelo algo rizado marron",
+      "facialHair": "Sin barba"
+    },
+    "bio": ""
+  },
+  {
+    "id": "gqj-51",
+    "teamId": "GQJ",
+    "dorsal": 9,
+    "name": "Gabriel Alexander Velandia Gomez",
+    "nickname": "Gabi",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "9",
+      "1"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 9,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 4
+    },
+    "average": 7.2,
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "Algo moreno",
+      "hair": "Pelo negro",
+      "facialHair": "Sin barba"
+    },
+    "bio": "Mas bajito y pequeño de tamaño que todos los demas"
+  },
+  {
+    "id": "gqj-52",
+    "teamId": "GQJ",
+    "dorsal": 14,
+    "name": "Francisco Yuste Garcia",
+    "nickname": "Pak",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "11",
+      "14"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 10,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 7
+    },
+    "average": 7.8,
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "",
+      "hair": "Pelo algo largo gris (no llega  a ser como para hacer coletas)",
+      "facialHair": "Sin barba"
+    },
+    "bio": "Si este jugador no juega es linier"
+  },
+  {
+    "id": "gqj-40",
+    "teamId": "GQJ",
+    "dorsal": 2,
+    "name": "Pollo Iván",
+    "nickname": "Pollo",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "2"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 3,
+      "passing": 5,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "average": 6.2,
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "Blanco",
+      "hair": "Calvo",
+      "facialHair": "Perilla gris"
+    },
+    "bio": "Este jugador se queja todo el rato, jugando o no. Siempre hace comentarios de lo mas que hacemos todo. Es el unico jugador con cuadro de texto en el campo | Extra histórico (Extra)"
+  }
+]

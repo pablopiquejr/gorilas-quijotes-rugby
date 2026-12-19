@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Roster",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "teamId",
+      "dorsal",
+      "name",
+      "position",
+      "preferredPositions",
+      "playablePositions",
+      "line",
+      "attributes",
+      "appearance"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "teamId": {
+        "type": "string"
+      },
+      "dorsal": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 99
+      },
+      "name": {
+        "type": "string"
+      },
+      "nickname": {
+        "type": "string"
+      },
+      "position": {
+        "type": "string"
+      },
+      "preferredPositions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "playablePositions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "line": {
+        "enum": [
+          "FORWARD",
+          "BACK"
+        ]
+      },
+      "attributes": {
+        "type": "object",
+        "required": [
+          "speed",
+          "passing",
+          "tackling",
+          "stamina",
+          "kicking",
+          "catching",
+          "scrum",
+          "lineout",
+          "strength"
+        ],
+        "properties": {
+          "speed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "passing": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "tackling": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "stamina": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "kicking": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "catching": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "scrum": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "lineout": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "strength": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        }
+      },
+      "appearance": {
+        "type": "object",
+        "required": [
+          "height",
+          "build"
+        ],
+        "properties": {
+          "height": {
+            "enum": [
+              "short",
+              "medium",
+              "tall"
+            ]
+          },
+          "build": {
+            "enum": [
+              "slim",
+              "heavy"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+import { useEffect, useRef } from 'react';
+import type { Appearance, Kit, Team } from '../data/types';
+import { renderPortrait } from '../game/render/sprites';
+
+const BASE = import.meta.env.BASE_URL;
+
+export function Crest({ team, big = false }: { team?: Team | null; big?: boolean }) {
+  if (!team) return <span className="crest-ph">—</span>;
+  if (team.logo) return <img className={'crest' + (big ? ' big' : '')} src={`${BASE}assets/logos/${team.logo}`} alt={team.teamId} />;
+  const s = big ? 64 : 34;
+  return (
+    <span className="crest-ph" style={{ width: s, height: s, background: team.colors.primary, color: team.colors.secondary, borderColor: '#000', boxShadow: `inset 0 -6px 0 ${team.colors.secondary}` }}>
+      {team.teamId}
+    </span>
+  );
+}
+
+export function Portrait({ ap, kit, scale = 3 }: { ap: Appearance; kit: Kit; scale?: number }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => { if (ref.current) renderPortrait(ref.current, ap, kit, scale); }, [ap, kit, scale]);
+  return <canvas ref={ref} className="pixel" />;
+}
+
+export function KitSwatch({ kit }: { kit: Kit }) {
+  return <span className="kit" style={{ background: kit.shirt }}><i style={{ background: kit.detail }} /></span>;
+}
+
+export function StatBar({ v }: { v: number }) {
+  return <div className="stat-bar"><i style={{ width: `${v * 10}%` }} /></div>;
+}
+
+export function colorDistance(a: string, b: string) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const d = (s: number) => ((pa >> s) & 255) - ((pb >> s) & 255);
+  return Math.sqrt(d(16) ** 2 + d(8) ** 2 + d(0) ** 2);
+}
+
+export async function goFullscreen() {
+  try {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+    const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+    if (o?.lock) await o.lock('landscape').catch(() => {});
+  } catch { /* iOS no lo soporta: se usa el overlay de rotación */ }
+}

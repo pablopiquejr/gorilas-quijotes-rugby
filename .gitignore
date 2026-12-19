@@ -1,0 +1,12 @@
+node_modules
+dist
+android/app/build
+android/.gradle
+android/build
+*.local
+scripts/__pycache__
+
+# Documentación original (no se publica)
+Gorilas Quijotes - Juego Rugby Retro Bowl (Claude)/
+.github/modernize/
+*.tsbuildinfo

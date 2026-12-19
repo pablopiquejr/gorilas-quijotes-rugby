@@ -1,0 +1,4222 @@
+[
+  {
+    "id": "aaa-01",
+    "teamId": "AAA",
+    "dorsal": 1,
+    "name": "Bruno Romero",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 6,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 8,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "long",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-02",
+    "teamId": "AAA",
+    "dorsal": 2,
+    "name": "Óscar Navarro",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 3,
+      "catching": 6,
+      "scrum": 8,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-03",
+    "teamId": "AAA",
+    "dorsal": 3,
+    "name": "Marcos Gil",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 5,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "buzz",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-04",
+    "teamId": "AAA",
+    "dorsal": 4,
+    "name": "Bruno Blanco",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 5,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 3,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "curly",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-05",
+    "teamId": "AAA",
+    "dorsal": 5,
+    "name": "Íñigo Castro",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 5,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "long",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-06",
+    "teamId": "AAA",
+    "dorsal": 6,
+    "name": "Fernando Sánchez",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "buzz",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-07",
+    "teamId": "AAA",
+    "dorsal": 7,
+    "name": "Álvaro Ruiz",
+    "nickname": "",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "fringe",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-08",
+    "teamId": "AAA",
+    "dorsal": 8,
+    "name": "Miguel Serrano",
+    "nickname": "",
+    "position": "Número 8",
+    "preferredPositions": [
+      "Número 8"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 5,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-09",
+    "teamId": "AAA",
+    "dorsal": 9,
+    "name": "Marcos Domínguez",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 9,
+      "tackling": 6,
+      "stamina": 7,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 5,
+      "lineout": 4,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-10",
+    "teamId": "AAA",
+    "dorsal": 10,
+    "name": "Rubén Vázquez",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 3,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "curly",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-11",
+    "teamId": "AAA",
+    "dorsal": 11,
+    "name": "Pablo Serrano",
+    "nickname": "",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 6,
+      "tackling": 5,
+      "stamina": 5,
+      "kicking": 7,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 5,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "receding",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-12",
+    "teamId": "AAA",
+    "dorsal": 12,
+    "name": "Samuel Ortega",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 3,
+      "lineout": 3,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "curtains",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-13",
+    "teamId": "AAA",
+    "dorsal": 13,
+    "name": "Nacho Gil",
+    "nickname": "",
+    "position": "Segundo Centro",
+    "preferredPositions": [
+      "Segundo Centro"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Ala Izquierdo"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 7,
+      "tackling": 6,
+      "stamina": 7,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "curtains",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-14",
+    "teamId": "AAA",
+    "dorsal": 14,
+    "name": "Andrés Marín",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 6,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 5,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "curly",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-15",
+    "teamId": "AAA",
+    "dorsal": 15,
+    "name": "Héctor Ramos",
+    "nickname": "",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Ala Izquierdo",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 7,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "long",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-16",
+    "teamId": "AAA",
+    "dorsal": 16,
+    "name": "Alberto Medina",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 3,
+      "catching": 6,
+      "scrum": 9,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "receding",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-17",
+    "teamId": "AAA",
+    "dorsal": 17,
+    "name": "Manu Ruiz",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 5,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-18",
+    "teamId": "AAA",
+    "dorsal": 18,
+    "name": "Nacho Vázquez",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 4,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 3,
+      "catching": 6,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curly",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-19",
+    "teamId": "AAA",
+    "dorsal": 19,
+    "name": "Mario Molina",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "curly",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-20",
+    "teamId": "AAA",
+    "dorsal": 20,
+    "name": "Pablo Navarro",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 6,
+      "lineout": 7,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "long",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-21",
+    "teamId": "AAA",
+    "dorsal": 21,
+    "name": "Jorge Gil",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 3,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "receding",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-22",
+    "teamId": "AAA",
+    "dorsal": 22,
+    "name": "Héctor Vázquez",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 9,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 7,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "fringe",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-23",
+    "teamId": "AAA",
+    "dorsal": 23,
+    "name": "Álvaro Torres",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 6,
+      "catching": 6,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "dark",
+      "hair": {
+        "style": "mullet",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "aaa-24",
+    "teamId": "AAA",
+    "dorsal": 24,
+    "name": "Rubén Domínguez",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 6,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-01",
+    "teamId": "BBB",
+    "dorsal": 1,
+    "name": "Nacho Torres",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 5,
+      "stamina": 5,
+      "kicking": 4,
+      "catching": 4,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "curtains",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-02",
+    "teamId": "BBB",
+    "dorsal": 2,
+    "name": "Miguel Sánchez",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 4,
+      "tackling": 7,
+      "stamina": 5,
+      "kicking": 3,
+      "catching": 4,
+      "scrum": 8,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-03",
+    "teamId": "BBB",
+    "dorsal": 3,
+    "name": "Bruno Domínguez",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 4,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 4,
+      "scrum": 8,
+      "lineout": 5,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "mullet",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-04",
+    "teamId": "BBB",
+    "dorsal": 4,
+    "name": "Samuel Moreno",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 3,
+      "catching": 6,
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-05",
+    "teamId": "BBB",
+    "dorsal": 5,
+    "name": "Rubén Marín",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 4,
+      "catching": 5,
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "curtains",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-06",
+    "teamId": "BBB",
+    "dorsal": 6,
+    "name": "Manu Torres",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "long",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-07",
+    "teamId": "BBB",
+    "dorsal": 7,
+    "name": "Alberto Gil",
+    "nickname": "",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 5,
+      "kicking": 4,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "long",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-08",
+    "teamId": "BBB",
+    "dorsal": 8,
+    "name": "Samuel Iglesias",
+    "nickname": "",
+    "position": "Número 8",
+    "preferredPositions": [
+      "Número 8"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-09",
+    "teamId": "BBB",
+    "dorsal": 9,
+    "name": "Álvaro Cortés",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 4,
+      "stamina": 5,
+      "kicking": 7,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curly",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-10",
+    "teamId": "BBB",
+    "dorsal": 10,
+    "name": "Álvaro Iglesias",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "long",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-11",
+    "teamId": "BBB",
+    "dorsal": 11,
+    "name": "Héctor Ortega",
+    "nickname": "",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 7,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-12",
+    "teamId": "BBB",
+    "dorsal": 12,
+    "name": "Luis Ruiz",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "long",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-13",
+    "teamId": "BBB",
+    "dorsal": 13,
+    "name": "Alberto Ortega",
+    "nickname": "",
+    "position": "Segundo Centro",
+    "preferredPositions": [
+      "Segundo Centro"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Ala Izquierdo"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 5,
+      "passing": 6,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 6,
+      "catching": 6,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "long",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-14",
+    "teamId": "BBB",
+    "dorsal": 14,
+    "name": "Víctor Romero",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 2,
+      "lineout": 3,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "long",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-15",
+    "teamId": "BBB",
+    "dorsal": 15,
+    "name": "Daniel Garrido",
+    "nickname": "",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Ala Izquierdo",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 6,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-16",
+    "teamId": "BBB",
+    "dorsal": 16,
+    "name": "Mario Romero",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 3,
+      "passing": 4,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 2,
+      "catching": 5,
+      "scrum": 8,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "long",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-17",
+    "teamId": "BBB",
+    "dorsal": 17,
+    "name": "Jorge Romero",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 2,
+      "catching": 5,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-18",
+    "teamId": "BBB",
+    "dorsal": 18,
+    "name": "Pablo Serrano",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 4,
+      "tackling": 7,
+      "stamina": 5,
+      "kicking": 2,
+      "catching": 5,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "curly",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-19",
+    "teamId": "BBB",
+    "dorsal": 19,
+    "name": "Luis Torres",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 4,
+      "tackling": 7,
+      "stamina": 5,
+      "kicking": 3,
+      "catching": 6,
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-20",
+    "teamId": "BBB",
+    "dorsal": 20,
+    "name": "Manu Díaz",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 7,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "fringe",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-21",
+    "teamId": "BBB",
+    "dorsal": 21,
+    "name": "Sergio García",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 8,
+      "tackling": 5,
+      "stamina": 5,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 2,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "curtains",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-22",
+    "teamId": "BBB",
+    "dorsal": 22,
+    "name": "Víctor Medina",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 6,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 3,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "long",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-23",
+    "teamId": "BBB",
+    "dorsal": 23,
+    "name": "Álvaro Moreno",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 5,
+      "kicking": 6,
+      "catching": 5,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "mullet",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "bbb-24",
+    "teamId": "BBB",
+    "dorsal": 24,
+    "name": "Pablo Santos",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 7,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 3,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "long",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-01",
+    "teamId": "CCC",
+    "dorsal": 1,
+    "name": "Héctor Ortega",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 4,
+      "tackling": 6,
+      "stamina": 4,
+      "kicking": 3,
+      "catching": 4,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-02",
+    "teamId": "CCC",
+    "dorsal": 2,
+    "name": "Álvaro Vázquez",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 2,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 4,
+      "kicking": 2,
+      "catching": 4,
+      "scrum": 6,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "curly",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-03",
+    "teamId": "CCC",
+    "dorsal": 3,
+    "name": "Rubén Molina",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 3,
+      "passing": 5,
+      "tackling": 5,
+      "stamina": 5,
+      "kicking": 2,
+      "catching": 5,
+      "scrum": 7,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "long",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-04",
+    "teamId": "CCC",
+    "dorsal": 4,
+    "name": "Manu Garrido",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 5,
+      "tackling": 5,
+      "stamina": 5,
+      "kicking": 3,
+      "catching": 6,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "buzz",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-05",
+    "teamId": "CCC",
+    "dorsal": 5,
+    "name": "Daniel Romero",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 3,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 2,
+      "catching": 5,
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "long",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-06",
+    "teamId": "CCC",
+    "dorsal": 6,
+    "name": "Gonzalo Castro",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 4,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 3,
+      "catching": 5,
+      "scrum": 5,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "fringe",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-07",
+    "teamId": "CCC",
+    "dorsal": 7,
+    "name": "Miguel Cortés",
+    "nickname": "",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 8,
+      "stamina": 5,
+      "kicking": 3,
+      "catching": 5,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "long",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-08",
+    "teamId": "CCC",
+    "dorsal": 8,
+    "name": "Adrián Navarro",
+    "nickname": "",
+    "position": "Número 8",
+    "preferredPositions": [
+      "Número 8"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 4,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 3,
+      "catching": 6,
+      "scrum": 6,
+      "lineout": 5,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "curtains",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-09",
+    "teamId": "CCC",
+    "dorsal": 9,
+    "name": "Marcos Gil",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 8,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 5,
+      "scrum": 2,
+      "lineout": 2,
+      "strength": 3
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "mullet",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-10",
+    "teamId": "CCC",
+    "dorsal": 10,
+    "name": "Carlos Rubio",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 7,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 3,
+      "strength": 3
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "receding",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-11",
+    "teamId": "CCC",
+    "dorsal": 11,
+    "name": "Miguel Álvarez",
+    "nickname": "",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 6,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 6,
+      "catching": 6,
+      "scrum": 2,
+      "lineout": 3,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "short",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-12",
+    "teamId": "CCC",
+    "dorsal": 12,
+    "name": "Diego Torres",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 5,
+      "tackling": 5,
+      "stamina": 4,
+      "kicking": 5,
+      "catching": 5,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "short",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-13",
+    "teamId": "CCC",
+    "dorsal": 13,
+    "name": "Álvaro Molina",
+    "nickname": "",
+    "position": "Segundo Centro",
+    "preferredPositions": [
+      "Segundo Centro"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Ala Izquierdo"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 5,
+      "scrum": 3,
+      "lineout": 2,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-14",
+    "teamId": "CCC",
+    "dorsal": 14,
+    "name": "Gonzalo Cortés",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 4,
+      "kicking": 6,
+      "catching": 6,
+      "scrum": 2,
+      "lineout": 2,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "curtains",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-15",
+    "teamId": "CCC",
+    "dorsal": 15,
+    "name": "Raúl Vázquez",
+    "nickname": "",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Ala Izquierdo",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 4,
+      "tackling": 5,
+      "stamina": 5,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 2,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-16",
+    "teamId": "CCC",
+    "dorsal": 16,
+    "name": "Nacho Castro",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 2,
+      "passing": 3,
+      "tackling": 5,
+      "stamina": 4,
+      "kicking": 3,
+      "catching": 4,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "receding",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-17",
+    "teamId": "CCC",
+    "dorsal": 17,
+    "name": "Hugo Martín",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 3,
+      "passing": 5,
+      "tackling": 5,
+      "stamina": 5,
+      "kicking": 3,
+      "catching": 4,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "receding",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-18",
+    "teamId": "CCC",
+    "dorsal": 18,
+    "name": "Iván Garrido",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 2,
+      "passing": 5,
+      "tackling": 5,
+      "stamina": 4,
+      "kicking": 3,
+      "catching": 4,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "short",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-19",
+    "teamId": "CCC",
+    "dorsal": 19,
+    "name": "Sergio Santos",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 5,
+      "tackling": 5,
+      "stamina": 5,
+      "kicking": 2,
+      "catching": 5,
+      "scrum": 6,
+      "lineout": 8,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "curtains",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-20",
+    "teamId": "CCC",
+    "dorsal": 20,
+    "name": "Miguel Molina",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 4,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 3,
+      "catching": 6,
+      "scrum": 6,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "long",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-21",
+    "teamId": "CCC",
+    "dorsal": 21,
+    "name": "Javier Santos",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 4,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 2,
+      "lineout": 2,
+      "strength": 3
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "curly",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-22",
+    "teamId": "CCC",
+    "dorsal": 22,
+    "name": "Gonzalo Muñoz",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 5,
+      "passing": 7,
+      "tackling": 5,
+      "stamina": 4,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 2,
+      "lineout": 2,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "short",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-23",
+    "teamId": "CCC",
+    "dorsal": 23,
+    "name": "Mario Sánchez",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 4,
+      "kicking": 6,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 3,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "mullet",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ccc-24",
+    "teamId": "CCC",
+    "dorsal": 24,
+    "name": "Íñigo Gómez",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 5,
+      "tackling": 5,
+      "stamina": 4,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 2,
+      "lineout": 3,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "dark",
+      "hair": {
+        "style": "buzz",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-01",
+    "teamId": "DDD",
+    "dorsal": 1,
+    "name": "Alberto Gómez",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 5,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 3,
+      "catching": 6,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-02",
+    "teamId": "DDD",
+    "dorsal": 2,
+    "name": "Miguel Molina",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-03",
+    "teamId": "DDD",
+    "dorsal": 3,
+    "name": "Alberto Ortega",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 9,
+      "lineout": 7,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "curtains",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-04",
+    "teamId": "DDD",
+    "dorsal": 4,
+    "name": "Bruno Álvarez",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 8,
+      "lineout": 9,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "curtains",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-05",
+    "teamId": "DDD",
+    "dorsal": 5,
+    "name": "Jorge Delgado",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 9,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "fringe",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-06",
+    "teamId": "DDD",
+    "dorsal": 6,
+    "name": "Carlos Santos",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "dark",
+      "hair": {
+        "style": "receding",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-07",
+    "teamId": "DDD",
+    "dorsal": 7,
+    "name": "Pablo Álvarez",
+    "nickname": "",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 8,
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-08",
+    "teamId": "DDD",
+    "dorsal": 8,
+    "name": "Carlos Blanco",
+    "nickname": "",
+    "position": "Número 8",
+    "preferredPositions": [
+      "Número 8"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "mullet",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-09",
+    "teamId": "DDD",
+    "dorsal": 9,
+    "name": "Pablo Navarro",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 8,
+      "tackling": 6,
+      "stamina": 7,
+      "kicking": 9,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "receding",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-10",
+    "teamId": "DDD",
+    "dorsal": 10,
+    "name": "Adrián Medina",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 5,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "curtains",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-11",
+    "teamId": "DDD",
+    "dorsal": 11,
+    "name": "Mario Domínguez",
+    "nickname": "",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 8,
+      "catching": 9,
+      "scrum": 5,
+      "lineout": 4,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-12",
+    "teamId": "DDD",
+    "dorsal": 12,
+    "name": "Andrés Marín",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 6,
+      "lineout": 4,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "fringe",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-13",
+    "teamId": "DDD",
+    "dorsal": 13,
+    "name": "Sergio Vázquez",
+    "nickname": "",
+    "position": "Segundo Centro",
+    "preferredPositions": [
+      "Segundo Centro"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Ala Izquierdo"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-14",
+    "teamId": "DDD",
+    "dorsal": 14,
+    "name": "Marcos Ortega",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 7,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 7,
+      "catching": 8,
+      "scrum": 5,
+      "lineout": 5,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "long",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-15",
+    "teamId": "DDD",
+    "dorsal": 15,
+    "name": "Diego Iglesias",
+    "nickname": "",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Ala Izquierdo",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 6,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 8,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "buzz",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-16",
+    "teamId": "DDD",
+    "dorsal": 16,
+    "name": "Álvaro Romero",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 3,
+      "catching": 6,
+      "scrum": 9,
+      "lineout": 7,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "curly",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-17",
+    "teamId": "DDD",
+    "dorsal": 17,
+    "name": "Héctor Cortés",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 3,
+      "catching": 5,
+      "scrum": 9,
+      "lineout": 7,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "long",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-18",
+    "teamId": "DDD",
+    "dorsal": 18,
+    "name": "Andrés Vázquez",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-19",
+    "teamId": "DDD",
+    "dorsal": 19,
+    "name": "Óscar Gil",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curly",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-20",
+    "teamId": "DDD",
+    "dorsal": 20,
+    "name": "Samuel Castro",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 9,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "buzz",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-21",
+    "teamId": "DDD",
+    "dorsal": 21,
+    "name": "Luis Ortega",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 9,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 5,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curly",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-22",
+    "teamId": "DDD",
+    "dorsal": 22,
+    "name": "Manu Delgado",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 9,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 5,
+      "lineout": 5,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-23",
+    "teamId": "DDD",
+    "dorsal": 23,
+    "name": "Fernando Rubio",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "mullet",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ddd-24",
+    "teamId": "DDD",
+    "dorsal": 24,
+    "name": "Samuel Santos",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 5,
+      "lineout": 4,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "dark",
+      "hair": {
+        "style": "curly",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  }
+]

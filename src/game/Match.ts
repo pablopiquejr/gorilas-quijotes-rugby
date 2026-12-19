@@ -1,0 +1,576 @@
+import type { Kit, MatchStats, Player, Settings, Team } from '../data/types';
+import { displayName, shortName } from '../data/positions';
+import { COLORS, FIELD_W, FONT, HUD_H, PLAY_H, PX_Z, VIEW_W, WORLD_H, WORLD_W, wx, wy, toMeters } from './constants';
+import { Ball, Ent, type SetKind } from './entities';
+import { Rng, clamp, lerp } from './rng';
+import { sfx } from './audio';
+import { buildStadium, drawBBQ, drawPosts, drawScoreboard, drawSmoke, updateSmoke, type Smoke, type StadiumTheme } from './render/field';
+import { bubble, ellipse, text, textOutline } from './render/draw';
+import { makeSprite, spriteKey } from './render/sprites';
+import { OpenPlay } from './modes/OpenPlay';
+import { OppDrive } from './modes/OppDrive';
+import { ScrumMode } from './modes/Scrum';
+import { LineoutMode } from './modes/Lineout';
+import { GoalKick } from './modes/GoalKick';
+import { PenaltyChoice } from './modes/PenaltyChoice';
+
+export interface Mode {
+  name: string;
+  clockRunning: boolean;
+  showField: boolean;
+  update(dt: number): void;
+  focus?(): { x: number; y: number; lead: number };
+  renderUnder?(ctx: CanvasRenderingContext2D): void;
+  renderOver?(ctx: CanvasRenderingContext2D): void;
+  renderOverlay?(ctx: CanvasRenderingContext2D): void;
+  renderScene?(ctx: CanvasRenderingContext2D): void;
+  pointerDown?(x: number, y: number): void;
+  pointerMove?(x: number, y: number): void;
+  pointerUp?(x: number, y: number): void;
+  key?(code: string, down: boolean): void;
+  hudRight?(): string;
+}
+
+export interface MatchConfig {
+  userTeam: Team;
+  oppTeam: Team;
+  userXV: Player[]; // ordenado por posición 1..15
+  userBench: Player[];
+  oppXV: Player[];
+  oppBench: Player[];
+  userKit: Kit;
+  oppKit: Kit;
+  userIsHome: boolean;
+  kickerId: string | null;
+  oppLevel: number;
+  settings: Settings;
+  seed: number;
+  venue: string;
+  allUserRoster: Player[];
+}
+
+export type MatchEvent =
+  | { type: 'halftime' }
+  | { type: 'fulltime' }
+  | { type: 'pause' };
+
+interface Banner { text: string; sub?: string; t: number; dur: number; color: string; cb?: () => void }
+interface Floater { text: string; x: number; y: number; t: number; color: string }
+interface Confetti { x: number; y: number; vx: number; vy: number; c: string; life: number }
+interface Bubble { text: string; t: number; who: Ent | 'bench' }
+
+const POLLO_LINES = [
+  '¡Siempre igual, chavales!', 'Esto lo hacemos todo nosotros...', '¡Que es adelantado, árbitro!', '¿Quién ha hecho esta alineación?',
+  'Yo en mis tiempos placaba más', '¡Más que hacemos todo!', '¡Apoyad el ruck, hombre!', '¡Qué frío hace aquí!', '¿Y el asado para cuándo?',
+  'Así no se puede jugar...', '¡Pásala, que no muerde!', 'Esto antes no pasaba', '¡Árbitro, mírate eso!', '¡Venga, que no se diga!',
+  'Ni un balón me pasan...', '¿Otra vez a correr?',
+];
+
+export class Match {
+  cfg: MatchConfig;
+  rng: Rng;
+  user: Ent[] = [];
+  opp: Ent[] = [];
+  all: Ent[] = [];
+  ball = new Ball();
+  stadium: HTMLCanvasElement;
+  theme: StadiumTheme;
+  cam = { x: 0, y: 0 };
+  score: [number, number] = [0, 0];
+  clock = 0;
+  half: 1 | 2 = 1;
+  phase = 1;
+  mode: Mode;
+  timeScale = 1;
+  paused = false;
+  t = 0;
+  banners: Banner[] = [];
+  floaters: Floater[] = [];
+  confetti: Confetti[] = [];
+  bubbles: Bubble[] = [];
+  smoke: Smoke[] = [];
+  bubbleT = 6;
+  firstReceiver: 0 | 1 = 0;
+  finished = false;
+  onEvent: (e: MatchEvent) => void = () => {};
+  stats: MatchStats;
+  pollo: Player | null = null;
+  polloEnt: Ent | null = null;
+  polloOnBench = false;
+  benchUser: { p: Player; sprite: ReturnType<typeof makeSprite> }[] = [];
+  benchOpp: { p: Player; sprite: ReturnType<typeof makeSprite> }[] = [];
+  linier: Ent | null = null;
+  flagUp = 0;
+  oppLevel: number;
+  userLevel: number;
+  kicker: Ent;
+  firstPossession = true;
+  flash = 0;
+
+  constructor(cfg: MatchConfig) {
+    this.cfg = cfg;
+    this.rng = new Rng(cfg.seed);
+    this.oppLevel = cfg.oppLevel;
+    const headRng = new Rng(cfg.seed ^ 0x9e37);
+    cfg.userXV.forEach((p, i) => this.user.push(new Ent(p, 0, i + 1, cfg.userKit, !!p.appearance.headgear && headRng.chance(p.appearance.headgear.chance))));
+    cfg.oppXV.forEach((p, i) => this.opp.push(new Ent(p, 1, i + 1, cfg.oppKit, false)));
+    this.all = [...this.user, ...this.opp];
+    const avg = (k: keyof Player['attributes']) => cfg.userXV.reduce((s, p) => s + p.attributes[k], 0) / cfg.userXV.length;
+    this.userLevel = (avg('tackling') + avg('speed') + avg('strength') + avg('passing')) / 4;
+    this.kicker = this.user.find((e) => e.p.id === cfg.kickerId) || [...this.user].sort((a, b) => b.attr.kicking - a.attr.kicking)[0];
+    this.stats = {
+      tries: [0, 0], conversions: [0, 0], penalties: [0, 0], dropGoals: [0, 0], metres: 0, phases: 0, tacklesMade: 0,
+      turnoversWon: 0, turnoversLost: 0, scrumsWon: 0, scrumsLost: 0, lineoutsWon: 0, lineoutsLost: 0, carries: {},
+    };
+    sfx.enabled = cfg.settings.sound;
+    sfx.vibration = cfg.settings.vibration;
+
+    // Estadio
+    const home = cfg.userIsHome ? cfg.userTeam : cfg.oppTeam;
+    const away = cfg.userIsHome ? cfg.oppTeam : cfg.userTeam;
+    const isCeferino = home.stadium === 'Ceferino Toribio de Yuncos';
+    this.theme = {
+      homeName: home.shortName || home.name, homeTla: home.teamId, isCeferino,
+      crowdColors: isCeferino ? ['#FFFFFF', '#FF4FA3', '#FFFFFF', '#FF4FA3', '#1E7F43'] : [home.colors.primary, home.colors.secondary, '#888'],
+      awayCrowdColors: [away.colors.primary, away.colors.secondary],
+      boards: isCeferino ? ['AÚPA QUIJOTES', 'CEFERINO TORIBIO', 'GORILAS QUIJOTES', 'YUNCOS'] : [(home.shortName || home.name).toUpperCase(), 'RUGBY', cfg.venue.toUpperCase()],
+      padColor: isCeferino ? COLORS.pink : home.colors.primary,
+    };
+    this.stadium = buildStadium(this.theme);
+
+    // Banquillos, Pollo y Pak (linier)
+    const all = cfg.allUserRoster;
+    this.pollo = all.find((p) => p.traits?.includes('complainer')) || null;
+    if (this.pollo) {
+      this.polloEnt = this.user.find((e) => e.p.id === this.pollo!.id) || null;
+      this.polloOnBench = !this.polloEnt;
+    }
+    this.benchUser = cfg.userBench.map((p) => ({ p, sprite: makeSprite(spriteKey(p.id, cfg.userKit, false), p.appearance, cfg.userKit, false) }));
+    if (this.pollo && !this.polloEnt && !cfg.userBench.find((p) => p.id === this.pollo!.id)) {
+      this.benchUser.push({ p: this.pollo, sprite: makeSprite(spriteKey(this.pollo.id, cfg.userKit, false), this.pollo.appearance, cfg.userKit, false) });
+    }
+    this.benchOpp = cfg.oppBench.map((p) => ({ p, sprite: makeSprite(spriteKey(p.id, cfg.oppKit, false), p.appearance, cfg.oppKit, false) }));
+    const pak = all.find((p) => p.traits?.includes('linesman'));
+    if (pak && !cfg.userXV.find((p) => p.id === pak.id)) {
+      const lk: Kit = { shirt: '#FFD54F', detail: '#111111', shorts: '#111111', socks: '#111111' };
+      this.linier = new Ent(pak, 0, 0, lk, false);
+      this.linier.x = 50; this.linier.y = FIELD_W + 1.6;
+    }
+
+    // Posición inicial: todos en su campo
+    this.user.forEach((e, i) => { e.x = 30 + (i % 5) * 2; e.y = 10 + i * 3.4; });
+    this.opp.forEach((e, i) => { e.x = 70 - (i % 5) * 2; e.y = 10 + i * 3.4; });
+    this.mode = new IdleMode();
+  }
+
+  // ------------------------------------------------------------------ flujo
+  get clockRate() {
+    const real = { corta: 120, normal: 230, larga: 400 }[this.cfg.settings.matchLength];
+    return 2400 / real;
+  }
+  get halfEnd() { return this.half === 1 ? 2400 : 4800; }
+  get halfOver() { return this.clock >= this.halfEnd; }
+
+  /** Comienzo de partido tras el sorteo. receiver: equipo que recibe el saque inicial. */
+  start(receiver: 0 | 1) {
+    this.firstReceiver = receiver;
+    sfx.whistle(true);
+    this.restart(receiver, '¡COMIENZA EL PARTIDO!');
+  }
+
+  startSecondHalf() {
+    this.half = 2;
+    this.clock = 2400;
+    this.phase = 1;
+    sfx.whistle(true);
+    this.restart(this.firstReceiver === 0 ? 1 : 0, '2ª PARTE');
+  }
+
+  /** Comprueba fin de parte en balón muerto. Devuelve true si ha desviado el flujo. */
+  private stoppage(): boolean {
+    if (!this.halfOver || this.finished) return false;
+    this.timeScale = 1;
+    this.mode = new IdleMode();
+    sfx.whistle(true);
+    if (this.half === 1) {
+      this.banner('¡DESCANSO!', `${this.score[0]} - ${this.score[1]}`, 2.2, '#FFD54F', () => this.onEvent({ type: 'halftime' }));
+    } else {
+      this.finished = true;
+      this.banner('¡FINAL DEL PARTIDO!', `${this.score[0]} - ${this.score[1]}`, 2.6, '#FFD54F', () => this.onEvent({ type: 'fulltime' }));
+    }
+    return true;
+  }
+
+  restart(receiver: 0 | 1, title = 'SAQUE DE CENTRO') {
+    if (this.stoppage()) return;
+    this.phase = 1;
+    if (receiver === 0) {
+      this.banner(title, `Recibe ${this.cfg.userTeam.teamId}`, 1.4, '#FFFFFF');
+      this.mode = new OpenPlay(this, 22 + this.rng.range(-3, 6), 35 + this.rng.range(-18, 18), 'restart');
+    } else {
+      this.banner(title, `Recibe ${this.cfg.oppTeam.teamId}`, 1.4, '#FFFFFF');
+      this.mode = new OppDrive(this, 78 - this.rng.range(-3, 6), 'restart');
+    }
+  }
+
+  /** Posesión del usuario. dead=true si viene de balón muerto (comprueba fin de parte). */
+  userBall(x: number, y: number, kind: SetKind, dead: boolean) {
+    if (dead && this.stoppage()) return;
+    this.timeScale = 1;
+    this.mode = new OpenPlay(this, x, y, kind);
+  }
+
+  oppBall(x: number, reason: string, dead = false) {
+    if (dead && this.stoppage()) return;
+    this.timeScale = 1;
+    this.phase = 1;
+    this.mode = new OppDrive(this, x, reason);
+  }
+
+  scrum(x: number, y: number, userFeed: boolean) {
+    if (this.stoppage()) return;
+    this.timeScale = 1;
+    this.mode = new ScrumMode(this, clamp(x, 5, 95), clamp(y, 15, 55), userFeed);
+  }
+
+  lineout(x: number, side: 'top' | 'bottom', userThrow: boolean) {
+    if (this.stoppage()) return;
+    this.timeScale = 1;
+    this.flagUp = 2.5;
+    this.mode = new LineoutMode(this, clamp(x, 5, 95), side, userThrow);
+  }
+
+  goalKick(x: number, y: number, type: 'conversion' | 'penalty') {
+    this.timeScale = 1;
+    this.mode = new GoalKick(this, x, y, type);
+  }
+
+  penalty(x: number, y: number, reason: string) {
+    if (this.stoppage()) return;
+    this.timeScale = 1;
+    this.mode = new PenaltyChoice(this, clamp(x, 5, 95), clamp(y, 5, 65), reason);
+  }
+
+  /** Puntos y celebración. */
+  addScore(team: 0 | 1, pts: number, kind: 'try' | 'conv' | 'pen' | 'drop') {
+    this.score[team] += pts;
+    const idx = team;
+    if (kind === 'try') this.stats.tries[idx]++;
+    if (kind === 'conv') this.stats.conversions[idx]++;
+    if (kind === 'pen') this.stats.penalties[idx]++;
+    if (kind === 'drop') this.stats.dropGoals[idx]++;
+  }
+
+  userTry(scorer: Ent, x: number, y: number) {
+    this.addScore(0, 5, 'try');
+    sfx.whistle(); sfx.cheer(); sfx.fanfare();
+    this.celebrate(0);
+    this.say(this.rng.chance(0.5) ? 'Bueno... no ha estado mal. Yo lo hacía mejor' : '¡Eso es! ¡Como yo os enseñé!');
+    this.banner('¡ENSAYO!', `${displayName(scorer.p)} · ${this.cfg.userTeam.teamId} ${this.score[0]} - ${this.score[1]}`, 2.4, COLORS.pink, () => {
+      this.goalKick(x, y, 'conversion');
+    });
+  }
+
+  celebrate(team: 0 | 1) {
+    const ents = team === 0 ? this.user : this.opp;
+    for (const e of ents) if (e.canAct) { e.state = 'cheer'; e.timer = 2.2; }
+    const cols = team === 0 && this.cfg.userTeam.teamId === 'GQJ' ? ['#FF4FA3', '#FFFFFF', '#1E7F43', '#D9F99D'] : [this.cfg.userKit.shirt, this.cfg.userKit.detail, '#FFD54F'];
+    if (team === 0) for (let i = 0; i < 90; i++) {
+      this.confetti.push({ x: this.rng.range(0, VIEW_W), y: this.rng.range(-40, 10) + HUD_H, vx: this.rng.range(-20, 20), vy: this.rng.range(20, 60), c: this.rng.pick(cols), life: this.rng.range(1.5, 3) });
+    }
+  }
+
+  banner(textStr: string, sub: string | undefined, dur: number, color = '#FFFFFF', cb?: () => void) {
+    this.banners.push({ text: textStr, sub, t: 0, dur, color, cb });
+  }
+  float(textStr: string, x: number, y: number, color = '#FFFFFF') {
+    this.floaters.push({ text: textStr, x, y, t: 0, color });
+  }
+  say(line?: string) {
+    if (!this.pollo) return;
+    const who: Ent | 'bench' = this.polloEnt || 'bench';
+    this.bubbles = [{ text: line || this.rng.pick(POLLO_LINES), t: 3.2, who }];
+    this.bubbleT = this.rng.range(10, 18);
+  }
+
+  recordCarry(e: Ent, metres: number) {
+    if (metres <= 0 || e.team !== 0) return;
+    this.stats.metres += metres;
+    const n = shortName(e.p);
+    this.stats.carries[n] = (this.stats.carries[n] || 0) + metres;
+  }
+
+  // ------------------------------------------------------------------ bucle
+  update(dtReal: number) {
+    if (this.paused) return;
+    const dt = dtReal * this.timeScale;
+    this.t += dtReal;
+    // Banner bloqueante
+    const b = this.banners[0];
+    if (b) {
+      b.t += dtReal;
+      if (b.t >= b.dur) { this.banners.shift(); b.cb?.(); }
+    }
+    if (this.mode.clockRunning && !this.finished) this.clock += dt * this.clockRate;
+    this.mode.update(dt);
+    // Linier: Pak sigue la línea del balón
+    if (this.linier) {
+      this.linier.moveTo(clamp(this.ball.x, 0, 100), FIELD_W + 1.6, 6, dt);
+      this.linier.integrate(dt);
+      this.flagUp = Math.max(0, this.flagUp - dt);
+    }
+    for (const f of this.floaters) { f.t += dt; }
+    this.floaters = this.floaters.filter((f) => f.t < 1.3);
+    for (const c of this.confetti) { c.x += c.vx * dtReal; c.y += c.vy * dtReal; c.vx += Math.sin(this.t * 5 + c.y) * 10 * dtReal; c.life -= dtReal; }
+    this.confetti = this.confetti.filter((c) => c.life > 0 && c.y < 280);
+    if (this.pollo) {
+      this.bubbleT -= dtReal;
+      if (this.bubbleT <= 0) this.say();
+      for (const bb of this.bubbles) bb.t -= dtReal;
+      this.bubbles = this.bubbles.filter((bb) => bb.t > 0);
+    }
+    if (this.theme.isCeferino) updateSmoke(this.smoke, wx(117, 30), wy(30), dtReal, () => this.rng.next());
+    this.flash = Math.max(0, this.flash - dtReal);
+    // Cámara
+    const f = this.mode.focus ? this.mode.focus() : { x: this.ball.x, y: this.ball.y, lead: 60 };
+    const tx = clamp(wx(f.x, f.y) - VIEW_W / 2 + f.lead, 0, WORLD_W - VIEW_W);
+    const ty = clamp(wy(f.y) - PLAY_H / 2 - 10, 0, WORLD_H - PLAY_H);
+    const k = Math.min(1, dtReal * 5);
+    this.cam.x = lerp(this.cam.x, tx, k);
+    this.cam.y = lerp(this.cam.y, ty, k);
+  }
+
+  snapCamera() {
+    const f = this.mode.focus ? this.mode.focus() : { x: this.ball.x, y: this.ball.y, lead: 60 };
+    this.cam.x = clamp(wx(f.x, f.y) - VIEW_W / 2 + f.lead, 0, WORLD_W - VIEW_W);
+    this.cam.y = clamp(wy(f.y) - PLAY_H / 2 - 10, 0, WORLD_H - PLAY_H);
+  }
+
+  // ------------------------------------------------------------------ coordenadas
+  /** Metros -> píxel de pantalla (incluye HUD). */
+  toScreen(x: number, y: number, z = 0) {
+    return { sx: wx(x, y) - this.cam.x, sy: wy(y) - this.cam.y + HUD_H - z * PX_Z };
+  }
+  toWorld(sx: number, sy: number) {
+    return toMeters(sx + this.cam.x, sy - HUD_H + this.cam.y);
+  }
+
+  // ------------------------------------------------------------------ render
+  render(ctx: CanvasRenderingContext2D) {
+    ctx.fillStyle = COLORS.hudBg;
+    ctx.fillRect(0, 0, VIEW_W, 270);
+    if (this.mode.renderScene) {
+      this.mode.renderScene(ctx);
+    } else {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, HUD_H, VIEW_W, PLAY_H);
+      ctx.clip();
+      this.renderWorld(ctx);
+      ctx.restore();
+    }
+    this.mode.renderOverlay?.(ctx);
+    this.renderConfetti(ctx);
+    this.renderHud(ctx);
+    this.renderBanner(ctx);
+    if (this.flash > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${(this.flash * 0.8).toFixed(2)})`;
+      ctx.fillRect(0, HUD_H, VIEW_W, PLAY_H);
+    }
+  }
+
+  renderWorld(ctx: CanvasRenderingContext2D) {
+    const cx = Math.round(this.cam.x), cy = Math.round(this.cam.y);
+    ctx.save();
+    ctx.translate(0, HUD_H);
+    ctx.drawImage(this.stadium, cx, cy, VIEW_W, PLAY_H, 0, 0, VIEW_W, PLAY_H);
+    // Marcador del estadio
+    const u = this.cfg.userTeam.teamId, o = this.cfg.oppTeam.teamId;
+    const homeScore = this.cfg.userIsHome ? `${u} ${pad(this.score[0])}-${pad(this.score[1])} ${o}` : `${o} ${pad(this.score[1])}-${pad(this.score[0])} ${u}`;
+    const title = this.theme.isCeferino ? 'CEFERINO TORIBIO' : this.theme.homeName.toUpperCase();
+    drawScoreboard(ctx, wx(50, 0) - cx, 6 - cy, title, homeScore);
+    // Sombras
+    for (const e of this.all) {
+      const s = this.toScreen(e.x, e.y);
+      ellipse(ctx, s.sx, s.sy - HUD_H, e.state === 'down' ? 6 : 4, 1, 'rgba(0,0,0,0.3)');
+    }
+    const bs = this.toScreen(this.ball.x, this.ball.y);
+    if (this.ball.state !== 'held') ellipse(ctx, bs.sx, bs.sy - HUD_H, 2, 1, 'rgba(0,0,0,0.3)');
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(0, 0);
+    this.mode.renderUnder?.(ctx);
+    ctx.restore();
+
+    // Capas con orden por profundidad (eje Y)
+    type D = { d: number; draw: () => void };
+    const list: D[] = [];
+    for (const e of this.all) list.push({ d: e.y, draw: () => this.drawEnt(ctx, e) });
+    if (this.linier) list.push({ d: this.linier.y, draw: () => this.drawLinier(ctx) });
+    list.push({ d: this.ball.y + 0.05, draw: () => this.drawBall(ctx) });
+    for (const xl of [0, 100]) list.push({ d: 35, draw: () => drawPosts(ctx, xl, cx, cy - HUD_H, this.theme.padColor) });
+    if (this.theme.isCeferino) list.push({ d: 30, draw: () => { const s = this.toScreen(117, 30); drawBBQ(ctx, s.sx, s.sy, this.t); } });
+    list.push({ d: FIELD_W + 6, draw: () => this.drawBenches(ctx) });
+    list.sort((a, b) => a.d - b.d);
+    for (const it of list) it.draw();
+
+    if (this.theme.isCeferino) drawSmoke(ctx, this.smoke, cx, cy - HUD_H);
+    this.mode.renderOver?.(ctx);
+
+    for (const f of this.floaters) {
+      const s = this.toScreen(f.x, f.y);
+      textOutline(ctx, f.text, s.sx, s.sy - 26 - f.t * 14, f.color, '#000', 'center', false);
+    }
+    for (const bb of this.bubbles) {
+      if (bb.who === 'bench') {
+        const s = this.toScreen(41, FIELD_W + 5);
+        const sx = clamp(s.sx, 30, VIEW_W - 30), sy = clamp(s.sy - 14, 60, 262);
+        bubble(ctx, 'POLLO: ' + bb.text, sx, sy);
+      } else {
+        const s = this.toScreen(bb.who.x, bb.who.y);
+        bubble(ctx, 'POLLO: ' + bb.text, clamp(s.sx, 30, VIEW_W - 30), clamp(s.sy - 18, 50, 262));
+      }
+    }
+  }
+
+  drawEnt(ctx: CanvasRenderingContext2D, e: Ent) {
+    if (e.state === 'out') return;
+    const s = this.toScreen(e.x, e.y, e.z);
+    const set = e.sprite;
+    const frames = e.facing === 1 ? set.right : set.left;
+    const f = e.frame();
+    const img = frames[f];
+    if (f === 3) ctx.drawImage(img, Math.round(s.sx - img.width / 2), Math.round(s.sy - img.height + 1));
+    else ctx.drawImage(img, Math.round(s.sx - set.w / 2), Math.round(s.sy - set.h + 1));
+  }
+
+  drawBall(ctx: CanvasRenderingContext2D) {
+    const b = this.ball;
+    if (b.state === 'held' && b.holder?.state === 'down' && this.mode.name !== 'PHASE_PLAY') return;
+    const s = this.toScreen(b.x, b.y, b.z);
+    const x = Math.round(s.sx), y = Math.round(s.sy) - 2;
+    const spin = Math.floor(this.t * 12) % 2;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(x - 3, y - 1, 6, 4);
+    ctx.fillStyle = '#C46A2B';
+    ctx.fillRect(x - 2, y, 4, 2);
+    ctx.fillStyle = '#F2E6D8';
+    if (b.state === 'air' || b.state === 'pass') ctx.fillRect(x - 1 + spin, y, 1, 2);
+    else ctx.fillRect(x - 1, y, 2, 1);
+  }
+
+  drawLinier(ctx: CanvasRenderingContext2D) {
+    const e = this.linier!;
+    this.drawEnt(ctx, e);
+    const s = this.toScreen(e.x, e.y);
+    const up = this.flagUp > 0;
+    const fx = Math.round(s.sx + 4), fy = Math.round(s.sy - e.sprite.h - (up ? 6 : -6));
+    ctx.fillStyle = '#5D4037';
+    ctx.fillRect(fx, fy, 1, 8);
+    ctx.fillStyle = Math.floor(this.t * 6) % 2 && up ? '#FF5252' : '#FFEB3B';
+    ctx.fillRect(fx + 1, fy, 4, 3);
+  }
+
+  drawBenches(ctx: CanvasRenderingContext2D) {
+    const draw = (arr: { p: Player; sprite: ReturnType<typeof makeSprite> }[], x0: number, facing: 1 | -1) => {
+      arr.forEach((b, i) => {
+        const s = this.toScreen(x0 + i * 1.0, FIELD_W + 3.5);
+        const img = (facing === 1 ? b.sprite.right : b.sprite.left)[0];
+        const bob = this.mode.name === 'CONVERSION' ? 0 : 0;
+        ctx.drawImage(img, Math.round(s.sx - b.sprite.w / 2), Math.round(s.sy - b.sprite.h + 12 - bob));
+      });
+      const l = this.toScreen(x0 - 0.5, FIELD_W + 3.5), r = this.toScreen(x0 + 8, FIELD_W + 3.5);
+      ctx.fillStyle = '#20232A';
+      ctx.fillRect(Math.round(l.sx), Math.round(l.sy + 6), Math.round(r.sx - l.sx), 6);
+      ctx.fillStyle = '#6F7682';
+      ctx.fillRect(Math.round(l.sx), Math.round(l.sy + 10), Math.round(r.sx - l.sx), 2);
+    };
+    draw(this.benchUser, 36.5, 1);
+    draw(this.benchOpp, 56.5, -1);
+  }
+
+  renderConfetti(ctx: CanvasRenderingContext2D) {
+    for (const c of this.confetti) { ctx.fillStyle = c.c; ctx.fillRect(Math.round(c.x), Math.round(c.y), 2, 1); }
+  }
+
+  renderHud(ctx: CanvasRenderingContext2D) {
+    ctx.fillStyle = COLORS.hudBg;
+    ctx.fillRect(0, 0, VIEW_W, HUD_H);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fillRect(0, HUD_H - 1, VIEW_W, 1);
+    const u = this.cfg.userTeam.teamId, o = this.cfg.oppTeam.teamId;
+    ctx.fillStyle = this.cfg.userKit.shirt; ctx.fillRect(4, 5, 4, 8);
+    ctx.fillStyle = this.cfg.userKit.detail; ctx.fillRect(4, 8, 4, 2);
+    const sc = `${u} ${pad(this.score[0])} - ${pad(this.score[1])} ${o}`;
+    text(ctx, sc, 11, 5, '#FFFFFF');
+    ctx.font = FONT;
+    const sx = Math.round(11 + ctx.measureText(sc).width + 3);
+    ctx.fillStyle = this.cfg.oppKit.shirt; ctx.fillRect(sx, 5, 4, 8);
+    ctx.fillStyle = this.cfg.oppKit.detail; ctx.fillRect(sx, 8, 4, 2);
+    const mins = Math.floor(this.clock / 60), secs = Math.floor(this.clock % 60);
+    text(ctx, `${this.half === 1 ? '1ª PARTE' : '2ª PARTE'} ${pad(mins)}:${pad(secs)}`, 196, 5, this.halfOver ? '#FF7043' : '#FFD54F', 'center');
+    // Pausa
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(262, 5, 2, 8); ctx.fillRect(266, 5, 2, 8);
+    const right = this.mode.hudRight ? this.mode.hudRight() : `FASE ${this.phase}`;
+    text(ctx, right, VIEW_W - 4, 5, '#7CFC6A', 'right');
+  }
+
+  renderBanner(ctx: CanvasRenderingContext2D) {
+    const b = this.banners[0];
+    if (!b) return;
+    const inT = Math.min(1, b.t / 0.18);
+    const outT = Math.min(1, (b.dur - b.t) / 0.18);
+    const k = Math.min(inT, outT);
+    const y = 100;
+    ctx.fillStyle = `rgba(5,5,5,${(0.75 * k).toFixed(2)})`;
+    ctx.fillRect(0, y - 6, VIEW_W, b.sub ? 40 : 30);
+    ctx.fillStyle = b.color;
+    ctx.fillRect(0, y - 6, Math.round(VIEW_W * k), 1);
+    ctx.fillRect(VIEW_W - Math.round(VIEW_W * k), y + (b.sub ? 33 : 23), Math.round(VIEW_W * k), 1);
+    const off = (1 - k) * 240;
+    textOutline(ctx, b.text, VIEW_W / 2 - off, y, b.color);
+    if (b.sub) text(ctx, b.sub, VIEW_W / 2 + off, y + 20, '#FFFFFF', 'center');
+  }
+
+  get blocking() { return this.banners.length > 0; }
+
+  // ------------------------------------------------------------------ input
+  pointerDown(x: number, y: number) {
+    if (y < HUD_H && x > 250 && x < 280) { this.paused = true; this.onEvent({ type: 'pause' }); return; }
+    if (this.blocking) { const b = this.banners[0]; if (b.t > 0.5 && b.t < b.dur - 0.2) b.t = b.dur - 0.2; return; }
+    this.mode.pointerDown?.(x, y);
+  }
+  pointerMove(x: number, y: number) { if (!this.blocking) this.mode.pointerMove?.(x, y); }
+  pointerUp(x: number, y: number) { if (!this.blocking) this.mode.pointerUp?.(x, y); }
+  key(code: string, down: boolean) {
+    if (down && (code === 'Escape' || code === 'KeyP')) { this.paused = true; this.onEvent({ type: 'pause' }); return; }
+    if (!this.blocking) this.mode.key?.(code, down);
+  }
+
+  /** Simula el tiempo restante (botón "Simular resto"). */
+  simulateRest() {
+    const remaining = Math.max(0, 4800 - this.clock) / 4800;
+    const diff = this.userLevel - this.oppLevel;
+    const lu = Math.max(0.2, 3.0 * Math.exp(diff * 0.27)) * remaining * 1.05;
+    const lo = Math.max(0.2, 3.0 * Math.exp(-diff * 0.27)) * remaining;
+    const pois = (l: number) => { let k = 0, p = 1; const L = Math.exp(-l); do { k++; p *= this.rng.next(); } while (p > L); return k - 1; };
+    const tu = pois(lu), to = pois(lo);
+    for (let i = 0; i < tu; i++) { this.addScore(0, 5, 'try'); if (this.rng.chance(0.4 + this.kicker.attr.kicking * 0.05)) this.addScore(0, 2, 'conv'); }
+    for (let i = 0; i < to; i++) { this.addScore(1, 5, 'try'); if (this.rng.chance(0.35 + this.oppLevel * 0.045)) this.addScore(1, 2, 'conv'); }
+    this.clock = 4800;
+    this.half = 2;
+    this.finished = true;
+    this.mode = new IdleMode();
+  }
+}
+
+function pad(n: number) { return String(n).padStart(2, '0'); }
+
+class IdleMode implements Mode {
+  name = 'IDLE';
+  clockRunning = false;
+  showField = true;
+  update() {}
+}

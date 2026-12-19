@@ -1,0 +1,113 @@
+import { VIEW_H, VIEW_W } from './constants';
+import type { Match } from './Match';
+import { sfx } from './audio';
+
+const FIXED_STEP = 1000 / 60; // 60 Hz
+
+/** Bucle principal con paso fijo y acumulador; render desacoplado vía requestAnimationFrame. */
+export class GameHost {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  match: Match;
+  private raf = 0;
+  private lastTime = 0;
+  private accumulator = 0;
+  private running = false;
+  private cleanup: (() => void)[] = [];
+
+  constructor(canvas: HTMLCanvasElement, match: Match) {
+    this.canvas = canvas;
+    canvas.width = VIEW_W;
+    canvas.height = VIEW_H;
+    this.ctx = canvas.getContext('2d', { alpha: false })!;
+    this.ctx.imageSmoothingEnabled = false;
+    this.match = match;
+    this.bindInput();
+  }
+
+  start() {
+    this.running = true;
+    this.lastTime = performance.now();
+    const loop = (currentTime: number) => {
+      if (!this.running) return;
+      const frameTime = Math.min(currentTime - this.lastTime, 250); // acotado a 250 ms
+      this.lastTime = currentTime;
+      this.accumulator += frameTime;
+      while (this.accumulator >= FIXED_STEP) {
+        this.match.update(FIXED_STEP / 1000);
+        this.accumulator -= FIXED_STEP;
+      }
+      this.ctx.imageSmoothingEnabled = false;
+      this.match.render(this.ctx);
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  stop() {
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+    for (const c of this.cleanup) c();
+    this.cleanup = [];
+  }
+
+  /** Convierte coordenadas de cliente a la resolución lógica 480x270 (object-fit: contain). */
+  private toLogical(clientX: number, clientY: number) {
+    const r = this.canvas.getBoundingClientRect();
+    const scale = Math.min(r.width / VIEW_W, r.height / VIEW_H);
+    const w = VIEW_W * scale, h = VIEW_H * scale;
+    const ox = r.left + (r.width - w) / 2, oy = r.top + (r.height - h) / 2;
+    return { x: (clientX - ox) / scale, y: (clientY - oy) / scale };
+  }
+
+  private bindInput() {
+    const c = this.canvas;
+    let activeId: number | null = null;
+    const down = (e: PointerEvent) => {
+      e.preventDefault();
+      sfx.unlock();
+      if (activeId !== null && activeId !== e.pointerId) {
+        // segundo dedo: cuenta como toque independiente (p. ej. limpiar ruck)
+        const p = this.toLogical(e.clientX, e.clientY);
+        this.match.pointerDown(p.x, p.y);
+        return;
+      }
+      activeId = e.pointerId;
+      try { c.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      const p = this.toLogical(e.clientX, e.clientY);
+      this.match.pointerDown(p.x, p.y);
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerId !== activeId) return;
+      e.preventDefault();
+      const p = this.toLogical(e.clientX, e.clientY);
+      this.match.pointerMove(p.x, p.y);
+    };
+    const up = (e: PointerEvent) => {
+      if (e.pointerId !== activeId) return;
+      e.preventDefault();
+      activeId = null;
+      const p = this.toLogical(e.clientX, e.clientY);
+      this.match.pointerUp(p.x, p.y);
+    };
+    const kd = (e: KeyboardEvent) => { if (e.repeat) return; sfx.unlock(); this.match.key(e.code, true); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); };
+    const ku = (e: KeyboardEvent) => this.match.key(e.code, false);
+    const ctxMenu = (e: Event) => e.preventDefault();
+    c.addEventListener('pointerdown', down);
+    c.addEventListener('pointermove', move);
+    c.addEventListener('pointerup', up);
+    c.addEventListener('pointercancel', up);
+    c.addEventListener('contextmenu', ctxMenu);
+    window.addEventListener('keydown', kd);
+    window.addEventListener('keyup', ku);
+    this.cleanup.push(() => {
+      c.removeEventListener('pointerdown', down);
+      c.removeEventListener('pointermove', move);
+      c.removeEventListener('pointerup', up);
+      c.removeEventListener('pointercancel', up);
+      c.removeEventListener('contextmenu', ctxMenu);
+      window.removeEventListener('keydown', kd);
+      window.removeEventListener('keyup', ku);
+    });
+  }
+}

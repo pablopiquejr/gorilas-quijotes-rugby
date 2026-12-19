@@ -1,0 +1,76 @@
+import { useEffect, useState } from 'react';
+import { dataSyncLabel } from '../../data/DataManager';
+import { loadSeason } from '../../save/storage';
+import { sfx } from '../../game/audio';
+
+interface BIPEvent extends Event { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
+
+const BASE = import.meta.env.BASE_URL;
+
+export function Menu(props: {
+  onContinue?: () => void;
+  onCampaign: (fresh: boolean) => void;
+  onTournament: () => void;
+  onSettings: () => void;
+  error: string | null;
+}) {
+  const [install, setInstall] = useState<BIPEvent | null>(null);
+  const [askNew, setAskNew] = useState(false);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || (navigator as unknown as { standalone?: boolean }).standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const capacitor = !!(window as unknown as { Capacitor?: unknown }).Capacitor;
+
+  useEffect(() => {
+    const h = (e: Event) => { e.preventDefault(); setInstall(e as BIPEvent); };
+    window.addEventListener('beforeinstallprompt', h);
+    return () => window.removeEventListener('beforeinstallprompt', h);
+  }, []);
+
+  const campaign = () => {
+    sfx.unlock(); sfx.click();
+    if (loadSeason('madrid-gorilas', 0)) setAskNew(true);
+    else props.onCampaign(false);
+  };
+
+  return (
+    <div className="screen" style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+      <div className="col center" style={{ flex: '0 0 38%', height: '100%' }}>
+        <img src={`${BASE}assets/logos/GQJ.png`} alt="Unión Quijote Gorilas Rugby" style={{ height: '62%', maxHeight: 250, objectFit: 'contain', filter: 'drop-shadow(0 3px 0 #000)' }} />
+      </div>
+      <div className="col grow" style={{ gap: 8, maxWidth: 360 }}>
+        <div>
+          <h1 className="pink" style={{ fontSize: 24 }}>GORILAS QUIJOTES</h1>
+          <h2 style={{ color: '#fff' }}>RUGBY <span className="lime">· RETRO</span></h2>
+          <div className="small muted">3ª Regional · Grupo A · 2026/2027</div>
+        </div>
+        {props.onContinue && <button className="green" onClick={() => { sfx.unlock(); sfx.click(); props.onContinue!(); }}>▶ Continuar</button>}
+        <button onClick={campaign}>Modo Campaña</button>
+        <button className="dark" onClick={() => { sfx.unlock(); sfx.click(); props.onTournament(); }}>Torneo / Packs</button>
+        <button className="dark" onClick={() => { sfx.unlock(); sfx.click(); props.onSettings(); }}>Ajustes y guardado</button>
+        {install && !standalone && (
+          <button className="gold" onClick={async () => { await install.prompt(); setInstall(null); }}>⬇ Instalar app</button>
+        )}
+        {ios && !standalone && !capacitor && (
+          <div className="panel small" style={{ borderColor: 'var(--gold)' }}>
+            iPhone: pulsa <b className="gold">Compartir</b> → <b className="gold">Añadir a pantalla de inicio</b> para jugar a pantalla completa y sin conexión.
+          </div>
+        )}
+        {props.error && <div className="panel red small">Error: {props.error}</div>}
+      </div>
+      <div className="sync">{dataSyncLabel()}</div>
+      {askNew && (
+        <div className="overlay">
+          <div className="panel pinkb col" style={{ maxWidth: 360 }}>
+            <h2>Campaña existente</h2>
+            <div className="small muted">Ya tienes una temporada de Gorilas Quijotes guardada.</div>
+            <div className="row">
+              <button className="green grow" onClick={() => { setAskNew(false); props.onCampaign(false); }}>Continuar</button>
+              <button className="red grow" onClick={() => { if (confirm('¿Empezar de cero? Se perderá la temporada guardada.')) { setAskNew(false); props.onCampaign(true); } }}>Nueva</button>
+            </div>
+            <button className="ghost sm" onClick={() => setAskNew(false)}>Cancelar</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

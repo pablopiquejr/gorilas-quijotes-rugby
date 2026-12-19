@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "six-nations",
+  "name": "Torneo Internacional Seis Naciones",
+  "season": "2027",
+  "competition": "Seis Naciones",
+  "mode": "tournament",
+  "controlledTeamId": null,
+  "description": "Competición de selecciones nacionales europeas. Elige tu selección. Jugadores ficticios."
+}

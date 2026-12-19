@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "defaultPack": "madrid-gorilas",
+  "packs": [
+    {
+      "id": "madrid-gorilas",
+      "name": "Liga Regional - Gorilas Quijotes",
+      "description": "Temporada oficial con Gorilas Quijotes y clubes regionales.",
+      "path": "packs/madrid-gorilas",
+      "mode": "campaign"
+    },
+    {
+      "id": "six-nations",
+      "name": "Torneo Internacional Seis Naciones",
+      "description": "Competición de selecciones nacionales europeas.",
+      "path": "packs/six-nations",
+      "mode": "tournament"
+    },
+    {
+      "id": "custom",
+      "name": "Liga Personalizada",
+      "description": "Liga editable por el usuario (Editor de Equipos).",
+      "path": "packs/custom",
+      "mode": "tournament"
+    }
+  ]
+}

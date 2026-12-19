@@ -1,0 +1,144 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Fixture, MatchResult, MatchStats, Pack, SeasonSave, Settings } from '../../data/types';
+import { kitOf } from '../../data/types';
+import { Match } from '../../game/Match';
+import { GameHost } from '../../game/GameHost';
+import type { MatchSetup } from './PreMatch';
+import { recordAndAdvance, skipByeRounds, teamById } from '../../season/season';
+import { goFullscreen } from '../common';
+import { sfx } from '../../game/audio';
+
+type Overlay = null | 'pause' | 'halftime' | 'fulltime';
+
+export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, onDone }: {
+  pack: Pack; save: SeasonSave; fixture: Fixture; setup: MatchSetup; settings: Settings;
+  onSettings: (s: Settings) => void; onDone: (s: SeasonSave | null) => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const hostRef = useRef<GameHost | null>(null);
+  const matchRef = useRef<Match | null>(null);
+  const [overlay, setOverlay] = useState<Overlay>(null);
+  const [, force] = useState(0);
+  const savedRef = useRef(false);
+
+  const me = teamById(pack, save.controlledTeamId)!;
+  const home = fixture.homeTeamId === me.teamId;
+  const opp = teamById(pack, home ? fixture.awayTeamId : fixture.homeTeamId)!;
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try { await Promise.all([document.fonts.load('8px Silkscreen'), document.fonts.load('16px Silkscreen')]); } catch { /* sigue */ }
+      if (cancelled || !canvasRef.current) return;
+      const m = new Match({
+        userTeam: me, oppTeam: opp,
+        userXV: setup.userXV, userBench: setup.userBench, oppXV: setup.oppXV, oppBench: setup.oppBench,
+        userKit: kitOf(me, setup.userKit), oppKit: kitOf(opp, setup.oppKit),
+        userIsHome: home, kickerId: setup.kickerId, oppLevel: setup.oppLevel, settings, seed: setup.seed,
+        venue: fixture.venue || '', allUserRoster: pack.roster.filter((p) => p.teamId === me.teamId),
+      });
+      m.onEvent = (e) => {
+        if (e.type === 'pause') setOverlay('pause');
+        if (e.type === 'halftime') { m.paused = true; setOverlay('halftime'); }
+        if (e.type === 'fulltime') { m.paused = true; setOverlay('fulltime'); }
+      };
+      matchRef.current = m;
+      (window as unknown as { __match?: Match }).__match = m;
+      const host = new GameHost(canvasRef.current, m);
+      hostRef.current = host;
+      host.start();
+      m.start(setup.receiver);
+      force((x) => x + 1);
+    })();
+    return () => { cancelled = true; hostRef.current?.stop(); };
+  }, []);
+
+  const m = matchRef.current;
+
+  const resume = () => { if (m) { m.paused = false; setOverlay(null); goFullscreen(); sfx.click(); } };
+
+  const finishAndSave = () => {
+    if (!m || savedRef.current) return null;
+    savedRef.current = true;
+    const result: MatchResult = home
+      ? { homeScore: m.score[0], awayScore: m.score[1], homeTries: m.stats.tries[0], awayTries: m.stats.tries[1] }
+      : { homeScore: m.score[1], awayScore: m.score[0], homeTries: m.stats.tries[1], awayTries: m.stats.tries[0] };
+    const s: SeasonSave = { ...save, fixtures: { ...save.fixtures }, history: [...save.history] };
+    recordAndAdvance(pack, s, fixture.id, result, settings);
+    skipByeRounds(pack, s, settings);
+    s.lastStats = m.stats;
+    s.history.push({ fixtureId: fixture.id, stats: m.stats, for: m.score[0], against: m.score[1] });
+    return s;
+  };
+
+  const tablePoints = (st: MatchStats, f: number, a: number) => {
+    let p = f > a ? 4 : f === a ? 2 : 0;
+    const bo = st.tries[0] >= 4 ? 1 : 0;
+    const bd = f < a && a - f <= 7 ? 1 : 0;
+    return { p: p + bo + bd, bo, bd };
+  };
+
+  return (
+    <div style={{ position: 'absolute', inset: 0, background: '#000' }}>
+      <canvas ref={canvasRef} className="game" />
+      {m && overlay === 'pause' && (
+        <div className="overlay">
+          <div className="panel pinkb col" style={{ minWidth: 280 }}>
+            <h2>Pausa</h2>
+            <div className="gold">{me.teamId} {m.score[0]} - {m.score[1]} {opp.teamId}</div>
+            <button className="green" onClick={resume}>Reanudar</button>
+            <div className="row">
+              <button className="dark grow sm" onClick={() => onSettings({ ...settings, sound: !settings.sound })}>Sonido: {settings.sound ? 'Sí' : 'No'}</button>
+            </div>
+            <button className="dark" onClick={() => { if (confirm('¿Simular el resto del partido?')) { m.simulateRest(); setOverlay('fulltime'); } }}>Simular resto</button>
+            <button className="red" onClick={() => { if (confirm('¿Abandonar? El partido no contará.')) onDone(null); }}>Abandonar</button>
+          </div>
+        </div>
+      )}
+      {m && overlay === 'halftime' && (
+        <div className="overlay">
+          <div className="panel pinkb col" style={{ minWidth: 320 }}>
+            <h2>Descanso</h2>
+            <div className="big gold">{me.teamId} {m.score[0]} - {m.score[1]} {opp.teamId}</div>
+            <Stats st={m.stats} me={me.teamId} opp={opp.teamId} />
+            <button className="green" onClick={() => { m.paused = false; setOverlay(null); m.startSecondHalf(); goFullscreen(); }}>2ª Parte</button>
+          </div>
+        </div>
+      )}
+      {m && overlay === 'fulltime' && (() => {
+        const tp = tablePoints(m.stats, m.score[0], m.score[1]);
+        const res = m.score[0] > m.score[1] ? '¡VICTORIA!' : m.score[0] === m.score[1] ? 'EMPATE' : 'DERROTA';
+        return (
+          <div className="overlay">
+            <div className="panel pinkb col" style={{ minWidth: 340 }}>
+              <h2 className={m.score[0] >= m.score[1] ? 'lime' : 'red'}>{res}</h2>
+              <div className="big gold">{me.teamId} {m.score[0]} - {m.score[1]} {opp.teamId}</div>
+              <div className="small">Puntos de clasificación: <b className="gold">{tp.p}</b>{tp.bo ? ' (bonus ofensivo)' : ''}{tp.bd ? ' (bonus defensivo)' : ''}</div>
+              <Stats st={m.stats} me={me.teamId} opp={opp.teamId} />
+              <button className="green" onClick={() => { const s = finishAndSave(); onDone(s); }}>Continuar</button>
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+}
+
+function Stats({ st, me, opp }: { st: MatchStats; me: string; opp: string }) {
+  const top = Object.entries(st.carries).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return (
+    <table className="small">
+      <thead><tr><th className="l"></th><th>{me}</th><th>{opp}</th></tr></thead>
+      <tbody>
+        <tr><td className="l">Ensayos</td><td>{st.tries[0]}</td><td>{st.tries[1]}</td></tr>
+        <tr><td className="l">Transformaciones</td><td>{st.conversions[0]}</td><td>{st.conversions[1]}</td></tr>
+        <tr><td className="l">Golpes / drops</td><td>{st.penalties[0] + st.dropGoals[0]}</td><td>{st.penalties[1] + st.dropGoals[1]}</td></tr>
+        <tr><td className="l">Metros ganados</td><td>{Math.round(st.metres)}</td><td>-</td></tr>
+        <tr><td className="l">Placajes / robos</td><td>{st.tacklesMade} / {st.turnoversWon}</td><td>-</td></tr>
+        <tr><td className="l">Pérdidas</td><td>{st.turnoversLost}</td><td>-</td></tr>
+        <tr><td className="l">Melés / touches</td><td>{st.scrumsWon}-{st.scrumsLost} / {st.lineoutsWon}-{st.lineoutsLost}</td><td>-</td></tr>
+        {top.length > 0 && <tr><td className="l">Portadores</td><td colSpan={2} className="l">{top.map(([n, v]) => `${n} ${Math.round(v)}m`).join(' · ')}</td></tr>}
+      </tbody>
+    </table>
+  );
+}

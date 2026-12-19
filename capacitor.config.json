@@ -1,0 +1,6 @@
+{
+  "appId": "es.gorilasquijotes.rugby",
+  "appName": "GQJ Rugby",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#050505" }
+}

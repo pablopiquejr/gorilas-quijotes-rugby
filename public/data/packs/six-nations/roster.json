@@ -1,0 +1,6332 @@
+[
+  {
+    "id": "eng-01",
+    "teamId": "ENG",
+    "dorsal": 1,
+    "name": "Will Clarke",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 9,
+      "lineout": 8,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "curly",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-02",
+    "teamId": "ENG",
+    "dorsal": 2,
+    "name": "Luke Clarke",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 5,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 10,
+      "lineout": 8,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "mullet",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-03",
+    "teamId": "ENG",
+    "dorsal": 3,
+    "name": "Charlie Pike",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 10,
+      "lineout": 7,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "fringe",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-04",
+    "teamId": "ENG",
+    "dorsal": 4,
+    "name": "Ben Hughes",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 9,
+      "lineout": 9,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "short",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-05",
+    "teamId": "ENG",
+    "dorsal": 5,
+    "name": "Ben Baker",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 10,
+      "lineout": 9,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-06",
+    "teamId": "ENG",
+    "dorsal": 6,
+    "name": "Freddie Clarke",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 9,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 8,
+      "scrum": 9,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "mullet",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-07",
+    "teamId": "ENG",
+    "dorsal": 7,
+    "name": "Ben Wright",
+    "nickname": "",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "mullet",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-08",
+    "teamId": "ENG",
+    "dorsal": 8,
+    "name": "Alfie Lowe",
+    "nickname": "",
+    "position": "Número 8",
+    "preferredPositions": [
+      "Número 8"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 6,
+      "tackling": 10,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 9,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "buzz",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-09",
+    "teamId": "ENG",
+    "dorsal": 9,
+    "name": "Will Walker",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 9,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "fringe",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-10",
+    "teamId": "ENG",
+    "dorsal": 10,
+    "name": "Sam Wright",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 10,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "long",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-11",
+    "teamId": "ENG",
+    "dorsal": 11,
+    "name": "Charlie Clarke",
+    "nickname": "",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 6,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curtains",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-12",
+    "teamId": "ENG",
+    "dorsal": 12,
+    "name": "Jack Hart",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 9,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 9,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "buzz",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-13",
+    "teamId": "ENG",
+    "dorsal": 13,
+    "name": "Max Hart",
+    "nickname": "",
+    "position": "Segundo Centro",
+    "preferredPositions": [
+      "Segundo Centro"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Ala Izquierdo"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 9,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "fringe",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-14",
+    "teamId": "ENG",
+    "dorsal": 14,
+    "name": "Ollie Hughes",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 9,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "curly",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-15",
+    "teamId": "ENG",
+    "dorsal": 15,
+    "name": "Freddie Hill",
+    "nickname": "",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Ala Izquierdo",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 9,
+      "catching": 9,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-16",
+    "teamId": "ENG",
+    "dorsal": 16,
+    "name": "Tom Pike",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 9,
+      "lineout": 7,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "fringe",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-17",
+    "teamId": "ENG",
+    "dorsal": 17,
+    "name": "George Marsh",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 9,
+      "lineout": 7,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "long",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-18",
+    "teamId": "ENG",
+    "dorsal": 18,
+    "name": "George Pike",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 10,
+      "lineout": 8,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "short",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-19",
+    "teamId": "ENG",
+    "dorsal": 19,
+    "name": "Sam Clarke",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 4,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 9,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curtains",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-20",
+    "teamId": "ENG",
+    "dorsal": 20,
+    "name": "Alfie Pike",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "long",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-21",
+    "teamId": "ENG",
+    "dorsal": 21,
+    "name": "Ollie Smith",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 9,
+      "tackling": 6,
+      "stamina": 7,
+      "kicking": 8,
+      "catching": 9,
+      "scrum": 6,
+      "lineout": 4,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "mullet",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-22",
+    "teamId": "ENG",
+    "dorsal": 22,
+    "name": "Max Pike",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 9,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "buzz",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-23",
+    "teamId": "ENG",
+    "dorsal": 23,
+    "name": "Joe Fletcher",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 5,
+      "lineout": 4,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "long",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "eng-24",
+    "teamId": "ENG",
+    "dorsal": 24,
+    "name": "Freddie Cooper",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 10,
+      "scrum": 4,
+      "lineout": 5,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "curly",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-01",
+    "teamId": "SCO",
+    "dorsal": 1,
+    "name": "Rory Douglas",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 9,
+      "lineout": 7,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "short",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-02",
+    "teamId": "SCO",
+    "dorsal": 2,
+    "name": "Blair Kerr",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 5,
+      "scrum": 10,
+      "lineout": 8,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "receding",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-03",
+    "teamId": "SCO",
+    "dorsal": 3,
+    "name": "Rory Reid",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 5,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "mullet",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-04",
+    "teamId": "SCO",
+    "dorsal": 4,
+    "name": "Angus Ross",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 9,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-05",
+    "teamId": "SCO",
+    "dorsal": 5,
+    "name": "Hamish Gray",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 5,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 9,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-06",
+    "teamId": "SCO",
+    "dorsal": 6,
+    "name": "Callum Munro",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "short",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-07",
+    "teamId": "SCO",
+    "dorsal": 7,
+    "name": "Callum MacLeod",
+    "nickname": "",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 9,
+      "stamina": 7,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 9,
+      "lineout": 7,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "receding",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-08",
+    "teamId": "SCO",
+    "dorsal": 8,
+    "name": "Callum Douglas",
+    "nickname": "",
+    "position": "Número 8",
+    "preferredPositions": [
+      "Número 8"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-09",
+    "teamId": "SCO",
+    "dorsal": 9,
+    "name": "Blair Baird",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 9,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 9,
+      "catching": 8,
+      "scrum": 5,
+      "lineout": 5,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curtains",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-10",
+    "teamId": "SCO",
+    "dorsal": 10,
+    "name": "Callum Gray",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "curly",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-11",
+    "teamId": "SCO",
+    "dorsal": 11,
+    "name": "Angus Campbell",
+    "nickname": "",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 6,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 5,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "curly",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-12",
+    "teamId": "SCO",
+    "dorsal": 12,
+    "name": "Ewan MacLeod",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 8,
+      "tackling": 6,
+      "stamina": 7,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-13",
+    "teamId": "SCO",
+    "dorsal": 13,
+    "name": "Craig Murray",
+    "nickname": "",
+    "position": "Segundo Centro",
+    "preferredPositions": [
+      "Segundo Centro"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Ala Izquierdo"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "fringe",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-14",
+    "teamId": "SCO",
+    "dorsal": 14,
+    "name": "Lachlan Munro",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 7,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-15",
+    "teamId": "SCO",
+    "dorsal": 15,
+    "name": "Finlay Reid",
+    "nickname": "",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Ala Izquierdo",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 6,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "curtains",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-16",
+    "teamId": "SCO",
+    "dorsal": 16,
+    "name": "Euan Ross",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 5,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-17",
+    "teamId": "SCO",
+    "dorsal": 17,
+    "name": "Angus Gray",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 5,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 5,
+      "scrum": 9,
+      "lineout": 8,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-18",
+    "teamId": "SCO",
+    "dorsal": 18,
+    "name": "Duncan Fraser",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 9,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "receding",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-19",
+    "teamId": "SCO",
+    "dorsal": 19,
+    "name": "Fraser Campbell",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 4,
+      "catching": 7,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "fringe",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-20",
+    "teamId": "SCO",
+    "dorsal": 20,
+    "name": "Lachlan MacLeod",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-21",
+    "teamId": "SCO",
+    "dorsal": 21,
+    "name": "Blair Stewart",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 9,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 5,
+      "lineout": 5,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "dark",
+      "hair": {
+        "style": "receding",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-22",
+    "teamId": "SCO",
+    "dorsal": 22,
+    "name": "Duncan Gray",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 5,
+      "lineout": 5,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "short",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-23",
+    "teamId": "SCO",
+    "dorsal": 23,
+    "name": "Craig Campbell",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 5,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "sco-24",
+    "teamId": "SCO",
+    "dorsal": 24,
+    "name": "Finlay Kerr",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 7,
+      "tackling": 6,
+      "stamina": 7,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "curly",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-01",
+    "teamId": "FRA",
+    "dorsal": 1,
+    "name": "Mathis Lambert",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 9,
+      "stamina": 9,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 10,
+      "lineout": 7,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-02",
+    "teamId": "FRA",
+    "dorsal": 2,
+    "name": "Gaël Dubois",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 10,
+      "stamina": 8,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 10,
+      "lineout": 8,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "curly",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-03",
+    "teamId": "FRA",
+    "dorsal": 3,
+    "name": "Gaël Laurent",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 10,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 10,
+      "lineout": 8,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curly",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-04",
+    "teamId": "FRA",
+    "dorsal": 4,
+    "name": "Théo Bonnet",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 9,
+      "stamina": 9,
+      "kicking": 6,
+      "catching": 9,
+      "scrum": 10,
+      "lineout": 10,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "mullet",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-05",
+    "teamId": "FRA",
+    "dorsal": 5,
+    "name": "Maxime Fournier",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 10,
+      "lineout": 9,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-06",
+    "teamId": "FRA",
+    "dorsal": 6,
+    "name": "Baptiste Bernard",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 9,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 10,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curly",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-07",
+    "teamId": "FRA",
+    "dorsal": 7,
+    "name": "Mathis Dubois",
+    "nickname": "",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 10,
+      "stamina": 8,
+      "kicking": 6,
+      "catching": 9,
+      "scrum": 9,
+      "lineout": 9,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "dark",
+      "hair": {
+        "style": "curly",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-08",
+    "teamId": "FRA",
+    "dorsal": 8,
+    "name": "Julien Moreau",
+    "nickname": "",
+    "position": "Número 8",
+    "preferredPositions": [
+      "Número 8"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 10,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 9,
+      "scrum": 9,
+      "lineout": 9,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "curly",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-09",
+    "teamId": "FRA",
+    "dorsal": 9,
+    "name": "Louis Laurent",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 10,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 9,
+      "catching": 9,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-10",
+    "teamId": "FRA",
+    "dorsal": 10,
+    "name": "Antoine Bonnet",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 10,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 9,
+      "catching": 8,
+      "scrum": 6,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-11",
+    "teamId": "FRA",
+    "dorsal": 11,
+    "name": "Louis Bernard",
+    "nickname": "",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 9,
+      "catching": 10,
+      "scrum": 5,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "fringe",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-12",
+    "teamId": "FRA",
+    "dorsal": 12,
+    "name": "Thibault Dubois",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 9,
+      "stamina": 9,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "mullet",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-13",
+    "teamId": "FRA",
+    "dorsal": 13,
+    "name": "Louis Roux",
+    "nickname": "",
+    "position": "Segundo Centro",
+    "preferredPositions": [
+      "Segundo Centro"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Ala Izquierdo"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 8,
+      "catching": 9,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "curly",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-14",
+    "teamId": "FRA",
+    "dorsal": 14,
+    "name": "Thibault Fournier",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 9,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 9,
+      "catching": 10,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "buzz",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-15",
+    "teamId": "FRA",
+    "dorsal": 15,
+    "name": "Clément Lefèvre",
+    "nickname": "",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Ala Izquierdo",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 9,
+      "catching": 10,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "long",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-16",
+    "teamId": "FRA",
+    "dorsal": 16,
+    "name": "Julien Martin",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 8,
+      "scrum": 9,
+      "lineout": 8,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-17",
+    "teamId": "FRA",
+    "dorsal": 17,
+    "name": "Maxime Girard",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 10,
+      "lineout": 8,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "mullet",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-18",
+    "teamId": "FRA",
+    "dorsal": 18,
+    "name": "Baptiste Martin",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 9,
+      "lineout": 7,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "short",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-19",
+    "teamId": "FRA",
+    "dorsal": 19,
+    "name": "Mathis Fabre",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 8,
+      "tackling": 9,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 9,
+      "scrum": 9,
+      "lineout": 10,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "short",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-20",
+    "teamId": "FRA",
+    "dorsal": 20,
+    "name": "Louis Lambert",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 7,
+      "tackling": 10,
+      "stamina": 8,
+      "kicking": 7,
+      "catching": 8,
+      "scrum": 10,
+      "lineout": 10,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "curly",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-21",
+    "teamId": "FRA",
+    "dorsal": 21,
+    "name": "Julien Dubois",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 10,
+      "tackling": 7,
+      "stamina": 9,
+      "kicking": 8,
+      "catching": 10,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-22",
+    "teamId": "FRA",
+    "dorsal": 22,
+    "name": "Thibault Roux",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 9,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 9,
+      "catching": 9,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "buzz",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-23",
+    "teamId": "FRA",
+    "dorsal": 23,
+    "name": "Julien Bernard",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "curtains",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "fra-24",
+    "teamId": "FRA",
+    "dorsal": 24,
+    "name": "Clément Fournier",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 8,
+      "catching": 10,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-01",
+    "teamId": "IRL",
+    "dorsal": 1,
+    "name": "Donal Murphy",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 9,
+      "lineout": 9,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-02",
+    "teamId": "IRL",
+    "dorsal": 2,
+    "name": "Ronan Kennedy",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 9,
+      "lineout": 8,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "fringe",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-03",
+    "teamId": "IRL",
+    "dorsal": 3,
+    "name": "Oisín McCarthy",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 4,
+      "catching": 7,
+      "scrum": 9,
+      "lineout": 7,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "mullet",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-04",
+    "teamId": "IRL",
+    "dorsal": 4,
+    "name": "Pádraig Walsh",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 9,
+      "stamina": 9,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 9,
+      "lineout": 9,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curtains",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-05",
+    "teamId": "IRL",
+    "dorsal": 5,
+    "name": "Cathal Walsh",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 10,
+      "lineout": 10,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "curly",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-06",
+    "teamId": "IRL",
+    "dorsal": 6,
+    "name": "Darragh O'Brien",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 9,
+      "stamina": 9,
+      "kicking": 7,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 9,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "curtains",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-07",
+    "teamId": "IRL",
+    "dorsal": 7,
+    "name": "Cian Byrne",
+    "nickname": "",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 7,
+      "tackling": 10,
+      "stamina": 9,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "mullet",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-08",
+    "teamId": "IRL",
+    "dorsal": 8,
+    "name": "Cian Murphy",
+    "nickname": "",
+    "position": "Número 8",
+    "preferredPositions": [
+      "Número 8"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 10,
+      "stamina": 7,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 9,
+      "lineout": 8,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "curtains",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-09",
+    "teamId": "IRL",
+    "dorsal": 9,
+    "name": "Donal Ryan",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 9,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 9,
+      "catching": 8,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-10",
+    "teamId": "IRL",
+    "dorsal": 10,
+    "name": "Pádraig O'Brien",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 10,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 9,
+      "catching": 9,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "short",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-11",
+    "teamId": "IRL",
+    "dorsal": 11,
+    "name": "Cian Ryan",
+    "nickname": "",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 9,
+      "catching": 9,
+      "scrum": 6,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "short",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-12",
+    "teamId": "IRL",
+    "dorsal": 12,
+    "name": "Pádraig Murphy",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 7,
+      "catching": 9,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "receding",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-13",
+    "teamId": "IRL",
+    "dorsal": 13,
+    "name": "Ronan Lynch",
+    "nickname": "",
+    "position": "Segundo Centro",
+    "preferredPositions": [
+      "Segundo Centro"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Ala Izquierdo"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 9,
+      "tackling": 9,
+      "stamina": 7,
+      "kicking": 8,
+      "catching": 9,
+      "scrum": 6,
+      "lineout": 5,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "curly",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-14",
+    "teamId": "IRL",
+    "dorsal": 14,
+    "name": "Ronan Doherty",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 9,
+      "catching": 10,
+      "scrum": 6,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "long",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-15",
+    "teamId": "IRL",
+    "dorsal": 15,
+    "name": "Darragh Lynch",
+    "nickname": "",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Ala Izquierdo",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 9,
+      "catching": 10,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "buzz",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-16",
+    "teamId": "IRL",
+    "dorsal": 16,
+    "name": "Seán Doherty",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 9,
+      "stamina": 7,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 9,
+      "lineout": 9,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "short",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-17",
+    "teamId": "IRL",
+    "dorsal": 17,
+    "name": "Eoin Murphy",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 10,
+      "lineout": 9,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "receding",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-18",
+    "teamId": "IRL",
+    "dorsal": 18,
+    "name": "Oisín Kennedy",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 10,
+      "lineout": 8,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "mullet",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-19",
+    "teamId": "IRL",
+    "dorsal": 19,
+    "name": "Seán O'Brien",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 5,
+      "catching": 8,
+      "scrum": 10,
+      "lineout": 10,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "fringe",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-20",
+    "teamId": "IRL",
+    "dorsal": 20,
+    "name": "Ronan Doyle",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 9,
+      "tackling": 10,
+      "stamina": 7,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "fringe",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-21",
+    "teamId": "IRL",
+    "dorsal": 21,
+    "name": "Conor Kelly",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 10,
+      "tackling": 7,
+      "stamina": 8,
+      "kicking": 8,
+      "catching": 8,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "long",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-22",
+    "teamId": "IRL",
+    "dorsal": 22,
+    "name": "Niall Gallagher",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 10,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 8,
+      "catching": 9,
+      "scrum": 6,
+      "lineout": 5,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "mullet",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-23",
+    "teamId": "IRL",
+    "dorsal": 23,
+    "name": "Darragh Byrne",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 9,
+      "scrum": 6,
+      "lineout": 5,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "curly",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "irl-24",
+    "teamId": "IRL",
+    "dorsal": 24,
+    "name": "Eoin Walsh",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 10,
+      "catching": 9,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-01",
+    "teamId": "WAL",
+    "dorsal": 1,
+    "name": "Rhys Evans",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 4,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 2,
+      "catching": 5,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "curtains",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-02",
+    "teamId": "WAL",
+    "dorsal": 2,
+    "name": "Tomos Thomas",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 3,
+      "catching": 5,
+      "scrum": 7,
+      "lineout": 5,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curtains",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-03",
+    "teamId": "WAL",
+    "dorsal": 3,
+    "name": "Gethin Williams",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 3,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 2,
+      "catching": 6,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-04",
+    "teamId": "WAL",
+    "dorsal": 4,
+    "name": "Huw Roberts",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 3,
+      "catching": 6,
+      "scrum": 6,
+      "lineout": 8,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "long",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-05",
+    "teamId": "WAL",
+    "dorsal": 5,
+    "name": "Cai Morgan",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 2,
+      "catching": 5,
+      "scrum": 8,
+      "lineout": 8,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-06",
+    "teamId": "WAL",
+    "dorsal": 6,
+    "name": "Dafydd Evans",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 7,
+      "stamina": 5,
+      "kicking": 3,
+      "catching": 6,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "curly",
+        "color": "gray"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-07",
+    "teamId": "WAL",
+    "dorsal": 7,
+    "name": "Iestyn Davies",
+    "nickname": "",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "curtains",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-08",
+    "teamId": "WAL",
+    "dorsal": 8,
+    "name": "Gareth Jones",
+    "nickname": "",
+    "position": "Número 8",
+    "preferredPositions": [
+      "Número 8"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 5,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 6,
+      "lineout": 7,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "long",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-09",
+    "teamId": "WAL",
+    "dorsal": 9,
+    "name": "Ieuan Evans",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 4,
+      "stamina": 5,
+      "kicking": 6,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 3,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "buzz",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-10",
+    "teamId": "WAL",
+    "dorsal": 10,
+    "name": "Rhys Lewis",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 8,
+      "tackling": 5,
+      "stamina": 5,
+      "kicking": 7,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 3,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "dark",
+      "hair": {
+        "style": "short",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-11",
+    "teamId": "WAL",
+    "dorsal": 11,
+    "name": "Ieuan Hughes",
+    "nickname": "",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 6,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 6,
+      "catching": 6,
+      "scrum": 2,
+      "lineout": 3,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-12",
+    "teamId": "WAL",
+    "dorsal": 12,
+    "name": "Cai Griffiths",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 6,
+      "catching": 5,
+      "scrum": 4,
+      "lineout": 3,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "short",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-13",
+    "teamId": "WAL",
+    "dorsal": 13,
+    "name": "Iestyn Pugh",
+    "nickname": "",
+    "position": "Segundo Centro",
+    "preferredPositions": [
+      "Segundo Centro"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Ala Izquierdo"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 6,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 5,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-14",
+    "teamId": "WAL",
+    "dorsal": 14,
+    "name": "Aled Williams",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 6,
+      "tackling": 5,
+      "stamina": 5,
+      "kicking": 7,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 3,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-15",
+    "teamId": "WAL",
+    "dorsal": 15,
+    "name": "Huw Price",
+    "nickname": "",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Ala Izquierdo",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 2,
+      "lineout": 3,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-16",
+    "teamId": "WAL",
+    "dorsal": 16,
+    "name": "Ieuan Williams",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 4,
+      "tackling": 7,
+      "stamina": 5,
+      "kicking": 2,
+      "catching": 5,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-17",
+    "teamId": "WAL",
+    "dorsal": 17,
+    "name": "Cai Williams",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 3,
+      "passing": 4,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 2,
+      "catching": 4,
+      "scrum": 7,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "long",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-18",
+    "teamId": "WAL",
+    "dorsal": 18,
+    "name": "Tomos Roberts",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 3,
+      "catching": 4,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "mullet",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-19",
+    "teamId": "WAL",
+    "dorsal": 19,
+    "name": "Cai Roberts",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 2,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "mullet",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-20",
+    "teamId": "WAL",
+    "dorsal": 20,
+    "name": "Tomos Griffiths",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 5,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "fringe",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-21",
+    "teamId": "WAL",
+    "dorsal": 21,
+    "name": "Iestyn Roberts",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 8,
+      "tackling": 5,
+      "stamina": 5,
+      "kicking": 8,
+      "catching": 5,
+      "scrum": 3,
+      "lineout": 3,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-22",
+    "teamId": "WAL",
+    "dorsal": 22,
+    "name": "Aled Price",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 7,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "mullet",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-23",
+    "teamId": "WAL",
+    "dorsal": 23,
+    "name": "Dafydd Roberts",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 6,
+      "catching": 5,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "wal-24",
+    "teamId": "WAL",
+    "dorsal": 24,
+    "name": "Owain Thomas",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 6,
+      "tackling": 4,
+      "stamina": 5,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 3,
+      "lineout": 3,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curtains",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-01",
+    "teamId": "ITA",
+    "dorsal": 1,
+    "name": "Tommaso Esposito",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 6,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 5,
+      "scrum": 9,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "curtains",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-02",
+    "teamId": "ITA",
+    "dorsal": 2,
+    "name": "Simone Esposito",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 5,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 3,
+      "catching": 5,
+      "scrum": 9,
+      "lineout": 7,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-03",
+    "teamId": "ITA",
+    "dorsal": 3,
+    "name": "Andrea Rossi",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 3,
+      "catching": 4,
+      "scrum": 8,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "short",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-04",
+    "teamId": "ITA",
+    "dorsal": 4,
+    "name": "Luca Russo",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 8,
+      "lineout": 9,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-05",
+    "teamId": "ITA",
+    "dorsal": 5,
+    "name": "Andrea Russo",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 4,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 7,
+      "lineout": 9,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "curtains",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-06",
+    "teamId": "ITA",
+    "dorsal": 6,
+    "name": "Giovanni Ferrari",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-07",
+    "teamId": "ITA",
+    "dorsal": 7,
+    "name": "Federico Gallo",
+    "nickname": "",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 9,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-08",
+    "teamId": "ITA",
+    "dorsal": 8,
+    "name": "Matteo Esposito",
+    "nickname": "",
+    "position": "Número 8",
+    "preferredPositions": [
+      "Número 8"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 6,
+      "lineout": 7,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "receding",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-09",
+    "teamId": "ITA",
+    "dorsal": 9,
+    "name": "Marco Marino",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 5,
+      "lineout": 4,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-10",
+    "teamId": "ITA",
+    "dorsal": 10,
+    "name": "Federico Esposito",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 3,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "curtains",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "moustache",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-11",
+    "teamId": "ITA",
+    "dorsal": 11,
+    "name": "Simone Bruno",
+    "nickname": "",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 7,
+      "tackling": 5,
+      "stamina": 5,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-12",
+    "teamId": "ITA",
+    "dorsal": 12,
+    "name": "Paolo Ferrari",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 6,
+      "scrum": 4,
+      "lineout": 5,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "mullet",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-13",
+    "teamId": "ITA",
+    "dorsal": 13,
+    "name": "Giovanni Marino",
+    "nickname": "",
+    "position": "Segundo Centro",
+    "preferredPositions": [
+      "Segundo Centro"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Ala Izquierdo"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 3,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-14",
+    "teamId": "ITA",
+    "dorsal": 14,
+    "name": "Giovanni Colombo",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 6,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 8,
+      "catching": 7,
+      "scrum": 4,
+      "lineout": 4,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "tan",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "gray"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-15",
+    "teamId": "ITA",
+    "dorsal": 15,
+    "name": "Simone Ricci",
+    "nickname": "",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Ala Izquierdo",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "receding",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-16",
+    "teamId": "ITA",
+    "dorsal": 16,
+    "name": "Alessandro Marino",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 5,
+      "tackling": 8,
+      "stamina": 5,
+      "kicking": 3,
+      "catching": 5,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "curly",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-17",
+    "teamId": "ITA",
+    "dorsal": 17,
+    "name": "Alessandro Bianchi",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 4,
+      "passing": 5,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 3,
+      "catching": 5,
+      "scrum": 8,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "short",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-18",
+    "teamId": "ITA",
+    "dorsal": 18,
+    "name": "Federico Romano",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 4,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 6,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "bald",
+        "color": "none"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-19",
+    "teamId": "ITA",
+    "dorsal": 19,
+    "name": "Lorenzo Rossi",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 6,
+      "scrum": 7,
+      "lineout": 9,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "dark",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-20",
+    "teamId": "ITA",
+    "dorsal": 20,
+    "name": "Andrea Marino",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 6,
+      "kicking": 4,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 7,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "buzz",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-21",
+    "teamId": "ITA",
+    "dorsal": 21,
+    "name": "Andrea Greco",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 7,
+      "catching": 7,
+      "scrum": 3,
+      "lineout": 3,
+      "strength": 4
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "curly",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-22",
+    "teamId": "ITA",
+    "dorsal": 22,
+    "name": "Marco Bruno",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 5,
+      "stamina": 6,
+      "kicking": 8,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 4,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "full-beard",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-23",
+    "teamId": "ITA",
+    "dorsal": 23,
+    "name": "Simone Greco",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 7,
+      "passing": 6,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 3,
+      "lineout": 3,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "buzz",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "goatee",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "ita-24",
+    "teamId": "ITA",
+    "dorsal": 24,
+    "name": "Andrea Bruno",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 5,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 6,
+      "catching": 9,
+      "scrum": 4,
+      "lineout": 3,
+      "strength": 5
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curtains",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  }
+]

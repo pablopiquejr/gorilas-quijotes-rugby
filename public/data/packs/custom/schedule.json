@@ -1,0 +1,68 @@
+[
+  {
+    "id": "r1-m1",
+    "round": 1,
+    "date": "2027-03-06",
+    "time": "16:00",
+    "homeTeamId": "AAA",
+    "awayTeamId": "DDD",
+    "venue": "Estadio A",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "r1-m2",
+    "round": 1,
+    "date": "2027-03-06",
+    "time": "16:00",
+    "homeTeamId": "BBB",
+    "awayTeamId": "CCC",
+    "venue": "Estadio B",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "r2-m1",
+    "round": 2,
+    "date": "2027-03-13",
+    "time": "16:00",
+    "homeTeamId": "CCC",
+    "awayTeamId": "AAA",
+    "venue": "Estadio C",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "r2-m2",
+    "round": 2,
+    "date": "2027-03-13",
+    "time": "16:00",
+    "homeTeamId": "BBB",
+    "awayTeamId": "DDD",
+    "venue": "Estadio B",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "r3-m1",
+    "round": 3,
+    "date": "2027-03-20",
+    "time": "16:00",
+    "homeTeamId": "AAA",
+    "awayTeamId": "BBB",
+    "venue": "Estadio A",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "r3-m2",
+    "round": 3,
+    "date": "2027-03-20",
+    "time": "16:00",
+    "homeTeamId": "CCC",
+    "awayTeamId": "DDD",
+    "venue": "Estadio C",
+    "played": false,
+    "result": null
+  }
+]

@@ -1,0 +1,63 @@
+import type { Fixture, Pack, PackIndex, PackMeta, Player, Team } from './types';
+import { loadCustomPack, loadRosterOverride } from '../save/storage';
+
+const BUILD_HASH: string = (import.meta.env.VITE_COMMIT_SHA as string | undefined) || __BUILD_TIME__;
+const BASE = import.meta.env.BASE_URL;
+
+async function getJson<T>(rel: string): Promise<T> {
+  const res = await fetch(`${BASE}data/${rel}?v=${encodeURIComponent(BUILD_HASH)}`);
+  if (!res.ok) throw new Error(`No se pudo cargar ${rel} (${res.status})`);
+  return res.json() as Promise<T>;
+}
+
+class DataManagerImpl {
+  private index: PackIndex | null = null;
+  private packs = new Map<string, Pack>();
+
+  async getIndex(): Promise<PackIndex> {
+    if (!this.index) this.index = await getJson<PackIndex>('index.json');
+    return this.index;
+  }
+
+  /** Pack base (estático) sin modificaciones locales. */
+  async getBasePack(packId: string): Promise<Pack> {
+    const cached = this.packs.get(packId);
+    if (cached) return cached;
+    const idx = await this.getIndex();
+    const entry = idx.packs.find((p) => p.id === packId);
+    if (!entry) throw new Error(`Pack desconocido: ${packId}`);
+    const p = entry.path;
+    const [meta, teams, roster, schedule] = await Promise.all([
+      getJson<PackMeta>(`${p}/pack.json`),
+      getJson<Team[]>(`${p}/teams.json`),
+      getJson<Player[]>(`${p}/roster.json`),
+      getJson<Fixture[]>(`${p}/schedule.json`),
+    ]);
+    const pack = { meta, teams, roster, schedule };
+    this.packs.set(packId, pack);
+    return pack;
+  }
+
+  /** Pack con las ediciones locales (plantilla editada / liga personalizada) aplicadas. */
+  async getPack(packId: string): Promise<Pack> {
+    let base = await this.getBasePack(packId);
+    if (packId === 'custom') {
+      const c = loadCustomPack();
+      if (c) base = { meta: c.meta, teams: c.teams, roster: c.roster, schedule: c.schedule };
+    }
+    const override = loadRosterOverride(packId);
+    if (override && override.length) {
+      const teamIds = new Set(override.map((p) => p.teamId));
+      const roster = [...base.roster.filter((p) => !teamIds.has(p.teamId)), ...override];
+      return { ...base, roster };
+    }
+    return base;
+  }
+
+  invalidate(packId?: string) {
+    if (packId) this.packs.delete(packId); else this.packs.clear();
+  }
+}
+
+export const DataManager = new DataManagerImpl();
+export const dataSyncLabel = () => `Data Sync: ${__BUILD_TIME__.slice(0, 10)} | v${__APP_VERSION__}`;

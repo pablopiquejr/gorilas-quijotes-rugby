@@ -1,0 +1,171 @@
+export const SCHEMA_VERSION = 1;
+
+export type AttrKey =
+  | 'speed' | 'passing' | 'tackling' | 'stamina' | 'kicking' | 'catching' | 'scrum' | 'lineout' | 'strength';
+
+export const ATTR_KEYS: AttrKey[] = ['speed', 'passing', 'tackling', 'stamina', 'kicking', 'catching', 'scrum', 'lineout', 'strength'];
+export const ATTR_LABEL: Record<AttrKey, string> = {
+  speed: 'Vel', passing: 'Pas', tackling: 'Pla', stamina: 'Res', kicking: 'Pat', catching: 'Rec', scrum: 'Mel', lineout: 'Tou', strength: 'Fue',
+};
+export const ATTR_NAME: Record<AttrKey, string> = {
+  speed: 'Velocidad', passing: 'Pase', tackling: 'Placaje', stamina: 'Resistencia', kicking: 'Patada', catching: 'Recepción', scrum: 'Melé', lineout: 'Touch', strength: 'Fuerza',
+};
+
+export type Height = 'short' | 'medium' | 'tall';
+export type Build = 'slim' | 'heavy';
+export type SkinTone = 'fair' | 'light' | 'light-medium' | 'medium' | 'tan' | 'dark';
+export type HairStyle = 'bald' | 'buzz' | 'short' | 'fringe' | 'long' | 'medium-long' | 'mullet' | 'curly' | 'curtains' | 'receding';
+export type HairColor = 'none' | 'black' | 'dark-brown' | 'brown' | 'light-brown' | 'blond' | 'gray' | 'salt-pepper' | 'red';
+export type FacialStyle = 'none' | 'stubble' | 'beard' | 'light-beard' | 'full-beard' | 'long-beard' | 'goatee' | 'moustache' | 'goatee-moustache';
+
+export interface Appearance {
+  height: Height;
+  build: Build;
+  skinTone: SkinTone;
+  hair: { style: HairStyle; color: HairColor };
+  facialHair: { style: FacialStyle; color: HairColor };
+  eyes?: 'dark' | 'blue' | 'green';
+  headgear?: { color: string; chance: number } | null;
+  teeColor?: string;
+}
+
+export interface Player {
+  id: string;
+  teamId: string;
+  dorsal: number;
+  name: string;
+  nickname: string;
+  position: string;
+  preferredPositions: string[];
+  playablePositions: string[];
+  line: 'FORWARD' | 'BACK';
+  attributes: Record<AttrKey, number>;
+  appearance: Appearance;
+  appearanceNotes?: Record<string, string>;
+  specialRole?: string;
+  bio?: string;
+  traits?: string[];
+  custom?: boolean;
+}
+
+export interface TeamColors {
+  primary: string; secondary: string; shorts: string;
+  awayPrimary: string; awaySecondary: string; awayShorts: string;
+}
+
+export interface Team {
+  teamId: string;
+  name: string;
+  leagueName?: string;
+  shortName?: string;
+  city: string;
+  stadium: string;
+  colors: TeamColors;
+  isPlayerControlled: boolean;
+  aiLevel: number | null;
+  logo?: string | null;
+}
+
+export interface MatchResult {
+  homeScore: number; awayScore: number;
+  homeTries: number; awayTries: number;
+  simulated?: boolean;
+}
+
+export interface Fixture {
+  id: string;
+  round: number;
+  date: string;
+  time: string | null;
+  homeTeamId: string;
+  awayTeamId: string | null;
+  venue: string | null;
+  played: boolean;
+  result: MatchResult | null;
+  bye?: boolean;
+}
+
+export interface PackMeta {
+  schemaVersion: number;
+  id: string;
+  name: string;
+  season?: string;
+  competition?: string;
+  mode: 'campaign' | 'tournament';
+  controlledTeamId: string | null;
+  description?: string;
+  editable?: boolean;
+  calibration?: { date: string; table: Array<Record<string, number | string>> };
+}
+
+export interface PackIndexEntry { id: string; name: string; description: string; path: string; mode: string }
+export interface PackIndex { version: string; schemaVersion: number; defaultPack: string; packs: PackIndexEntry[] }
+
+export interface Pack {
+  meta: PackMeta;
+  teams: Team[];
+  roster: Player[];
+  schedule: Fixture[];
+}
+
+export type KitChoice = 'home' | 'away';
+
+export interface Kit { shirt: string; detail: string; shorts: string; socks: string }
+
+export function kitOf(team: Team, choice: KitChoice): Kit {
+  const c = team.colors;
+  return choice === 'home'
+    ? { shirt: c.primary, detail: c.secondary, shorts: c.shorts, socks: c.primary }
+    : { shirt: c.awayPrimary, detail: c.awaySecondary, shorts: c.awayShorts, socks: c.awayPrimary };
+}
+
+export interface Settings {
+  difficulty: 'facil' | 'normal' | 'dificil';
+  matchLength: 'corta' | 'normal' | 'larga';
+  forwardPassRule: 'block' | 'scrum';
+  sound: boolean;
+  vibration: boolean;
+  showHints: boolean;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  difficulty: 'normal', matchLength: 'normal', forwardPassRule: 'block', sound: true, vibration: true, showHints: true,
+};
+
+export interface StandingRow {
+  teamId: string; J: number; G: number; E: number; P: number; TF: number; TC: number; EF: number; EC: number; BO: number; BD: number; PTS: number;
+}
+
+export interface MatchStats {
+  tries: [number, number];
+  conversions: [number, number];
+  penalties: [number, number];
+  dropGoals: [number, number];
+  metres: number;
+  phases: number;
+  tacklesMade: number;
+  turnoversWon: number;
+  turnoversLost: number;
+  scrumsWon: number; scrumsLost: number;
+  lineoutsWon: number; lineoutsLost: number;
+  topCarrier?: string;
+  carries: Record<string, number>;
+}
+
+export interface SeasonSave {
+  schemaVersion: number;
+  packId: string;
+  seasonIndex: number;
+  controlledTeamId: string;
+  createdAt: string;
+  updatedAt: string;
+  fixtures: Record<string, MatchResult>;
+  lastStats?: MatchStats | null;
+  history: Array<{ fixtureId: string; stats: MatchStats; for: number; against: number }>;
+}
+
+export interface Lineup {
+  starters: (string | null)[]; // índice 0..14 -> posición 1..15
+  bench: string[];
+  kicker: string | null;
+}
