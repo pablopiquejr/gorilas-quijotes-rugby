@@ -48,6 +48,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
       - run: npm ci
       - run: npm run build
         env:
@@ -60,6 +61,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
+          export GRADLE_OPTS="-Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.repository.max.retries=6 -Dorg.gradle.internal.repository.initial.backoff=2000"
           if [ -n "$KS_B64" ]; then
             ./gradlew --no-daemon assembleRelease
             echo "$KS_B64" | base64 -d > ks.p12
