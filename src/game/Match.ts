@@ -62,7 +62,7 @@ interface Bubble { text: string; t: number; who: Ent | 'bench' }
 
 const POLLO_LINES = [
   '¡Siempre igual, chavales!', 'Esto lo hacemos todo nosotros...', '¡Que es adelantado, árbitro!', '¿Quién ha hecho esta alineación?',
-  'Yo en mis tiempos placaba más', '¡Más que hacemos todo!', '¡Apoyad el ruck, hombre!', '¡Qué frío hace aquí!', '¿Y el asado para cuándo?',
+  'Yo en mis tiempos hacía más placajes', '¡Más que hacemos todo!', '¡Apoyad el ruck, hombre!', '¡Qué frío hace aquí!', '¿Y el asado para cuándo?',
   'Así no se puede jugar...', '¡Pásala, que no muerde!', 'Esto antes no pasaba', '¡Árbitro, mírate eso!', '¡Venga, que no se diga!',
   'Ni un balón me pasan...', '¿Otra vez a correr?',
 ];
@@ -265,7 +265,7 @@ export class Match {
     this.timeScale = 1;
     this.phase = 1;
     const o = this.cfg.oppTeam.teamId;
-    this.enter(() => new OppDrive(this, x, reason), 'DEFENDEMOS', `Ataca ${o}: toca cuando salga el anillo para placar`, '#FF7043');
+    this.enter(() => new OppDrive(this, x, reason), 'DEFENDEMOS', `Ataca ${o}: toca en el anillo para hacer el placaje`, '#FF7043');
   }
 
   scrum(x: number, y: number, userFeed: boolean) {

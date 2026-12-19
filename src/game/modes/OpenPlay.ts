@@ -50,10 +50,11 @@ export class OpenPlay implements Mode {
   kickX = 0;
   looseT = 0;
   gatherT = 0;
-  kickBtn: Button = { id: 'kick', x: VIEW_W - 58, y: 230, w: 50, h: 22, label: 'PIE' };
+  kickBtn: Button = { id: 'kick', x: VIEW_W - 54, y: 234, w: 48, h: 18, label: 'PIE' };
   // izquierda del portador = hacia arriba en pantalla (ataca hacia la derecha)
-  passL: Button = { id: 'passL', x: 6, y: 204, w: 74, h: 22, label: '   PASE IZQ', color: '#3949AB' };
-  passR: Button = { id: 'passR', x: 6, y: 230, w: 74, h: 22, label: '   PASE DCHA', color: '#3949AB' };
+  // Lado derecho: pases y patada. El lado izquierdo queda libre para moverse.
+  passL: Button = { id: 'passL', x: VIEW_W - 54, y: 190, w: 48, h: 18, label: '  IZQ', color: '#3949AB' };
+  passR: Button = { id: 'passR', x: VIEW_W - 54, y: 212, w: 48, h: 18, label: '  DCHA', color: '#3949AB' };
   hintT: number;
   lastBallX = 0;
   passChecked = new Set<Ent>();
@@ -852,7 +853,7 @@ export class OpenPlay implements Mode {
           drawButton(ctx, btn);
           // flecha pixel (arriba = izquierda del portador)
           ctx.fillStyle = ok ? '#FFFFFF' : '#888888';
-          const ax = btn.x + 8, ay = btn.y + btn.h / 2;
+          const ax = btn.x + 7, ay = btn.y + btn.h / 2;
           for (let i = 0; i < 4; i++) ctx.fillRect(ax - i, Math.round(ay + (side < 0 ? -2 + i : 2 - i)), i * 2 + 1, 1);
         }
       }
@@ -882,11 +883,11 @@ export class OpenPlay implements Mode {
       const a = Math.min(1, this.hintT);
       ctx.globalAlpha = a;
       ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.fillRect(84, 204, 300, 44);
-      text(ctx, 'ARRASTRA ARRIBA/ABAJO: CORRER EN DIAGONAL', 88, 207, '#FFFFFF');
-      text(ctx, 'DESLIZA RÁPIDO: FINTA · TOCA COMPAÑERO: PASE', 88, 217, '#FFFFFF');
-      text(ctx, 'BOTONES PASE: AL PRIMERO DE CADA LADO', 88, 227, '#FFFFFF');
-      text(ctx, 'BOTÓN PIE + TOCA DESTINO: PATADA', 88, 237, '#FFFFFF');
+      ctx.fillRect(8, 204, 300, 44);
+      text(ctx, 'ARRASTRA ARRIBA/ABAJO: CORRER EN DIAGONAL', 12, 207, '#FFFFFF');
+      text(ctx, 'DESLIZA RÁPIDO: FINTA · TOCA COMPAÑERO: PASE', 12, 217, '#FFFFFF');
+      text(ctx, 'BOTONES IZQ/DCHA: PASE AL PRIMERO DE ESE LADO', 12, 227, '#FFFFFF');
+      text(ctx, 'BOTÓN PIE + TOCA DESTINO: PATADA', 12, 237, '#FFFFFF');
       ctx.globalAlpha = 1;
     }
     void HUD_H;

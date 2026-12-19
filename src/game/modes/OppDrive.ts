@@ -290,7 +290,7 @@ export class OppDrive implements Mode {
     this.push(`¡Ensayo de ${this.tla}!`);
     sfx.whistle(); sfx.groan();
     m.celebrate(1);
-    m.say(rng.chance(0.5) ? '¡Lo sabía! Siempre lo mismo' : '¿Pero quién placaba ahí?');
+    m.say(rng.chance(0.5) ? '¡Lo sabía! Siempre lo mismo' : '¿Pero quién hacía el placaje ahí?');
     const conv = rng.chance(clamp(0.35 + this.L * 0.045, 0.3, 0.85));
     if (conv) m.addScore(1, 2, 'conv');
     this.end(() => m.banner(`ENSAYO ${this.tla}`, `${conv ? 'Transformado' : 'Sin transformar'} · ${m.score[0]} - ${m.score[1]}`, 2.0, '#FF7043', () => m.restart(0)));
@@ -343,7 +343,7 @@ export class OppDrive implements Mode {
       if (!q.done) {
         ctx.strokeStyle = '#FFD54F'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(cx + 0.5, cy + 0.5, Math.max(1, q.r), 0, Math.PI * 2); ctx.stroke();
-        textOutline(ctx, '¡TOCA PARA PLACAR!', VIEW_W / 2, 40, '#FFD54F');
+        textOutline(ctx, '¡PLACAJE! ¡TOCA YA!', VIEW_W / 2, 40, '#FFD54F');
         text(ctx, `${displayName(q.tackler.p)} (Pla ${q.tackler.attr.tackling})`, VIEW_W / 2, 60, '#FFFFFF', 'center');
       } else {
         const lbl = q.result === 'perfect' ? '¡PERFECTO!' : q.result === 'good' ? '¡BIEN!' : '¡FALLADO!';
