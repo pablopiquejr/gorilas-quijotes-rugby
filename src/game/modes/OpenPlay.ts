@@ -50,11 +50,11 @@ export class OpenPlay implements Mode {
   kickX = 0;
   looseT = 0;
   gatherT = 0;
-  kickBtn: Button = { id: 'kick', x: VIEW_W - 54, y: 208, w: 48, h: 40, label: 'PATADA' };
+  kickBtn: Button = { id: 'kick', x: VIEW_W - 108, y: 208, w: 48, h: 40, label: 'PATADA' };
   // izquierda del portador = hacia arriba en pantalla (ataca hacia la derecha)
   // Lado derecho: pases y patada. El lado izquierdo queda libre para moverse.
-  passL: Button = { id: 'passL', x: VIEW_W - 108, y: 208, w: 48, h: 18, label: '  IZQ', color: '#3949AB' };
-  passR: Button = { id: 'passR', x: VIEW_W - 108, y: 230, w: 48, h: 18, label: '  DCHA', color: '#3949AB' };
+  passL: Button = { id: 'passL', x: VIEW_W - 54, y: 208, w: 48, h: 18, label: '  IZQ', color: '#3949AB' };
+  passR: Button = { id: 'passR', x: VIEW_W - 54, y: 230, w: 48, h: 18, label: '  DCHA', color: '#3949AB' };
   hintT: number;
   lastBallX = 0;
   passChecked = new Set<Ent>();
