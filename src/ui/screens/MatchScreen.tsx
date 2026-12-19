@@ -94,6 +94,9 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
             <div className="row">
               <button className="dark grow sm" onClick={() => onSettings({ ...settings, sound: !settings.sound })}>Sonido: {settings.sound ? 'Sí' : 'No'}</button>
             </div>
+            {m.pollo && !m.polloGone && (
+              <button className="gold" onClick={() => { m.shutPollo(); resume(); }}>Que Pollo cierre la boca</button>
+            )}
             <button className="dark" onClick={() => { if (confirm('¿Simular el resto del partido?')) { m.simulateRest(); setOverlay('fulltime'); } }}>Simular resto</button>
             <button className="red" onClick={() => { if (confirm('¿Abandonar? El partido no contará.')) onDone(null); }}>Abandonar</button>
           </div>

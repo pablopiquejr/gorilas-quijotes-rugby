@@ -15,7 +15,7 @@ export type Height = 'short' | 'medium' | 'tall';
 export type Build = 'slim' | 'heavy';
 export type SkinTone = 'fair' | 'light' | 'light-medium' | 'medium' | 'tan' | 'dark';
 export type HairStyle = 'bald' | 'buzz' | 'short' | 'fringe' | 'long' | 'medium-long' | 'mullet' | 'curly' | 'curtains' | 'receding';
-export type HairColor = 'none' | 'black' | 'dark-brown' | 'brown' | 'light-brown' | 'blond' | 'gray' | 'salt-pepper' | 'red';
+export type HairColor = 'none' | 'black' | 'dark-brown' | 'brown' | 'light-brown' | 'blond' | 'gray' | 'salt-pepper' | 'gray-brown' | 'red';
 export type FacialStyle = 'none' | 'stubble' | 'beard' | 'light-beard' | 'full-beard' | 'long-beard' | 'goatee' | 'moustache' | 'goatee-moustache';
 
 export interface Appearance {

@@ -110,6 +110,8 @@ function buildGQJ() {
     if (/tee .*rosa/i.test(bio)) ap.teeColor = '#FF2EC4';
     if (/ojos azules/i.test(bio)) ap.eyes = 'blue';
     if (/bajito y pequeño/i.test(bio)) { ap.height = 'short'; ap.build = 'slim'; }
+    // Kiko: pelo y barba marrón grisáceo (menos gris de lo que dice la ficha)
+    if (p.nickname === 'Kiko') { ap.hair.color = 'gray-brown'; ap.facialHair.color = 'gray-brown'; }
     if (/linier/i.test(bio)) traits.push('linesman');
     if (/se queja/i.test(bio)) { traits.push('complainer'); specialRole = 'Histórico (Extra)'; }
     if (/más alto|mas alto/i.test(bio)) specialRole = 'Gigante del touch';

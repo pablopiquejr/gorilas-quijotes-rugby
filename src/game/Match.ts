@@ -96,6 +96,19 @@ const POLLO_LINES = [
   'Ni un balón me pasan...', 'El ala ese no se ha manchado la camiseta en su vida', 'Así no se puede jugar...',
 ];
 
+/** Pullas de Pollo a compañeros concretos (solo si están en el campo). Clave: mote o nombre de pila. */
+const POLLO_JABS: Record<string, string[]> = {
+  Strudel: ['¡Stru, que estás en fuera de juego!', '¡Árbitro, el Stru está en fuera de juego toda la tarde!', 'Stru, ¿tú sabes dónde está la línea de fuera de juego?'],
+  Gas: ['¡Gas, que ya no tienes edad para esto!', 'Gas jugaba ya cuando el balón era redondo', '¡Gas, que te veo con el andador!'],
+  Pechopa: ['Pechopa, ese mullet no asusta a nadie', '¡Pechopa, que te pisas el pelo!'],
+  Raz: ['¡Raz, gabacho, que esto no es el Top 14!', 'Raz, ¿eso es rugby o es un desfile en París?'],
+  Hugo: ['¡Hugo, agáchate que tapas el sol!', 'Hugo y Golum: para el touch no hace falta escalera'],
+  Golum: ['¡Golum, que desde ahí arriba no ves el balón!', 'Golum, ¿qué tiempo hace ahí arriba?'],
+  Gabi: ['¡Gabi, que no te veo entre tanto delantero!', 'Gabi, ponte de puntillas que no llegas al ruck', '¿Dónde está Gabi? Ah, ahí abajo'],
+  Marco: ['Marco se quita la camiseta y lleva un jersey debajo... ¡ah no, que es su pelo!', '¡Marco, con ese pelo no te hace falta térmica!'],
+};
+const POLLO_KICK = ['Esa la fallas...', 'Uy, esa no entra ni de broma', 'Yo la metía con los ojos cerrados', 'Venga, a fallarla como siempre'];
+
 /** Velocidad de la simulación respecto al tiempo real (más bajo = más tranquilo). */
 export const GAME_SPEED = 0.72;
 
@@ -151,6 +164,8 @@ export class Match {
   pollo: Player | null = null;
   polloEnt: Ent | null = null;
   polloOnBench = false;
+  /** Pollo callado: expulsado (roja por pesado) o se ha ido a casa. */
+  polloGone = false;
   benchUser: { p: Player; sprite: ReturnType<typeof makeSprite> }[] = [];
   benchOpp: { p: Player; sprite: ReturnType<typeof makeSprite> }[] = [];
   linier: Ent | null = null;
@@ -328,6 +343,7 @@ export class Match {
   goalKick(x: number, y: number, type: 'conversion' | 'penalty') {
     this.timeScale = 1;
     this.mode = new GoalKick(this, x, y, type);
+    if (this.rng.chance(0.6)) this.polloKick();
   }
 
   penalty(x: number, y: number, reason: string) {
@@ -373,10 +389,39 @@ export class Match {
     this.floaters.push({ text: textStr, x, y, t: 0, color });
   }
   say(line?: string) {
-    if (!this.pollo) return;
+    if (!this.pollo || this.polloGone) return;
     const who: Ent | 'bench' = this.polloEnt || 'bench';
-    this.bubbles = [...this.bubbles.filter((b) => b.who === 'coach'), { text: line || this.rng.pick(POLLO_LINES), t: 3.2, who }];
+    this.bubbles = [...this.bubbles.filter((b) => b.who === 'coach'), { text: line || this.polloLine(), t: 3.2, who }];
     this.bubbleT = this.rng.range(10, 18);
+  }
+
+  /** Frase al azar: la mitad de las veces se mete con alguien que está en el campo. */
+  private polloLine(): string {
+    const key = (p: Player) => (p.nickname && p.nickname !== '-' ? p.nickname : p.name.split(' ')[0]).trim();
+    const targets = this.user.filter((e) => e.state !== 'out' && e !== this.polloEnt && POLLO_JABS[key(e.p)]);
+    if (targets.length && this.rng.chance(0.5)) return this.rng.pick(POLLO_JABS[key(this.rng.pick(targets).p)]);
+    return this.rng.pick(POLLO_LINES);
+  }
+  polloKick() { this.say(this.rng.pick(POLLO_KICK)); }
+
+  /** Botón de pausa: «Que Pollo cierre la boca». En el campo: roja por pesado. En el banquillo: se va a casa. */
+  shutPollo(): string {
+    if (!this.pollo || this.polloGone) return '';
+    const e = this.polloEnt;
+    if (e && e.state !== 'out') {
+      this.bubbles = [{ text: '¡Pero si yo no he dicho nada!', t: 2.5, who: e }];
+      this.polloGone = true;
+      sfx.whistle();
+      this.banner('¡ROJA A POLLO!', 'Expulsado por pesado · jugáis con 14', 2.2, '#FF5252', () => {
+        e.state = 'out'; e.x = -30; e.y = FIELD_W + 6;
+        if (this.ball.holder === e) this.ball.holder = null;
+      });
+      return 'roja';
+    }
+    this.bubbles = [{ text: '¡Pues me voy a casa! ¡Ahí os quedáis, desagradecidos!', t: 3, who: 'bench' }];
+    this.polloGone = true;
+    setTimeout(() => { this.benchUser = this.benchUser.filter((b) => b.p.id !== this.pollo!.id); }, 2600);
+    return 'casa';
   }
 
   recordCarry(e: Ent, metres: number) {

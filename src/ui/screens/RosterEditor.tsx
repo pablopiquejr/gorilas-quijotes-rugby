@@ -10,7 +10,7 @@ import { Portrait } from '../common';
 import { clearSpriteCache } from '../../game/render/sprites';
 
 const HAIR_STYLES: [HairStyle, string][] = [['bald', 'Calvo'], ['buzz', 'Rapado'], ['short', 'Corto'], ['fringe', 'Flequillo'], ['curtains', 'Libro abierto'], ['receding', 'Entradas'], ['curly', 'Rizado'], ['mullet', 'Mullet'], ['medium-long', 'Algo largo'], ['long', 'Melena']];
-const HAIR_COLORS: [HairColor, string][] = [['black', 'Negro'], ['dark-brown', 'Castaño oscuro'], ['brown', 'Marrón'], ['light-brown', 'Castaño claro'], ['blond', 'Rubio'], ['red', 'Pelirrojo'], ['gray', 'Gris'], ['salt-pepper', 'Canoso'], ['none', '—']];
+const HAIR_COLORS: [HairColor, string][] = [['black', 'Negro'], ['dark-brown', 'Castaño oscuro'], ['brown', 'Marrón'], ['light-brown', 'Castaño claro'], ['blond', 'Rubio'], ['red', 'Pelirrojo'], ['gray', 'Gris'], ['salt-pepper', 'Canoso'], ['gray-brown', 'Marrón grisáceo'], ['none', '—']];
 const FACIAL: [FacialStyle, string][] = [['none', 'Sin barba'], ['stubble', 'Sombra'], ['light-beard', 'Poco poblada'], ['beard', 'Barba'], ['full-beard', 'Poblada'], ['long-beard', 'Larga'], ['goatee', 'Perilla'], ['moustache', 'Bigote'], ['goatee-moustache', 'Perilla y bigote']];
 const SKINS: [Appearance['skinTone'], string][] = [['fair', 'Blanco claro'], ['light', 'Blanco'], ['light-medium', 'Blanco algo moreno'], ['medium', 'Algo moreno'], ['tan', 'Moreno'], ['dark', 'Oscuro']];
 

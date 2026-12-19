@@ -165,3 +165,5 @@ img { image-rendering: pixelated; image-rendering: crisp-edges; }
 .coach-talk .small { line-height: 1.1; }
 .ov-split { overflow: hidden; }
 .ov-split .coach-talk { overflow-y: auto; max-height: calc(100dvh - 60px); padding-right: 4px; }
+/* los botones de color mantienen el texto blanco (las clases de color de texto .gold/.red no deben pisarlo) */
+button.gold, button.red, button.green, button.dark { color: #fff; }

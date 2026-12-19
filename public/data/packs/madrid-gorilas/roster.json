@@ -31,11 +31,11 @@
       "skinTone": "light-medium",
       "hair": {
         "style": "fringe",
-        "color": "gray"
+        "color": "gray-brown"
       },
       "facialHair": {
         "style": "long-beard",
-        "color": "gray"
+        "color": "gray-brown"
       },
       "eyes": "dark"
     },

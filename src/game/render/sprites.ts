@@ -9,7 +9,7 @@ export const SKIN: Record<SkinTone, string> = {
   fair: '#F6D5C0', light: '#EDBE9C', 'light-medium': '#DFA883', medium: '#C68C63', tan: '#A66E49', dark: '#6E452E',
 };
 export const HAIR: Record<HairColor, string> = {
-  none: '#000000', black: '#1D1A1A', 'dark-brown': '#3A2416', brown: '#6A4024', 'light-brown': '#9B6B3E', blond: '#E9C66B', gray: '#A3A3A3', 'salt-pepper': '#6F6A66', red: '#B5532A',
+  none: '#000000', black: '#1D1A1A', 'dark-brown': '#3A2416', brown: '#6A4024', 'light-brown': '#9B6B3E', blond: '#E9C66B', gray: '#A3A3A3', 'salt-pepper': '#6F6A66', 'gray-brown': '#7E6E5E', red: '#B5532A',
 };
 
 function shade(hex: string, f: number): string {
