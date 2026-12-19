@@ -63,7 +63,7 @@ jobs:
           chmod +x gradlew
           export GRADLE_OPTS="-Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.repository.max.retries=6 -Dorg.gradle.internal.repository.initial.backoff=2000"
           if [ -n "$KS_B64" ]; then
-            ./gradlew --no-daemon assembleRelease
+            ./gradlew --no-daemon --init-script ../.github/gradle-init.gradle assembleRelease
             echo "$KS_B64" | base64 -d > ks.p12
             BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
             "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
@@ -71,7 +71,7 @@ jobs:
             rm ks.p12
           else
             echo "::warning::Sin clave de firma en los secretos: se publica un APK de depuración (para actualizar habrá que desinstalar antes)."
-            ./gradlew --no-daemon assembleDebug
+            ./gradlew --no-daemon --init-script ../.github/gradle-init.gradle assembleDebug
             cp app/build/outputs/apk/debug/app-debug.apk ../gorilas-quijotes-rugby.apk
           fi
       - name: Publicar en la release "apk"

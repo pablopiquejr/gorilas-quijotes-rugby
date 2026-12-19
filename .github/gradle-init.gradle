@@ -1,0 +1,13 @@
+// Espejo de Maven Central (Google) por delante de repo.maven.apache.org,
+// que limita con 429 a los runners de GitHub.
+def MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/'
+allprojects {
+    buildscript {
+        repositories {
+            maven { url MIRROR }
+        }
+    }
+    repositories {
+        maven { url MIRROR }
+    }
+}
