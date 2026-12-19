@@ -124,12 +124,14 @@ export interface Settings {
   matchLength: 'corta' | 'normal' | 'larga';
   forwardPassRule: 'block' | 'scrum';
   sound: boolean;
+  /** Música 8 bits en los menús. */
+  music: boolean;
   vibration: boolean;
   showHints: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  difficulty: 'normal', matchLength: 'normal', forwardPassRule: 'block', sound: true, vibration: true, showHints: true,
+  difficulty: 'normal', matchLength: 'normal', forwardPassRule: 'block', sound: true, music: true, vibration: true, showHints: true,
 };
 
 export interface StandingRow {

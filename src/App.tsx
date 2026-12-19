@@ -10,6 +10,7 @@ import { PreMatch, type MatchSetup } from './ui/screens/PreMatch';
 import { MatchScreen } from './ui/screens/MatchScreen';
 import { SettingsScreen } from './ui/screens/SettingsScreen';
 import { sfx } from './game/audio';
+import { music } from './game/music';
 
 export type Screen = 'MENU' | 'PACK_SELECT' | 'SEASON_HUB' | 'PRE_MATCH' | 'MATCH' | 'SETTINGS';
 
@@ -39,6 +40,22 @@ export default function App() {
   const setSettings = (s: Settings) => { setSettingsState(s); saveSettings(s); sfx.enabled = s.sound; sfx.vibration = s.vibration; };
 
   useEffect(() => { sfx.enabled = settings.sound; sfx.vibration = settings.vibration; }, []);
+
+  // Música 8 bits solo en los menús (el navegador exige un primer toque para sonar)
+  const [audioReady, setAudioReady] = useState(false);
+  useEffect(() => {
+    const unlock = () => { sfx.unlock(); setAudioReady(true); };
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
+  }, []);
+  useEffect(() => {
+    const want = () => audioReady && settings.music && settings.sound && screen !== 'MATCH' && document.visibilityState === 'visible';
+    const sync = () => { if (want()) music.start(); else music.stop(); };
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, [audioReady, settings.music, settings.sound, screen]);
   useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), 2200); return () => clearTimeout(t); } }, [toast]);
 
   const reloadPack = useCallback(async (packId: string) => {

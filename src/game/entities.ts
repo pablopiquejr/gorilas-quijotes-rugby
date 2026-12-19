@@ -18,6 +18,8 @@ export class Ent {
   sprite: SpriteSet;
   maxSpeed: number;
   speedMul = 1;
+  /** Metros corridos con el balón sin descansar (cansancio de una carrera larga). */
+  runM = 0;
   // IA / formación
   offX = 0; offY = 0;
   mark: Ent | null = null;
@@ -34,6 +36,18 @@ export class Ent {
   }
 
   get attr() { return this.p.attributes; }
+  /** Metros que aguanta a tope antes de empezar a frenarse, según su Resistencia. */
+  get runFresh() { return 10 + this.p.attributes.stamina * 3; }
+  /**
+   * Multiplicador de velocidad por carrera larga: con poca Resistencia se frena antes, más deprisa
+   * y hasta más abajo; con mucha apenas lo nota.
+   */
+  get runMul() {
+    const st = this.p.attributes.stamina;
+    const over = this.runM - this.runFresh;
+    if (over <= 0) return 1;
+    return Math.max(0.5 + st * 0.03, 1 - over * (11 - st) * 0.004);
+  }
   get canAct() { return this.state !== 'down' && this.state !== 'stunned' && this.state !== 'out'; }
 
   dist(x: number, y: number) { return Math.hypot(this.x - x, this.y - y); }

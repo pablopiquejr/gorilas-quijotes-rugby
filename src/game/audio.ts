@@ -12,6 +12,9 @@ class Sfx {
     if (this.ctx?.state === 'suspended') this.ctx.resume();
   }
 
+  /** Contexto de audio compartido (para la música). */
+  audioCtx(): AudioContext | null { return this.ctx; }
+
   private tone(freq: number, dur: number, type: OscillatorType = 'square', vol = 0.08, slideTo?: number, delay = 0) {
     if (!this.enabled || !this.ctx) return;
     const t0 = this.ctx.currentTime + delay;

@@ -183,6 +183,8 @@ export class OpenPlay implements Mode {
 
   private updateLive(dt: number) {
     const m = this.m;
+    // quien no lleva el balón recupera el aliento
+    for (const e of m.all) if (e !== this.carrier || m.ball.holder !== e) e.runM = Math.max(0, e.runM - 4 * dt);
     const b = m.ball;
     this.dodgeCd -= dt; this.evadeT -= dt; this.slowT -= dt;
     if (this.jogT > 0) this.jogT -= dt;
@@ -198,9 +200,12 @@ export class OpenPlay implements Mode {
         else this.release();
       }
     } else if (c && b.holder === c && c.canAct) {
-      const speed = c.maxSpeed * (this.jogT > 0 ? 0.62 : 1) * (this.slowT > 0 ? 0.6 : 1);
+      // carrera larga: se va frenando según su Resistencia
+      c.runM += Math.hypot(c.vx, c.vy) * dt;
+      const tired = c.runMul;
+      const speed = c.maxSpeed * tired * (this.jogT > 0 ? 0.62 : 1) * (this.slowT > 0 ? 0.6 : 1);
       let vy = 0;
-      if (this.dodgeT > 0) { this.dodgeT -= dt; vy = this.dodgeDir * c.maxSpeed * 1.25; }
+      if (this.dodgeT > 0) { this.dodgeT -= dt; vy = this.dodgeDir * c.maxSpeed * tired * 1.25; }
       else if (this.steerY !== null) vy = clamp((this.steerY - c.y) * 3.5, -0.8 * speed, 0.8 * speed);
       else if (this.keys.up) vy = -0.8 * speed;
       else if (this.keys.down) vy = 0.8 * speed;

@@ -533,6 +533,13 @@ export class Match {
     const img = frames[f];
     if (f === 3) ctx.drawImage(img, Math.round(s.sx - img.width / 2), Math.round(s.sy - img.height + 1));
     else ctx.drawImage(img, Math.round(s.sx - set.w / 2), Math.round(s.sy - set.h + 1));
+    // gotas de sudor si va asfixiado
+    if (e.runMul < 0.97 && e.canAct) {
+      const top = Math.round(s.sy - set.h - 1), ph = Math.floor(this.t * 6) % 3;
+      ctx.fillStyle = '#7FC8FF';
+      ctx.fillRect(Math.round(s.sx) - 5, top + ph, 1, 2);
+      ctx.fillRect(Math.round(s.sx) + 5, top + ((ph + 1) % 3), 1, 2);
+    }
   }
 
   drawBall(ctx: CanvasRenderingContext2D) {
@@ -606,6 +613,17 @@ export class Match {
     ctx.fillStyle = kit.shirt; ctx.fillRect(x + 3, y + 3, 4, 7);
     ctx.fillStyle = kit.detail; ctx.fillRect(x + 3, y + 5, 4, 2);
     text(ctx, label, x + 10, y + 3, '#FFFFFF');
+    // aguante de la carrera (solo nuestros portadores)
+    if (h.team === 0) {
+      const f = clamp(1 - h.runM / (h.runFresh + 25), 0, 1);
+      ctx.fillStyle = '#222'; ctx.fillRect(x, y - 3, w, 3);
+      ctx.fillStyle = f > 0.5 ? '#3FBF5F' : f > 0.25 ? '#FFD54F' : '#E5533B';
+      ctx.fillRect(x, y - 3, Math.round(w * f), 3);
+      if (h.runMul < 0.97) {
+        const hs = this.toScreen(h.x, h.y, h.z);
+        textOutline(ctx, '¡SIN AIRE!', clamp(hs.sx, 30, VIEW_W - 30), clamp(hs.sy - 34, HUD_H + 2, VIEW_H - 30), '#E5533B', '#000', 'center', false);
+      }
+    }
   }
 
   renderHud(ctx: CanvasRenderingContext2D) {
