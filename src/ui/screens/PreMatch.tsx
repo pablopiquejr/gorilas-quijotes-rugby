@@ -6,11 +6,14 @@ import { loadLineup, saveLineup } from '../../save/storage';
 import { teamById, teamLevel, seedFor } from '../../season/season';
 import { Crest, KitSwatch, Portrait, colorDistance, goFullscreen } from '../common';
 import { sfx } from '../../game/audio';
+import { WEATHER_FX, weatherFor, type WeatherKind } from '../../game/weather';
+import { rivalReport, rivalVerdict } from '../../game/coach';
 import { INJURY_GAMES, IRON_STAMINA, MAX_STREAK, autoLineupFit, available, fitInfo, withFatigue } from '../../season/fatigue';
 
 export interface MatchSetup {
   userXV: Player[]; userBench: Player[]; oppXV: Player[]; oppBench: Player[];
   userKit: KitChoice; oppKit: KitChoice; kickerId: string | null; receiver: 0 | 1; seed: number; oppLevel: number;
+  weather: WeatherKind;
 }
 
 /** Alineación guardada, quitando a los lesionados (su hueco queda vacío para elegir sustituto). */
@@ -43,6 +46,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
   const [step, setStep] = useState<'lineup' | 'toss'>('lineup');
   const [toss, setToss] = useState<{ call?: 'cara' | 'cruz'; result?: 'cara' | 'cruz'; won?: boolean; flipping?: boolean }>({});
   const byId = (id: string | null) => players.find((p) => p.id === id) || null;
+  const weather = useMemo(() => weatherFor(fixture.date, seedFor(save.createdAt, fixture.id, 'tiempo')), [fixture, save.createdAt]);
 
   const oppKitChoice: KitChoice = useMemo(() => {
     const myShirt = kitOf(me, kit).shirt;
@@ -76,10 +80,15 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
 
   const startersOk = lineup.starters.every((id) => !!id);
 
+  const oppLineup = useMemo(() => autoLineup(oppPlayers), [oppPlayers]);
+  const oppXV = useMemo(() => oppLineup.starters.map((id) => oppPlayers.find((p) => p.id === id)!).filter(Boolean), [oppLineup, oppPlayers]);
+  const oppLvl = teamLevel(pack, opp.teamId, settings);
+  const report = useMemo(() => rivalReport(oppXV, lineup.starters.map(byId).filter(Boolean) as Player[]), [oppXV, lineup]);
+
   const begin = (receiver: 0 | 1) => {
     saveLineup(pack.meta.id, meId, lineup);
-    const ol = autoLineup(oppPlayers);
-    const oxv = ol.starters.map((id) => oppPlayers.find((p) => p.id === id)!).filter(Boolean);
+    const ol = oppLineup;
+    const oxv = oppXV;
     goFullscreen();
     onStart({
       userXV: lineup.starters.map((id) => withFatigue(byId(id)!, save)),
@@ -89,6 +98,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
       userKit: kit, oppKit: oppKitChoice, kickerId: lineup.kicker, receiver,
       seed: seedFor(save.createdAt, fixture.id, Date.now()),
       oppLevel: teamLevel(pack, opp.teamId, settings),
+      weather,
     });
   };
 
@@ -144,6 +154,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
           <div className="panel col grow" style={{ minHeight: 0 }}>
             {slot === null ? (
               <>
+                <div className="scroll col">
                 <div className="row" style={{ alignItems: 'flex-start' }}>
                   <div className="col center">
                     <Portrait ap={(byId(lineup.starters[9]) || players[0]).appearance} kit={kitOf(me, kit)} scale={4} />
@@ -175,7 +186,13 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
                   ))}
                   {lineup.starters.some((id) => !id) && <div className="small red">Hay huecos (lesionados): elige sustitutos.</div>}
                 </div>
-                <div className="small">Nivel rival: <b className="gold">{teamLevel(pack, opp.teamId, settings).toFixed(1)}</b> · Dificultad: {settings.difficulty}</div>
+                <div className="small">Previsión: <b className="gold">{WEATHER_FX[weather].name}</b> · <span className="muted">{WEATHER_FX[weather].note}</span></div>
+                <div className="fatigue-box">
+                  <h3>Informe de Emma · {opp.shortName || opp.name}</h3>
+                  <div className="small"><b>{rivalVerdict(oppLvl)}</b> · <span className="muted">dificultad {settings.difficulty}</span></div>
+                  {report.map((t, i) => <div key={i} className="small">• {t}</div>)}
+                </div>
+                </div>
                 <button className="green" disabled={!startersOk} onClick={() => { sfx.click(); setStep('toss'); }}>Sorteo y al campo</button>
               </>
             ) : (

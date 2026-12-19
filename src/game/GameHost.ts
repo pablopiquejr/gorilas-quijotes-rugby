@@ -14,15 +14,34 @@ export class GameHost {
   private accumulator = 0;
   private running = false;
   private cleanup: (() => void)[] = [];
+  /** Píxeles reales por píxel del juego (entero: así ningún píxel ni letra sale deforme o vibra). */
+  private k = 1;
 
   constructor(canvas: HTMLCanvasElement, match: Match) {
     this.canvas = canvas;
-    canvas.width = VIEW_W;
-    canvas.height = VIEW_H;
     this.ctx = canvas.getContext('2d', { alpha: false })!;
-    this.ctx.imageSmoothingEnabled = false;
     this.match = match;
+    this.resize();
     this.bindInput();
+    const onResize = () => this.resize();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    this.cleanup.push(() => { window.removeEventListener('resize', onResize); window.removeEventListener('orientationchange', onResize); });
+  }
+
+  /**
+   * El lienzo se dibuja a la resolución real de la pantalla (múltiplo entero de 480x270): las letras
+   * se rasterizan nítidas y los sprites conservan píxeles todos iguales al moverse.
+   */
+  private resize() {
+    const r = this.canvas.getBoundingClientRect();
+    const css = Math.min((r.width || window.innerWidth) / VIEW_W, (r.height || window.innerHeight) / VIEW_H);
+    const k = Math.max(1, Math.min(5, Math.round(css * (window.devicePixelRatio || 1))));
+    if (k === this.k && this.canvas.width === VIEW_W * k) return;
+    this.k = k;
+    this.canvas.width = VIEW_W * k;
+    this.canvas.height = VIEW_H * k;
+    this.ctx.imageSmoothingEnabled = false;
   }
 
   start() {
@@ -37,6 +56,7 @@ export class GameHost {
         this.match.update(FIXED_STEP / 1000);
         this.accumulator -= FIXED_STEP;
       }
+      this.ctx.setTransform(this.k, 0, 0, this.k, 0, 0);
       this.ctx.imageSmoothingEnabled = false;
       this.match.render(this.ctx);
       this.raf = requestAnimationFrame(loop);

@@ -87,7 +87,7 @@ export function RosterEditor({ pack, save, teamId, onReloadPack, onToast }: { pa
           <button className="green sm" onClick={addPlayer}>+ Alta</button>
           <button className={'sm ' + (dirty ? 'gold' : 'dark')} onClick={persist} disabled={!dirty}>Guardar</button>
           <button className="dark sm" onClick={exportRoster}>Exportar</button>
-          <button className="dark sm" onClick={importRoster} disabled={!win.open} title={win.open ? '' : 'Sólo al inicio o a mitad de temporada'}>Importar</button>
+          <button className="dark sm" onClick={importRoster} disabled={!win.open} title={win.open ? '' : 'Solo al inicio de temporada y en Navidad'}>Importar</button>
           <button className="red sm" onClick={resetRoster}>Oficial</button>
         </div>
         <div className="scroll">
@@ -137,7 +137,10 @@ export function RosterEditor({ pack, save, teamId, onReloadPack, onToast }: { pa
           </div>
           <h3>Estadísticas (1-10) · Media {playerAverage(sel).toFixed(1)}</h3>
           <div className="small" style={{ color: win.open ? 'var(--lime)' : 'var(--muted)' }}>
-            {win.open ? `Ventana abierta (${win.label}): puedes ajustar las estadísticas.` : `Bloqueadas: sólo se pueden cambiar al inicio o a mitad de temporada. Próxima ventana: ${win.nextAt}.`}
+            {win.open
+              ? `⚠ ${win.label}: ÚLTIMO MOMENTO para cambiar estadísticas. En cuanto juegues el próximo partido se bloquean hasta ${win.until}.`
+              : `Bloqueadas: solo se cambian al inicio de temporada y en Navidad. Próxima ventana: ${win.nextAt}.`}
+            {' '}El aspecto (pelo, barba, altura, casco...) se puede cambiar siempre.
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
             {ATTR_KEYS.map((k) => (

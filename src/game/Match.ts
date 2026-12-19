@@ -7,6 +7,7 @@ import { sfx } from './audio';
 import { buildStadium, ceferinoFans, drawBarHut, drawBBQ, drawFan, drawPosts, type Fan, drawScoreboard, drawSmoke, updateSmoke, type Smoke, type StadiumTheme } from './render/field';
 import { bubble, ellipse, rugbyBall, text, textOutline } from './render/draw';
 import { makeSprite, spriteKey } from './render/sprites';
+import { WEATHER_FX, WeatherLayer, drawWeatherIcon, type WeatherFx, type WeatherKind } from './weather';
 import { OpenPlay } from './modes/OpenPlay';
 import { ArrangeMode } from './modes/Arrange';
 import { OppDrive } from './modes/OppDrive';
@@ -48,6 +49,8 @@ export interface MatchConfig {
   seed: number;
   venue: string;
   allUserRoster: Player[];
+  /** Tiempo del día del partido. */
+  weather?: WeatherKind;
 }
 
 export type MatchEvent =
@@ -61,22 +64,36 @@ interface Confetti { x: number; y: number; vx: number; vy: number; c: string; li
 interface Bubble { text: string; t: number; who: Ent | 'bench' | 'coach'; name?: string }
 
 /** Míster del club: Emma, argentino, pelo negro y sin barba. De pie junto a nuestro banquillo. */
-const COACH_NAME = 'Emma';
 const COACH_X = 34.2, COACH_Y = FIELD_W + 2.6;
 const COACH_LOOK = { height: 'medium', build: 'slim', skinTone: 'light', hair: { style: 'short', color: 'black' }, facialHair: { style: 'none', color: 'black' }, eyes: 'dark' } as const;
 const COACH_KIT: Kit = { shirt: '#1A1A1A', detail: '#FF4FA3', shorts: '#2B2B33', socks: '#1A1A1A' };
-const COACH_LINES = [
-  '¡Vamos, che! ¡Huevo, huevo!', '¡Dale que va, muchachos!', '¡Placaje bajo, eh! ¡Bajo!', '¡Abrila, abrila que hay espacio!',
-  '¡Ojo con el ruck, ponele ganas!', '¡No me la pierdan, che!', '¡Aguante, que esto se gana con el corazón!', '¡Tranquilos, que la tenemos!',
-  '¡Esa defensa, todos en línea!', '¡Mirá el apoyo, che!',
-];
-const COACH_TRY = ['¡Bárbaro! ¡Así se juega, muchachos!', '¡Golazo de ensayo, che! ¡Vamos!', '¡Eso es rugby, carajo!'];
 
+/** Registro de lo que hace el usuario en el partido (para la charla de Emma en el descanso). */
+export interface PlayLog {
+  passes: number; passDrops: number; forwardPasses: number; intercepts: number; handling: number;
+  kicks: number; kickMetres: number;
+  carries: number; tackled: number; tackledOwnHalf: number; brokenTackles: number; dodges: number; bigGains: number;
+  rucksWon: number; rucksLost: number; penaltiesConceded: number;
+  tacklesMissed: number; attackT: number; defenceT: number;
+  /** por jugador (nombre corto): balones caídos y placajes fallados */
+  dropsBy: Record<string, number>; missedBy: Record<string, number>;
+}
+export const emptyLog = (): PlayLog => ({
+  passes: 0, passDrops: 0, forwardPasses: 0, intercepts: 0, handling: 0, kicks: 0, kickMetres: 0,
+  carries: 0, tackled: 0, tackledOwnHalf: 0, brokenTackles: 0, dodges: 0, bigGains: 0,
+  rucksWon: 0, rucksLost: 0, penaltiesConceded: 0, tacklesMissed: 0, attackT: 0, defenceT: 0,
+  dropsBy: {}, missedBy: {},
+});
+
+/** Pollo: delantero de toda la vida (gordo, pesado y orgulloso). Odia a los tres cuartos: "no hacen nada y no se dan hostias". */
 const POLLO_LINES = [
-  '¡Siempre igual, chavales!', 'Esto lo hacemos todo nosotros...', '¡Que es adelantado, árbitro!', '¿Quién ha hecho esta alineación?',
-  'Yo en mis tiempos hacía más placajes', '¡Más que hacemos todo!', '¡Apoyad el ruck, hombre!', '¡Qué frío hace aquí!', '¿Y el asado para cuándo?',
-  'Así no se puede jugar...', '¡Pásala, que no muerde!', 'Esto antes no pasaba', '¡Árbitro, mírate eso!', '¡Venga, que no se diga!',
-  'Ni un balón me pasan...', '¿Otra vez a correr?',
+  'Dicen que van a poner ferrocarril hasta Yuncos...', '¡A la melé, a la melé, a la melé!', '¡Y al zaguero que le den por culo!',
+  'Esto lo hacemos todo los delanteros...', '¡Los tres cuartos no se dan ni una hostia!', 'Mucho pelo y mucha carrera, pero al ruck no va ni uno',
+  '¿Para qué abrís? ¡Por dentro, que ahí está la chicha!', 'Un buen delantero no corre: llega', '¡Más kilos y menos fintas!',
+  'Los tres cuartos solo salen en la foto', '¡Melé, que es lo que sabemos hacer!', 'Yo en mis tiempos hacía más placajes',
+  '¡Apoyad el ruck, que no me levanto solo!', '¿Otra vez a correr? Yo no he venido a esto', '¡Esa pelota al pack, hombre!',
+  '¿Y el asado para cuándo?', 'Con este peso no se corre, se empuja', '¡Que es adelantado, árbitro!', '¡Más que hacemos todo!',
+  'Ni un balón me pasan...', 'El ala ese no se ha manchado la camiseta en su vida', 'Así no se puede jugar...',
 ];
 
 /** Velocidad de la simulación respecto al tiempo real (más bajo = más tranquilo). */
@@ -103,6 +120,8 @@ export class Match {
   all: Ent[] = [];
   ball = new Ball();
   stadium: HTMLCanvasElement;
+  weather: WeatherLayer;
+  wfx: WeatherFx;
   /** Afición de la grada pequeña del Ceferino (px de mundo). */
   standFans: Fan[] = [];
   theme: StadiumTheme;
@@ -123,7 +142,7 @@ export class Match {
   bubbles: Bubble[] = [];
   smoke: Smoke[] = [];
   bubbleT = 6;
-  coachT = 14;
+  log: PlayLog = emptyLog();
   coach: { sprite: ReturnType<typeof makeSprite>; cheer: number } | null = null;
   firstReceiver: 0 | 1 = 0;
   finished = false;
@@ -150,6 +169,9 @@ export class Match {
     cfg.userXV.forEach((p, i) => this.user.push(new Ent(p, 0, i + 1, cfg.userKit, !!p.appearance.headgear && headRng.chance(p.appearance.headgear.chance))));
     cfg.oppXV.forEach((p, i) => this.opp.push(new Ent(p, 1, i + 1, cfg.oppKit, false)));
     this.all = [...this.user, ...this.opp];
+    this.weather = new WeatherLayer(cfg.weather || 'clear', cfg.seed);
+    this.wfx = WEATHER_FX[cfg.weather || 'clear'];
+    for (const e of this.all) { e.maxSpeed *= this.wfx.speed; e.breathMul = this.wfx.breath; }
     const avg = (k: keyof Player['attributes']) => cfg.userXV.reduce((s, p) => s + p.attributes[k], 0) / cfg.userXV.length;
     this.userLevel = (avg('tackling') + avg('speed') + avg('strength') + avg('passing')) / 4;
     this.kicker = this.user.find((e) => e.p.id === cfg.kickerId) || [...this.user].sort((a, b) => b.attr.kicking - a.attr.kicking)[0];
@@ -275,7 +297,7 @@ export class Match {
     this.timeScale = 1;
     const u = this.cfg.userTeam.teamId;
     // Continuidad de nuestro propio ataque (ruck tras ruck): sin pausa
-    if (kind === 'ruck' && this.mode.name === 'PHASE_PLAY') { this.mode = new OpenPlay(this, x, y, kind); return; }
+    if (kind === 'ruck' && this.mode.name === 'PHASE_PLAY') { this.mode = new OpenPlay(this, x, y, kind, true); return; }
     const sub = kind === 'tap' ? 'Golpe rápido: ¡a por ellos!' : kind === 'restart' ? `Balón para ${u}: ¡atacamos!` : `${u} recupera el balón: ¡atacamos!`;
     this.enter(() => new OpenPlay(this, x, y, kind), '¡ATACAMOS!', sub, '#7CFC6A');
   }
@@ -328,8 +350,8 @@ export class Match {
     this.addScore(0, 5, 'try');
     sfx.whistle(); sfx.cheer(); sfx.fanfare();
     this.celebrate(0);
-    if (this.coach) { this.coach.cheer = 2.5; this.coachSay(this.rng.pick(COACH_TRY)); }
-    else this.say(this.rng.chance(0.5) ? 'Bueno... no ha estado mal. Yo lo hacía mejor' : '¡Eso es! ¡Como yo os enseñé!');
+    if (this.coach) this.coach.cheer = 2.5;
+    this.say(this.rng.chance(0.5) ? 'Bueno... no ha estado mal. Yo lo hacía mejor' : '¡Eso es! ¡Como yo os enseñé!');
     this.banner('¡ENSAYO!', `${displayName(scorer.p)} · ${this.cfg.userTeam.teamId} ${this.score[0]} - ${this.score[1]}`, 2.4, COLORS.pink, () => {
       this.goalKick(x, y, 'conversion');
     });
@@ -356,13 +378,6 @@ export class Match {
     this.bubbles = [...this.bubbles.filter((b) => b.who === 'coach'), { text: line || this.rng.pick(POLLO_LINES), t: 3.2, who }];
     this.bubbleT = this.rng.range(10, 18);
   }
-  coachSay(line?: string) {
-    if (!this.coach) return;
-    // no pisa una frase de Pollo recién dicha
-    this.bubbles = this.bubbles.filter((b) => b.who !== 'coach');
-    this.bubbles.push({ text: line || this.rng.pick(COACH_LINES), t: 3.0, who: 'coach', name: COACH_NAME.toUpperCase() });
-    this.coachT = this.rng.range(22, 36);
-  }
 
   recordCarry(e: Ent, metres: number) {
     if (metres <= 0 || e.team !== 0) return;
@@ -376,6 +391,7 @@ export class Match {
     if (this.paused) return;
     // Ritmo más pausado: la simulación corre al GAME_SPEED del tiempo real (el reloj se compensa)
     const dt = dtReal * this.timeScale * GAME_SPEED;
+    this.weather.update(dtReal);
     this.t += dtReal;
     // Banner bloqueante
     const b = this.banners[0];
@@ -399,11 +415,9 @@ export class Match {
       this.bubbleT -= dtReal;
       if (this.bubbleT <= 0) this.say();
     }
-    if (this.coach) {
-      this.coach.cheer = Math.max(0, this.coach.cheer - dtReal);
-      this.coachT -= dtReal;
-      if (this.coachT <= 0 && !this.bubbles.length) this.coachSay();
-    }
+    if (this.coach) this.coach.cheer = Math.max(0, this.coach.cheer - dtReal);
+    if (this.mode.name === 'PHASE_PLAY') this.log.attackT += dtReal;
+    else if (this.mode.name === 'OPP_DRIVE') this.log.defenceT += dtReal;
     for (const bb of this.bubbles) bb.t -= dtReal;
     this.bubbles = this.bubbles.filter((bb) => bb.t > 0);
     if (this.theme.isCeferino) updateSmoke(this.smoke, wx(117, 30), wy(30), dtReal, () => this.rng.next());
@@ -446,6 +460,12 @@ export class Match {
       this.renderWorld(ctx);
       ctx.restore();
     }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, HUD_H, VIEW_W, PLAY_H);
+    ctx.clip();
+    this.weather.render(ctx);
+    ctx.restore();
     this.mode.renderOverlay?.(ctx);
     if (!this.mode.renderScene) this.renderCarrierTag(ctx);
     this.renderConfetti(ctx);
@@ -641,7 +661,8 @@ export class Match {
     ctx.fillStyle = this.cfg.oppKit.shirt; ctx.fillRect(sx, 5, 4, 8);
     ctx.fillStyle = this.cfg.oppKit.detail; ctx.fillRect(sx, 8, 4, 2);
     const mins = Math.floor(this.clock / 60), secs = Math.floor(this.clock % 60);
-    text(ctx, `${this.half === 1 ? '1ª PARTE' : '2ª PARTE'} ${pad(mins)}:${pad(secs)}`, 196, 5, this.halfOver ? '#FF7043' : '#FFD54F', 'center');
+    text(ctx, `${this.half === 1 ? '1ª PARTE' : '2ª PARTE'} ${pad(mins)}:${pad(secs)}`, 192, 5, this.halfOver ? '#FF7043' : '#FFD54F', 'center');
+    drawWeatherIcon(ctx, this.weather.kind, 248, 5, this.t);
     // Pausa
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(262, 5, 2, 8); ctx.fillRect(266, 5, 2, 8);

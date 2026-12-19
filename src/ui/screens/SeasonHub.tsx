@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Fixture, Pack, SeasonSave, Settings } from '../../data/types';
 import { kitOf } from '../../data/types';
 import { applyAfterMatch, matchdayXV } from '../../season/fatigue';
+import { statsWindow } from '../../season/season';
 import { fixturesWithResults, formatDate, nextFixture, recordAndAdvance, seasonFinished, simulateScore, skipByeRounds, standings, teamById, teamLabel, teamLevel, seedFor } from '../../season/season';
 import { Crest, KitSwatch } from '../common';
 import { displayName } from '../../data/positions';
@@ -68,6 +69,12 @@ export function SeasonHub(props: {
             {next && (save.lastInjured?.length ?? 0) > 0 && (
               <div className="small red">Lesionados en el último partido: {save.lastInjured!.join(', ')} · revisa la alineación</div>
             )}
+            {next && (() => {
+              const w = statsWindow(pack, save);
+              return w.open ? (
+                <div className="small gold">⚠ {w.label}: último momento para cambiar las estadísticas de los jugadores (pestaña Plantilla). Tras el próximo partido se bloquean hasta {w.until}. El aspecto se cambia cuando quieras.</div>
+              ) : null;
+            })()}
             {next ? null : (
               <div className="col center" style={{ gap: 8 }}>
                 <h2 className="gold">¡Temporada terminada!</h2>
@@ -99,7 +106,7 @@ export function SeasonHub(props: {
       {tab === 'table' && (
         <div className="panel scroll">
           <table>
-            <thead><tr><th>#</th><th className="l">Equipo</th><th>J</th><th>G</th><th>E</th><th>P</th><th>TF</th><th>TC</th><th>DT</th><th>EF</th><th>BO</th><th>BD</th><th>PTS</th><th>IA</th></tr></thead>
+            <thead><tr><th>#</th><th className="l">Equipo</th><th>J</th><th>G</th><th>E</th><th>P</th><th>TF</th><th>TC</th><th>DT</th><th>EF</th><th>BO</th><th>BD</th><th>PTS</th></tr></thead>
             <tbody>
               {table.map((r, i) => {
                 const t = teamById(pack, r.teamId);
@@ -107,18 +114,15 @@ export function SeasonHub(props: {
                   <tr key={r.teamId} className={r.teamId === me.teamId ? 'me' : ''}>
                     <td>{i + 1}</td><td className="l">{teamLabel(t)}</td><td>{r.J}</td><td>{r.G}</td><td>{r.E}</td><td>{r.P}</td>
                     <td>{r.TF}</td><td>{r.TC}</td><td>{r.TF - r.TC}</td><td>{r.EF}</td><td>{r.BO}</td><td>{r.BD}</td><td><b className="gold">{r.PTS}</b></td>
-                    <td className="muted">{r.teamId === me.teamId ? 'TÚ' : t?.aiLevel ?? '-'}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
           <div className="small muted" style={{ marginTop: 6 }}>4 pts victoria · 2 empate · +1 bonus ofensivo (4+ ensayos) · +1 bonus defensivo (perder por 7 o menos).</div>
-          {pack.meta.calibration && (
-            <div className="small muted" style={{ marginTop: 4 }}>
-              La IA de cada rival está calibrada con la clasificación real a {formatDate(pack.meta.calibration.date)} (Rugby Alcalá 9/10 … Osos del Pardo 2/10). La liga del juego empieza desde cero.
-            </div>
-          )}
+          <div className="small muted" style={{ marginTop: 4 }}>
+            La liga del juego empieza desde cero. Cómo juega cada rival solo lo sabe Emma: lo cuenta en la previa y en el descanso.
+          </div>
         </div>
       )}
 

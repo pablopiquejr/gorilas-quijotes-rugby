@@ -20,6 +20,8 @@ export class Ent {
   speedMul = 1;
   /** Metros corridos con el balón sin descansar (cansancio de una carrera larga). */
   runM = 0;
+  /** Multiplicador del aguante por el tiempo (el calor ahoga antes). */
+  breathMul = 1;
   // IA / formación
   offX = 0; offY = 0;
   mark: Ent | null = null;
@@ -37,7 +39,7 @@ export class Ent {
 
   get attr() { return this.p.attributes; }
   /** Metros que aguanta a tope antes de empezar a frenarse, según su Resistencia. */
-  get runFresh() { return 10 + this.p.attributes.stamina * 3; }
+  get runFresh() { return (10 + this.p.attributes.stamina * 3) * this.breathMul; }
   /**
    * Multiplicador de velocidad por carrera larga: con poca Resistencia se frena antes, más deprisa
    * y hasta más abajo; con mucha apenas lo nota.

@@ -9,6 +9,7 @@ import { applyAfterMatch } from '../../season/fatigue';
 import { displayName } from '../../data/positions';
 import { goFullscreen } from '../common';
 import { sfx } from '../../game/audio';
+import { coachTalk } from '../../game/coach';
 
 type Overlay = null | 'pause' | 'halftime' | 'fulltime';
 
@@ -37,7 +38,7 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
         userXV: setup.userXV, userBench: setup.userBench, oppXV: setup.oppXV, oppBench: setup.oppBench,
         userKit: kitOf(me, setup.userKit), oppKit: kitOf(opp, setup.oppKit),
         userIsHome: home, kickerId: setup.kickerId, oppLevel: setup.oppLevel, settings, seed: setup.seed,
-        venue: fixture.venue || '', allUserRoster: pack.roster.filter((p) => p.teamId === me.teamId),
+        venue: fixture.venue || '', weather: setup.weather, allUserRoster: pack.roster.filter((p) => p.teamId === me.teamId),
       });
       m.onEvent = (e) => {
         if (e.type === 'pause') setOverlay('pause');
@@ -100,11 +101,30 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
       )}
       {m && overlay === 'halftime' && (
         <div className="overlay">
-          <div className="panel pinkb col" style={{ minWidth: 320 }}>
-            <h2>Descanso</h2>
-            <div className="big gold">{me.teamId} {m.score[0]} - {m.score[1]} {opp.teamId}</div>
-            <Stats st={m.stats} me={me.teamId} opp={opp.teamId} />
-            <button className="green" onClick={() => { m.paused = false; setOverlay(null); m.startSecondHalf(); goFullscreen(); }}>2ª Parte</button>
+          <div className="panel pinkb ov-split">
+            <div className="col">
+              <h2>Descanso</h2>
+              <div className="big gold">{me.teamId} {m.score[0]} - {m.score[1]} {opp.teamId}</div>
+              {m.coach && <div className="small muted">Charla del míster</div>}
+              <button className="green" onClick={() => { m.paused = false; setOverlay(null); m.startSecondHalf(); goFullscreen(); }}>2ª Parte</button>
+            </div>
+            {m.coach ? (() => {
+              const talk = coachTalk(m);
+              return (
+                <div className="col coach-talk">
+                  <h3>Emma, el míster</h3>
+                  <div className="small"><i>«{talk.intro}»</i></div>
+                  <div className="small lime"><b>Lo que hacemos bien</b></div>
+                  {talk.good.map((t, i) => <div key={'g' + i} className="small">✔ {t}</div>)}
+                  <div className="small red"><b>Lo que hay que mejorar</b></div>
+                  {talk.bad.map((t, i) => <div key={'b' + i} className="small">✘ {t}</div>)}
+                  {talk.players.length > 0 && <div className="small gold"><b>Nuestros jugadores</b></div>}
+                  {talk.players.map((t, i) => <div key={'p' + i} className="small">• {t}</div>)}
+                  {talk.rival.length > 0 && <div className="small gold"><b>El rival</b></div>}
+                  {talk.rival.map((t, i) => <div key={'r' + i} className="small">• {t}</div>)}
+                </div>
+              );
+            })() : <Stats st={m.stats} me={me.teamId} opp={opp.teamId} />}
           </div>
         </div>
       )}
@@ -113,12 +133,14 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
         const res = m.score[0] > m.score[1] ? '¡VICTORIA!' : m.score[0] === m.score[1] ? 'EMPATE' : 'DERROTA';
         return (
           <div className="overlay">
-            <div className="panel pinkb col" style={{ minWidth: 340 }}>
-              <h2 className={m.score[0] >= m.score[1] ? 'lime' : 'red'}>{res}</h2>
-              <div className="big gold">{me.teamId} {m.score[0]} - {m.score[1]} {opp.teamId}</div>
-              <div className="small">Puntos de clasificación: <b className="gold">{tp.p}</b>{tp.bo ? ' (bonus ofensivo)' : ''}{tp.bd ? ' (bonus defensivo)' : ''}</div>
+            <div className="panel pinkb ov-split">
+              <div className="col">
+                <h2 className={m.score[0] >= m.score[1] ? 'lime' : 'red'}>{res}</h2>
+                <div className="big gold">{me.teamId} {m.score[0]} - {m.score[1]} {opp.teamId}</div>
+                <div className="small">Puntos de clasificación: <b className="gold">{tp.p}</b>{tp.bo ? ' (bonus ofensivo)' : ''}{tp.bd ? ' (bonus defensivo)' : ''}</div>
+                <button className="green" onClick={() => { const s = finishAndSave(); onDone(s); }}>Continuar</button>
+              </div>
               <Stats st={m.stats} me={me.teamId} opp={opp.teamId} />
-              <button className="green" onClick={() => { const s = finishAndSave(); onDone(s); }}>Continuar</button>
             </div>
           </div>
         );

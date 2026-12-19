@@ -156,3 +156,12 @@ img { image-rendering: pixelated; image-rendering: crisp-edges; }
 /* Caja de fatiga en la alineación */
 .fatigue-box { border: 1px solid var(--line); background: var(--panel); padding: 4px 6px; display: flex; flex-direction: column; gap: 2px; }
 .fatigue-box h3 { margin: 0; }
+
+/* Descanso / final: resultado y botón a la izquierda, estadísticas a la derecha (cabe en móviles bajos) */
+.ov-split { display: flex; gap: 14px; align-items: flex-start; max-width: 100%; }
+.ov-split > .col { flex: 0 0 auto; max-width: 220px; }
+.overlay { padding: calc(8px + var(--safe-t)) calc(10px + var(--safe-r)) calc(8px + var(--safe-b)) calc(10px + var(--safe-l)); }
+.coach-talk { max-width: 420px; gap: 3px; }
+.coach-talk .small { line-height: 1.1; }
+.ov-split { overflow: hidden; }
+.ov-split .coach-talk { overflow-y: auto; max-height: calc(100dvh - 60px); padding-right: 4px; }

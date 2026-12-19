@@ -470,12 +470,11 @@ export function drawScoreboard(ctx: CanvasRenderingContext2D, x: number, y: numb
   ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 22);
   ctx.fillStyle = '#1C1C1C';
   ctx.fillRect(x - w / 2, y, w, 20);
-  ctx.fillStyle = COLORS.pink;
-  ctx.textAlign = 'center';
-  ctx.fillText(title, x, y);
-  ctx.fillStyle = '#FFD54F';
-  ctx.fillText(line, x, y + 10);
   ctx.textAlign = 'left';
+  ctx.fillStyle = COLORS.pink;
+  ctx.fillText(title, Math.round(x - Math.round(ctx.measureText(title).width) / 2), y);
+  ctx.fillStyle = '#FFD54F';
+  ctx.fillText(line, Math.round(x - Math.round(ctx.measureText(line).width) / 2), y + 10);
   ctx.fillStyle = '#333';
   ctx.fillRect(x - 2, y + 21, 4, 6);
 }

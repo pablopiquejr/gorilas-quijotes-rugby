@@ -1,10 +1,17 @@
 import { FONT, FONT_BIG } from '../constants';
 
+/** Alinea a mano y redondea el inicio del texto a píxel entero (centrar un ancho impar dejaba medio píxel y la letra se emborronaba). */
+function snapX(ctx: CanvasRenderingContext2D, s: string, x: number, align: CanvasTextAlign): number {
+  if (align === 'left' || align === 'start') return Math.round(x);
+  const w = Math.round(ctx.measureText(s).width);
+  return align === 'right' || align === 'end' ? Math.round(x) - w : Math.round(x - w / 2);
+}
+
 export function text(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, color = '#FFF', align: CanvasTextAlign = 'left', big = false, shadow = true) {
   ctx.font = big ? FONT_BIG : FONT;
-  ctx.textAlign = align;
+  x = snapX(ctx, s, x, align); y = Math.round(y);
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  x = Math.round(x); y = Math.round(y);
   if (shadow) {
     ctx.fillStyle = 'rgba(0,0,0,0.85)';
     ctx.fillText(s, x + 1, y + 1);
@@ -16,9 +23,9 @@ export function text(ctx: CanvasRenderingContext2D, s: string, x: number, y: num
 
 export function textOutline(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, color: string, outline = '#000', align: CanvasTextAlign = 'center', big = true) {
   ctx.font = big ? FONT_BIG : FONT;
-  ctx.textAlign = align;
+  x = snapX(ctx, s, x, align); y = Math.round(y);
+  ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  x = Math.round(x); y = Math.round(y);
   ctx.fillStyle = outline;
   for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [-1, 1], [1, -1], [2, 2]]) ctx.fillText(s, x + dx, y + dy);
   ctx.fillStyle = color;

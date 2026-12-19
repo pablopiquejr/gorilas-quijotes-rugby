@@ -275,6 +275,8 @@ export class OppDrive implements Mode {
       this.push(`Placaje de ${name}`);
       if (q.source === 'break') { this.x = clamp(this.x - rng.range(2, 8), -1, 99); this.place(); }
     } else {
+      m.log.tacklesMissed++;
+      { const n = shortName(q.tackler.p); m.log.missedBy[n] = (m.log.missedBy[n] || 0) + 1; }
       const extra = q.source === 'break' ? rng.range(18, 40) : rng.range(5, 12);
       this.push(`¡Se escapa! +${Math.round(extra)} m`);
       this.animateGain(extra);

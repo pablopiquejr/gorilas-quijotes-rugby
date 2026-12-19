@@ -133,13 +133,28 @@ export function seedFor(...parts: (string | number)[]): number {
 
 /**
  * Ventana para cambiar estadísticas: sólo al inicio de temporada (ningún partido propio jugado)
- * o a mitad (justo tras jugar la mitad de los partidos propios).
+ * o en Navidad (tras el último partido antes del 25 de diciembre; si el calendario no pasa por Navidad, a mitad).
  */
-export function statsWindow(pack: Pack, save: SeasonSave): { open: boolean; label: string; nextAt: string } {
-  const mine = pack.schedule.filter((f) => !f.bye && f.awayTeamId && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId));
-  const played = mine.filter((f) => save.fixtures[f.id]).length;
-  const half = Math.floor(mine.length / 2);
-  if (played === 0) return { open: true, label: 'Inicio de temporada', nextAt: '' };
-  if (played === half) return { open: true, label: 'Mitad de temporada', nextAt: '' };
-  return { open: false, label: '', nextAt: played < half ? `tras el partido ${half} de ${mine.length} (mitad de temporada)` : 'al inicio de la próxima temporada' };
+export function statsWindow(pack: Pack, save: SeasonSave): { open: boolean; label: string; nextAt: string; until: string } {
+  const mine = pack.schedule
+    .filter((f) => !f.bye && f.awayTeamId && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId))
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const played = mine.filter((f) => save.fixtures[f.id]);
+  // Navidad de la temporada: 25 de diciembre entre el primer y el último partido
+  const first = mine[0]?.date || '', last = mine[mine.length - 1]?.date || '';
+  const y0 = Number(first.slice(0, 4));
+  const xmas = [y0, y0 + 1].map((y) => `${y}-12-25`).find((d) => first < d && d < last) || null;
+  const before = xmas ? mine.filter((f) => (f.date || '') < xmas) : [];
+  const hasXmas = !!xmas && before.length > 0 && before.length < mine.length;
+  const midCount = hasXmas ? before.length : Math.floor(mine.length / 2);
+  const midName = hasXmas ? 'Navidad' : 'mitad de temporada';
+  if (played.length === 0) return { open: true, label: 'Inicio de temporada', nextAt: '', until: midName };
+  const midOpen = hasXmas
+    ? before.every((f) => save.fixtures[f.id]) && played.length === before.length
+    : played.length === midCount;
+  if (midOpen) return { open: true, label: hasXmas ? 'Navidad' : 'Mitad de temporada', nextAt: '', until: 'el inicio de la próxima temporada' };
+  return {
+    open: false, label: '', until: '',
+    nextAt: played.length < midCount ? `${midName} (tras el partido ${midCount} de ${mine.length})` : 'el inicio de la próxima temporada',
+  };
 }

@@ -62,7 +62,11 @@ export class OpenPlay implements Mode {
   atBase = false;
   baseT = 0;
 
-  constructor(m: Match, bx: number, by: number, kind: SetKind) {
+  /**
+   * @param continuous tras ganar un ruck: el juego no se para ni se recoloca a nadie; el 9 (que ya
+   *   ha ido a la base durante el ruck) recoge y se sigue jugando desde donde está cada uno.
+   */
+  constructor(m: Match, bx: number, by: number, kind: SetKind, continuous = false) {
     this.m = m;
     this.kind = kind;
     this.bx = clamp(bx, 1, 97);
@@ -84,6 +88,7 @@ export class OpenPlay implements Mode {
     m.firstPossession = false;
     m.stats.phases++;
     if (kind === 'restart' || kind === 'tap') m.snapCamera();
+    if (continuous) this.goLive();
   }
 
   get clockRunning() { return this.sub !== 'dead'; }
@@ -173,11 +178,15 @@ export class OpenPlay implements Mode {
     this.carrier = e;
     b.holder = e; b.state = 'held';
     this.carryStart = e.x;
+    if (e.team === 0) this.m.log.carries++;
     this.passChecked.clear();
   }
 
   private loseCarrier() {
-    if (this.carrier) this.m.recordCarry(this.carrier, this.carrier.x - this.carryStart);
+    if (this.carrier) {
+      this.m.recordCarry(this.carrier, this.carrier.x - this.carryStart);
+      if (this.carrier.x - this.carryStart >= 15) this.m.log.bigGains++;
+    }
     this.carrier = null;
   }
 
@@ -237,7 +246,8 @@ export class OpenPlay implements Mode {
     else if (b.state === 'air' || b.state === 'loose') this.updateLooseBall(dt);
 
     // --- placajes
-    if (this.carrier && b.holder === this.carrier && this.sub === 'live') {
+    // con el balón aún en la base del ruck no se puede placar al 9 (fuera de juego)
+    if (this.carrier && b.holder === this.carrier && this.sub === 'live' && !this.atBase) {
       const cc = this.carrier;
       for (const d of m.opp) {
         if (!d.canAct) continue;
@@ -330,6 +340,7 @@ export class OpenPlay implements Mode {
       if (rng.chance(p)) {
         d.state = 'stunned'; d.timer = 0.9;
         m.float('¡FINTA!', c.x, c.y, '#7CFC6A');
+        m.log.dodges++;
         sfx.dodge();
         return;
       }
@@ -341,12 +352,15 @@ export class OpenPlay implements Mode {
       sfx.tackle();
       const gain = Math.round(c.x - this.carryStart);
       if (gain >= 3) m.float(`+${gain}M`, c.x, c.y, '#FFD54F');
+      m.log.tackled++;
+      if (c.x < 40) m.log.tackledOwnHalf++;
       this.loseCarrier();
       this.startRuck(c, d);
     } else {
       d.state = 'stunned'; d.timer = 1.0;
       this.slowT = 0.35;
       m.float('¡PLACAJE ROTO!', c.x, c.y, '#7CFC6A');
+      m.log.brokenTackles++;
       sfx.dodge();
     }
   }
@@ -378,7 +392,10 @@ export class OpenPlay implements Mode {
       e.moveTo(r.x + 0.7, r.y + (i ? 0.7 : -0.7), e.maxSpeed * mul * 0.85, dt);
       if (r.defFirst === null && e.dist(r.x + 0.7, r.y) < 1.4) r.defFirst = r.t;
     });
-    for (const e of m.user) if (e.canAct && !r.attRun.includes(e) && e !== r.tackled) e.moveTo(Math.min(e.x, r.x - 2), e.y, e.maxSpeed * 0.5, dt);
+    // el medio melé va a la base del ruck para sacar en cuanto se gane
+    const nine = m.user.find((e) => e.pos === 9 && e.canAct && e !== r.tackled && !r.attRun.includes(e));
+    if (nine) nine.moveTo(r.x - 1.3, r.y, nine.maxSpeed * 1.3, dt);
+    for (const e of m.user) if (e !== nine && e.canAct && !r.attRun.includes(e) && e !== r.tackled) e.moveTo(Math.min(e.x, r.x - 2), e.y, e.maxSpeed * 0.5, dt);
     for (const e of m.opp) if (e.canAct && !r.defRun.includes(e)) e.moveTo(Math.max(e.x, r.x + 2), e.y, e.maxSpeed * 0.5, dt);
 
     // Pulso: la defensa empuja según su nivel cuando llega; nuestros apoyos ayudan al llegar
@@ -404,6 +421,7 @@ export class OpenPlay implements Mode {
     if (roll < pPenFor) {
       this.endPlay(0.4, () => { sfx.whistle(); m.penalty(r.x, r.y, 'Fuera de juego en el ruck'); });
     } else if (roll < pPenFor + pPenAgainst) {
+      m.log.rucksLost++; m.log.penaltiesConceded++;
       this.endPlay(0.4, () => {
         sfx.whistle();
         m.stats.turnoversLost++;
@@ -411,10 +429,12 @@ export class OpenPlay implements Mode {
       });
     } else if (rng.chance(pTurn)) {
       m.stats.turnoversLost++;
+      m.log.rucksLost++;
       sfx.bad();
       this.endPlay(0.2, () => m.banner('¡BALÓN PERDIDO!', `Jackal de ${shortName(r.defRun[0]?.p ?? r.tackled.p)}`, 1.3, '#FF7043', () => m.oppBall(r.x, 'turnover')));
     } else {
       m.phase++;
+      m.log.rucksWon++;
       m.userBall(r.x, r.y, 'ruck', false);
     }
   }
@@ -438,11 +458,14 @@ export class OpenPlay implements Mode {
     const forward = target.x > c.x + 0.25; // regla deltaX <= 0
     if (forward && m.cfg.settings.forwardPassRule === 'block') {
       m.float('¡ADELANTADO!', c.x, c.y, '#FF5252');
+      m.log.forwardPasses++;
       sfx.bad();
       return;
     }
     this.release();
     this.loseCarrier();
+    m.log.passes++;
+    if (forward) m.log.forwardPasses++;
     c.offX = -2; c.offY = c.y - this.by;
     b.state = 'pass';
     b.holder = null;
@@ -472,6 +495,7 @@ export class OpenPlay implements Mode {
           m.stats.turnoversLost++;
           sfx.bad();
           m.float('¡INTERCEPTADO!', d.x, d.y, '#FF5252');
+          m.log.intercepts++;
           this.endPlay(0.5, () => m.oppBall(d.x, 'intercept'));
           return;
         }
@@ -487,12 +511,14 @@ export class OpenPlay implements Mode {
     }
     const pressure = m.opp.some((d) => d.canAct && d.dist(r.x, r.y) < 2.2);
     const dist = Math.hypot(pf.sx - r.x, pf.sy - r.y);
-    const pDrop = 0.01 + (dist / 28) * 0.06 * (((11 - pf.from.attr.passing) + (11 - r.attr.catching)) / 6) + (pressure ? 0.05 : 0);
+    const pDrop = (0.01 + (dist / 28) * 0.06 * (((11 - pf.from.attr.passing) + (11 - r.attr.catching)) / 6) + (pressure ? 0.05 : 0)) * m.wfx.drop;
     if (!r.canAct || m.rng.chance(pDrop)) {
       // Avant
       sfx.whistle();
       b.state = 'loose'; b.holder = null; b.vx = 3; b.vy = m.rng.range(-1, 1); b.vz = 1.5; b.z = 0.8;
       m.float('¡AVANT!', r.x, r.y, '#FF5252');
+      m.log.passDrops++;
+      { const n = shortName(r.p); m.log.dropsBy[n] = (m.log.dropsBy[n] || 0) + 1; }
       m.say('¡Pero agárrala, hombre!');
       this.endPlay(0.8, () => m.scrum(b.x, b.y, false));
       return;
@@ -513,6 +539,8 @@ export class OpenPlay implements Mode {
     const maxD = 22 + k * 4.4;
     if (dist > maxD) { dx *= maxD / dist; dy *= maxD / dist; dist = maxD; }
     if (dist < 3) return;
+    m.log.kicks++;
+    m.log.kickMetres += Math.max(0, dx);
     const ang = Math.atan2(dy, dx) + rng.normal(0, Math.max(0.02, 0.11 - k * 0.008));
     const d2 = Math.max(4, dist + rng.normal(0, dist * Math.max(0.03, 0.12 - k * 0.008)));
     const grubber = dist < 14;
@@ -615,7 +643,8 @@ export class OpenPlay implements Mode {
     }
     if (!e) return;
     const air = b.z > 0.4;
-    const p = air ? 0.5 + e.attr.catching * 0.045 : 0.45 + e.attr.catching * 0.04;
+    const p0 = air ? 0.5 + e.attr.catching * 0.045 : 0.45 + e.attr.catching * 0.04;
+    const p = 1 - (1 - Math.min(0.98, p0)) * m.wfx.drop; // lluvia/nieve: más fallos
     if (rng.chance(p)) {
       if (e.team === 0) {
         if (b.x >= 100) { this.setCarrier(e); this.scoreTry(e); return; }
@@ -640,6 +669,7 @@ export class OpenPlay implements Mode {
       sfx.whistle();
       b.vx = (e.team === 0 ? 1 : -1) * 2; b.vz = 1;
       m.float('¡AVANT!', e.x, e.y, '#FF5252');
+      if (e.team === 0) { m.log.handling++; const n = shortName(e.p); m.log.dropsBy[n] = (m.log.dropsBy[n] || 0) + 1; }
       if (e.team === 0) this.endPlay(0.6, () => m.scrum(b.x, b.y, false));
       else { m.say('¡Toma ya! ¡Avant suyo!'); this.endPlay(0.6, () => m.scrum(b.x, b.y, true)); }
     } else {
