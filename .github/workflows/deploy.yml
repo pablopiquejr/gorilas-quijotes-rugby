@@ -1,0 +1,80 @@
+name: Publicar web y APK
+
+# Cada push a main: publica la web (GitHub Pages, rama gh-pages) y genera el APK
+# en la release "apk", que es la que enlaza el botón "Descargar APK" del menú.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      # Valida los packs JSON + typecheck + build
+      - run: npm run build
+        env:
+          VITE_COMMIT_SHA: ${{ github.sha }}
+      - run: touch dist/.nojekyll
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          force_orphan: true
+
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_COMMIT_SHA: ${{ github.sha }}
+      - run: npx cap sync android
+      - name: Compilar y firmar
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ -n "$KS_B64" ]; then
+            ./gradlew --no-daemon assembleRelease
+            echo "$KS_B64" | base64 -d > ks.p12
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+            "$BT/apksigner" sign --ks ks.p12 --ks-type PKCS12 --ks-pass env:KS_PASS --out ../gorilas-quijotes-rugby.apk aligned.apk
+            rm ks.p12
+          else
+            echo "::warning::Sin clave de firma en los secretos: se publica un APK de depuración (para actualizar habrá que desinstalar antes)."
+            ./gradlew --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../gorilas-quijotes-rugby.apk
+          fi
+      - name: Publicar en la release "apk"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "APK Android (última versión)" --notes "Se actualiza sola con cada cambio del repositorio." --latest
+          gh release upload apk gorilas-quijotes-rugby.apk --clobber
