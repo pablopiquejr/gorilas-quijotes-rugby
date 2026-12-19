@@ -5,6 +5,8 @@ import { Match } from '../../game/Match';
 import { GameHost } from '../../game/GameHost';
 import type { MatchSetup } from './PreMatch';
 import { recordAndAdvance, skipByeRounds, teamById } from '../../season/season';
+import { applyAfterMatch } from '../../season/fatigue';
+import { displayName } from '../../data/positions';
 import { goFullscreen } from '../common';
 import { sfx } from '../../game/audio';
 
@@ -67,6 +69,7 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
     recordAndAdvance(pack, s, fixture.id, result, settings);
     skipByeRounds(pack, s, settings);
     s.lastStats = m.stats;
+    s.lastInjured = applyAfterMatch(pack, s, setup.userXV.map((p) => p.id)).map(displayName);
     s.history.push({ fixtureId: fixture.id, stats: m.stats, for: m.score[0], against: m.score[1] });
     return s;
   };

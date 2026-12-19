@@ -50,11 +50,11 @@ export class OpenPlay implements Mode {
   kickX = 0;
   looseT = 0;
   gatherT = 0;
-  kickBtn: Button = { id: 'kick', x: VIEW_W - 54, y: 234, w: 48, h: 18, label: 'PIE' };
+  kickBtn: Button = { id: 'kick', x: VIEW_W - 54, y: 208, w: 48, h: 40, label: 'PATADA' };
   // izquierda del portador = hacia arriba en pantalla (ataca hacia la derecha)
   // Lado derecho: pases y patada. El lado izquierdo queda libre para moverse.
-  passL: Button = { id: 'passL', x: VIEW_W - 54, y: 190, w: 48, h: 18, label: '  IZQ', color: '#3949AB' };
-  passR: Button = { id: 'passR', x: VIEW_W - 54, y: 212, w: 48, h: 18, label: '  DCHA', color: '#3949AB' };
+  passL: Button = { id: 'passL', x: VIEW_W - 108, y: 208, w: 48, h: 18, label: '  IZQ', color: '#3949AB' };
+  passR: Button = { id: 'passR', x: VIEW_W - 108, y: 230, w: 48, h: 18, label: '  DCHA', color: '#3949AB' };
   hintT: number;
   lastBallX = 0;
   passChecked = new Set<Ent>();
@@ -843,7 +843,7 @@ export class OpenPlay implements Mode {
   renderOverlay(ctx: CanvasRenderingContext2D) {
     const m = this.m;
     if (this.sub === 'live' && this.carrier && m.ball.holder === this.carrier) {
-      this.kickBtn.label = this.kickAim ? 'CANCELAR' : 'PIE';
+      this.kickBtn.label = this.kickAim ? 'CANCELAR' : 'PATADA';
       this.kickBtn.color = this.kickAim ? '#555' : '#1E7F43';
       drawButton(ctx, this.kickBtn);
       if (!this.kickAim) {
@@ -887,7 +887,7 @@ export class OpenPlay implements Mode {
       text(ctx, 'ARRASTRA ARRIBA/ABAJO: CORRER EN DIAGONAL', 12, 207, '#FFFFFF');
       text(ctx, 'DESLIZA RÁPIDO: FINTA · TOCA COMPAÑERO: PASE', 12, 217, '#FFFFFF');
       text(ctx, 'BOTONES IZQ/DCHA: PASE AL PRIMERO DE ESE LADO', 12, 227, '#FFFFFF');
-      text(ctx, 'BOTÓN PIE + TOCA DESTINO: PATADA', 12, 237, '#FFFFFF');
+      text(ctx, 'BOTÓN PATADA + TOCA EL DESTINO', 12, 237, '#FFFFFF');
       ctx.globalAlpha = 1;
     }
     void HUD_H;

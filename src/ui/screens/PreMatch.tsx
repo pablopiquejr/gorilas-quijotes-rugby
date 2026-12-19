@@ -6,17 +6,26 @@ import { loadLineup, saveLineup } from '../../save/storage';
 import { teamById, teamLevel, seedFor } from '../../season/season';
 import { Crest, KitSwatch, Portrait, colorDistance, goFullscreen } from '../common';
 import { sfx } from '../../game/audio';
+import { INJURY_GAMES, IRON_STAMINA, MAX_STREAK, autoLineupFit, available, fitInfo, withFatigue } from '../../season/fatigue';
 
 export interface MatchSetup {
   userXV: Player[]; userBench: Player[]; oppXV: Player[]; oppBench: Player[];
   userKit: KitChoice; oppKit: KitChoice; kickerId: string | null; receiver: 0 | 1; seed: number; oppLevel: number;
 }
 
-function validLineup(l: Lineup | null, players: Player[]): Lineup | null {
+/** Alineación guardada, quitando a los lesionados (su hueco queda vacío para elegir sustituto). */
+function validLineup(l: Lineup | null, players: Player[], save: SeasonSave): Lineup | null {
   if (!l) return null;
   const ids = new Set(players.map((p) => p.id));
   if (l.starters.length !== 15 || l.starters.some((id) => !id || !ids.has(id))) return null;
-  return { ...l, bench: l.bench.filter((id) => ids.has(id) && !l.starters.includes(id)), kicker: l.kicker && ids.has(l.kicker) ? l.kicker : null };
+  const ok = (id: string | null) => !!id && available(players.find((p) => p.id === id)!, save);
+  const starters = l.starters.map((id) => (ok(id) ? id : null));
+  return { starters, bench: l.bench.filter((id) => ids.has(id) && !starters.includes(id) && ok(id)), kicker: l.kicker && starters.includes(l.kicker) ? l.kicker : null };
+}
+
+function FitBadge({ p, save }: { p: Player; save: SeasonSave }) {
+  const f = fitInfo(p, save);
+  return <span className={'small ' + f.cls} title={f.label} style={{ width: 44, textAlign: 'right' }}>{f.short}</span>;
 }
 
 export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
@@ -28,7 +37,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
   const opp = teamById(pack, home ? fixture.awayTeamId : fixture.homeTeamId)!;
   const players = useMemo(() => pack.roster.filter((p) => p.teamId === meId), [pack, meId]);
   const oppPlayers = useMemo(() => pack.roster.filter((p) => p.teamId === opp.teamId), [pack, opp]);
-  const [lineup, setLineup] = useState<Lineup>(() => validLineup(loadLineup(pack.meta.id, meId), players) || autoLineup(players));
+  const [lineup, setLineup] = useState<Lineup>(() => validLineup(loadLineup(pack.meta.id, meId), players, save) || autoLineupFit(players, save));
   const [slot, setSlot] = useState<number | null>(null); // 0..14 titulares, 15..22 banquillo
   const [kit, setKit] = useState<KitChoice>(home ? 'home' : 'away');
   const [step, setStep] = useState<'lineup' | 'toss'>('lineup');
@@ -43,6 +52,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
 
   const assign = (p: Player) => {
     if (slot === null) return;
+    if (!available(p, save)) { sfx.click(); return; }
     const l: Lineup = { starters: [...lineup.starters], bench: [...lineup.bench], kicker: lineup.kicker };
     const cur = slot < 15 ? l.starters[slot] : l.bench[slot - 15] ?? null;
     const si = l.starters.indexOf(p.id), bi = l.bench.indexOf(p.id);
@@ -61,8 +71,8 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
     // banquillo: se ordena según el puesto del titular al que más se parece el jugador actual del hueco
     const cur = slot < 15 ? null : players.find((p) => p.id === lineup.bench[slot - 15]);
     const pi = slot < 15 ? slot : cur ? Math.max(0, POSITIONS.indexOf(cur.preferredPositions[0] || '')) : -1;
-    return [...players].sort((a, b) => (pi >= 0 ? positionSuitability(b, pi) - positionSuitability(a, pi) : 0) || playerAverage(b) - playerAverage(a));
-  }, [slot, players, lineup]);
+    return [...players].sort((a, b) => Number(available(b, save)) - Number(available(a, save)) || (pi >= 0 ? positionSuitability(b, pi) - positionSuitability(a, pi) : 0) || playerAverage(b) - playerAverage(a));
+  }, [slot, players, lineup, save]);
 
   const startersOk = lineup.starters.every((id) => !!id);
 
@@ -72,7 +82,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
     const oxv = ol.starters.map((id) => oppPlayers.find((p) => p.id === id)!).filter(Boolean);
     goFullscreen();
     onStart({
-      userXV: lineup.starters.map((id) => byId(id)!),
+      userXV: lineup.starters.map((id) => withFatigue(byId(id)!, save)),
       userBench: lineup.bench.map(byId).filter(Boolean) as Player[],
       oppXV: oxv.length === 15 ? oxv : oppPlayers.slice(0, 15),
       oppBench: ol.bench.map((id) => oppPlayers.find((p) => p.id === id)!).filter(Boolean).slice(0, 8),
@@ -105,7 +115,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
       {step === 'lineup' && (
         <div className="row grow" style={{ alignItems: 'stretch', minHeight: 0 }}>
           <div className="panel col scroll" style={{ flex: '0 0 44%' }}>
-            <div className="row between"><h3>Alineación</h3><button className="dark sm" onClick={() => setLineup(autoLineup(players))}>Auto</button></div>
+            <div className="row between"><h3>Alineación</h3><button className="dark sm" onClick={() => setLineup(autoLineupFit(players, save))}>Auto</button></div>
             {POSITIONS.map((pos, i) => {
               const p = byId(lineup.starters[i]);
               const fit = p ? positionFit(p, i) : 0;
@@ -116,6 +126,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
                   <span className="grow">{p ? displayName(p) : <i className="red">—vacío—</i>}</span>
                   {p && <span className={'small ' + (fit === 3 ? 'lime' : fit === 2 ? 'gold' : 'red')}>{fit === 3 ? '★' : fit === 2 ? '◆' : '!'}</span>}
                   {p && lineup.kicker === p.id && <span className="small pink">PAT</span>}
+                  {p && <FitBadge p={p} save={save} />}
                 </div>
               );
             })}
@@ -125,6 +136,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
               return (
                 <div key={j} className={'list-item' + (slot === 15 + j ? ' sel' : '')} onClick={() => setSlot(15 + j)}>
                   <span className="gold" style={{ width: 26 }}>{16 + j}</span><span className="grow">{p ? displayName(p) : <span className="muted">—</span>}</span>
+                  {p && <FitBadge p={p} save={save} />}
                 </div>
               );
             })}
@@ -152,23 +164,36 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
                   </div>
                 </div>
                 <div className="small muted">Toca un puesto para cambiar al jugador. ★ posición favorita · ◆ jugable · ! fuera de posición.</div>
+                <div className="fatigue-box">
+                  <h3>Fatiga</h3>
+                  <div className="small muted">
+                    Cada partido seguido de titular cansa. Al {MAX_STREAK}º seguido el jugador se lesiona ({INJURY_GAMES} partidos de baja); con Resistencia ≥ {IRON_STAMINA} no se lesiona, pero acaba agotado y rinde mucho peor. Descansar un partido lo recupera.
+                  </div>
+                  <div className="small"><span className="lime">FRESCO</span> · <span className="lime">●○○</span> 1 seguido · <span className="gold">CANS</span> −10 % · <span className="red">AGOT</span> −35 % · <span className="red">LES</span> de baja</div>
+                  {(lineup.starters.map(byId).filter(Boolean) as Player[]).map((p) => ({ p, f: fitInfo(p, save) })).filter((x) => x.f.risk).map(({ p, f }) => (
+                    <div key={p.id} className={'small ' + f.cls}>⚠ {displayName(p)}: {f.risk}</div>
+                  ))}
+                  {lineup.starters.some((id) => !id) && <div className="small red">Hay huecos (lesionados): elige sustitutos.</div>}
+                </div>
                 <div className="small">Nivel rival: <b className="gold">{teamLevel(pack, opp.teamId, settings).toFixed(1)}</b> · Dificultad: {settings.difficulty}</div>
                 <button className="green" disabled={!startersOk} onClick={() => { sfx.click(); setStep('toss'); }}>Sorteo y al campo</button>
               </>
             ) : (
               <>
                 <div className="row between"><h3>{slot < 15 ? `${slot + 1} · ${POSITIONS[slot]}` : `Banquillo ${slot + 1}`}</h3><button className="dark sm" onClick={() => setSlot(null)}>Cerrar</button></div>
-                {selPlayer && <div className="small muted">Actual: {displayName(selPlayer)}</div>}
+                {selPlayer && <div className="small muted">Actual: {displayName(selPlayer)} · <span className={fitInfo(selPlayer, save).cls}>{fitInfo(selPlayer, save).label}</span></div>}
                 <div className="scroll">
                   {candidates.map((p) => {
                     const fit = slot < 15 ? positionFit(p, slot) : -1;
                     const inXV = lineup.starters.indexOf(p.id);
+                    const fi = fitInfo(p, save);
                     return (
-                      <div key={p.id} className="list-item" onClick={() => assign(p)}>
+                      <div key={p.id} className="list-item" style={fi.state === 'injured' ? { opacity: 0.45 } : undefined} onClick={() => assign(p)} title={fi.label + (fi.risk ? ' · ' + fi.risk : '')}>
                         <span className="gold" style={{ width: 22 }}>{p.dorsal}</span>
                         <span className="grow">{displayName(p)} <span className="small muted">{p.position}</span></span>
                         {fit >= 0 && <span className={'small ' + (fit === 3 ? 'lime' : fit === 2 ? 'gold' : 'red')}>{fit === 3 ? '★' : fit === 2 ? '◆' : '!'}</span>}
                         <span className="small">{playerAverage(p).toFixed(1)}</span>
+                        <FitBadge p={p} save={save} />
                         <span className="small muted" style={{ width: 34 }}>{inXV >= 0 ? `#${inXV + 1}` : lineup.bench.includes(p.id) ? 'BANQ' : ''}</span>
                       </div>
                     );

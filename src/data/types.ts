@@ -162,6 +162,10 @@ export interface SeasonSave {
   fixtures: Record<string, MatchResult>;
   lastStats?: MatchStats | null;
   history: Array<{ fixtureId: string; stats: MatchStats; for: number; against: number }>;
+  /** Fatiga del equipo controlado: racha de partidos seguidos y partidos de baja por lesión. */
+  condition?: Record<string, { streak: number; out: number }>;
+  /** Lesionados en el último partido (para avisar). */
+  lastInjured?: string[];
 }
 
 export interface Lineup {

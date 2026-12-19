@@ -152,3 +152,7 @@ img { image-rendering: pixelated; image-rendering: crisp-edges; }
 /* Menú principal: botones grandes y columna desplazable si no cabe (nunca se mete bajo la barra) */
 .menu-col { overflow-y: auto; max-height: 100%; padding: 6px 2px; }
 .menu-col > button, .menu-col a > button { min-height: 46px; font-size: 14px; padding: 10px 14px; }
+
+/* Caja de fatiga en la alineación */
+.fatigue-box { border: 1px solid var(--line); background: var(--panel); padding: 4px 6px; display: flex; flex-direction: column; gap: 2px; }
+.fatigue-box h3 { margin: 0; }

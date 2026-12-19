@@ -84,7 +84,6 @@ function parseFacial(t, hairColor) {
 // ---------- Plantilla real Gorilas Quijotes ----------
 function buildGQJ() {
   const src = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'source', 'roster_gorilas_quijotes.json'), 'utf8'));
-  SRC_PLAYERS = src;
   const seen = new Set();
   return src.map((p) => {
     let id = p.id;
@@ -118,7 +117,7 @@ function buildGQJ() {
     return {
       id, teamId: 'GQJ', dorsal: p.dorsal, name: p.name, nickname: p.nickname || '',
       position: p.position, preferredPositions: preferred, playablePositions: playable,
-      line: p.line, attributes: rebalanceGQJ(p), appearance: ap, appearanceNotes: notes,
+      line: p.line, attributes: fillGQJ(p), appearance: ap, appearanceNotes: notes,
       specialRole, bio, traits,
     };
   });
@@ -144,25 +143,44 @@ const FACIAL = ['none', 'none', 'none', 'stubble', 'beard', 'full-beard', 'goate
 const ATTRS = ['speed', 'passing', 'tackling', 'stamina', 'kicking', 'catching', 'scrum', 'lineout', 'strength'];
 const GROUP = (n) => (n <= 3 ? 'FRONT' : n <= 5 ? 'LOCK' : n <= 8 ? 'LOOSE' : n <= 10 ? 'HALF' : n <= 13 && n >= 12 ? 'CENTRE' : 'BACK3');
 
-/** Gorilas: plantilla del puesto + sus rasgos propios del roster original (lo que destaca o flojea). */
-let GQJ_REF_MEAN = null;
-let SRC_PLAYERS = [];
-function rebalanceGQJ(p) {
-  const mean = (a) => ATTRS.reduce((t, k) => t + a[k], 0) / ATTRS.length;
-  if (GQJ_REF_MEAN === null) {
-    const all = SRC_PLAYERS.map((x) => mean(x.attributes));
-    GQJ_REF_MEAN = all.reduce((t, v) => t + v, 0) / all.length;
+/**
+ * Gorilas: los valores que puso el club (JugadoresRetroRugby.csv -> gqj_stats_csv.json) NO se tocan.
+ * Solo se rellenan las casillas vacías, con la forma de la plantilla del puesto, de modo que la
+ * media del jugador quede en torno a 7 (suma 63). Las casillas rellenadas van de 2 a 8: los 9-10
+ * quedan reservados a lo que indicó el club.
+ */
+const GIVEN = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'source', 'gqj_stats_csv.json'), 'utf8'));
+function fillGQJ(p) {
+  const key = p.nickname === 'Pollo' ? 'Pollo' : p.id;
+  const given = GIVEN[key];
+  if (!given) throw new Error('Sin estadísticas en el CSV para ' + key);
+  const T = TEMPLATE[GROUP_OF_NAME(p.position)];
+  const LO = 2, HI = 8, TARGET = 63;
+  const out = {};
+  const blanks = [];
+  let sum = 0;
+  for (const a of ATTRS) {
+    if (given[a] == null) blanks.push(a);
+    else { out[a] = given[a]; sum += given[a]; }
   }
-  const om = mean(p.attributes);
-  const dev = {};
-  for (const a of ATTRS) dev[a] = 0.85 * (p.attributes[a] - om);
-  const kicker = /tee .*rosa/i.test(p.bio || '');
-  if (kicker) dev.kicking += 1.5; // pateadores del equipo
-  const g = GROUP_OF_NAME(p.position);
-  // ningún valor supera ni su dato original ni el de su puesto (salvo +1 en patada para los pateadores)
-  const maxOf = {};
-  for (const a of ATTRS) maxOf[a] = Math.max(p.attributes[a], Math.round(TEMPLATE[g][a])) + (kicker && a === 'kicking' ? 1 : 0);
-  return shapeAttrs(g, dev, clamp(6.75 + 0.35 * (om - GQJ_REF_MEAN), 6.5, 7.0), maxOf);
+  if (!blanks.length) return out;
+  const R = clamp(TARGET - sum, blanks.length * LO, blanks.length * HI);
+  const val = (a, k) => clamp(T[a] + k, LO, HI);
+  let lo = -12, hi = 12;
+  for (let i = 0; i < 60; i++) {
+    const k = (lo + hi) / 2;
+    if (blanks.reduce((t, a) => t + val(a, k), 0) < R) lo = k; else hi = k;
+  }
+  const k = (lo + hi) / 2;
+  const raw = Object.fromEntries(blanks.map((a) => [a, val(a, k)]));
+  for (const a of blanks) out[a] = Math.floor(raw[a]);
+  let rest = R - blanks.reduce((t, a) => t + out[a], 0);
+  const order = [...blanks].sort((x, y) => (raw[y] - Math.floor(raw[y])) - (raw[x] - Math.floor(raw[x])));
+  for (let i = 0; rest > 0 && i < order.length * 2; i++) {
+    const a = order[i % order.length];
+    if (out[a] < HI) { out[a]++; rest--; }
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------------------

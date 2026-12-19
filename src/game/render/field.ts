@@ -24,46 +24,50 @@ export function buildStadium(theme: StadiumTheme): HTMLCanvasElement {
   ctx.fillStyle = COLORS.grassOut;
   ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-  // ---- Gradas (capa a) ----
   const standTop = 0, standBot = TOP - 12;
-  ctx.fillStyle = '#3B3F4A';
-  ctx.fillRect(0, standTop, WORLD_W, standBot);
-  for (let row = 0; row < 7; row++) {
-    const y = 3 + row * 4;
-    ctx.fillStyle = row % 2 ? '#454A57' : '#4E5462';
-    ctx.fillRect(0, y, WORLD_W, 3);
-    for (let x = 0; x < WORLD_W; x += 3) {
-      if (rnd() < 0.18) continue;
-      const home = x < WORLD_W * 0.72;
-      const pal = home ? theme.crowdColors : theme.awayCrowdColors;
-      const col = pal[Math.floor(rnd() * pal.length)];
-      ctx.fillStyle = ['#F1C9A5', '#C68C63', '#8D5A3B', '#EDBE9C'][Math.floor(rnd() * 4)];
-      ctx.fillRect(x + 1, y - 1, 1, 1);
-      ctx.fillStyle = col;
-      ctx.fillRect(x, y, 2, 2);
-    }
-  }
-  // Techo de la grada
-  ctx.fillStyle = '#23262E';
-  ctx.fillRect(0, 0, WORLD_W, 2);
-
-  // ---- Cartelería lateral ----
   const boardY = standBot;
-  ctx.fillStyle = '#0D0D12';
-  ctx.fillRect(0, boardY, WORLD_W, 9);
-  ctx.font = FONT;
-  ctx.textBaseline = 'top';
-  let bx = 4, bi = 0;
-  while (bx < WORLD_W) {
-    const text = theme.boards[bi % theme.boards.length];
-    const w = Math.ceil(ctx.measureText(text).width) + 12;
-    const pink = bi % 2 === 0;
-    ctx.fillStyle = pink ? COLORS.pink : '#FFFFFF';
-    ctx.fillRect(bx, boardY + 1, w - 2, 7);
-    ctx.fillStyle = pink ? '#FFFFFF' : COLORS.green;
-    ctx.fillText(text, bx + 5, boardY + 1);
-    bx += w;
-    bi++;
+  if (theme.isCeferino) {
+    drawCeferinoSide(ctx, standBot, theme, rnd);
+  } else {
+    // ---- Gradas (capa a) ----
+    ctx.fillStyle = '#3B3F4A';
+    ctx.fillRect(0, standTop, WORLD_W, standBot);
+    for (let row = 0; row < 7; row++) {
+      const y = 3 + row * 4;
+      ctx.fillStyle = row % 2 ? '#454A57' : '#4E5462';
+      ctx.fillRect(0, y, WORLD_W, 3);
+      for (let x = 0; x < WORLD_W; x += 3) {
+        if (rnd() < 0.18) continue;
+        const home = x < WORLD_W * 0.72;
+        const pal = home ? theme.crowdColors : theme.awayCrowdColors;
+        const col = pal[Math.floor(rnd() * pal.length)];
+        ctx.fillStyle = ['#F1C9A5', '#C68C63', '#8D5A3B', '#EDBE9C'][Math.floor(rnd() * 4)];
+        ctx.fillRect(x + 1, y - 1, 1, 1);
+        ctx.fillStyle = col;
+        ctx.fillRect(x, y, 2, 2);
+      }
+    }
+    // Techo de la grada
+    ctx.fillStyle = '#23262E';
+    ctx.fillRect(0, 0, WORLD_W, 2);
+
+    // ---- Cartelería lateral ----
+    ctx.fillStyle = '#0D0D12';
+    ctx.fillRect(0, boardY, WORLD_W, 9);
+    ctx.font = FONT;
+    ctx.textBaseline = 'top';
+    let bx = 4, bi = 0;
+    while (bx < WORLD_W) {
+      const text = theme.boards[bi % theme.boards.length];
+      const w = Math.ceil(ctx.measureText(text).width) + 12;
+      const pink = bi % 2 === 0;
+      ctx.fillStyle = pink ? COLORS.pink : '#FFFFFF';
+      ctx.fillRect(bx, boardY + 1, w - 2, 7);
+      ctx.fillStyle = pink ? '#FFFFFF' : COLORS.green;
+      ctx.fillText(text, bx + 5, boardY + 1);
+      bx += w;
+      bi++;
+    }
   }
   // Pasillo entre cartelería y banda
   ctx.fillStyle = COLORS.grassOut;
@@ -159,6 +163,100 @@ export function buildStadium(theme: StadiumTheme): HTMLCanvasElement {
   return c;
 }
 
+// ---------------------------------------------------------------------------
+// Ceferino Toribio: campo de club, sin estadio. Una sola grada pequeña de hormigón (3 escalones,
+// máximo 100 personas) en el medio campo; el resto de la banda, árboles y una barandilla.
+export const CEF_STAND = { x0: 30, x1: 70 } as const; // metros a lo largo del campo
+const CEF_ROWS = [17, 33]; // base (pies) de cada escalón, px de mundo: dos filas de cuerpo entero
+const CEF_COL = 8; // px entre aficionados
+
+function drawCeferinoSide(ctx: CanvasRenderingContext2D, standBot: number, theme: StadiumTheme, rnd: () => number) {
+  // árboles al fondo
+  ctx.fillStyle = '#2F5E2A';
+  ctx.fillRect(0, 0, WORLD_W, 12);
+  for (let x = -6; x < WORLD_W; x += 9 + Math.floor(rnd() * 6)) {
+    const r = 5 + Math.floor(rnd() * 4), cy = 5 + Math.floor(rnd() * 4);
+    ctx.fillStyle = rnd() < 0.5 ? '#264F22' : '#3A6E31';
+    ctx.fillRect(x, cy - r, r * 2, r * 2);
+    ctx.fillStyle = 'rgba(160,210,120,0.25)';
+    ctx.fillRect(x + 2, cy - r + 1, r, 2);
+  }
+  // talud de hierba hasta la barandilla
+  ctx.fillStyle = COLORS.grassOut;
+  ctx.fillRect(0, 12, WORLD_W, standBot - 12 + 9);
+  for (let i = 0; i < WORLD_W * 3; i++) {
+    ctx.fillStyle = rnd() < 0.5 ? 'rgba(20,60,20,0.3)' : 'rgba(140,200,110,0.2)';
+    ctx.fillRect(Math.floor(rnd() * WORLD_W), 12 + Math.floor(rnd() * (standBot - 3)), 1, 1);
+  }
+  // grada de hormigón
+  const sx0 = Math.round(wx(CEF_STAND.x0, 0)), sx1 = Math.round(wx(CEF_STAND.x1, 0));
+  ctx.fillStyle = '#111';
+  ctx.fillRect(sx0 - 3, 2, sx1 - sx0 + 6, standBot - 1);
+  ctx.fillStyle = '#8E9097';
+  ctx.fillRect(sx0 - 2, 3, sx1 - sx0 + 4, standBot - 3);
+  for (const by of CEF_ROWS) {
+    ctx.fillStyle = '#B4B6BC'; // huella del escalón
+    ctx.fillRect(sx0 - 2, by - 2, sx1 - sx0 + 4, 3);
+    ctx.fillStyle = '#6C6E75'; // tabica
+    ctx.fillRect(sx0 - 2, by + 1, sx1 - sx0 + 4, 1);
+  }
+  // pequeñas escaleras laterales
+  ctx.fillStyle = '#A2A4AA';
+  for (const ex of [sx0 - 9, sx1 + 3]) {
+    for (let i = 0; i < 4; i++) ctx.fillRect(ex, 8 + i * 7, 6, 3);
+  }
+  // barandilla verde a lo largo de la banda
+  const ry = standBot + 2;
+  ctx.fillStyle = '#1F4D2C';
+  ctx.fillRect(0, ry, WORLD_W, 1);
+  ctx.fillRect(0, ry + 4, WORLD_W, 1);
+  for (let x = 0; x < WORLD_W; x += 12) ctx.fillRect(x, ry, 1, 7);
+  // pancartas colgadas solo delante de la grada
+  ctx.font = FONT;
+  ctx.textBaseline = 'top';
+  let bx = sx0, bi = 0;
+  while (bx < sx1 - 20) {
+    const text = theme.boards[bi % theme.boards.length];
+    const w = Math.ceil(ctx.measureText(text).width) + 10;
+    if (bx + w > sx1) break;
+    const pink = bi % 2 === 0;
+    ctx.fillStyle = '#111';
+    ctx.fillRect(bx - 1, ry, w, 9);
+    ctx.fillStyle = pink ? COLORS.pink : '#FFFFFF';
+    ctx.fillRect(bx, ry + 1, w - 2, 7);
+    ctx.fillStyle = pink ? '#FFFFFF' : COLORS.green;
+    ctx.fillText(text, bx + 4, ry + 1);
+    bx += w + 6;
+    bi++;
+  }
+}
+
+/** Afición de la grada del Ceferino: figuras de cuerpo entero, nunca más de 100. Coordenadas en px de mundo. */
+export function ceferinoFans(theme: StadiumTheme, seed: number, count = 80): Fan[] {
+  const rnd = mulberry32(seed);
+  const sx0 = Math.round(wx(CEF_STAND.x0, 0)) + 4, sx1 = Math.round(wx(CEF_STAND.x1, 0)) - 4;
+  const slots: { x: number; y: number }[] = [];
+  CEF_ROWS.forEach((by, r) => {
+    for (let x = sx0 + (r % 2) * 4; x <= sx1; x += CEF_COL) slots.push({ x, y: by });
+  });
+  for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [slots[i], slots[j]] = [slots[j], slots[i]]; }
+  const SK = ['#F1C9A5', '#EDBE9C', '#C68C63', '#8D5A3B', '#F5D7BC'];
+  const HC = ['#1A1A1A', '#2A1A10', '#5A3A1E', '#7A7A7A', '#C9A15A', '#B5651D'];
+  const n = Math.min(100, count, slots.length);
+  const fans: Fan[] = [];
+  for (let i = 0; i < n; i++) {
+    const away = rnd() < 0.12;
+    const pal = away ? theme.awayCrowdColors : theme.crowdColors;
+    const r = rnd();
+    fans.push({
+      x: slots[i].x, y: slots[i].y,
+      skin: SK[Math.floor(rnd() * SK.length)], shirt: pal[Math.floor(rnd() * pal.length)], hair: HC[Math.floor(rnd() * HC.length)],
+      pose: r < 0.45 ? 'cheer' : r < 0.75 ? 'talk' : 'drink', face: rnd() < 0.5 ? 1 : -1, ph: rnd() * 6.28,
+    });
+  }
+  return fans.sort((a, b) => a.y - b.y);
+}
+
 /**
  * Postes en H en proyección realista (vista lateral, igual que el campo): cada poste en su
  * sitio sobre la línea de ensayo (uno al fondo y otro más cerca), aunque se superpongan.
@@ -197,7 +295,7 @@ export function drawPosts(ctx: CanvasRenderingContext2D, xLine: number, camX: nu
 }
 
 /** Persona del tercer tiempo (mini figura pixel). pose: 'grill' gira la carne, 'drink' bebe, 'talk' charla, 'serve' camarero. */
-export interface Fan { x: number; y: number; skin: string; shirt: string; hair: string; pose: 'grill' | 'drink' | 'talk' | 'serve'; face: 1 | -1; ph: number }
+export interface Fan { x: number; y: number; skin: string; shirt: string; hair: string; pose: 'grill' | 'drink' | 'talk' | 'serve' | 'cheer'; face: 1 | -1; ph: number }
 
 export function drawFan(ctx: CanvasRenderingContext2D, sx: number, sy: number, f: Fan, t: number) {
   sx = Math.round(sx); sy = Math.round(sy);
@@ -242,6 +340,12 @@ export function drawFan(ctx: CanvasRenderingContext2D, sx: number, sy: number, f
     ctx.fillRect(ax, y0 + 5, 1, 2);
     ctx.fillStyle = '#FFFFFF'; // delantal
     ctx.fillRect(sx - 1, y0 + 6, 3, 3);
+  } else if (f.pose === 'cheer') {
+    // anima: brazos arriba a ratos (los dos)
+    const up = Math.sin(t * 2.2 + f.ph) > 0.2;
+    const bx = f.face > 0 ? sx - 3 : sx + 3;
+    ctx.fillRect(ax, y0 + (up ? 1 : 5), 1, up ? 3 : 2);
+    ctx.fillRect(bx, y0 + (up ? 1 : 5), 1, up ? 3 : 2);
   } else {
     const wave = Math.sin(t * 4 + f.ph) > 0.3;
     ctx.fillRect(ax, y0 + (wave ? 3 : 5), 1, 2);

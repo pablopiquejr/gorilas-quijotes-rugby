@@ -4,7 +4,7 @@ import { COLORS, FIELD_W, FONT, HUD_H, PLAY_H, PX_Z, VIEW_H, VIEW_W, WORLD_H, WO
 import { Ball, Ent, type SetKind } from './entities';
 import { Rng, clamp, lerp } from './rng';
 import { sfx } from './audio';
-import { buildStadium, drawBarHut, drawBBQ, drawFan, drawPosts, type Fan, drawScoreboard, drawSmoke, updateSmoke, type Smoke, type StadiumTheme } from './render/field';
+import { buildStadium, ceferinoFans, drawBarHut, drawBBQ, drawFan, drawPosts, type Fan, drawScoreboard, drawSmoke, updateSmoke, type Smoke, type StadiumTheme } from './render/field';
 import { bubble, ellipse, rugbyBall, text, textOutline } from './render/draw';
 import { makeSprite, spriteKey } from './render/sprites';
 import { OpenPlay } from './modes/OpenPlay';
@@ -58,7 +58,19 @@ export type MatchEvent =
 interface Banner { text: string; sub?: string; t: number; dur: number; color: string; cb?: () => void }
 interface Floater { text: string; x: number; y: number; t: number; color: string }
 interface Confetti { x: number; y: number; vx: number; vy: number; c: string; life: number }
-interface Bubble { text: string; t: number; who: Ent | 'bench' }
+interface Bubble { text: string; t: number; who: Ent | 'bench' | 'coach'; name?: string }
+
+/** Míster del club: Emma, argentino, pelo negro y sin barba. De pie junto a nuestro banquillo. */
+const COACH_NAME = 'Emma';
+const COACH_X = 34.2, COACH_Y = FIELD_W + 2.6;
+const COACH_LOOK = { height: 'medium', build: 'slim', skinTone: 'light', hair: { style: 'short', color: 'black' }, facialHair: { style: 'none', color: 'black' }, eyes: 'dark' } as const;
+const COACH_KIT: Kit = { shirt: '#1A1A1A', detail: '#FF4FA3', shorts: '#2B2B33', socks: '#1A1A1A' };
+const COACH_LINES = [
+  '¡Vamos, che! ¡Huevo, huevo!', '¡Dale que va, muchachos!', '¡Placaje bajo, eh! ¡Bajo!', '¡Abrila, abrila que hay espacio!',
+  '¡Ojo con el ruck, ponele ganas!', '¡No me la pierdan, che!', '¡Aguante, que esto se gana con el corazón!', '¡Tranquilos, que la tenemos!',
+  '¡Esa defensa, todos en línea!', '¡Mirá el apoyo, che!',
+];
+const COACH_TRY = ['¡Bárbaro! ¡Así se juega, muchachos!', '¡Golazo de ensayo, che! ¡Vamos!', '¡Eso es rugby, carajo!'];
 
 const POLLO_LINES = [
   '¡Siempre igual, chavales!', 'Esto lo hacemos todo nosotros...', '¡Que es adelantado, árbitro!', '¿Quién ha hecho esta alineación?',
@@ -91,6 +103,8 @@ export class Match {
   all: Ent[] = [];
   ball = new Ball();
   stadium: HTMLCanvasElement;
+  /** Afición de la grada pequeña del Ceferino (px de mundo). */
+  standFans: Fan[] = [];
   theme: StadiumTheme;
   cam = { x: 0, y: 0 };
   /** Lado abierto de la última fase (para mantener la línea entre rucks). */
@@ -109,6 +123,8 @@ export class Match {
   bubbles: Bubble[] = [];
   smoke: Smoke[] = [];
   bubbleT = 6;
+  coachT = 14;
+  coach: { sprite: ReturnType<typeof makeSprite>; cheer: number } | null = null;
   firstReceiver: 0 | 1 = 0;
   finished = false;
   onEvent: (e: MatchEvent) => void = () => {};
@@ -156,6 +172,7 @@ export class Match {
       padColor: isCeferino ? COLORS.pink : home.colors.primary,
     };
     this.stadium = buildStadium(this.theme);
+    this.standFans = isCeferino ? ceferinoFans(this.theme, 77, 80) : [];
 
     // Banquillos, Pollo y Pak (linier)
     const all = cfg.allUserRoster;
@@ -167,6 +184,9 @@ export class Match {
     this.benchUser = cfg.userBench.map((p) => ({ p, sprite: makeSprite(spriteKey(p.id, cfg.userKit, false), p.appearance, cfg.userKit, false) }));
     if (this.pollo && !this.polloEnt && !cfg.userBench.find((p) => p.id === this.pollo!.id)) {
       this.benchUser.push({ p: this.pollo, sprite: makeSprite(spriteKey(this.pollo.id, cfg.userKit, false), this.pollo.appearance, cfg.userKit, false) });
+    }
+    if (cfg.userTeam.teamId === 'GQJ') {
+      this.coach = { sprite: makeSprite('coach-emma', COACH_LOOK, COACH_KIT, false), cheer: 0 };
     }
     this.benchOpp = cfg.oppBench.map((p) => ({ p, sprite: makeSprite(spriteKey(p.id, cfg.oppKit, false), p.appearance, cfg.oppKit, false) }));
     const pak = all.find((p) => p.traits?.includes('linesman'));
@@ -308,7 +328,8 @@ export class Match {
     this.addScore(0, 5, 'try');
     sfx.whistle(); sfx.cheer(); sfx.fanfare();
     this.celebrate(0);
-    this.say(this.rng.chance(0.5) ? 'Bueno... no ha estado mal. Yo lo hacía mejor' : '¡Eso es! ¡Como yo os enseñé!');
+    if (this.coach) { this.coach.cheer = 2.5; this.coachSay(this.rng.pick(COACH_TRY)); }
+    else this.say(this.rng.chance(0.5) ? 'Bueno... no ha estado mal. Yo lo hacía mejor' : '¡Eso es! ¡Como yo os enseñé!');
     this.banner('¡ENSAYO!', `${displayName(scorer.p)} · ${this.cfg.userTeam.teamId} ${this.score[0]} - ${this.score[1]}`, 2.4, COLORS.pink, () => {
       this.goalKick(x, y, 'conversion');
     });
@@ -332,8 +353,15 @@ export class Match {
   say(line?: string) {
     if (!this.pollo) return;
     const who: Ent | 'bench' = this.polloEnt || 'bench';
-    this.bubbles = [{ text: line || this.rng.pick(POLLO_LINES), t: 3.2, who }];
+    this.bubbles = [...this.bubbles.filter((b) => b.who === 'coach'), { text: line || this.rng.pick(POLLO_LINES), t: 3.2, who }];
     this.bubbleT = this.rng.range(10, 18);
+  }
+  coachSay(line?: string) {
+    if (!this.coach) return;
+    // no pisa una frase de Pollo recién dicha
+    this.bubbles = this.bubbles.filter((b) => b.who !== 'coach');
+    this.bubbles.push({ text: line || this.rng.pick(COACH_LINES), t: 3.0, who: 'coach', name: COACH_NAME.toUpperCase() });
+    this.coachT = this.rng.range(22, 36);
   }
 
   recordCarry(e: Ent, metres: number) {
@@ -370,9 +398,14 @@ export class Match {
     if (this.pollo) {
       this.bubbleT -= dtReal;
       if (this.bubbleT <= 0) this.say();
-      for (const bb of this.bubbles) bb.t -= dtReal;
-      this.bubbles = this.bubbles.filter((bb) => bb.t > 0);
     }
+    if (this.coach) {
+      this.coach.cheer = Math.max(0, this.coach.cheer - dtReal);
+      this.coachT -= dtReal;
+      if (this.coachT <= 0 && !this.bubbles.length) this.coachSay();
+    }
+    for (const bb of this.bubbles) bb.t -= dtReal;
+    this.bubbles = this.bubbles.filter((bb) => bb.t > 0);
     if (this.theme.isCeferino) updateSmoke(this.smoke, wx(117, 30), wy(30), dtReal, () => this.rng.next());
     this.flash = Math.max(0, this.flash - dtReal);
     // Cámara
@@ -429,11 +462,15 @@ export class Match {
     ctx.save();
     ctx.translate(0, HUD_H);
     ctx.drawImage(this.stadium, cx, cy, VIEW_W, PLAY_H, 0, 0, VIEW_W, PLAY_H);
+    for (const f of this.standFans) {
+      const fx = f.x - cx;
+      if (fx > -8 && fx < VIEW_W + 8) drawFan(ctx, fx, f.y - cy, f, this.t);
+    }
     // Marcador del estadio
     const u = this.cfg.userTeam.teamId, o = this.cfg.oppTeam.teamId;
     const homeScore = this.cfg.userIsHome ? `${u} ${pad(this.score[0])}-${pad(this.score[1])} ${o}` : `${o} ${pad(this.score[1])}-${pad(this.score[0])} ${u}`;
     const title = this.theme.isCeferino ? 'CEFERINO TORIBIO' : this.theme.homeName.toUpperCase();
-    drawScoreboard(ctx, wx(50, 0) - cx, 6 - cy, title, homeScore);
+    drawScoreboard(ctx, wx(this.theme.isCeferino ? 80 : 50, 0) - cx, 6 - cy, title, homeScore);
     // Sombras
     for (const e of this.all) {
       const s = this.toScreen(e.x, e.y);
@@ -461,6 +498,7 @@ export class Match {
       for (const f of BBQ_FANS) list.push({ d: f.y, draw: () => { const s = this.toScreen(f.x, f.y); drawFan(ctx, s.sx, s.sy, f, this.t); } });
     }
     list.push({ d: FIELD_W + 6, draw: () => this.drawBenches(ctx) });
+    if (this.coach) list.push({ d: COACH_Y, draw: () => this.drawCoach(ctx) });
     list.sort((a, b) => a.d - b.d);
     for (const it of list) it.draw();
 
@@ -472,7 +510,10 @@ export class Match {
       textOutline(ctx, f.text, s.sx, s.sy - 26 - f.t * 14, f.color, '#000', 'center', false);
     }
     for (const bb of this.bubbles) {
-      if (bb.who === 'bench') {
+      if (bb.who === 'coach') {
+        const s = this.toScreen(COACH_X, COACH_Y);
+        bubble(ctx, `${bb.name}: ${bb.text}`, clamp(s.sx, 30, VIEW_W - 30), clamp(s.sy - 22, 60, 262));
+      } else if (bb.who === 'bench') {
         const s = this.toScreen(41, FIELD_W + 5);
         const sx = clamp(s.sx, 30, VIEW_W - 30), sy = clamp(s.sy - 14, 60, 262);
         bubble(ctx, 'POLLO: ' + bb.text, sx, sy);
@@ -514,6 +555,17 @@ export class Match {
     ctx.fillRect(fx, fy, 1, 8);
     ctx.fillStyle = Math.floor(this.t * 6) % 2 && up ? '#FF5252' : '#FFEB3B';
     ctx.fillRect(fx + 1, fy, 4, 3);
+  }
+
+  drawCoach(ctx: CanvasRenderingContext2D) {
+    const c = this.coach!;
+    const s = this.toScreen(COACH_X, COACH_Y);
+    // mira hacia el balón; celebra los ensayos (fotograma 5 = brazos arriba)
+    const right = this.ball.x >= COACH_X;
+    const frames = right ? c.sprite.right : c.sprite.left;
+    const img = frames[c.cheer > 0 && Math.floor(this.t * 6) % 2 === 0 ? 5 : 0];
+    ellipse(ctx, s.sx, s.sy, 4, 1, 'rgba(0,0,0,0.3)');
+    ctx.drawImage(img, Math.round(s.sx - c.sprite.w / 2), Math.round(s.sy - c.sprite.h + 1));
   }
 
   drawBenches(ctx: CanvasRenderingContext2D) {

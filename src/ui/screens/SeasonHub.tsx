@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import type { Fixture, Pack, SeasonSave, Settings } from '../../data/types';
 import { kitOf } from '../../data/types';
+import { applyAfterMatch, matchdayXV } from '../../season/fatigue';
 import { fixturesWithResults, formatDate, nextFixture, recordAndAdvance, seasonFinished, simulateScore, skipByeRounds, standings, teamById, teamLabel, teamLevel, seedFor } from '../../season/season';
 import { Crest, KitSwatch } from '../common';
+import { displayName } from '../../data/positions';
 import { RosterEditor } from './RosterEditor';
 import { TeamEditor } from './TeamEditor';
 import { sfx } from '../../game/audio';
@@ -28,10 +30,13 @@ export function SeasonHub(props: {
     const lu = teamLevel(pack, me.teamId), lo = teamLevel(pack, home ? f.awayTeamId! : f.homeTeamId, settings);
     const r = simulateScore(home ? lu : lo, home ? lo : lu, seedFor(save.createdAt, f.id, 'sim'));
     const s = { ...save, fixtures: { ...save.fixtures } };
+    const xv = matchdayXV(pack, save);
     recordAndAdvance(pack, s, f.id, r, settings);
     skipByeRounds(pack, s, settings);
+    const inj = applyAfterMatch(pack, s, xv).map(displayName);
+    s.lastInjured = inj;
     props.onSave(s);
-    props.onToast(`Resultado: ${r.homeScore} - ${r.awayScore}`);
+    props.onToast(`Resultado: ${r.homeScore} - ${r.awayScore}` + (inj.length ? ` · Lesionados: ${inj.join(', ')}` : ''));
   };
 
   return (
@@ -59,7 +64,11 @@ export function SeasonHub(props: {
           <div className="panel pinkb col grow center" style={{ gap: 8 }}>
             {next ? (
               <NextMatch pack={pack} f={next} me={me.teamId} onPlay={() => props.onPlay(next)} onSim={() => simulate(next)} />
-            ) : (
+            ) : null}
+            {next && (save.lastInjured?.length ?? 0) > 0 && (
+              <div className="small red">Lesionados en el último partido: {save.lastInjured!.join(', ')} · revisa la alineación</div>
+            )}
+            {next ? null : (
               <div className="col center" style={{ gap: 8 }}>
                 <h2 className="gold">¡Temporada terminada!</h2>
                 <div>Campeón: <b className="pink">{teamLabel(teamById(pack, table[0].teamId))}</b></div>
