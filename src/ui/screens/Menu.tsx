@@ -19,6 +19,20 @@ export function Menu(props: {
   const standalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || (navigator as unknown as { standalone?: boolean }).standalone;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const capacitor = !!(window as unknown as { Capacitor?: unknown }).Capacitor;
+  const android = /android/i.test(navigator.userAgent);
+  const [apk, setApk] = useState<{ url: string; date: string } | null>(null);
+
+  // APK más reciente: la publica GitHub Actions en la release 'apk' con cada cambio del repositorio
+  useEffect(() => {
+    if (!android || capacitor) return;
+    fetch(`https://api.github.com/repos/${__REPO__}/releases/tags/apk`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rel) => {
+        const a = rel?.assets?.find((x: { name: string }) => x.name.endsWith('.apk'));
+        if (a) setApk({ url: a.browser_download_url, date: new Date(a.updated_at).toLocaleDateString('es-ES') });
+      })
+      .catch(() => {});
+  }, [android, capacitor]);
 
   useEffect(() => {
     const h = (e: Event) => { e.preventDefault(); setInstall(e as BIPEvent); };
@@ -49,6 +63,11 @@ export function Menu(props: {
         <button className="dark" onClick={() => { sfx.unlock(); sfx.click(); props.onSettings(); }}>Ajustes y guardado</button>
         {install && !standalone && (
           <button className="gold" onClick={async () => { await install.prompt(); setInstall(null); }}>⬇ Instalar app</button>
+        )}
+        {apk && (
+          <a className="btn-link" href={apk.url} rel="noopener">
+            <button className="gold" style={{ width: '100%' }}>⬇ Descargar APK Android <span className="small">({apk.date})</span></button>
+          </a>
         )}
         {ios && !standalone && !capacitor && (
           <div className="panel small" style={{ borderColor: 'var(--gold)' }}>

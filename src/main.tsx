@@ -8,7 +8,21 @@ import App from './App';
 import { registerSW } from 'virtual:pwa-register';
 import { requestPersistence } from './save/storage';
 
-registerSW({ immediate: true });
+// Actualización automática: busca versión nueva cada minuto y al volver a la app.
+// Se aplica en cuanto no hay un partido en juego (App escucha 'gqj-update').
+const updateSW = registerSW({
+  immediate: true,
+  onNeedRefresh() {
+    (window as unknown as { __gqjApplyUpdate?: () => void }).__gqjApplyUpdate = () => updateSW(true);
+    window.dispatchEvent(new Event('gqj-update'));
+  },
+  onRegisteredSW(_url, r) {
+    if (!r) return;
+    const check = () => { if (navigator.onLine) r.update().catch(() => {}); };
+    setInterval(check, 60_000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+  },
+});
 requestPersistence();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

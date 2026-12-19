@@ -143,3 +143,6 @@ label { font-size: 14px; color: var(--muted); display: flex; flex-direction: col
 .kit { width: 22px; height: 22px; border: 2px solid #000; position: relative; }
 .kit > i { position: absolute; left: 0; right: 0; top: 7px; height: 5px; }
 .toast { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: var(--green); padding: 6px 12px; border: 2px solid #000; z-index: 50; }
+
+/* Escudos y logos en pixel art: escalado sin suavizar */
+img { image-rendering: pixelated; image-rendering: crisp-edges; }

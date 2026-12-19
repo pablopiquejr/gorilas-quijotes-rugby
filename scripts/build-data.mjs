@@ -155,8 +155,11 @@ const PLAYABLE = {
   11: [14, 15], 12: [13, 10], 13: [12, 11], 14: [11, 15], 15: [14, 11, 10],
 };
 
+// Subida de nivel de los rivales: la semilla usa el nivel original para conservar los nombres.
+const LEVEL_BUMP = { ALC: 1, CAU: 1.5, CIS: 2, SIL: 2, CAN: 2, VAL: 2, MAD: 2, OSO: 2.5, ENG: 1, SCO: 1, FRA: 1, IRL: 1, WAL: 2, ITA: 1.5 };
 function genRoster(team, lang, level) {
   const rnd = mulberry32(hashStr(team.teamId + ':' + level));
+  level = Math.min(10, level + (LEVEL_BUMP[team.teamId] || 0));
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
   const names = NAMES[lang];
   const used = new Set();
@@ -166,7 +169,7 @@ function genRoster(team, lang, level) {
     do { nm = `${pick(names.first)} ${pick(names.last)}`; } while (used.has(nm));
     used.add(nm);
     const g = GROUP(n);
-    const base = 2.6 + level * 0.58;
+    const base = 3.0 + level * 0.58;
     const attributes = {};
     for (const a of ATTRS) attributes[a] = clamp(Math.round(base + (PROFILE[g][a] || 0) + (rnd() * 2 - 1)), 1, 10);
     const fwd = n <= 8;
@@ -272,6 +275,8 @@ function write(rel, data) {
 const gqj = buildGQJ();
 const leagueRoster = [...gqj];
 for (const t of LEAGUE_TEAMS) if (t.teamId !== 'GQJ') leagueRoster.push(...genRoster(t, 'es', t.aiLevel));
+const bumpLevel = (t) => { if (t.aiLevel != null) t.aiLevel = Math.min(10, t.aiLevel + (LEVEL_BUMP[t.teamId] || 0)); };
+LEAGUE_TEAMS.forEach(bumpLevel);
 write('packs/madrid-gorilas/pack.json', {
   schemaVersion: SCHEMA_VERSION, id: 'madrid-gorilas', name: 'Liga Regional - Gorilas Quijotes', season: '2026/2027',
   competition: 'Liga Autonómica - 3ª Regional - Grupo A', mode: 'campaign', controlledTeamId: 'GQJ',
@@ -298,6 +303,7 @@ const SIX = [
     colors: { primary: '#0066B3', secondary: '#FFFFFF', shorts: '#FFFFFF', awayPrimary: '#FFFFFF', awaySecondary: '#0066B3', awayShorts: '#0066B3' } },
 ].map((t) => ({ ...t, isPlayerControlled: false, logo: null }));
 const sixRoster = SIX.flatMap((t) => genRoster(t, t.lang, t.aiLevel));
+SIX.forEach(bumpLevel);
 const sixTeams = SIX.map(({ lang, ...t }) => t);
 write('packs/six-nations/pack.json', {
   schemaVersion: SCHEMA_VERSION, id: 'six-nations', name: 'Torneo Internacional Seis Naciones', season: '2027',

@@ -34,7 +34,7 @@
       "awayShorts": "#C8102E"
     },
     "isPlayerControlled": false,
-    "aiLevel": 9,
+    "aiLevel": 10,
     "logo": "ALC.png"
   },
   {
@@ -53,7 +53,7 @@
       "awayShorts": "#1E5B32"
     },
     "isPlayerControlled": false,
-    "aiLevel": 8,
+    "aiLevel": 9.5,
     "logo": "CAU.png"
   },
   {
@@ -72,7 +72,7 @@
       "awayShorts": "#FFFFFF"
     },
     "isPlayerControlled": false,
-    "aiLevel": 6,
+    "aiLevel": 8,
     "logo": "CIS.png"
   },
   {
@@ -91,7 +91,7 @@
       "awayShorts": "#7A1F2B"
     },
     "isPlayerControlled": false,
-    "aiLevel": 6,
+    "aiLevel": 8,
     "logo": "SIL.png"
   },
   {
@@ -110,7 +110,7 @@
       "awayShorts": "#12306B"
     },
     "isPlayerControlled": false,
-    "aiLevel": 6,
+    "aiLevel": 8,
     "logo": "CAN.png"
   },
   {
@@ -129,7 +129,7 @@
       "awayShorts": "#111111"
     },
     "isPlayerControlled": false,
-    "aiLevel": 5,
+    "aiLevel": 7,
     "logo": "VAL.png"
   },
   {
@@ -148,7 +148,7 @@
       "awayShorts": "#FFFFFF"
     },
     "isPlayerControlled": false,
-    "aiLevel": 4,
+    "aiLevel": 6,
     "logo": "MAD.png"
   },
   {
@@ -167,7 +167,7 @@
       "awayShorts": "#FFFFFF"
     },
     "isPlayerControlled": false,
-    "aiLevel": 2,
+    "aiLevel": 4.5,
     "logo": "OSO.png"
   }
 ]

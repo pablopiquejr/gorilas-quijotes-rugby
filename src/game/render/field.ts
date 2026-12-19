@@ -159,37 +159,144 @@ export function buildStadium(theme: StadiumTheme): HTMLCanvasElement {
   return c;
 }
 
-/** Postes en H con perspectiva isométrica. xLine = 0 ó 100. */
+/** Postes en H, rectos y de frente, plantados en el centro de la línea de ensayo. xLine = 0 ó 100. */
 export function drawPosts(ctx: CanvasRenderingContext2D, xLine: number, camX: number, camY: number, padColor: string) {
-  const yFar = 35 - POST_HALF, yNear = 35 + POST_HALF;
-  // Ligero desplazamiento visual para que la H se lea aunque las líneas sean verticales
-  const fx = Math.round(wx(xLine, yFar) - camX + 7), fy = Math.round(wy(yFar) - camY);
-  const nx = Math.round(wx(xLine, yNear) - camX - 7), ny = Math.round(wy(yNear) - camY);
-  const h = Math.round(POST_H * PX_Z), bar = Math.round(CROSSBAR * PX_Z);
-  // sombras
+  const cx = Math.round(wx(xLine, 35) - camX), by = Math.round(wy(35) - camY);
+  const half = 8; // separación visual de los postes
+  const h = Math.round(POST_H * PX_Z), bar = Math.round(CROSSBAR * PX_Z) + 2;
+  const lx = cx - half, rx = cx + half - 1;
+  // sombra
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  ctx.fillRect(fx + 2, fy, 10, 1);
-  ctx.fillRect(nx + 2, ny, 10, 1);
-  // poste lejano
-  ctx.fillStyle = '#DADADA';
-  ctx.fillRect(fx, fy - h, 2, h);
-  // travesaño
-  ctx.strokeStyle = '#F2F2F2';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(fx + 1, fy - bar);
-  ctx.lineTo(nx + 1, ny - bar);
-  ctx.stroke();
-  // poste cercano
+  ctx.fillRect(lx + 1, by, rx - lx + 3, 2);
+  // contorno
+  ctx.fillStyle = '#1A1A1A';
+  ctx.fillRect(lx - 1, by - h - 1, 4, h + 1);
+  ctx.fillRect(rx - 1, by - h - 1, 4, h + 1);
+  ctx.fillRect(lx, by - bar - 1, rx - lx + 2, 4);
+  // postes y travesaño
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(nx, ny - h, 2, h);
+  ctx.fillRect(lx, by - h, 2, h);
+  ctx.fillRect(rx, by - h, 2, h);
+  ctx.fillRect(lx, by - bar, rx - lx + 2, 2);
+  ctx.fillStyle = '#D6D6D6';
+  ctx.fillRect(lx + 1, by - h, 1, h);
+  ctx.fillRect(rx + 1, by - h, 1, h);
   // protecciones
   ctx.fillStyle = padColor;
-  ctx.fillRect(fx - 1, fy - 5, 4, 5);
-  ctx.fillRect(nx - 1, ny - 5, 4, 5);
+  ctx.fillRect(lx - 1, by - 6, 4, 6);
+  ctx.fillRect(rx - 1, by - 6, 4, 6);
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(fx - 1, fy - 3, 4, 1);
-  ctx.fillRect(nx - 1, ny - 3, 4, 1);
+  ctx.fillRect(lx - 1, by - 4, 4, 1);
+  ctx.fillRect(rx - 1, by - 4, 4, 1);
+}
+
+/** Persona del tercer tiempo (mini figura pixel). pose: 'grill' gira la carne, 'drink' bebe, 'talk' charla, 'serve' camarero. */
+export interface Fan { x: number; y: number; skin: string; shirt: string; hair: string; pose: 'grill' | 'drink' | 'talk' | 'serve'; face: 1 | -1; ph: number }
+
+export function drawFan(ctx: CanvasRenderingContext2D, sx: number, sy: number, f: Fan, t: number) {
+  sx = Math.round(sx); sy = Math.round(sy);
+  const bob = Math.sin(t * 3 + f.ph) > 0.85 ? 1 : 0; // pequeño salto de risa
+  const y0 = sy - 13 - bob;
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.fillRect(sx - 3, sy, 7, 1);
+  // contorno
+  ctx.fillStyle = '#111';
+  ctx.fillRect(sx - 3, y0 - 1, 7, 15 + bob);
+  // piernas (vaqueros)
+  ctx.fillStyle = '#2E4A7A';
+  ctx.fillRect(sx - 2, y0 + 9, 2, 4 + bob);
+  ctx.fillRect(sx + 1, y0 + 9, 2, 4 + bob);
+  // cuerpo
+  ctx.fillStyle = f.shirt;
+  ctx.fillRect(sx - 2, y0 + 4, 5, 5);
+  // cabeza
+  ctx.fillStyle = f.skin;
+  ctx.fillRect(sx - 2, y0, 5, 4);
+  ctx.fillStyle = f.hair;
+  ctx.fillRect(sx - 2, y0, 5, 1);
+  ctx.fillRect(f.face > 0 ? sx - 2 : sx + 2, y0, 1, 2);
+  ctx.fillStyle = '#141414';
+  ctx.fillRect(sx + (f.face > 0 ? 1 : -1), y0 + 2, 1, 1);
+  // brazos según pose
+  const ax = f.face > 0 ? sx + 3 : sx - 3;
+  ctx.fillStyle = f.skin;
+  if (f.pose === 'grill') {
+    const up = Math.sin(t * 5 + f.ph) > 0;
+    ctx.fillRect(ax, y0 + (up ? 4 : 6), 1, 2);
+    ctx.fillStyle = '#9A9A9A'; // pinzas
+    ctx.fillRect(ax + f.face, y0 + (up ? 3 : 6), 1, 3);
+  } else if (f.pose === 'drink') {
+    const sip = Math.sin(t * 1.3 + f.ph) > 0.6;
+    ctx.fillRect(ax, y0 + (sip ? 3 : 5), 1, 2);
+    ctx.fillStyle = '#F2B632'; // caña
+    ctx.fillRect(ax + f.face, y0 + (sip ? 2 : 4), 1, 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(ax + f.face, y0 + (sip ? 2 : 4), 1, 1);
+  } else if (f.pose === 'serve') {
+    ctx.fillRect(ax, y0 + 5, 1, 2);
+    ctx.fillStyle = '#FFFFFF'; // delantal
+    ctx.fillRect(sx - 1, y0 + 6, 3, 3);
+  } else {
+    const wave = Math.sin(t * 4 + f.ph) > 0.3;
+    ctx.fillRect(ax, y0 + (wave ? 3 : 5), 1, 2);
+  }
+}
+
+/** Caseta bar de madera con toldo rosa y blanco (junto al asado). */
+export function drawBarHut(ctx: CanvasRenderingContext2D, sx: number, sy: number, t: number) {
+  sx = Math.round(sx); sy = Math.round(sy);
+  const w = 38, h = 22, x0 = sx - w / 2;
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.fillRect(x0 + 2, sy, w, 2);
+  // caseta
+  ctx.fillStyle = '#111';
+  ctx.fillRect(x0 - 1, sy - h - 1, w + 2, h + 1);
+  ctx.fillStyle = '#7A4B26';
+  ctx.fillRect(x0, sy - h, w, h);
+  ctx.fillStyle = '#6A3F1F';
+  for (let x = x0 + 3; x < x0 + w; x += 4) ctx.fillRect(x, sy - h, 1, h);
+  // hueco del mostrador (interior oscuro)
+  ctx.fillStyle = '#2A1A10';
+  ctx.fillRect(x0 + 3, sy - h + 5, w - 6, 8);
+  // botellas en la estantería
+  const bott = ['#2E7D32', '#C62828', '#F2B632', '#1E88E5', '#2E7D32', '#F2B632'];
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = bott[i]; ctx.fillRect(x0 + 6 + i * 5, sy - h + 6, 2, 3); }
+  // camarero tras la barra (secando un vaso)
+  const bx = sx - 4 + Math.round(Math.sin(t * 0.7) * 6);
+  ctx.fillStyle = '#111111'; ctx.fillRect(bx - 2, sy - h + 9, 5, 5);
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(bx - 1, sy - h + 11, 3, 3);
+  ctx.fillStyle = '#F1C9A5'; ctx.fillRect(bx - 2, sy - h + 5, 5, 4);
+  ctx.fillStyle = '#1A1A1A'; ctx.fillRect(bx - 2, sy - h + 5, 5, 1); ctx.fillRect(bx + 1, sy - h + 7, 1, 1);
+  ctx.fillStyle = '#CFE8FF'; ctx.fillRect(bx + 3, sy - h + 10 - (Math.sin(t * 4) > 0 ? 1 : 0), 2, 2);
+  // barra
+  ctx.fillStyle = '#A8703A';
+  ctx.fillRect(x0 - 2, sy - 9, w + 4, 2);
+  ctx.fillStyle = '#111';
+  ctx.fillRect(x0 - 2, sy - 7, w + 4, 1);
+  // toldo a rayas
+  for (let i = 0; i < w + 6; i += 3) {
+    ctx.fillStyle = (i / 3) % 2 ? '#FFFFFF' : COLORS.pink;
+    ctx.fillRect(x0 - 3 + i, sy - h - 5, 3, 5);
+    ctx.fillRect(x0 - 3 + i, sy - h, 3, ((i / 3) % 2) ? 1 : 2);
+  }
+  ctx.fillStyle = '#111';
+  ctx.fillRect(x0 - 3, sy - h - 6, w + 6, 1);
+  // cartel BAR con luz parpadeante
+  const on = Math.sin(t * 2.2) > -0.8;
+  ctx.fillStyle = '#111';
+  ctx.fillRect(sx - 10, sy - h - 15, 20, 9);
+  ctx.fillStyle = on ? '#FFD54F' : '#8A6A1A';
+  ctx.font = FONT;
+  ctx.textBaseline = 'top';
+  ctx.fillText('BAR', sx - 8, sy - h - 15);
+  // barril y nevera
+  ctx.fillStyle = '#111';
+  ctx.fillRect(x0 + w + 1, sy - 9, 8, 9);
+  ctx.fillStyle = '#8B5A2B';
+  ctx.fillRect(x0 + w + 2, sy - 8, 6, 8);
+  ctx.fillStyle = '#555';
+  ctx.fillRect(x0 + w + 2, sy - 6, 6, 1);
+  ctx.fillRect(x0 + w + 2, sy - 3, 6, 1);
 }
 
 /** Asado / barbacoa del tercer tiempo (animado: brasas y humo). */

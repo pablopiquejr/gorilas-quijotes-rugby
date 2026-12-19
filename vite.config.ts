@@ -8,12 +8,13 @@ export default defineConfig({
   base: './',
   define: {
     __BUILD_TIME__: JSON.stringify(buildTime),
+    __REPO__: JSON.stringify(process.env.GITHUB_REPOSITORY || 'pablopiquejr/gorilas-quijotes-rugby'),
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version || '1.0.0'),
   },
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['icons/*.png', 'assets/logos/*.png'],
       manifest: {
         name: 'Gorilas Quijotes Rugby',

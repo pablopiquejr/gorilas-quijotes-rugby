@@ -22,6 +22,19 @@ export default function App() {
   const [setup, setSetup] = useState<MatchSetup | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [updateReady, setUpdateReady] = useState(false);
+
+  // Nueva versión publicada: se aplica fuera de los partidos para no cortar el juego
+  useEffect(() => {
+    const h = () => setUpdateReady(true);
+    window.addEventListener('gqj-update', h);
+    return () => window.removeEventListener('gqj-update', h);
+  }, []);
+  useEffect(() => {
+    if (updateReady && screen !== 'MATCH') {
+      (window as unknown as { __gqjApplyUpdate?: () => void }).__gqjApplyUpdate?.();
+    }
+  }, [updateReady, screen]);
 
   const setSettings = (s: Settings) => { setSettingsState(s); saveSettings(s); sfx.enabled = s.sound; sfx.vibration = s.vibration; };
 

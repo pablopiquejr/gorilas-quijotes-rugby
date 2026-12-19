@@ -58,7 +58,9 @@ export class OpenPlay implements Mode {
     this.kind = kind;
     this.bx = clamp(bx, 1, 97);
     this.by = kind === 'lineout' ? by : clamp(by, 6, 64);
-    this.form = formation(m.user, m.opp, this.bx, this.by, 1, kind);
+    const keep = kind === 'ruck' ? m.lastSide : undefined;
+    this.form = formation(m.user, m.opp, this.bx, this.by, 1, kind, keep);
+    m.lastSide = this.form.side;
     const L = m.oppLevel;
     this.reactT = clamp(0.75 - L * 0.045, 0.25, 0.7) + (kind === 'tap' ? 0.4 : 0);
     const b = m.ball;
@@ -117,10 +119,12 @@ export class OpenPlay implements Mode {
     for (const e of m.all) {
       if (!e.canAct) continue;
       const t = this.form.targets.get(e);
-      if (t) e.moveTo(t.x, t.y, e.maxSpeed * 1.15, dt);
+      if (t) e.moveTo(t.x, t.y, e.maxSpeed * (e.pos >= 9 ? 1.45 : 1.15), dt);
     }
+    // Espera a que la línea de tres cuartos esté formada (máx. 2 s)
     const dur = this.kind === 'restart' ? 1.3 : 0.95;
-    if (this.setupT >= dur) this.goLive();
+    const formed = m.user.every((e) => e.pos < 10 || !e.canAct || (() => { const t = this.form.targets.get(e); return !t || e.dist(t.x, t.y) < 4; })());
+    if (this.setupT >= dur && (formed || this.setupT >= 2)) this.goLive();
   }
 
   private goLive() {

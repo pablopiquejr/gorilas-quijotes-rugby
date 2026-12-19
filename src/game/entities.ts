@@ -105,7 +105,7 @@ export class Ball {
   }
 }
 
-export interface Formation { targets: Map<Ent, { x: number; y: number }>; marks: Map<Ent, Ent>; bound: Ent[] }
+export interface Formation { targets: Map<Ent, { x: number; y: number }>; marks: Map<Ent, Ent>; bound: Ent[]; side: 1 | -1 }
 
 export type SetKind = 'ruck' | 'scrum' | 'lineout' | 'restart' | 'tap';
 
@@ -113,15 +113,25 @@ export type SetKind = 'ruck' | 'scrum' | 'lineout' | 'restart' | 'tap';
  * Coloca a ambos equipos para una nueva fase.
  * dir: sentido de ataque del equipo atacante (+1 hacia x creciente).
  */
-export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1 | -1, kind: SetKind): Formation {
+export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1 | -1, kind: SetKind, prefSide?: 1 | -1): Formation {
   const targets = new Map<Ent, { x: number; y: number }>();
-  const s = by <= 35 ? 1 : -1; // lado abierto
+  // Lado abierto: el más ancho, salvo que el de la fase anterior aún tenga sitio (la línea no cruza el campo)
+  let s: 1 | -1 = by <= 35 ? 1 : -1;
+  if (prefSide && (prefSide > 0 ? 68 - by : by - 2) >= 24) s = prefSide;
   const openWing = s * dir > 0 ? 14 : 11;
   const blindWing = openWing === 14 ? 11 : 14;
   const deep = kind === 'scrum' ? -1.5 : kind === 'lineout' ? -2 : 0;
+  // Anchura disponible hasta cada banda: la línea de tres cuartos cubre todo el lado abierto
+  const openW = s > 0 ? 68 - by : by - 2;
+  const blindW = s > 0 ? by - 2 : 68 - by;
   const rel: Record<number, [number, number]> = {
-    9: [-1.1, 0], 10: [-5 + deep, 7 * s], 12: [-7 + deep, 13 * s], 13: [-8.5 + deep, 19 * s], 15: [-11 + deep, 24 * s],
-    [openWing]: [-9.5 + deep, 30 * s], [blindWing]: [-8 + deep, -11 * s],
+    9: [-1.1, 0],
+    10: [-4.5 + deep, Math.max(6, openW * 0.2) * s],
+    12: [-6 + deep, openW * 0.42 * s], // interior
+    13: [-7.5 + deep, openW * 0.64 * s], // un poco más fuera
+    [openWing]: [-8.5 + deep, openW * 0.94 * s], // punta, pegada a la banda
+    15: [-13 + deep, openW * 0.5 * s],
+    [blindWing]: blindW >= 9 ? [-7 + deep, -Math.min(blindW * 0.85, 24) * s] : [-12 + deep, openW * 0.8 * s],
   };
   if (kind === 'scrum') {
     Object.assign(rel, { 1: [-0.6, -1], 2: [-0.6, 0], 3: [-0.6, 1], 4: [-1.6, -0.5], 5: [-1.6, 0.5], 6: [-1.8, -1.4], 7: [-1.8, 1.4], 8: [-2.6, 0], 9: [-3.2, 0.8 * s] });
@@ -146,7 +156,7 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
   const defs = order.map((n) => def.find((d) => d.pos === n)).filter(Boolean) as Ent[];
   defs.forEach((d, i) => {
     const a = lineAtt[i];
-    if (!a) { targets.set(d, { x: bx + dir * (gap + 2), y: by }); return; }
+    if (!a) { targets.set(d, { x: bx + dir * (gap + 3), y: clamp(by - s * Math.max(4, blindW * 0.6), 2, 68) }); return; }
     const inward = Math.sign(by - a.t.y) || 0;
     const isForwardInScrum = kind === 'scrum' && d.pos <= 8;
     if (isForwardInScrum) {
@@ -164,6 +174,6 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
   const d9 = def.find((d) => d.pos === 9);
   if (d9) targets.set(d9, { x: bx + dir * (kind === 'scrum' ? 1.2 : 2.6), y: clamp(by - s * 1.2, 1, 69) });
   const d15 = def.find((d) => d.pos === 15);
-  if (d15) targets.set(d15, { x: clamp(bx + dir * 22, -8, 108), y: clamp(by + s * 9, 5, 65) });
-  return { targets, marks, bound };
+  if (d15) targets.set(d15, { x: clamp(bx + dir * 20, -8, 108), y: clamp(35 + (by - 35) * 0.3 + s * 6, 8, 62) });
+  return { targets, marks, bound, side: s };
 }

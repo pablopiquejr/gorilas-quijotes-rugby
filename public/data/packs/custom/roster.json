@@ -15,11 +15,11 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 4,
+      "speed": 5,
       "passing": 6,
-      "tackling": 6,
-      "stamina": 6,
-      "kicking": 4,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 5,
       "catching": 6,
       "scrum": 8,
       "lineout": 6,
@@ -61,13 +61,13 @@
     "attributes": {
       "speed": 5,
       "passing": 5,
-      "tackling": 6,
-      "stamina": 5,
+      "tackling": 7,
+      "stamina": 6,
       "kicking": 3,
       "catching": 6,
       "scrum": 8,
-      "lineout": 6,
-      "strength": 8
+      "lineout": 7,
+      "strength": 9
     },
     "appearance": {
       "height": "medium",
@@ -102,13 +102,13 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 5,
+      "speed": 6,
       "passing": 5,
-      "tackling": 6,
-      "stamina": 6,
-      "kicking": 4,
+      "tackling": 7,
+      "stamina": 7,
+      "kicking": 5,
       "catching": 5,
-      "scrum": 7,
+      "scrum": 8,
       "lineout": 7,
       "strength": 9
     },
@@ -146,15 +146,15 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 4,
-      "passing": 5,
-      "tackling": 7,
-      "stamina": 6,
-      "kicking": 3,
-      "catching": 7,
+      "speed": 5,
+      "passing": 6,
+      "tackling": 8,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 8,
       "scrum": 7,
       "lineout": 8,
-      "strength": 8
+      "strength": 9
     },
     "appearance": {
       "height": "tall",
@@ -193,12 +193,12 @@
       "speed": 5,
       "passing": 6,
       "tackling": 7,
-      "stamina": 5,
+      "stamina": 6,
       "kicking": 5,
       "catching": 6,
       "scrum": 8,
       "lineout": 8,
-      "strength": 8
+      "strength": 9
     },
     "appearance": {
       "height": "tall",
@@ -234,13 +234,13 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 6,
+      "speed": 7,
       "passing": 7,
-      "tackling": 8,
+      "tackling": 9,
       "stamina": 7,
       "kicking": 5,
-      "catching": 6,
-      "scrum": 7,
+      "catching": 7,
+      "scrum": 8,
       "lineout": 7,
       "strength": 7
     },
@@ -280,10 +280,10 @@
     "attributes": {
       "speed": 6,
       "passing": 7,
-      "tackling": 7,
+      "tackling": 8,
       "stamina": 7,
-      "kicking": 5,
-      "catching": 6,
+      "kicking": 6,
+      "catching": 7,
       "scrum": 8,
       "lineout": 8,
       "strength": 7
@@ -323,13 +323,13 @@
     "line": "FORWARD",
     "attributes": {
       "speed": 6,
-      "passing": 5,
-      "tackling": 7,
+      "passing": 6,
+      "tackling": 8,
       "stamina": 7,
       "kicking": 5,
       "catching": 6,
-      "scrum": 6,
-      "lineout": 6,
+      "scrum": 7,
+      "lineout": 7,
       "strength": 8
     },
     "appearance": {
@@ -365,15 +365,15 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 7,
+      "speed": 8,
       "passing": 9,
-      "tackling": 6,
+      "tackling": 7,
       "stamina": 7,
-      "kicking": 6,
-      "catching": 7,
+      "kicking": 7,
+      "catching": 8,
       "scrum": 5,
-      "lineout": 4,
-      "strength": 5
+      "lineout": 5,
+      "strength": 6
     },
     "appearance": {
       "height": "short",
@@ -413,11 +413,11 @@
       "speed": 7,
       "passing": 8,
       "tackling": 5,
-      "stamina": 6,
+      "stamina": 7,
       "kicking": 7,
       "catching": 7,
       "scrum": 4,
-      "lineout": 3,
+      "lineout": 4,
       "strength": 6
     },
     "appearance": {
@@ -455,10 +455,10 @@
     "line": "BACK",
     "attributes": {
       "speed": 9,
-      "passing": 6,
-      "tackling": 5,
-      "stamina": 5,
-      "kicking": 7,
+      "passing": 7,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 8,
       "catching": 8,
       "scrum": 4,
       "lineout": 5,
@@ -499,13 +499,13 @@
     "line": "BACK",
     "attributes": {
       "speed": 6,
-      "passing": 7,
-      "tackling": 7,
+      "passing": 8,
+      "tackling": 8,
       "stamina": 7,
-      "kicking": 6,
+      "kicking": 7,
       "catching": 8,
-      "scrum": 3,
-      "lineout": 3,
+      "scrum": 4,
+      "lineout": 4,
       "strength": 7
     },
     "appearance": {
@@ -544,13 +544,13 @@
     "attributes": {
       "speed": 8,
       "passing": 7,
-      "tackling": 6,
+      "tackling": 7,
       "stamina": 7,
       "kicking": 6,
       "catching": 7,
       "scrum": 4,
-      "lineout": 4,
-      "strength": 7
+      "lineout": 5,
+      "strength": 8
     },
     "appearance": {
       "height": "medium",
@@ -586,15 +586,15 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 7,
+      "speed": 8,
       "passing": 6,
       "tackling": 5,
-      "stamina": 6,
-      "kicking": 6,
-      "catching": 7,
+      "stamina": 7,
+      "kicking": 7,
+      "catching": 8,
       "scrum": 4,
       "lineout": 5,
-      "strength": 6
+      "strength": 7
     },
     "appearance": {
       "height": "medium",
@@ -634,9 +634,9 @@
       "speed": 8,
       "passing": 7,
       "tackling": 6,
-      "stamina": 6,
+      "stamina": 7,
       "kicking": 7,
-      "catching": 7,
+      "catching": 8,
       "scrum": 3,
       "lineout": 4,
       "strength": 6
@@ -682,7 +682,7 @@
       "kicking": 3,
       "catching": 6,
       "scrum": 9,
-      "lineout": 6,
+      "lineout": 7,
       "strength": 8
     },
     "appearance": {
@@ -721,12 +721,12 @@
     "attributes": {
       "speed": 4,
       "passing": 6,
-      "tackling": 7,
+      "tackling": 8,
       "stamina": 7,
       "kicking": 4,
       "catching": 5,
-      "scrum": 7,
-      "lineout": 6,
+      "scrum": 8,
+      "lineout": 7,
       "strength": 9
     },
     "appearance": {
@@ -763,14 +763,14 @@
     "line": "FORWARD",
     "attributes": {
       "speed": 4,
-      "passing": 4,
+      "passing": 5,
       "tackling": 8,
-      "stamina": 6,
+      "stamina": 7,
       "kicking": 3,
       "catching": 6,
       "scrum": 8,
       "lineout": 7,
-      "strength": 7
+      "strength": 8
     },
     "appearance": {
       "height": "short",
@@ -806,13 +806,13 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 5,
+      "speed": 6,
       "passing": 5,
       "tackling": 8,
       "stamina": 7,
       "kicking": 4,
       "catching": 7,
-      "scrum": 7,
+      "scrum": 8,
       "lineout": 8,
       "strength": 8
     },
@@ -850,15 +850,15 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 6,
+      "speed": 7,
       "passing": 6,
       "tackling": 8,
       "stamina": 7,
-      "kicking": 5,
+      "kicking": 6,
       "catching": 6,
-      "scrum": 6,
-      "lineout": 7,
-      "strength": 7
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 8
     },
     "appearance": {
       "height": "tall",
@@ -893,13 +893,13 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 7,
-      "passing": 7,
+      "speed": 8,
+      "passing": 8,
       "tackling": 7,
-      "stamina": 6,
+      "stamina": 7,
       "kicking": 8,
-      "catching": 7,
-      "scrum": 4,
+      "catching": 8,
+      "scrum": 5,
       "lineout": 3,
       "strength": 5
     },
@@ -940,11 +940,11 @@
     "attributes": {
       "speed": 7,
       "passing": 9,
-      "tackling": 6,
-      "stamina": 6,
+      "tackling": 7,
+      "stamina": 7,
       "kicking": 7,
-      "catching": 6,
-      "scrum": 3,
+      "catching": 7,
+      "scrum": 4,
       "lineout": 4,
       "strength": 5
     },
@@ -983,14 +983,14 @@
     "line": "BACK",
     "attributes": {
       "speed": 8,
-      "passing": 6,
+      "passing": 7,
       "tackling": 7,
       "stamina": 7,
       "kicking": 6,
       "catching": 6,
       "scrum": 4,
-      "lineout": 4,
-      "strength": 7
+      "lineout": 5,
+      "strength": 8
     },
     "appearance": {
       "height": "medium",
@@ -1026,12 +1026,12 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 8,
+      "speed": 9,
       "passing": 6,
       "tackling": 6,
       "stamina": 6,
       "kicking": 6,
-      "catching": 8,
+      "catching": 9,
       "scrum": 4,
       "lineout": 4,
       "strength": 5
@@ -1071,12 +1071,12 @@
     "line": "FORWARD",
     "attributes": {
       "speed": 5,
-      "passing": 5,
-      "tackling": 5,
-      "stamina": 5,
+      "passing": 6,
+      "tackling": 6,
+      "stamina": 6,
       "kicking": 4,
-      "catching": 4,
-      "scrum": 8,
+      "catching": 5,
+      "scrum": 9,
       "lineout": 7,
       "strength": 8
     },
@@ -1114,15 +1114,15 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 4,
+      "speed": 5,
       "passing": 4,
       "tackling": 7,
       "stamina": 5,
-      "kicking": 3,
-      "catching": 4,
-      "scrum": 8,
+      "kicking": 4,
+      "catching": 5,
+      "scrum": 9,
       "lineout": 6,
-      "strength": 8
+      "strength": 9
     },
     "appearance": {
       "height": "medium",
@@ -1158,13 +1158,13 @@
     "line": "FORWARD",
     "attributes": {
       "speed": 4,
-      "passing": 4,
+      "passing": 5,
       "tackling": 7,
       "stamina": 6,
       "kicking": 4,
-      "catching": 4,
-      "scrum": 8,
-      "lineout": 5,
+      "catching": 5,
+      "scrum": 9,
+      "lineout": 6,
       "strength": 8
     },
     "appearance": {
@@ -1202,13 +1202,13 @@
     "line": "FORWARD",
     "attributes": {
       "speed": 5,
-      "passing": 5,
+      "passing": 6,
       "tackling": 6,
       "stamina": 5,
-      "kicking": 3,
+      "kicking": 4,
       "catching": 6,
       "scrum": 7,
-      "lineout": 8,
+      "lineout": 9,
       "strength": 8
     },
     "appearance": {
@@ -1248,10 +1248,10 @@
       "speed": 4,
       "passing": 5,
       "tackling": 6,
-      "stamina": 5,
+      "stamina": 6,
       "kicking": 4,
-      "catching": 5,
-      "scrum": 7,
+      "catching": 6,
+      "scrum": 8,
       "lineout": 8,
       "strength": 7
     },
@@ -1289,11 +1289,11 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 6,
+      "speed": 7,
       "passing": 5,
-      "tackling": 6,
+      "tackling": 7,
       "stamina": 6,
-      "kicking": 4,
+      "kicking": 5,
       "catching": 7,
       "scrum": 7,
       "lineout": 7,
@@ -1337,11 +1337,11 @@
       "passing": 6,
       "tackling": 8,
       "stamina": 5,
-      "kicking": 4,
+      "kicking": 5,
       "catching": 7,
       "scrum": 7,
       "lineout": 6,
-      "strength": 7
+      "strength": 8
     },
     "appearance": {
       "height": "medium",
@@ -1377,14 +1377,14 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 5,
-      "passing": 5,
-      "tackling": 8,
+      "speed": 6,
+      "passing": 6,
+      "tackling": 9,
       "stamina": 6,
       "kicking": 5,
       "catching": 7,
       "scrum": 6,
-      "lineout": 6,
+      "lineout": 7,
       "strength": 6
     },
     "appearance": {
@@ -1421,14 +1421,14 @@
     "line": "BACK",
     "attributes": {
       "speed": 7,
-      "passing": 7,
-      "tackling": 4,
+      "passing": 8,
+      "tackling": 5,
       "stamina": 5,
       "kicking": 7,
       "catching": 6,
       "scrum": 3,
       "lineout": 4,
-      "strength": 4
+      "strength": 5
     },
     "appearance": {
       "height": "medium",
@@ -1465,11 +1465,11 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 7,
+      "speed": 8,
       "passing": 8,
       "tackling": 5,
-      "stamina": 6,
-      "kicking": 7,
+      "stamina": 7,
+      "kicking": 8,
       "catching": 7,
       "scrum": 3,
       "lineout": 4,
@@ -1512,10 +1512,10 @@
       "speed": 8,
       "passing": 5,
       "tackling": 6,
-      "stamina": 5,
+      "stamina": 6,
       "kicking": 7,
       "catching": 6,
-      "scrum": 3,
+      "scrum": 4,
       "lineout": 4,
       "strength": 5
     },
@@ -1553,15 +1553,15 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 6,
-      "passing": 7,
-      "tackling": 6,
+      "speed": 7,
+      "passing": 8,
+      "tackling": 7,
       "stamina": 6,
-      "kicking": 5,
+      "kicking": 6,
       "catching": 7,
       "scrum": 3,
-      "lineout": 4,
-      "strength": 5
+      "lineout": 5,
+      "strength": 6
     },
     "appearance": {
       "height": "medium",
@@ -1597,11 +1597,11 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 5,
+      "speed": 6,
       "passing": 6,
       "tackling": 6,
       "stamina": 5,
-      "kicking": 6,
+      "kicking": 7,
       "catching": 6,
       "scrum": 4,
       "lineout": 4,
@@ -1641,14 +1641,14 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 6,
+      "speed": 7,
       "passing": 6,
-      "tackling": 5,
-      "stamina": 6,
-      "kicking": 6,
+      "tackling": 6,
+      "stamina": 7,
+      "kicking": 7,
       "catching": 7,
-      "scrum": 2,
-      "lineout": 3,
+      "scrum": 3,
+      "lineout": 4,
       "strength": 6
     },
     "appearance": {
@@ -1686,15 +1686,15 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 7,
-      "passing": 6,
-      "tackling": 6,
-      "stamina": 5,
+      "speed": 8,
+      "passing": 7,
+      "tackling": 7,
+      "stamina": 6,
       "kicking": 6,
       "catching": 8,
       "scrum": 4,
       "lineout": 4,
-      "strength": 4
+      "strength": 5
     },
     "appearance": {
       "height": "tall",
@@ -1730,15 +1730,15 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 3,
+      "speed": 4,
       "passing": 4,
-      "tackling": 6,
-      "stamina": 5,
-      "kicking": 2,
+      "tackling": 7,
+      "stamina": 6,
+      "kicking": 3,
       "catching": 5,
       "scrum": 8,
-      "lineout": 6,
-      "strength": 8
+      "lineout": 7,
+      "strength": 9
     },
     "appearance": {
       "height": "medium",
@@ -1777,12 +1777,12 @@
       "speed": 5,
       "passing": 5,
       "tackling": 7,
-      "stamina": 6,
+      "stamina": 7,
       "kicking": 2,
       "catching": 5,
-      "scrum": 7,
-      "lineout": 6,
-      "strength": 7
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 8
     },
     "appearance": {
       "height": "short",
@@ -1821,9 +1821,9 @@
       "passing": 4,
       "tackling": 7,
       "stamina": 5,
-      "kicking": 2,
+      "kicking": 3,
       "catching": 5,
-      "scrum": 7,
+      "scrum": 8,
       "lineout": 7,
       "strength": 8
     },
@@ -1862,14 +1862,14 @@
     "line": "FORWARD",
     "attributes": {
       "speed": 5,
-      "passing": 4,
+      "passing": 5,
       "tackling": 7,
       "stamina": 5,
       "kicking": 3,
       "catching": 6,
       "scrum": 7,
-      "lineout": 8,
-      "strength": 6
+      "lineout": 9,
+      "strength": 7
     },
     "appearance": {
       "height": "tall",
@@ -1905,14 +1905,14 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 6,
+      "speed": 7,
       "passing": 6,
       "tackling": 8,
       "stamina": 6,
-      "kicking": 4,
+      "kicking": 5,
       "catching": 7,
       "scrum": 6,
-      "lineout": 6,
+      "lineout": 7,
       "strength": 7
     },
     "appearance": {
@@ -1949,13 +1949,13 @@
     "line": "BACK",
     "attributes": {
       "speed": 6,
-      "passing": 8,
-      "tackling": 5,
+      "passing": 9,
+      "tackling": 6,
       "stamina": 5,
       "kicking": 7,
-      "catching": 7,
+      "catching": 8,
       "scrum": 4,
-      "lineout": 2,
+      "lineout": 3,
       "strength": 4
     },
     "appearance": {
@@ -1997,11 +1997,11 @@
       "passing": 7,
       "tackling": 6,
       "stamina": 5,
-      "kicking": 6,
-      "catching": 6,
+      "kicking": 7,
+      "catching": 7,
       "scrum": 3,
       "lineout": 3,
-      "strength": 4
+      "strength": 5
     },
     "appearance": {
       "height": "medium",
@@ -2039,10 +2039,10 @@
     "attributes": {
       "speed": 7,
       "passing": 6,
-      "tackling": 7,
+      "tackling": 8,
       "stamina": 5,
-      "kicking": 6,
-      "catching": 5,
+      "kicking": 7,
+      "catching": 6,
       "scrum": 4,
       "lineout": 4,
       "strength": 7
@@ -2085,8 +2085,8 @@
       "passing": 7,
       "tackling": 6,
       "stamina": 5,
-      "kicking": 6,
-      "catching": 7,
+      "kicking": 7,
+      "catching": 8,
       "scrum": 4,
       "lineout": 3,
       "strength": 4
@@ -2125,15 +2125,15 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 4,
+      "speed": 5,
       "passing": 4,
-      "tackling": 6,
-      "stamina": 4,
-      "kicking": 3,
+      "tackling": 7,
+      "stamina": 5,
+      "kicking": 4,
       "catching": 4,
       "scrum": 7,
       "lineout": 6,
-      "strength": 7
+      "strength": 8
     },
     "appearance": {
       "height": "medium",
@@ -2169,14 +2169,14 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 2,
+      "speed": 3,
       "passing": 5,
-      "tackling": 6,
-      "stamina": 4,
-      "kicking": 2,
+      "tackling": 7,
+      "stamina": 5,
+      "kicking": 3,
       "catching": 4,
-      "scrum": 6,
-      "lineout": 5,
+      "scrum": 7,
+      "lineout": 6,
       "strength": 7
     },
     "appearance": {
@@ -2214,7 +2214,7 @@
     "attributes": {
       "speed": 3,
       "passing": 5,
-      "tackling": 5,
+      "tackling": 6,
       "stamina": 5,
       "kicking": 2,
       "catching": 5,
@@ -2258,13 +2258,13 @@
     "attributes": {
       "speed": 4,
       "passing": 5,
-      "tackling": 5,
+      "tackling": 6,
       "stamina": 5,
-      "kicking": 3,
+      "kicking": 4,
       "catching": 6,
       "scrum": 7,
-      "lineout": 7,
-      "strength": 6
+      "lineout": 8,
+      "strength": 7
     },
     "appearance": {
       "height": "tall",
@@ -2302,13 +2302,13 @@
     "attributes": {
       "speed": 3,
       "passing": 5,
-      "tackling": 6,
-      "stamina": 5,
+      "tackling": 7,
+      "stamina": 6,
       "kicking": 2,
       "catching": 5,
-      "scrum": 7,
+      "scrum": 8,
       "lineout": 8,
-      "strength": 6
+      "strength": 7
     },
     "appearance": {
       "height": "tall",
@@ -2344,13 +2344,13 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 4,
+      "speed": 5,
       "passing": 4,
-      "tackling": 7,
+      "tackling": 8,
       "stamina": 6,
       "kicking": 3,
-      "catching": 5,
-      "scrum": 5,
+      "catching": 6,
+      "scrum": 6,
       "lineout": 5,
       "strength": 7
     },
@@ -2388,15 +2388,15 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 5,
+      "speed": 6,
       "passing": 5,
       "tackling": 8,
       "stamina": 5,
       "kicking": 3,
-      "catching": 5,
+      "catching": 6,
       "scrum": 7,
       "lineout": 6,
-      "strength": 5
+      "strength": 6
     },
     "appearance": {
       "height": "medium",
@@ -2433,14 +2433,14 @@
     "line": "FORWARD",
     "attributes": {
       "speed": 5,
-      "passing": 4,
+      "passing": 5,
       "tackling": 6,
       "stamina": 5,
       "kicking": 3,
       "catching": 6,
       "scrum": 6,
       "lineout": 5,
-      "strength": 5
+      "strength": 6
     },
     "appearance": {
       "height": "medium",
@@ -2479,11 +2479,11 @@
       "passing": 8,
       "tackling": 5,
       "stamina": 6,
-      "kicking": 5,
-      "catching": 5,
-      "scrum": 2,
-      "lineout": 2,
-      "strength": 3
+      "kicking": 6,
+      "catching": 6,
+      "scrum": 3,
+      "lineout": 3,
+      "strength": 4
     },
     "appearance": {
       "height": "medium",
@@ -2520,7 +2520,7 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 6,
+      "speed": 7,
       "passing": 7,
       "tackling": 5,
       "stamina": 6,
@@ -2566,11 +2566,11 @@
     "attributes": {
       "speed": 7,
       "passing": 6,
-      "tackling": 5,
+      "tackling": 6,
       "stamina": 6,
       "kicking": 6,
-      "catching": 6,
-      "scrum": 2,
+      "catching": 7,
+      "scrum": 3,
       "lineout": 3,
       "strength": 4
     },
@@ -2610,13 +2610,13 @@
     "attributes": {
       "speed": 7,
       "passing": 5,
-      "tackling": 5,
-      "stamina": 4,
+      "tackling": 6,
+      "stamina": 5,
       "kicking": 5,
-      "catching": 5,
-      "scrum": 3,
+      "catching": 6,
+      "scrum": 4,
       "lineout": 4,
-      "strength": 6
+      "strength": 7
     },
     "appearance": {
       "height": "tall",
@@ -2652,13 +2652,13 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 6,
+      "speed": 7,
       "passing": 6,
-      "tackling": 5,
+      "tackling": 6,
       "stamina": 6,
-      "kicking": 5,
+      "kicking": 6,
       "catching": 5,
-      "scrum": 3,
+      "scrum": 4,
       "lineout": 2,
       "strength": 5
     },
@@ -2699,7 +2699,7 @@
       "speed": 8,
       "passing": 5,
       "tackling": 6,
-      "stamina": 4,
+      "stamina": 5,
       "kicking": 6,
       "catching": 6,
       "scrum": 2,
@@ -2741,15 +2741,15 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 7,
-      "passing": 4,
+      "speed": 8,
+      "passing": 5,
       "tackling": 5,
       "stamina": 5,
       "kicking": 5,
-      "catching": 6,
+      "catching": 7,
       "scrum": 3,
-      "lineout": 2,
-      "strength": 4
+      "lineout": 3,
+      "strength": 5
     },
     "appearance": {
       "height": "medium",
@@ -2785,14 +2785,14 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 2,
+      "speed": 3,
       "passing": 3,
-      "tackling": 5,
-      "stamina": 4,
-      "kicking": 3,
-      "catching": 4,
-      "scrum": 7,
-      "lineout": 6,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 4,
+      "catching": 5,
+      "scrum": 8,
+      "lineout": 7,
       "strength": 7
     },
     "appearance": {
@@ -2829,14 +2829,14 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 3,
+      "speed": 4,
       "passing": 5,
-      "tackling": 5,
+      "tackling": 6,
       "stamina": 5,
       "kicking": 3,
-      "catching": 4,
+      "catching": 5,
       "scrum": 7,
-      "lineout": 6,
+      "lineout": 7,
       "strength": 8
     },
     "appearance": {
@@ -2872,10 +2872,10 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 2,
+      "speed": 3,
       "passing": 5,
       "tackling": 5,
-      "stamina": 4,
+      "stamina": 5,
       "kicking": 3,
       "catching": 4,
       "scrum": 7,
@@ -2918,11 +2918,11 @@
     "attributes": {
       "speed": 4,
       "passing": 5,
-      "tackling": 5,
-      "stamina": 5,
-      "kicking": 2,
+      "tackling": 6,
+      "stamina": 6,
+      "kicking": 3,
       "catching": 5,
-      "scrum": 6,
+      "scrum": 7,
       "lineout": 8,
       "strength": 7
     },
@@ -2961,12 +2961,12 @@
     "line": "FORWARD",
     "attributes": {
       "speed": 5,
-      "passing": 4,
+      "passing": 5,
       "tackling": 8,
       "stamina": 6,
       "kicking": 3,
       "catching": 6,
-      "scrum": 6,
+      "scrum": 7,
       "lineout": 5,
       "strength": 7
     },
@@ -3003,12 +3003,12 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 6,
+      "speed": 7,
       "passing": 6,
       "tackling": 4,
       "stamina": 6,
-      "kicking": 5,
-      "catching": 6,
+      "kicking": 6,
+      "catching": 7,
       "scrum": 2,
       "lineout": 2,
       "strength": 3
@@ -3048,13 +3048,13 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 5,
+      "speed": 6,
       "passing": 7,
-      "tackling": 5,
-      "stamina": 4,
-      "kicking": 5,
+      "tackling": 6,
+      "stamina": 5,
+      "kicking": 6,
       "catching": 6,
-      "scrum": 2,
+      "scrum": 3,
       "lineout": 2,
       "strength": 5
     },
@@ -3093,11 +3093,11 @@
     "line": "BACK",
     "attributes": {
       "speed": 5,
-      "passing": 5,
+      "passing": 6,
       "tackling": 6,
       "stamina": 4,
       "kicking": 6,
-      "catching": 6,
+      "catching": 7,
       "scrum": 3,
       "lineout": 3,
       "strength": 5
@@ -3137,13 +3137,13 @@
     "line": "BACK",
     "attributes": {
       "speed": 6,
-      "passing": 5,
+      "passing": 6,
       "tackling": 5,
       "stamina": 4,
-      "kicking": 6,
+      "kicking": 7,
       "catching": 7,
       "scrum": 2,
-      "lineout": 3,
+      "lineout": 4,
       "strength": 5
     },
     "appearance": {
@@ -3181,14 +3181,14 @@
     "line": "FORWARD",
     "attributes": {
       "speed": 6,
-      "passing": 5,
+      "passing": 6,
       "tackling": 7,
       "stamina": 7,
-      "kicking": 3,
+      "kicking": 4,
       "catching": 6,
       "scrum": 8,
-      "lineout": 7,
-      "strength": 9
+      "lineout": 8,
+      "strength": 10
     },
     "appearance": {
       "height": "short",
@@ -3224,8 +3224,8 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 4,
-      "passing": 6,
+      "speed": 5,
+      "passing": 7,
       "tackling": 8,
       "stamina": 7,
       "kicking": 4,
@@ -3271,10 +3271,10 @@
       "passing": 5,
       "tackling": 8,
       "stamina": 6,
-      "kicking": 5,
+      "kicking": 6,
       "catching": 7,
-      "scrum": 9,
-      "lineout": 7,
+      "scrum": 10,
+      "lineout": 8,
       "strength": 9
     },
     "appearance": {
@@ -3312,12 +3312,12 @@
     "line": "FORWARD",
     "attributes": {
       "speed": 7,
-      "passing": 6,
-      "tackling": 7,
+      "passing": 7,
+      "tackling": 8,
       "stamina": 7,
       "kicking": 5,
-      "catching": 6,
-      "scrum": 8,
+      "catching": 7,
+      "scrum": 9,
       "lineout": 9,
       "strength": 9
     },
@@ -3355,14 +3355,14 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 5,
+      "speed": 6,
       "passing": 6,
       "tackling": 7,
       "stamina": 8,
       "kicking": 5,
       "catching": 7,
       "scrum": 8,
-      "lineout": 9,
+      "lineout": 10,
       "strength": 9
     },
     "appearance": {
@@ -3399,15 +3399,15 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 6,
+      "speed": 7,
       "passing": 6,
       "tackling": 8,
-      "stamina": 7,
-      "kicking": 4,
+      "stamina": 8,
+      "kicking": 5,
       "catching": 7,
-      "scrum": 8,
+      "scrum": 9,
       "lineout": 8,
-      "strength": 7
+      "strength": 8
     },
     "appearance": {
       "height": "medium",
@@ -3446,10 +3446,10 @@
       "speed": 8,
       "passing": 7,
       "tackling": 8,
-      "stamina": 7,
-      "kicking": 5,
+      "stamina": 8,
+      "kicking": 6,
       "catching": 8,
-      "scrum": 7,
+      "scrum": 8,
       "lineout": 8,
       "strength": 8
     },
@@ -3488,8 +3488,8 @@
     "line": "FORWARD",
     "attributes": {
       "speed": 7,
-      "passing": 7,
-      "tackling": 8,
+      "passing": 8,
+      "tackling": 9,
       "stamina": 7,
       "kicking": 5,
       "catching": 7,
@@ -3530,14 +3530,14 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 6,
+      "speed": 7,
       "passing": 8,
-      "tackling": 6,
+      "tackling": 7,
       "stamina": 7,
       "kicking": 9,
       "catching": 7,
-      "scrum": 4,
-      "lineout": 4,
+      "scrum": 5,
+      "lineout": 5,
       "strength": 5
     },
     "appearance": {
@@ -3577,13 +3577,13 @@
     "attributes": {
       "speed": 7,
       "passing": 8,
-      "tackling": 7,
+      "tackling": 8,
       "stamina": 6,
-      "kicking": 8,
-      "catching": 7,
-      "scrum": 4,
-      "lineout": 5,
-      "strength": 5
+      "kicking": 9,
+      "catching": 8,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 6
     },
     "appearance": {
       "height": "short",
@@ -3622,11 +3622,11 @@
       "speed": 8,
       "passing": 7,
       "tackling": 7,
-      "stamina": 7,
-      "kicking": 8,
+      "stamina": 8,
+      "kicking": 9,
       "catching": 9,
       "scrum": 5,
-      "lineout": 4,
+      "lineout": 5,
       "strength": 6
     },
     "appearance": {
@@ -3663,14 +3663,14 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 7,
+      "speed": 8,
       "passing": 7,
-      "tackling": 7,
+      "tackling": 8,
       "stamina": 6,
-      "kicking": 6,
+      "kicking": 7,
       "catching": 8,
       "scrum": 6,
-      "lineout": 4,
+      "lineout": 5,
       "strength": 8
     },
     "appearance": {
@@ -3708,13 +3708,13 @@
     "line": "BACK",
     "attributes": {
       "speed": 7,
-      "passing": 7,
+      "passing": 8,
       "tackling": 7,
       "stamina": 6,
       "kicking": 8,
       "catching": 7,
       "scrum": 4,
-      "lineout": 4,
+      "lineout": 5,
       "strength": 7
     },
     "appearance": {
@@ -3752,11 +3752,11 @@
     "line": "BACK",
     "attributes": {
       "speed": 9,
-      "passing": 7,
+      "passing": 8,
       "tackling": 6,
       "stamina": 6,
-      "kicking": 7,
-      "catching": 8,
+      "kicking": 8,
+      "catching": 9,
       "scrum": 5,
       "lineout": 5,
       "strength": 6
@@ -3796,13 +3796,13 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 9,
+      "speed": 10,
       "passing": 8,
       "tackling": 6,
       "stamina": 7,
-      "kicking": 7,
-      "catching": 8,
-      "scrum": 3,
+      "kicking": 8,
+      "catching": 9,
+      "scrum": 4,
       "lineout": 4,
       "strength": 6
     },
@@ -3840,12 +3840,12 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 5,
-      "passing": 5,
-      "tackling": 8,
-      "stamina": 6,
-      "kicking": 3,
-      "catching": 6,
+      "speed": 6,
+      "passing": 6,
+      "tackling": 9,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 7,
       "scrum": 9,
       "lineout": 7,
       "strength": 8
@@ -3884,15 +3884,15 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 5,
+      "speed": 6,
       "passing": 7,
       "tackling": 7,
-      "stamina": 6,
-      "kicking": 3,
-      "catching": 5,
+      "stamina": 7,
+      "kicking": 4,
+      "catching": 6,
       "scrum": 9,
-      "lineout": 7,
-      "strength": 9
+      "lineout": 8,
+      "strength": 10
     },
     "appearance": {
       "height": "short",
@@ -3930,12 +3930,12 @@
       "speed": 5,
       "passing": 6,
       "tackling": 8,
-      "stamina": 7,
+      "stamina": 8,
       "kicking": 5,
       "catching": 7,
       "scrum": 8,
-      "lineout": 7,
-      "strength": 9
+      "lineout": 8,
+      "strength": 10
     },
     "appearance": {
       "height": "medium",
@@ -3977,7 +3977,7 @@
       "stamina": 7,
       "kicking": 4,
       "catching": 8,
-      "scrum": 8,
+      "scrum": 9,
       "lineout": 8,
       "strength": 9
     },
@@ -4015,13 +4015,13 @@
     ],
     "line": "FORWARD",
     "attributes": {
-      "speed": 6,
+      "speed": 7,
       "passing": 7,
       "tackling": 9,
-      "stamina": 6,
-      "kicking": 4,
-      "catching": 7,
-      "scrum": 8,
+      "stamina": 7,
+      "kicking": 5,
+      "catching": 8,
+      "scrum": 9,
       "lineout": 7,
       "strength": 7
     },
@@ -4059,12 +4059,12 @@
     "line": "BACK",
     "attributes": {
       "speed": 8,
-      "passing": 9,
+      "passing": 10,
       "tackling": 7,
       "stamina": 8,
       "kicking": 8,
-      "catching": 8,
-      "scrum": 4,
+      "catching": 9,
+      "scrum": 5,
       "lineout": 5,
       "strength": 5
     },
@@ -4103,12 +4103,12 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 8,
-      "passing": 9,
+      "speed": 9,
+      "passing": 10,
       "tackling": 6,
       "stamina": 6,
       "kicking": 8,
-      "catching": 7,
+      "catching": 8,
       "scrum": 5,
       "lineout": 5,
       "strength": 5
@@ -4147,13 +4147,13 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 8,
-      "passing": 7,
-      "tackling": 7,
-      "stamina": 7,
+      "speed": 9,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 8,
       "kicking": 7,
       "catching": 7,
-      "scrum": 4,
+      "scrum": 5,
       "lineout": 5,
       "strength": 7
     },
@@ -4191,11 +4191,11 @@
     ],
     "line": "BACK",
     "attributes": {
-      "speed": 8,
-      "passing": 6,
+      "speed": 9,
+      "passing": 7,
       "tackling": 7,
       "stamina": 7,
-      "kicking": 8,
+      "kicking": 9,
       "catching": 8,
       "scrum": 5,
       "lineout": 4,

@@ -1,10 +1,10 @@
 import type { Kit, MatchStats, Player, Settings, Team } from '../data/types';
 import { displayName, shortName } from '../data/positions';
-import { COLORS, FIELD_W, FONT, HUD_H, PLAY_H, PX_Z, VIEW_W, WORLD_H, WORLD_W, wx, wy, toMeters } from './constants';
+import { COLORS, FIELD_W, FONT, HUD_H, PLAY_H, PX_Z, VIEW_H, VIEW_W, WORLD_H, WORLD_W, wx, wy, toMeters } from './constants';
 import { Ball, Ent, type SetKind } from './entities';
 import { Rng, clamp, lerp } from './rng';
 import { sfx } from './audio';
-import { buildStadium, drawBBQ, drawPosts, drawScoreboard, drawSmoke, updateSmoke, type Smoke, type StadiumTheme } from './render/field';
+import { buildStadium, drawBarHut, drawBBQ, drawFan, drawPosts, type Fan, drawScoreboard, drawSmoke, updateSmoke, type Smoke, type StadiumTheme } from './render/field';
 import { bubble, ellipse, text, textOutline } from './render/draw';
 import { makeSprite, spriteKey } from './render/sprites';
 import { OpenPlay } from './modes/OpenPlay';
@@ -66,6 +66,19 @@ const POLLO_LINES = [
   'Ni un balón me pasan...', '¿Otra vez a correr?',
 ];
 
+/** Gente del tercer tiempo: asadores, bebiendo y en la barra del bar (solo en el lado del asado). */
+const BBQ_FANS: Fan[] = [
+  { x: 115.2, y: 30.6, skin: '#F1C9A5', shirt: '#FF4FA3', hair: '#5A3A1E', pose: 'grill', face: 1, ph: 0 },
+  { x: 118.9, y: 30.4, skin: '#C68C63', shirt: '#FFFFFF', hair: '#1A1A1A', pose: 'grill', face: -1, ph: 1.6 },
+  { x: 113.6, y: 33.4, skin: '#EDBE9C', shirt: '#1E7F43', hair: '#C9A15A', pose: 'drink', face: 1, ph: 0.7 },
+  { x: 116.2, y: 34.6, skin: '#8D5A3B', shirt: '#D9F99D', hair: '#1A1A1A', pose: 'talk', face: -1, ph: 2.2 },
+  { x: 120.6, y: 33.8, skin: '#F1C9A5', shirt: '#3B5BA5', hair: '#7A7A7A', pose: 'drink', face: -1, ph: 3.1 },
+  { x: 113.8, y: 27.4, skin: '#EDBE9C', shirt: '#FF4FA3', hair: '#2A1A10', pose: 'talk', face: 1, ph: 4.0 },
+  { x: 119.8, y: 17.2, skin: '#C68C63', shirt: '#FFFFFF', hair: '#5A3A1E', pose: 'drink', face: 1, ph: 1.1 },
+  { x: 123.4, y: 17.6, skin: '#EDBE9C', shirt: '#1E7F43', hair: '#C9A15A', pose: 'talk', face: -1, ph: 2.7 },
+  { x: 125.6, y: 19.8, skin: '#F1C9A5', shirt: '#FF4FA3', hair: '#1A1A1A', pose: 'drink', face: -1, ph: 5.2 },
+];
+
 export class Match {
   cfg: MatchConfig;
   rng: Rng;
@@ -76,6 +89,8 @@ export class Match {
   stadium: HTMLCanvasElement;
   theme: StadiumTheme;
   cam = { x: 0, y: 0 };
+  /** Lado abierto de la última fase (para mantener la línea entre rucks). */
+  lastSide: 1 | -1 | undefined;
   score: [number, number] = [0, 0];
   clock = 0;
   half: 1 | 2 = 1;
@@ -370,6 +385,7 @@ export class Match {
       ctx.restore();
     }
     this.mode.renderOverlay?.(ctx);
+    if (!this.mode.renderScene) this.renderCarrierTag(ctx);
     this.renderConfetti(ctx);
     this.renderHud(ctx);
     this.renderBanner(ctx);
@@ -410,7 +426,11 @@ export class Match {
     if (this.linier) list.push({ d: this.linier.y, draw: () => this.drawLinier(ctx) });
     list.push({ d: this.ball.y + 0.05, draw: () => this.drawBall(ctx) });
     for (const xl of [0, 100]) list.push({ d: 35, draw: () => drawPosts(ctx, xl, cx, cy - HUD_H, this.theme.padColor) });
-    if (this.theme.isCeferino) list.push({ d: 30, draw: () => { const s = this.toScreen(117, 30); drawBBQ(ctx, s.sx, s.sy, this.t); } });
+    if (this.theme.isCeferino) {
+      list.push({ d: 30, draw: () => { const s = this.toScreen(117, 30); drawBBQ(ctx, s.sx, s.sy, this.t); } });
+      list.push({ d: 15, draw: () => { const s = this.toScreen(122, 15); drawBarHut(ctx, s.sx, s.sy, this.t); } });
+      for (const f of BBQ_FANS) list.push({ d: f.y, draw: () => { const s = this.toScreen(f.x, f.y); drawFan(ctx, s.sx, s.sy, f, this.t); } });
+    }
     list.push({ d: FIELD_W + 6, draw: () => this.drawBenches(ctx) });
     list.sort((a, b) => a.d - b.d);
     for (const it of list) it.draw();
@@ -492,6 +512,24 @@ export class Match {
 
   renderConfetti(ctx: CanvasRenderingContext2D) {
     for (const c of this.confetti) { ctx.fillStyle = c.c; ctx.fillRect(Math.round(c.x), Math.round(c.y), 2, 1); }
+  }
+
+  /** Nombre del jugador que lleva el balón, abajo en el centro. */
+  renderCarrierTag(ctx: CanvasRenderingContext2D) {
+    const h = this.ball.holder;
+    if (!h || this.ball.state !== 'held') return;
+    const kit = h.team === 0 ? this.cfg.userKit : this.cfg.oppKit;
+    const label = `${h.p.dorsal} ${displayName(h.p).toUpperCase()}`;
+    ctx.font = FONT;
+    const w = Math.ceil(ctx.measureText(label).width) + 16;
+    const x = Math.round(VIEW_W / 2 - w / 2), y = VIEW_H - 13;
+    ctx.fillStyle = 'rgba(5,5,5,0.85)';
+    ctx.fillRect(x, y, w, 12);
+    ctx.fillStyle = h.team === 0 ? COLORS.pink : '#BBBBBB';
+    ctx.fillRect(x, y, w, 1);
+    ctx.fillStyle = kit.shirt; ctx.fillRect(x + 3, y + 3, 4, 7);
+    ctx.fillStyle = kit.detail; ctx.fillRect(x + 3, y + 5, 4, 2);
+    text(ctx, label, x + 10, y + 3, '#FFFFFF');
   }
 
   renderHud(ctx: CanvasRenderingContext2D) {

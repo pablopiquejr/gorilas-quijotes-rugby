@@ -2,5 +2,9 @@
   "appId": "es.gorilasquijotes.rugby",
   "appName": "GQJ Rugby",
   "webDir": "dist",
+  "server": {
+    "url": "https://pablopiquejr.github.io/gorilas-quijotes-rugby/",
+    "androidScheme": "https"
+  },
   "android": { "backgroundColor": "#050505" }
 }
