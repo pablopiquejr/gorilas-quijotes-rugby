@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { Appearance, AttrKey, FacialStyle, HairColor, HairStyle, Pack, Player } from '../../data/types';
+import type { Appearance, AttrKey, FacialStyle, HairColor, HairStyle, Pack, Player, SeasonSave } from '../../data/types';
+import { statsWindow } from '../../season/season';
 import { ATTR_KEYS, ATTR_NAME, kitOf } from '../../data/types';
 import { UNIQUE_POSITIONS, playerAverage, displayName } from '../../data/positions';
 import { blankPlayer } from '../../data/generate';
@@ -13,7 +14,8 @@ const HAIR_COLORS: [HairColor, string][] = [['black', 'Negro'], ['dark-brown', '
 const FACIAL: [FacialStyle, string][] = [['none', 'Sin barba'], ['stubble', 'Sombra'], ['light-beard', 'Poco poblada'], ['beard', 'Barba'], ['full-beard', 'Poblada'], ['long-beard', 'Larga'], ['goatee', 'Perilla'], ['moustache', 'Bigote'], ['goatee-moustache', 'Perilla y bigote']];
 const SKINS: [Appearance['skinTone'], string][] = [['fair', 'Blanco claro'], ['light', 'Blanco'], ['light-medium', 'Blanco algo moreno'], ['medium', 'Algo moreno'], ['tan', 'Moreno'], ['dark', 'Oscuro']];
 
-export function RosterEditor({ pack, teamId, onReloadPack, onToast }: { pack: Pack; teamId: string; onReloadPack: () => Promise<Pack>; onToast: (s: string) => void }) {
+export function RosterEditor({ pack, save, teamId, onReloadPack, onToast }: { pack: Pack; save: SeasonSave; teamId: string; onReloadPack: () => Promise<Pack>; onToast: (s: string) => void }) {
+  const win = statsWindow(pack, save);
   const team = pack.teams.find((t) => t.teamId === teamId)!;
   const [players, setPlayers] = useState<Player[]>(() => pack.roster.filter((p) => p.teamId === teamId));
   const [selId, setSelId] = useState<string | null>(players[0]?.id ?? null);
@@ -31,7 +33,7 @@ export function RosterEditor({ pack, teamId, onReloadPack, onToast }: { pack: Pa
     setDirty(true);
   };
   const updAp = (patch: Partial<Appearance>) => sel && update({ appearance: { ...sel.appearance, ...patch } });
-  const updAttr = (k: AttrKey, v: number) => sel && update({ attributes: { ...sel.attributes, [k]: v } });
+  const updAttr = (k: AttrKey, v: number) => { if (win.open && sel) update({ attributes: { ...sel.attributes, [k]: v } }); };
 
   const persist = async () => {
     saveRosterOverride(pack.meta.id, players);
@@ -85,7 +87,7 @@ export function RosterEditor({ pack, teamId, onReloadPack, onToast }: { pack: Pa
           <button className="green sm" onClick={addPlayer}>+ Alta</button>
           <button className={'sm ' + (dirty ? 'gold' : 'dark')} onClick={persist} disabled={!dirty}>Guardar</button>
           <button className="dark sm" onClick={exportRoster}>Exportar</button>
-          <button className="dark sm" onClick={importRoster}>Importar</button>
+          <button className="dark sm" onClick={importRoster} disabled={!win.open} title={win.open ? '' : 'Sólo al inicio o a mitad de temporada'}>Importar</button>
           <button className="red sm" onClick={resetRoster}>Oficial</button>
         </div>
         <div className="scroll">
@@ -134,10 +136,13 @@ export function RosterEditor({ pack, teamId, onReloadPack, onToast }: { pack: Pa
             })}
           </div>
           <h3>Estadísticas (1-10) · Media {playerAverage(sel).toFixed(1)}</h3>
+          <div className="small" style={{ color: win.open ? 'var(--lime)' : 'var(--muted)' }}>
+            {win.open ? `Ventana abierta (${win.label}): puedes ajustar las estadísticas.` : `Bloqueadas: sólo se pueden cambiar al inicio o a mitad de temporada. Próxima ventana: ${win.nextAt}.`}
+          </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
             {ATTR_KEYS.map((k) => (
               <label key={k}>{ATTR_NAME[k]} <b className="gold">{sel.attributes[k]}</b>
-                <input type="range" min={1} max={10} value={sel.attributes[k]} onChange={(e) => updAttr(k, Number(e.target.value))} />
+                <input type="range" min={1} max={10} value={sel.attributes[k]} disabled={!win.open} onChange={(e) => updAttr(k, Number(e.target.value))} />
               </label>
             ))}
           </div>

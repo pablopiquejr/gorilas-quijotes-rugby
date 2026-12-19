@@ -130,3 +130,16 @@ export function formatDate(d: string, time?: string | null): string {
 export function seedFor(...parts: (string | number)[]): number {
   return hashStr(parts.join('|'));
 }
+
+/**
+ * Ventana para cambiar estadísticas: sólo al inicio de temporada (ningún partido propio jugado)
+ * o a mitad (justo tras jugar la mitad de los partidos propios).
+ */
+export function statsWindow(pack: Pack, save: SeasonSave): { open: boolean; label: string; nextAt: string } {
+  const mine = pack.schedule.filter((f) => !f.bye && f.awayTeamId && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId));
+  const played = mine.filter((f) => save.fixtures[f.id]).length;
+  const half = Math.floor(mine.length / 2);
+  if (played === 0) return { open: true, label: 'Inicio de temporada', nextAt: '' };
+  if (played === half) return { open: true, label: 'Mitad de temporada', nextAt: '' };
+  return { open: false, label: '', nextAt: played < half ? `tras el partido ${half} de ${mine.length} (mitad de temporada)` : 'al inicio de la próxima temporada' };
+}

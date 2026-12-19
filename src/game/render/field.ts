@@ -159,35 +159,41 @@ export function buildStadium(theme: StadiumTheme): HTMLCanvasElement {
   return c;
 }
 
-/** Postes en H, rectos y de frente, plantados en el centro de la línea de ensayo. xLine = 0 ó 100. */
+/**
+ * Postes en H en proyección realista (vista lateral, igual que el campo): cada poste en su
+ * sitio sobre la línea de ensayo (uno al fondo y otro más cerca), aunque se superpongan.
+ */
 export function drawPosts(ctx: CanvasRenderingContext2D, xLine: number, camX: number, camY: number, padColor: string) {
-  const cx = Math.round(wx(xLine, 35) - camX), by = Math.round(wy(35) - camY);
-  const half = 8; // separación visual de los postes
-  const h = Math.round(POST_H * PX_Z), bar = Math.round(CROSSBAR * PX_Z) + 2;
-  const lx = cx - half, rx = cx + half - 1;
-  // sombra
+  const yFar = 35 - POST_HALF, yNear = 35 + POST_HALF;
+  const fx = Math.round(wx(xLine, yFar) - camX), fy = Math.round(wy(yFar) - camY);
+  const nx = Math.round(wx(xLine, yNear) - camX), ny = Math.round(wy(yNear) - camY);
+  const h = Math.round(POST_H * PX_Z), bar = Math.round(CROSSBAR * PX_Z);
+  // sombras
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  ctx.fillRect(lx + 1, by, rx - lx + 3, 2);
-  // contorno
+  ctx.fillRect(fx + 1, fy, 9, 1);
+  ctx.fillRect(nx + 1, ny, 11, 2);
+  // poste del fondo (algo más apagado)
   ctx.fillStyle = '#1A1A1A';
-  ctx.fillRect(lx - 1, by - h - 1, 4, h + 1);
-  ctx.fillRect(rx - 1, by - h - 1, 4, h + 1);
-  ctx.fillRect(lx, by - bar - 1, rx - lx + 2, 4);
-  // postes y travesaño
+  ctx.fillRect(fx - 1, fy - h - 1, 4, h + 1);
+  ctx.fillStyle = '#CFCFCF';
+  ctx.fillRect(fx, fy - h, 2, h);
+  // travesaño: une ambos postes a su altura real
+  ctx.fillStyle = '#1A1A1A';
+  ctx.fillRect(Math.min(fx, nx) - 1, fy - bar - 1, Math.abs(nx - fx) + 4, ny - fy + 3);
+  ctx.fillStyle = '#EDEDED';
+  ctx.fillRect(Math.min(fx, nx), fy - bar, Math.abs(nx - fx) + 2, ny - fy + 1);
+  // poste cercano
+  ctx.fillStyle = '#1A1A1A';
+  ctx.fillRect(nx - 1, ny - h - 1, 4, h + 1);
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(lx, by - h, 2, h);
-  ctx.fillRect(rx, by - h, 2, h);
-  ctx.fillRect(lx, by - bar, rx - lx + 2, 2);
-  ctx.fillStyle = '#D6D6D6';
-  ctx.fillRect(lx + 1, by - h, 1, h);
-  ctx.fillRect(rx + 1, by - h, 1, h);
+  ctx.fillRect(nx, ny - h, 2, h);
   // protecciones
   ctx.fillStyle = padColor;
-  ctx.fillRect(lx - 1, by - 6, 4, 6);
-  ctx.fillRect(rx - 1, by - 6, 4, 6);
+  ctx.fillRect(fx - 1, fy - 5, 4, 5);
+  ctx.fillRect(nx - 1, ny - 6, 4, 6);
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(lx - 1, by - 4, 4, 1);
-  ctx.fillRect(rx - 1, by - 4, 4, 1);
+  ctx.fillRect(fx - 1, fy - 3, 4, 1);
+  ctx.fillRect(nx - 1, ny - 4, 4, 1);
 }
 
 /** Persona del tercer tiempo (mini figura pixel). pose: 'grill' gira la carne, 'drink' bebe, 'talk' charla, 'serve' camarero. */

@@ -119,7 +119,7 @@ export function SeasonHub(props: {
         </div>
       )}
 
-      {tab === 'roster' && <RosterEditor pack={pack} teamId={me.teamId} onReloadPack={props.onReloadPack} onToast={props.onToast} />}
+      {tab === 'roster' && <RosterEditor pack={pack} save={save} teamId={me.teamId} onReloadPack={props.onReloadPack} onToast={props.onToast} />}
 
       {tab === 'club' && (
         <div className="row grow" style={{ alignItems: 'stretch', minHeight: 0 }}>

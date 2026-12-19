@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Fixture, KitChoice, Lineup, Pack, Player, SeasonSave, Settings } from '../../data/types';
 import { kitOf } from '../../data/types';
-import { POSITIONS, POS_SHORT, autoLineup, displayName, playerAverage, positionFit, bestKicker } from '../../data/positions';
+import { POSITIONS, POS_SHORT, autoLineup, displayName, playerAverage, positionFit, positionSuitability, bestKicker } from '../../data/positions';
 import { loadLineup, saveLineup } from '../../save/storage';
 import { teamById, teamLevel, seedFor } from '../../season/season';
 import { Crest, KitSwatch, Portrait, colorDistance, goFullscreen } from '../common';
@@ -58,9 +58,11 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
 
   const candidates = useMemo(() => {
     if (slot === null) return [];
-    const pi = slot < 15 ? slot : -1;
-    return [...players].sort((a, b) => (pi >= 0 ? positionFit(b, pi) - positionFit(a, pi) : 0) || playerAverage(b) - playerAverage(a));
-  }, [slot, players]);
+    // banquillo: se ordena según el puesto del titular al que más se parece el jugador actual del hueco
+    const cur = slot < 15 ? null : players.find((p) => p.id === lineup.bench[slot - 15]);
+    const pi = slot < 15 ? slot : cur ? Math.max(0, POSITIONS.indexOf(cur.preferredPositions[0] || '')) : -1;
+    return [...players].sort((a, b) => (pi >= 0 ? positionSuitability(b, pi) - positionSuitability(a, pi) : 0) || playerAverage(b) - playerAverage(a));
+  }, [slot, players, lineup]);
 
   const startersOk = lineup.starters.every((id) => !!id);
 

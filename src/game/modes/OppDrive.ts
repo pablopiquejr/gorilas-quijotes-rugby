@@ -19,7 +19,7 @@ export class OppDrive implements Mode {
   m: Match;
   x: number; y: number;
   phase = 0;
-  stepT = 1.4;
+  stepT = 2.0;
   log: string[] = [];
   fast = false;
   runner: Ent | null = null;
@@ -67,7 +67,7 @@ export class OppDrive implements Mode {
     const sp = this.fast ? 3 : 1;
     for (const e of m.all) {
       if (e === this.runner && this.runT < 1) continue;
-      if (e.canAct) e.moveTo(e.tx, e.ty, e.maxSpeed * 0.9, dt * sp);
+      if (e.canAct && e !== this.qte?.tackler) e.moveTo(e.tx, e.ty, e.maxSpeed * 0.9, dt * sp);
       e.integrate(dt * sp);
     }
     if (this.runner && this.runT < 1) {
@@ -81,6 +81,9 @@ export class OppDrive implements Mode {
       m.ball.holder = r;
       if (this.runT >= 1) { r.vx = 0; r.state = 'down'; r.timer = 0.6; this.place(); }
     }
+    // el placador corre de verdad hacia el corredor
+    const tk = this.qte?.tackler;
+    if (tk && this.runner) { tk.moveTo(this.runner.x + 0.6, this.runner.y, tk.maxSpeed * 1.1, dt * sp); }
     m.ball.follow();
     if (this.qte) { this.updateQte(dt); return; }
     if (this.ended) { this.tickPending(dt); return; }
@@ -92,7 +95,8 @@ export class OppDrive implements Mode {
 
   private pickRunner(): Ent {
     const rng = this.m.rng;
-    const pool = this.m.opp.filter((e) => e.canAct);
+    // sólo jugadores cerca del balón (nadie aparece de la nada)
+    const pool = this.m.opp.filter((e) => e.canAct && e.pos !== 9).sort((a, b) => a.dist(this.x, this.y) - b.dist(this.x, this.y)).slice(0, 6);
     const fw = pool.filter((e) => e.pos <= 8), bk = pool.filter((e) => e.pos > 9);
     return (rng.chance(0.55) && fw.length ? rng.pick(fw) : rng.pick(bk.length ? bk : pool));
   }
@@ -100,13 +104,13 @@ export class OppDrive implements Mode {
   private animateGain(gain: number) {
     const r = this.pickRunner();
     this.runner = r;
-    this.runFrom = { x: this.x, y: this.y };
+    // sale desde donde está (recibe el pase del 9), no desde el punto del balón
+    this.runFrom = { x: r.x, y: r.y };
     this.x = clamp(this.x - gain, -2, 99);
-    this.y = clamp(this.y + this.m.rng.normal(0, 6), 6, 64);
+    this.y = clamp(r.y + this.m.rng.normal(0, 4), 6, 64);
     this.runTo = { x: this.x, y: this.y };
     this.runT = 0;
-    this.runDur = clamp(Math.abs(gain) / 9, 0.35, 1.4);
-    r.x = this.runFrom.x; r.y = this.runFrom.y;
+    this.runDur = clamp(Math.hypot(this.runTo.x - r.x, this.runTo.y - r.y) / 6.5, 0.6, 2.4);
   }
 
   private userTackler(): Ent {
@@ -121,7 +125,7 @@ export class OppDrive implements Mode {
     this.phase++;
     m.phase = this.phase;
     m.clock += rng.range(24, 40);
-    this.stepT = 1.05;
+    this.stepT = 1.9;
     const L = this.L;
     const D = m.userLevel;
     const diff = L - D;
@@ -216,7 +220,9 @@ export class OppDrive implements Mode {
   }
 
   private startQte(source: 'break' | 'routine') {
-    const tackler = this.userTackler();
+    // el defensor más cercano al punto donde acaba la carrera
+    const to = this.runTo;
+    const tackler = this.m.user.filter((e) => e.canAct).sort((a, b) => a.dist(to.x, to.y) - b.dist(to.x, to.y))[0] || this.userTackler();
     this.qteCount++;
     this.qte = { r: 48, t: 0, tackler, window: 3 + tackler.attr.tackling * 0.45, source, done: false };
     this.m.timeScale = 0.35;

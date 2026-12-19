@@ -45,6 +45,25 @@ const KEY_ATTRS: Record<number, (keyof Player['attributes'])[]> = {
   10: ['speed', 'catching'], 11: ['strength', 'passing'], 12: ['speed', 'tackling'], 13: ['speed', 'catching'], 14: ['catching', 'kicking'],
 };
 
+/** Zona de cada puesto (índice 0..14): primera línea, segundas, terceras, medios, centros, back three. */
+const ZONE = [0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 5, 4, 4, 5, 5];
+const zoneOf = (name: string) => { const i = POSITIONS.indexOf(name); return i >= 0 ? ZONE[i] : -1; };
+
+/**
+ * Lo acorde que es un jugador para un puesto: favorito > jugable > misma zona > misma línea,
+ * y dentro de cada grupo, sus estadísticas clave para ese puesto.
+ */
+export function positionSuitability(p: Player, posIdx: number): number {
+  const fit = positionFit(p, posIdx);
+  const zone = ZONE[posIdx];
+  const zones = [...p.preferredPositions, ...p.playablePositions].map(zoneOf);
+  const sameZone = zones.includes(zone) ? 1 : 0;
+  const sameLine = (posIdx <= 7) === (p.line === 'FORWARD') ? 1 : 0;
+  const keys = KEY_ATTRS[posIdx];
+  const k = keys.reduce((t, a) => t + p.attributes[a], 0) / keys.length;
+  return fit * 1000 + sameZone * 300 + sameLine * 150 + k * 10 + playerAverage(p);
+}
+
 function score(p: Player, posIdx: number): number {
   const fit = positionFit(p, posIdx);
   const keys = KEY_ATTRS[posIdx];

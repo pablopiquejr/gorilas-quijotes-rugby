@@ -1,16 +1,18 @@
 :root {
-  --bg: #0b0b10;
-  --panel: #15151d;
-  --panel2: #1d1d28;
-  --line: #2b2b38;
+  --bg: #ffffff;
+  --panel: #f4f4f7;
+  --panel2: #eaeaf0;
+  --line: #cfcfda;
   --pink: #ff4fa3;
   --green: #1e7f43;
-  --lime: #d9f99d;
-  --gold: #ffd54f;
-  --red: #ff7043;
-  --text: #f4f4f4;
-  --muted: #9a9aab;
+  --lime: #1b7a3a;
+  --gold: #a86f00;
+  --red: #c4401a;
+  --text: #141418;
+  --muted: #5e5e6e;
   --safe-l: env(safe-area-inset-left, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-r: env(safe-area-inset-right, 0px);
 }
 
@@ -18,7 +20,7 @@
 
 html, body, #root {
   margin: 0; padding: 0; width: 100%; height: 100%;
-  background: #000; color: var(--text);
+  background: var(--bg); color: var(--text);
   font-family: 'VT323', monospace;
   font-size: 16px;
   overflow: hidden;
@@ -39,10 +41,10 @@ canvas.game {
 
 .screen {
   position: absolute; inset: 0;
-  padding: 8px calc(10px + var(--safe-r)) 8px calc(10px + var(--safe-l));
+  padding: calc(8px + var(--safe-t)) calc(10px + var(--safe-r)) calc(8px + var(--safe-b)) calc(10px + var(--safe-l));
   display: flex; flex-direction: column; gap: 6px;
   background:
-    repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.018) 0 2px, transparent 2px 4px),
     var(--bg);
   overflow: hidden;
 }
@@ -70,7 +72,7 @@ h3 { font-size: 12px; color: var(--gold); }
 .panel {
   background: var(--panel);
   border: 2px solid var(--line);
-  box-shadow: 0 2px 0 #000;
+  box-shadow: 0 2px 0 #b9b9c6;
   padding: 6px 8px;
 }
 .panel.pinkb { border-color: var(--pink); }
@@ -84,12 +86,12 @@ button, .btn {
   min-height: 34px;
 }
 button:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
-button:disabled { background: #444; color: #888; }
+button:disabled { background: #c9c9d3; color: #7a7a88; }
 button.green { background: var(--green); }
 button.dark { background: #2d2d3a; }
 button.gold { background: #c79a10; }
 button.red { background: #b23b1d; }
-button.ghost { background: transparent; border-color: var(--line); box-shadow: none; }
+button.ghost { background: transparent; color: var(--text); border-color: var(--line); box-shadow: none; }
 button.sm { padding: 4px 8px; font-size: 10px; min-height: 26px; }
 button.active { outline: 2px solid var(--gold); }
 
@@ -101,10 +103,10 @@ table { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1;
 th, td { padding: 3px 4px; text-align: center; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th { color: var(--gold); font-size: 8px; position: sticky; top: 0; background: var(--panel); }
 td.l, th.l { text-align: left; }
-tr.me td { background: rgba(255,79,163,0.18); color: #fff; }
+tr.me td { background: rgba(255,79,163,0.18); color: var(--text); }
 
 input, select, textarea {
-  font-family: inherit; font-size: 16px; color: #fff; background: #0e0e14;
+  font-family: inherit; font-size: 16px; color: var(--text); background: #ffffff;
   border: 2px solid var(--line); padding: 4px 6px; min-height: 28px;
 }
 input[type=range] { padding: 0; accent-color: var(--pink); }
@@ -138,11 +140,15 @@ label { font-size: 14px; color: var(--muted); display: flex; flex-direction: col
 }
 
 .sync { position: absolute; left: calc(8px + var(--safe-l)); bottom: 6px; font-size: 13px; color: var(--muted); }
-.stat-bar { height: 5px; background: #2a2a36; position: relative; }
+.stat-bar { height: 5px; background: #dcdce4; position: relative; }
 .stat-bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--pink); }
 .kit { width: 22px; height: 22px; border: 2px solid #000; position: relative; }
 .kit > i { position: absolute; left: 0; right: 0; top: 7px; height: 5px; }
-.toast { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: var(--green); padding: 6px 12px; border: 2px solid #000; z-index: 50; }
+.toast { color: #fff; position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: var(--green); padding: 6px 12px; border: 2px solid #000; z-index: 50; }
 
 /* Escudos y logos en pixel art: escalado sin suavizar */
 img { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* Menú principal: botones grandes y columna desplazable si no cabe (nunca se mete bajo la barra) */
+.menu-col { overflow-y: auto; max-height: 100%; padding: 6px 2px; }
+.menu-col > button, .menu-col a > button { min-height: 46px; font-size: 14px; padding: 10px 14px; }

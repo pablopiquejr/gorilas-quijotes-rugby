@@ -49,7 +49,15 @@ export class ScrumMode implements Mode {
     // Medios y tres cuartos alineados
     const place = (ents: Ent[], dir: 1 | -1) => {
       const s = this.y <= 35 ? 1 : -1;
-      const backs: Record<number, [number, number]> = { 9: [-1.2, 2.2 * (this.userFeed === (dir === 1) ? 1 : -1)], 10: [-7, 8 * s], 12: [-8, 14 * s], 13: [-9, 20 * s], 11: [-10, 27 * s], 14: [-9, -12 * s], 15: [-14, 10 * s] };
+      // línea abierta a todo lo ancho: apertura, interior, exterior algo más fuera y la punta en la banda
+      const openW = s > 0 ? 68 - this.y : this.y - 2;
+      const blindW = s > 0 ? this.y - 2 : 68 - this.y;
+      const openWing = s * dir > 0 ? 14 : 11, blindWing = openWing === 14 ? 11 : 14;
+      const backs: Record<number, [number, number]> = {
+        9: [-1.2, 2.2 * (this.userFeed === (dir === 1) ? 1 : -1)],
+        10: [-6.5, Math.max(6, openW * 0.2) * s], 12: [-7.5, openW * 0.42 * s], 13: [-8.5, openW * 0.64 * s],
+        [openWing]: [-9, openW * 0.94 * s], [blindWing]: [-8, -Math.max(3, Math.min(blindW * 0.8, 22)) * s], 15: [-15, openW * 0.5 * s],
+      };
       for (const e of ents) {
         const r = backs[e.pos];
         if (!r) continue;

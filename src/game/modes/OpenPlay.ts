@@ -3,7 +3,7 @@ import { Ent, formation, type Formation, type SetKind } from '../entities';
 import { CROSSBAR, G, HUD_H, POST_HALF, PX_Y, VIEW_W } from '../constants';
 import { clamp } from '../rng';
 import { sfx } from '../audio';
-import { bar, dotted, drawButton, ellipse, hit, text, type Button } from '../render/draw';
+import { bar, dotted, drawButton, ellipse, hit, text, textOutline, type Button } from '../render/draw';
 import { shortName } from '../../data/positions';
 
 type Sub = 'setup' | 'live' | 'ruck' | 'dead';
@@ -12,7 +12,12 @@ interface Ruck {
   t: number; x: number; y: number;
   attFirst: number | null; defFirst: number | null;
   boost: number; attRun: Ent[]; defRun: Ent[]; tackled: Ent;
+  /** Pulso del ruck: 1 = nuestro, 0 = suyo. Se gana tocando rápido mientras el jugador está en el suelo. */
+  power: number; taps: number; flash: number;
 }
+
+/** Duración del ruck (tiempo de juego). */
+const RUCK_T = 3.0;
 
 /** PHASE_PLAY: posesión del usuario en juego abierto. */
 export class OpenPlay implements Mode {
@@ -46,6 +51,9 @@ export class OpenPlay implements Mode {
   looseT = 0;
   gatherT = 0;
   kickBtn: Button = { id: 'kick', x: VIEW_W - 58, y: 230, w: 50, h: 22, label: 'PIE' };
+  // izquierda del portador = hacia arriba en pantalla (ataca hacia la derecha)
+  passL: Button = { id: 'passL', x: 6, y: 204, w: 74, h: 22, label: '   PASE IZQ', color: '#3949AB' };
+  passR: Button = { id: 'passR', x: 6, y: 230, w: 74, h: 22, label: '   PASE DCHA', color: '#3949AB' };
   hintT: number;
   lastBallX = 0;
   passChecked = new Set<Ent>();
@@ -345,7 +353,7 @@ export class OpenPlay implements Mode {
     m.ball.holder = tackled; m.ball.state = 'held';
     const attRun = m.user.filter((e) => e !== tackled && e.canAct).sort((a, b) => a.dist(x, y) - b.dist(x, y)).slice(0, 2);
     const defRun = m.opp.filter((e) => e !== tackler && e.canAct).sort((a, b) => a.dist(x, y) - b.dist(x, y)).slice(0, this.L >= 7 ? 2 : 1);
-    this.ruck = { t: 0, x, y, attFirst: null, defFirst: null, boost: 0, attRun, defRun, tackled };
+    this.ruck = { t: 0, x, y, attFirst: null, defFirst: null, boost: 0, attRun, defRun, tackled, power: 0.55, taps: 0, flash: 0 };
   }
 
   private updateRuck(dt: number) {
@@ -367,25 +375,23 @@ export class OpenPlay implements Mode {
     for (const e of m.user) if (e.canAct && !r.attRun.includes(e) && e !== r.tackled) e.moveTo(Math.min(e.x, r.x - 2), e.y, e.maxSpeed * 0.5, dt);
     for (const e of m.opp) if (e.canAct && !r.defRun.includes(e)) e.moveTo(Math.max(e.x, r.x + 2), e.y, e.maxSpeed * 0.5, dt);
 
-    const both = r.attFirst !== null && r.defFirst !== null;
-    const attSettled = r.attFirst !== null && r.t - r.attFirst > 0.45;
-    if (!(both || attSettled || r.t >= 2.0)) return;
-    if (both && r.t - Math.max(r.attFirst!, r.defFirst!) < 0.25) return;
+    // Pulso: la defensa empuja según su nivel cuando llega; nuestros apoyos ayudan al llegar
+    r.flash = Math.max(0, r.flash - dt * 4);
+    const L = this.L;
+    const defIn = r.defFirst !== null ? 1 : 0.35;
+    const attIn = r.attFirst !== null ? 1 : 0;
+    const jackal = r.defRun[0];
+    const jk = jackal ? ((jackal.attr.tackling + jackal.attr.strength) / 2 - r.tackled.attr.strength) * 0.01 : 0;
+    r.power = clamp(r.power - (0.05 + L * 0.016 + jk) * defIn * dt + 0.045 * attIn * dt, 0, 1);
+    if (r.t < RUCK_T) return;
 
     // Resolución del ruck
     const rng = m.rng;
-    const L = this.L;
-    let pTurn: number;
-    const defWins = r.defFirst !== null && (r.attFirst === null || r.defFirst < r.attFirst);
-    if (!defWins && r.attFirst !== null) {
-      const contested = r.defFirst !== null && r.defFirst - r.attFirst < 0.35;
-      pTurn = contested ? clamp(0.07 + (L - 6) * 0.025 - r.boost * 0.12, 0.01, 0.2) : 0.01;
-    } else if (defWins) {
-      const jackal = r.defRun[0];
-      pTurn = clamp(0.18 + (L - 6) * 0.04 + ((jackal.attr.tackling + jackal.attr.strength) / 2 - r.tackled.attr.strength) * 0.03 - r.boost * 0.35, 0.05, 0.6);
-    } else pTurn = 0.03;
-    const pPenFor = 0.03 + (10 - L) * 0.005;
-    const pPenAgainst = defWins ? 0.05 : 0.008;
+    const p = r.power;
+    const pTurn = p >= 0.5 ? 0 : p < 0.3 ? 0.75 : 0.25;
+    const defWins = p < 0.5;
+    const pPenFor = p >= 0.75 ? 0.06 : 0.02;
+    const pPenAgainst = defWins ? 0.3 : 0.005;
     const roll = rng.next();
     this.sub = 'dead';
     this.ruck = null;
@@ -679,6 +685,15 @@ export class OpenPlay implements Mode {
   }
 
   pointerDown(x: number, y: number) {
+    if (this.sub === 'live' && !this.kickAim && this.carrier && this.m.ball.holder === this.carrier) {
+      for (const [btn, side] of [[this.passL, -1], [this.passR, 1]] as const) {
+        if (hit(btn, x, y)) {
+          const t = this.bestOption(side);
+          if (t) this.pass(t); else sfx.bad();
+          return;
+        }
+      }
+    }
     if (hit(this.kickBtn, x, y)) {
       if (this.sub === 'live' && this.carrier && this.m.ball.holder === this.carrier) {
         this.kickAim = !this.kickAim;
@@ -688,7 +703,7 @@ export class OpenPlay implements Mode {
       }
       return;
     }
-    if (this.sub === 'ruck' && this.ruck) { this.ruck.boost = Math.min(0.7, this.ruck.boost + 0.12); sfx.beat(); return; }
+    if (this.sub === 'ruck' && this.ruck) { this.ruckTap(); return; }
     if (this.sub !== 'live') return;
     if (this.kickAim) { this.aiming = true; this.aim = this.m.toWorld(x, y); return; }
     const target = this.pickTeammate(x, y);
@@ -726,7 +741,7 @@ export class OpenPlay implements Mode {
     if (code === 'ArrowUp' || code === 'KeyW') { this.keys.up = down; if (down) this.release(); }
     if (code === 'ArrowDown' || code === 'KeyS') { this.keys.down = down; if (down) this.release(); }
     if (!down) return;
-    if (this.sub === 'ruck' && this.ruck && (code === 'Space' || code === 'Enter')) { this.ruck.boost = Math.min(0.7, this.ruck.boost + 0.12); return; }
+    if (this.sub === 'ruck' && this.ruck && (code === 'Space' || code === 'Enter')) { this.ruckTap(); return; }
     if (this.sub !== 'live') return;
     const c = this.carrier;
     if (code === 'Space' && this.atBase) { this.release(); return; }
@@ -740,17 +755,30 @@ export class OpenPlay implements Mode {
     }
   }
 
+  /** Toque en el ruck: empuja el pulso a nuestro favor (cuenta mientras el jugador está en el suelo). */
+  private ruckTap() {
+    const r = this.ruck!;
+    r.taps++;
+    r.power = Math.min(1, r.power + 0.045);
+    r.boost = Math.min(0.7, r.boost + 0.08);
+    r.flash = 1;
+    sfx.beat();
+  }
+
   /** Mejor opción de pase legal en un lado (-1 = izquierda del portador, y menor). */
   bestOption(side: -1 | 1): Ent | null {
     const c = this.carrier;
     if (!c) return null;
+    // primer compañero a ese lado: el más próximo en anchura, por detrás del balón y a distancia de pase
     let best: Ent | null = null, bd = 1e9;
     for (const e of this.m.user) {
       if (e === c || !e.canAct) continue;
       const dy = (e.y - c.y) * side;
       if (dy < 1.5 || e.x > c.x + 0.25) continue;
       const d = Math.hypot(e.x - c.x, e.y - c.y);
-      if (d < bd && d < 26) { bd = d; best = e; }
+      if (d > 26) continue;
+      const score = dy + Math.max(0, c.x - e.x) * 0.5;
+      if (score < bd) { bd = score; best = e; }
     }
     return best;
   }
@@ -817,13 +845,34 @@ export class OpenPlay implements Mode {
       this.kickBtn.label = this.kickAim ? 'CANCELAR' : 'PIE';
       this.kickBtn.color = this.kickAim ? '#555' : '#1E7F43';
       drawButton(ctx, this.kickBtn);
+      if (!this.kickAim) {
+        for (const [btn, side] of [[this.passL, -1], [this.passR, 1]] as const) {
+          const ok = !!this.bestOption(side);
+          btn.color = ok ? '#3949AB' : '#3A3A44';
+          drawButton(ctx, btn);
+          // flecha pixel (arriba = izquierda del portador)
+          ctx.fillStyle = ok ? '#FFFFFF' : '#888888';
+          const ax = btn.x + 8, ay = btn.y + btn.h / 2;
+          for (let i = 0; i < 4; i++) ctx.fillRect(ax - i, Math.round(ay + (side < 0 ? -2 + i : 2 - i)), i * 2 + 1, 1);
+        }
+      }
       if (this.kickAim) text(ctx, 'TOCA EL PUNTO DE DESTINO DE LA PATADA', VIEW_W / 2, 236, '#FFD54F', 'center');
     }
     if (this.sub === 'ruck' && this.ruck) {
       const r = this.ruck;
-      bar(ctx, VIEW_W / 2 - 60, 228, 120, 6, 1 - r.t / 2, '#FFD54F');
-      text(ctx, `RUCK  ${Math.max(0, 2 - r.t).toFixed(1)}S - ¡TOCA RÁPIDO PARA LIMPIAR!`, VIEW_W / 2, 238, '#FFFFFF', 'center');
-      bar(ctx, VIEW_W / 2 - 60, 250, 120, 3, r.boost / 0.7, '#4FC3F7');
+      const W = 200, x0 = Math.round(VIEW_W / 2 - W / 2), y0 = 222;
+      ctx.fillStyle = 'rgba(5,5,5,0.85)';
+      ctx.fillRect(x0 - 6, y0 - 14, W + 12, 40);
+      textOutline(ctx, r.flash > 0.5 ? '¡EMPUJA!' : '¡TOCA RÁPIDO PARA GANAR EL RUCK!', VIEW_W / 2, y0 - 12, r.flash > 0.5 ? '#7CFC6A' : '#FFD54F', '#000', 'center', false);
+      // pulso: verde (nuestro) contra rojo (suyo)
+      const split = Math.round(W * r.power);
+      ctx.fillStyle = '#1E7F43'; ctx.fillRect(x0, y0, split, 10);
+      ctx.fillStyle = '#C62828'; ctx.fillRect(x0 + split, y0, W - split, 10);
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(x0 + W / 2, y0 - 2, 1, 14);
+      ctx.fillStyle = '#FFD54F'; ctx.fillRect(x0 + split - 1, y0 - 3, 3, 16);
+      text(ctx, this.m.cfg.userTeam.teamId, x0 - 2, y0 + 1, '#FFFFFF', 'right');
+      text(ctx, this.m.cfg.oppTeam.teamId, x0 + W + 3, y0 + 1, '#FFFFFF');
+      bar(ctx, x0, y0 + 14, W, 3, 1 - r.t / RUCK_T, '#FFD54F');
     }
     if (this.atBase && this.sub === 'live') {
       text(ctx, 'TOCA A UN COMPAÑERO PARA PASAR O ARRASTRA PARA SALIR', VIEW_W / 2, 30, '#FFD54F', 'center');
@@ -833,10 +882,11 @@ export class OpenPlay implements Mode {
       const a = Math.min(1, this.hintT);
       ctx.globalAlpha = a;
       ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.fillRect(4, 214, 300, 34);
-      text(ctx, 'ARRASTRA ARRIBA/ABAJO: CORRER EN DIAGONAL', 8, 217, '#FFFFFF');
-      text(ctx, 'DESLIZA RÁPIDO: FINTA · TOCA COMPAÑERO: PASE', 8, 227, '#FFFFFF');
-      text(ctx, 'BOTÓN PIE + TOCA DESTINO: PATADA', 8, 237, '#FFFFFF');
+      ctx.fillRect(84, 204, 300, 44);
+      text(ctx, 'ARRASTRA ARRIBA/ABAJO: CORRER EN DIAGONAL', 88, 207, '#FFFFFF');
+      text(ctx, 'DESLIZA RÁPIDO: FINTA · TOCA COMPAÑERO: PASE', 88, 217, '#FFFFFF');
+      text(ctx, 'BOTONES PASE: AL PRIMERO DE CADA LADO', 88, 227, '#FFFFFF');
+      text(ctx, 'BOTÓN PIE + TOCA DESTINO: PATADA', 88, 237, '#FFFFFF');
       ctx.globalAlpha = 1;
     }
     void HUD_H;

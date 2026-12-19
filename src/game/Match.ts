@@ -8,6 +8,7 @@ import { buildStadium, drawBarHut, drawBBQ, drawFan, drawPosts, type Fan, drawSc
 import { bubble, ellipse, rugbyBall, text, textOutline } from './render/draw';
 import { makeSprite, spriteKey } from './render/sprites';
 import { OpenPlay } from './modes/OpenPlay';
+import { ArrangeMode } from './modes/Arrange';
 import { OppDrive } from './modes/OppDrive';
 import { ScrumMode } from './modes/Scrum';
 import { LineoutMode } from './modes/Lineout';
@@ -65,6 +66,9 @@ const POLLO_LINES = [
   'Así no se puede jugar...', '¡Pásala, que no muerde!', 'Esto antes no pasaba', '¡Árbitro, mírate eso!', '¡Venga, que no se diga!',
   'Ni un balón me pasan...', '¿Otra vez a correr?',
 ];
+
+/** Velocidad de la simulación respecto al tiempo real (más bajo = más tranquilo). */
+export const GAME_SPEED = 0.72;
 
 /** Gente del tercer tiempo: asadores, bebiendo y en la barra del bar (solo en el lado del asado). */
 const BBQ_FANS: Fan[] = [
@@ -181,7 +185,7 @@ export class Match {
   // ------------------------------------------------------------------ flujo
   get clockRate() {
     const real = { corta: 120, normal: 230, larga: 400 }[this.cfg.settings.matchLength];
-    return 2400 / real;
+    return 2400 / real / GAME_SPEED;
   }
   get halfEnd() { return this.half === 1 ? 2400 : 4800; }
   get halfOver() { return this.clock >= this.halfEnd; }
@@ -219,40 +223,64 @@ export class Match {
   restart(receiver: 0 | 1, title = 'SAQUE DE CENTRO') {
     if (this.stoppage()) return;
     this.phase = 1;
+    const u = this.cfg.userTeam.teamId, o = this.cfg.oppTeam.teamId;
     if (receiver === 0) {
-      this.banner(title, `Recibe ${this.cfg.userTeam.teamId}`, 1.4, '#FFFFFF');
-      this.mode = new OpenPlay(this, 22 + this.rng.range(-3, 6), 35 + this.rng.range(-18, 18), 'restart');
+      this.enter(() => new OpenPlay(this, 22 + this.rng.range(-3, 6), 35 + this.rng.range(-18, 18), 'restart'), title, `Saca ${o} · recibe ${u}: ¡atacamos nosotros!`, '#7CFC6A');
     } else {
-      this.banner(title, `Recibe ${this.cfg.oppTeam.teamId}`, 1.4, '#FFFFFF');
-      this.mode = new OppDrive(this, 78 - this.rng.range(-3, 6), 'restart');
+      this.enter(() => new OppDrive(this, 78 - this.rng.range(-3, 6), 'restart'), title, `Saca ${u} · recibe ${o}: toca defender`, '#FF7043');
     }
+  }
+
+  /**
+   * Entra en una jugada nueva con pausa de colocación: crea el modo, toma las posiciones
+   * a las que quiere a cada jugador, los devuelve a donde estaban y los hace caminar hasta allí.
+   */
+  enter(make: () => Mode, title: string, sub: string, color = '#FFFFFF') {
+    const prev = new Map(this.all.map((e) => [e, { x: e.x, y: e.y }] as const));
+    const next = make();
+    const dest = new Map<Ent, { x: number; y: number }>();
+    for (const e of this.all) {
+      const p = prev.get(e)!;
+      const moved = Math.abs(e.x - p.x) > 0.01 || Math.abs(e.y - p.y) > 0.01;
+      dest.set(e, moved ? { x: e.x, y: e.y } : { x: e.tx, y: e.ty });
+      e.x = p.x; e.y = p.y;
+    }
+    this.timeScale = 1;
+    this.mode = new ArrangeMode(this, next, dest, title, sub, color);
   }
 
   /** Posesión del usuario. dead=true si viene de balón muerto (comprueba fin de parte). */
   userBall(x: number, y: number, kind: SetKind, dead: boolean) {
     if (dead && this.stoppage()) return;
     this.timeScale = 1;
-    this.mode = new OpenPlay(this, x, y, kind);
+    const u = this.cfg.userTeam.teamId;
+    // Continuidad de nuestro propio ataque (ruck tras ruck): sin pausa
+    if (kind === 'ruck' && this.mode.name === 'PHASE_PLAY') { this.mode = new OpenPlay(this, x, y, kind); return; }
+    const sub = kind === 'tap' ? 'Golpe rápido: ¡a por ellos!' : kind === 'restart' ? `Balón para ${u}: ¡atacamos!` : `${u} recupera el balón: ¡atacamos!`;
+    this.enter(() => new OpenPlay(this, x, y, kind), '¡ATACAMOS!', sub, '#7CFC6A');
   }
 
   oppBall(x: number, reason: string, dead = false) {
     if (dead && this.stoppage()) return;
     this.timeScale = 1;
     this.phase = 1;
-    this.mode = new OppDrive(this, x, reason);
+    const o = this.cfg.oppTeam.teamId;
+    this.enter(() => new OppDrive(this, x, reason), 'DEFENDEMOS', `Ataca ${o}: toca cuando salga el anillo para placar`, '#FF7043');
   }
 
   scrum(x: number, y: number, userFeed: boolean) {
     if (this.stoppage()) return;
     this.timeScale = 1;
-    this.mode = new ScrumMode(this, clamp(x, 5, 95), clamp(y, 15, 55), userFeed);
+    const who = userFeed ? this.cfg.userTeam.teamId : this.cfg.oppTeam.teamId;
+    this.enter(() => new ScrumMode(this, clamp(x, 5, 95), clamp(y, 15, 55), userFeed), 'MELÉ', `Introduce ${who} · los delanteros se agrupan`, '#FFD54F');
   }
 
   lineout(x: number, side: 'top' | 'bottom', userThrow: boolean) {
     if (this.stoppage()) return;
     this.timeScale = 1;
     this.flagUp = 2.5;
-    this.mode = new LineoutMode(this, clamp(x, 5, 95), side, userThrow);
+    const who = userThrow ? this.cfg.userTeam.teamId : this.cfg.oppTeam.teamId;
+    this.enter(() => new LineoutMode(this, clamp(x, 5, 95), side, userThrow), 'TOUCH', `Saca ${who} · se forma la fila`, '#FFD54F');
   }
 
   goalKick(x: number, y: number, type: 'conversion' | 'penalty') {
@@ -318,7 +346,8 @@ export class Match {
   // ------------------------------------------------------------------ bucle
   update(dtReal: number) {
     if (this.paused) return;
-    const dt = dtReal * this.timeScale;
+    // Ritmo más pausado: la simulación corre al GAME_SPEED del tiempo real (el reloj se compensa)
+    const dt = dtReal * this.timeScale * GAME_SPEED;
     this.t += dtReal;
     // Banner bloqueante
     const b = this.banners[0];

@@ -49,12 +49,12 @@ export function Menu(props: {
   return (
     <div className="screen" style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
       <div className="col center" style={{ flex: '0 0 38%', height: '100%' }}>
-        <img src={`${BASE}assets/logos/GQJ.png`} alt="Unión Quijote Gorilas Rugby" style={{ height: '62%', maxHeight: 250, objectFit: 'contain', filter: 'drop-shadow(0 3px 0 #000)' }} />
+        <img src={`${BASE}assets/logos/GQJ.png`} alt="Unión Quijote Gorilas Rugby" style={{ height: '62%', maxHeight: 250, objectFit: 'contain', filter: 'drop-shadow(0 3px 0 rgba(0,0,0,0.25))' }} />
       </div>
-      <div className="col grow" style={{ gap: 8, maxWidth: 360 }}>
+      <div className="col grow menu-col" style={{ gap: 9, maxWidth: 400 }}>
         <div>
           <h1 className="pink" style={{ fontSize: 24 }}>GORILAS QUIJOTES</h1>
-          <h2 style={{ color: '#fff' }}>RUGBY <span className="lime">· RETRO</span></h2>
+          <h2 style={{ color: 'var(--text)' }}>RUGBY <span className="lime">· RETRO</span></h2>
           <div className="small muted">3ª Regional · Grupo A · 2026/2027</div>
         </div>
         {props.onContinue && <button className="green" onClick={() => { sfx.unlock(); sfx.click(); props.onContinue!(); }}>▶ Continuar</button>}
