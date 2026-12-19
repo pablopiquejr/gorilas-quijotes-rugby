@@ -698,7 +698,7 @@ export class OpenPlay implements Mode {
     if (hit(this.kickBtn, x, y)) {
       if (this.sub === 'live' && this.carrier && this.m.ball.holder === this.carrier) {
         this.kickAim = !this.kickAim;
-        this.m.timeScale = this.kickAim ? 0.3 : 1;
+        this.m.timeScale = this.kickAim ? 0.5 : 1;
         this.aim = null;
         sfx.click();
       }
@@ -751,7 +751,7 @@ export class OpenPlay implements Mode {
     if (code === 'ArrowRight' || code === 'KeyD') { const t = this.bestOption(1); if (t) this.pass(t); }
     if (code === 'KeyK') {
       if (!c) return;
-      if (!this.kickAim) { this.kickAim = true; this.m.timeScale = 0.3; this.aim = { x: c.x + 30, y: c.y }; }
+      if (!this.kickAim) { this.kickAim = true; this.m.timeScale = 0.5; this.aim = { x: c.x + 30, y: c.y }; }
       else if (this.aim) this.executeKick(this.aim.x, this.aim.y);
     }
   }
