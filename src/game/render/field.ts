@@ -435,12 +435,13 @@ export function drawBBQ(ctx: CanvasRenderingContext2D, sx: number, sy: number, t
   // cartel
   ctx.fillStyle = '#5D3A1A';
   ctx.fillRect(sx + 12, sy - 14, 1, 14);
-  ctx.fillStyle = COLORS.pink;
-  ctx.fillRect(sx + 8, sy - 20, 22, 7);
-  ctx.fillStyle = '#FFF';
   ctx.font = FONT;
   ctx.textBaseline = 'top';
-  ctx.fillText('3er T', sx + 9, sy - 21);
+  const label = '3er T';
+  ctx.fillStyle = COLORS.pink;
+  ctx.fillRect(sx + 8, sy - 20, Math.ceil(ctx.measureText(label).width) + 3, 7);
+  ctx.fillStyle = '#FFF';
+  ctx.fillText(label, sx + 10, sy - 21);
 }
 
 export interface Smoke { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number }

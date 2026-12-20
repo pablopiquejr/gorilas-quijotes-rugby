@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import type { Fixture, Pack, SeasonSave, Settings } from '../../data/types';
+import type { CampaignGoal, CampaignState, Fixture, Pack, SeasonSave, Settings, Team } from '../../data/types';
+import { DIVISIONS, finaleTitle, outcomeText, seasonLabel } from '../../season/campaign';
+import type { CineKind } from './Cinematic';
 import { kitOf } from '../../data/types';
 import { applyAfterMatch, matchdayXV } from '../../season/fatigue';
 import { statsWindow, tableKeys, myTableKey, type TableKey } from '../../season/season';
@@ -16,6 +18,7 @@ export function SeasonHub(props: {
   pack: Pack; save: SeasonSave; settings: Settings;
   onSave: (s: SeasonSave) => void; onReloadPack: () => Promise<Pack>;
   onPlay: (f: Fixture) => void; onMenu: () => void; onNewSeason: () => void; onToast: (s: string) => void;
+  onNewCampaign?: () => void; onCinematic?: (k: CineKind) => void;
 }) {
   const { pack, save, settings } = props;
   const [tab, setTab] = useState<Tab>('match');
@@ -31,6 +34,8 @@ export function SeasonHub(props: {
   const myPos = table.findIndex((r) => r.teamId === me.teamId) + 1;
   const fm = pack.meta.format;
   const inAsc = myKey.stage === 'ASC';
+  const camp = save.campaign;
+  const chooseGoal = (goal: CampaignGoal) => { sfx.click(); props.onSave({ ...save, campaign: { ...camp!, goal, goalChosen: true } }); };
 
   const simulate = (f: Fixture) => {
     if (!confirm('¿Simular este partido sin jugarlo?')) return;
@@ -70,6 +75,7 @@ export function SeasonHub(props: {
       {tab === 'match' && (
         <div className="row grow" style={{ alignItems: 'stretch', minHeight: 0 }}>
           <div className="panel pinkb col grow center" style={{ gap: 8 }}>
+            {next?.special && <div className="gold small">¡La Selección Española viene a Yuncos a jugar contra los Gorilas!</div>}
             {next ? (
               <NextMatch pack={pack} f={next} me={me.teamId} onPlay={() => props.onPlay(next)} onSim={() => simulate(next)} />
             ) : null}
@@ -82,7 +88,12 @@ export function SeasonHub(props: {
                 <div className="small gold">⚠ {w.label}: último momento para cambiar las estadísticas de los jugadores (pestaña Plantilla). Tras el próximo partido se bloquean hasta {w.until}. El aspecto se cambia cuando quieras.</div>
               ) : null;
             })()}
-            {next ? null : (
+            {!next && camp && (
+              <div className="col center" style={{ gap: 8 }}>
+                <CampaignEnd pack={pack} c={camp} me={me} onNewSeason={props.onNewSeason} onNewCampaign={props.onNewCampaign} onCinematic={props.onCinematic} />
+              </div>
+            )}
+            {next || camp ? null : (
               <div className="col center" style={{ gap: 8 }}>
                 <h2 className="gold">¡Temporada terminada!</h2>
                 {fm && save.phase2 ? (() => {
@@ -152,7 +163,12 @@ export function SeasonHub(props: {
           </table>
           {fm && (
             <div className="small muted" style={{ marginTop: 6 }}>
-              Formato Madrid: 1ª fase a una vuelta en dos grupos. Los {fm.promoteTop} primeros de cada grupo pasan al Grupo Ascenso y el resto al Grupo Permanencia (2ª fase a una vuelta, puntos a cero). Suben los {fm.ascend} primeros del Grupo Ascenso. Los niveles de los rivales salen de las clasificaciones reales de diciembre.
+              Formato Madrid: 1ª fase a una vuelta en dos grupos. Los {fm.promoteTop} primeros de cada grupo pasan al Grupo Ascenso y el resto al Grupo Permanencia (2ª fase a una vuelta, puntos a cero). Suben los {fm.ascend} primeros del Grupo Ascenso{camp && DIVISIONS[camp.division].down ? ` y bajan los ${DIVISIONS[camp.division].down} últimos del Grupo Permanencia` : ''}. Los niveles de los rivales salen de las clasificaciones reales de diciembre.
+            </div>
+          )}
+          {camp && camp.division === 1 && (
+            <div className="small muted" style={{ marginTop: 6 }}>
+              1ª División: liga a doble vuelta. El campeón es lo máximo (a DH B y DH no subimos: somos un equipo social). Bajan los 2 últimos.
             </div>
           )}
           <div className="small muted" style={{ marginTop: 6 }}>4 pts victoria · 2 empate · +1 bonus ofensivo (4+ ensayos) · +1 bonus defensivo (perder por 7 o menos).</div>
@@ -184,7 +200,7 @@ export function SeasonHub(props: {
             ) : (
               <>
                 <h3>Rivales</h3>
-                {pack.teams.filter((t) => t.teamId !== me.teamId).map((t) => (
+                {pack.teams.filter((t) => t.teamId !== me.teamId && !t.guest).map((t) => (
                   <div key={t.teamId} className="list-item"><Crest team={t} /><span className="grow">{teamLabel(t)}</span><span className="small muted">{t.stadium}</span>{t.group && <span className="gold small">Grupo {t.group}</span>}</div>
                 ))}
               </>
@@ -192,7 +208,87 @@ export function SeasonHub(props: {
           </div>
         </div>
       )}
+      {camp && !camp.goalChosen && !camp.result && !camp.finale && (
+        <div className="overlay">
+          <div className="panel pinkb col" style={{ maxWidth: 540, gap: 8 }}>
+            <h2>Temporada {seasonLabel(camp.year)} · {DIVISIONS[camp.division].name}</h2>
+            <div className="small">¿Qué campaña quieres jugar? Lo eliges al empezar cada temporada.</div>
+            <div className="row" style={{ alignItems: 'stretch' }}>
+              <button className={(camp.goal === 'realista' ? 'green' : 'dark') + ' grow'} onClick={() => chooseGoal('realista')}>
+                Realista<br /><span className="small">Acaba al ser campeón de 1ª División</span>
+              </button>
+              <button className={(camp.goal === 'reducida' ? 'green' : 'dark') + ' grow'} onClick={() => chooseGoal('reducida')}>
+                Reducida<br /><span className="small">{camp.division === 1 ? 'En 1ª también acaba al ser campeón' : 'Acaba al ascender'}</span>
+              </button>
+            </div>
+            <div className="small muted">En las dos, el final es el partido contra la Selección Española en Yuncos y el asado con ellos. Por encima de 1ª no subimos: ni DH B ni DH, que somos un equipo social.</div>
+          </div>
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Fin de temporada en la campaña: ascensos y descensos, o el final (copa, España y asado). */
+function CampaignEnd({ pack, c, me, onNewSeason, onNewCampaign, onCinematic }: {
+  pack: Pack; c: CampaignState; me: Team; onNewSeason: () => void; onNewCampaign?: () => void; onCinematic?: (k: CineKind) => void;
+}) {
+  const r = c.result;
+  const name = me.shortName || me.name;
+  if (!r) return <div className="muted">Temporada terminada.</div>;
+  const short = (ids: string[]) => ids.map((id) => teamById(pack, id)?.shortName || id).join(' y ');
+  const stage = c.finale?.stage;
+  if (stage === 'done') {
+    return (
+      <>
+        <h2 className="gold">¡CAMPAÑA COMPLETADA!</h2>
+        <div className="small">{c.finale!.reason === 'champion' ? 'Campeones de 1ª División' : 'Ascenso conseguido'}, la Selección Española en Yuncos y asado con ellos. Somos un equipo social.</div>
+        <table className="small">
+          <tbody>
+            {[...c.past, { season: seasonLabel(c.year), division: c.division, pos: r.pos, table: r.table, points: r.points, outcome: r.outcome }].map((p) => (
+              <tr key={p.season + p.division}><td className="l">{p.season}</td><td className="l">{DIVISIONS[p.division].name}</td><td>{p.pos}º</td><td className="l muted">{p.table}</td><td className={p.outcome === 'down' ? 'red' : p.outcome === 'stay' ? '' : 'gold'}>{outcomeText[p.outcome]}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="row">
+          <button className="dark sm" onClick={() => onCinematic?.('cup')}>Ver la copa</button>
+          <button className="dark sm" onClick={() => onCinematic?.('asado')}>Ver el asado</button>
+        </div>
+        <button className="green" onClick={() => { if (confirm('¿Empezar una campaña nueva desde 3ª Regional? La plantilla y las alineaciones se conservan.')) onNewCampaign?.(); }}>Nueva campaña</button>
+      </>
+    );
+  }
+  if (stage === 'cup') {
+    const t = finaleTitle(c);
+    return (
+      <>
+        <h2 className="gold">{t.title}</h2>
+        <div className="small">{t.sub}</div>
+        <button className="green" onClick={() => onCinematic?.('cup')}>¡A celebrarlo!</button>
+      </>
+    );
+  }
+  if (stage === 'asado') {
+    return (
+      <>
+        <h2 className="gold">Partido contra España jugado</h2>
+        <button className="green" onClick={() => onCinematic?.('asado')}>Al tercer tiempo</button>
+      </>
+    );
+  }
+  const nextDiv = DIVISIONS[r.next];
+  const msg = r.outcome === 'up' ? `¡ASCENSO! ${name} sube a ${nextDiv.name}.` : r.outcome === 'down' ? `Descenso: ${name} baja a ${nextDiv.name}.` : `${name} sigue en ${nextDiv.name}.`;
+  return (
+    <>
+      <h2 className="gold">¡Temporada terminada!</h2>
+      <div>Campeón: <b className="pink">{teamLabel(teamById(pack, r.champion))}</b></div>
+      {r.up.length > 0 && <div className="small">Suben: <b className="gold">{short(r.up)}</b></div>}
+      {r.down.length > 0 && <div className="small">Bajan: <b className="red">{short(r.down)}</b></div>}
+      <div>{name}: {r.pos}º del {r.table} con {r.points} puntos</div>
+      <div className={r.outcome === 'up' ? 'gold' : r.outcome === 'down' ? 'red' : 'muted'}>{msg}</div>
+      <div className="small muted">Próxima temporada: {nextDiv.name} · {seasonLabel(c.year + 1)}</div>
+      <button className="green" onClick={onNewSeason}>Nueva temporada</button>
+    </>
   );
 }
 
@@ -202,7 +298,7 @@ function NextMatch({ pack, f, me, onPlay, onSim }: { pack: Pack; f: Fixture; me:
   const meT = home ? h : a;
   return (
     <>
-      <div className="small gold">{stageLabel(f)}JORNADA {f.round} · {formatDate(f.date, f.time)}</div>
+      <div className="small gold">{f.special ? 'PARTIDO ESPECIAL' : `${stageLabel(f)}JORNADA ${f.round}`} · {formatDate(f.date, f.time)}</div>
       <div className="row center" style={{ gap: 16 }}>
         <div className="col center"><Crest team={h} big /><b>{h.shortName || h.name}</b></div>
         <div className="huge pink">VS</div>
@@ -246,7 +342,7 @@ function Calendar({ pack, save, me }: { pack: Pack; save: SeasonSave; me: string
     <div className="col">
       {rounds.map((r) => (
         <div key={r}>
-          <h3>{stageLabel(fx.find((f) => f.round === r)!).replace(/ · $/, ' · ')}Jornada {r}</h3>
+          <h3>{fx.find((f) => f.round === r)!.special ? 'Partido especial' : `${stageLabel(fx.find((f) => f.round === r)!).replace(/ · $/, ' · ')}Jornada ${r}`}</h3>
           <table>
             <tbody>
               {fx.filter((f) => f.round === r).map((f) => {

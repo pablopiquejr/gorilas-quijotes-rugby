@@ -82,7 +82,8 @@ export const CONTROL_ZONES = [
   { x: 0, y: 160, w: 112, h: 110 },
 ];
 
-export function bubble(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, maxW = 140, avoid: { x: number; y: number; w: number; h: number }[] = CONTROL_ZONES) {
+/** Bocadillo con el pico en (x, y). `align`: hacia dónde crece respecto al pico (centrado, a la derecha o a la izquierda). */
+export function bubble(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, maxW = 140, avoid: { x: number; y: number; w: number; h: number }[] = CONTROL_ZONES, align: 'center' | 'left' | 'right' = 'center') {
   ctx.font = FONT;
   const words = s.split(' ');
   const lines: string[] = [];
@@ -94,7 +95,7 @@ export function bubble(ctx: CanvasRenderingContext2D, s: string, x: number, y: n
   if (cur) lines.push(cur);
   const w = Math.min(maxW, Math.max(...lines.map((l) => ctx.measureText(l).width))) + 8;
   const h = lines.length * 9 + 4;
-  let bx = Math.round(x - w / 2), by = Math.round(y - h - 5);
+  let bx = Math.round(align === 'left' ? x - 8 : align === 'right' ? x + 8 - w : x - w / 2), by = Math.round(y - h - 5);
   bx = Math.max(2, Math.min(480 - w - 2, bx));
   // si tapa los mandos, sube por encima de ellos
   for (const z of avoid) {

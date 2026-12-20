@@ -1,5 +1,6 @@
 import type { Fixture, Pack, PackIndex, PackMeta, Player, Team } from './types';
 import { loadCustomPack, loadRosterOverride } from '../save/storage';
+import { DIVISIONS, type CampaignBase } from '../season/campaign';
 
 const BUILD_HASH: string = (import.meta.env.VITE_COMMIT_SHA as string | undefined) || __BUILD_TIME__;
 const BASE = import.meta.env.BASE_URL;
@@ -52,6 +53,12 @@ class DataManagerImpl {
       return { ...base, roster };
     }
     return base;
+  }
+
+  /** Los tres paquetes de la campaña (3ª con la plantilla editada de los Gorilas, 2ª y 1ª). */
+  async getCampaignBase(): Promise<CampaignBase> {
+    const [d3, d2, d1] = await Promise.all([this.getPack(DIVISIONS[3].packId), this.getBasePack(DIVISIONS[2].packId), this.getBasePack(DIVISIONS[1].packId)]);
+    return { 3: d3, 2: d2, 1: d1 };
   }
 
   invalidate(packId?: string) {

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { dataSyncLabel } from '../../data/DataManager';
-import { loadSeason } from '../../save/storage';
+import { latestCampaignIndex, loadSeason } from '../../save/storage';
+import { DIVISIONS, seasonLabel } from '../../season/campaign';
 import { sfx } from '../../game/audio';
 
 interface BIPEvent extends Event { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
@@ -40,9 +41,16 @@ export function Menu(props: {
     return () => window.removeEventListener('beforeinstallprompt', h);
   }, []);
 
+  // dónde va la campaña: división y temporada de la última partida
+  const where = useMemo(() => {
+    const n = latestCampaignIndex();
+    const c = n == null ? null : loadSeason('madrid-gorilas', n)?.campaign;
+    return c ? `${DIVISIONS[c.division].name} · ${seasonLabel(c.year)}${c.finale?.stage === 'done' ? ' · Campaña completada' : ''}` : '3ª Regional · Grupo A · 2026/2027';
+  }, []);
+
   const campaign = () => {
     sfx.unlock(); sfx.click();
-    if (loadSeason('madrid-gorilas', 0)) setAskNew(true);
+    if (latestCampaignIndex() != null) setAskNew(true);
     else props.onCampaign(false);
   };
 
@@ -55,7 +63,7 @@ export function Menu(props: {
         <div>
           <h1 className="pink" style={{ fontSize: 24 }}>GORILAS QUIJOTES</h1>
           <h2 style={{ color: 'var(--text)' }}>RUGBY <span className="lime">· RETRO</span></h2>
-          <div className="small muted">3ª Regional · Grupo A · 2026/2027</div>
+          <div className="small muted">{where}</div>
         </div>
         {props.onContinue && <button className="green" onClick={() => { sfx.unlock(); sfx.click(); props.onContinue!(); }}>▶ Continuar</button>}
         <button onClick={campaign}>Modo Campaña</button>
@@ -81,10 +89,10 @@ export function Menu(props: {
         <div className="overlay">
           <div className="panel pinkb col" style={{ maxWidth: 360 }}>
             <h2>Campaña existente</h2>
-            <div className="small muted">Ya tienes una temporada de Gorilas Quijotes guardada.</div>
+            <div className="small muted">Ya tienes una campaña de Gorilas Quijotes guardada ({where}).</div>
             <div className="row">
               <button className="green grow" onClick={() => { setAskNew(false); props.onCampaign(false); }}>Continuar</button>
-              <button className="red grow" onClick={() => { if (confirm('¿Empezar de cero? Se perderá la temporada guardada.')) { setAskNew(false); props.onCampaign(true); } }}>Nueva</button>
+              <button className="red grow" onClick={() => { if (confirm('¿Empezar de cero en 3ª Regional? Se perderán las temporadas de la campaña (la plantilla editada se conserva).')) { setAskNew(false); props.onCampaign(true); } }}>Nueva</button>
             </div>
             <button className="ghost sm" onClick={() => setAskNew(false)}>Cancelar</button>
           </div>

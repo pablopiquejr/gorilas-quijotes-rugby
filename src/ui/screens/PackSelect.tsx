@@ -25,7 +25,7 @@ export function PackSelect({ onBack, onOpen }: { onBack: () => void; onOpen: (pa
       </div>
       <div className="row grow" style={{ alignItems: 'stretch', minHeight: 0 }}>
         <div className="panel col scroll" style={{ flex: '0 0 40%' }}>
-          {index?.packs.map((p) => (
+          {index?.packs.filter((p) => p.mode !== 'campaign').map((p) => (
             <div key={p.id} className={'list-item' + (sel === p.id ? ' sel' : '')} onClick={() => { sfx.click(); setSel(p.id); setPack(null); }}>
               <div className="col" style={{ gap: 2 }}>
                 <b>{p.name}</b>
@@ -48,7 +48,7 @@ export function PackSelect({ onBack, onOpen }: { onBack: () => void; onOpen: (pa
               )}
               <div className="small gold">{existing ? 'O empieza de nuevo con:' : 'Elige tu equipo:'}</div>
               <div className="row wrap">
-                {pack.teams.map((t) => (
+                {pack.teams.filter((t) => !t.guest).map((t) => (
                   <button key={t.teamId} className="dark" style={{ display: 'flex', alignItems: 'center', gap: 6 }}
                     onClick={() => { if (!existing || confirm('¿Empezar una nueva temporada? Se sobrescribirá la guardada.')) onOpen(pack.meta.id, 0, t.teamId, true); }}>
                     <Crest team={t} /> <span>{t.shortName || t.name}<br /><span className="small muted">Nivel {teamLevel(pack, t.teamId).toFixed(0)}</span></span>

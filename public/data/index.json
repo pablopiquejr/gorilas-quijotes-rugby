@@ -6,9 +6,16 @@
     {
       "id": "madrid-gorilas",
       "name": "Liga Regional - Gorilas Quijotes",
-      "description": "Temporada oficial con Gorilas Quijotes y clubes regionales.",
+      "description": "Modo Campaña: Gorilas Quijotes desde 3ª Regional hasta 1ª División.",
       "path": "packs/madrid-gorilas",
       "mode": "campaign"
+    },
+    {
+      "id": "madrid-1div",
+      "name": "Liga Regional - 1ª División",
+      "description": "Los 9 clubes de 1ª División de Madrid, con sus escudos. Liga a doble vuelta. Elige tu equipo.",
+      "path": "packs/madrid-1div",
+      "mode": "tournament"
     },
     {
       "id": "madrid-2div",

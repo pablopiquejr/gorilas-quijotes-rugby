@@ -23,9 +23,9 @@
     "teamId": "CRA",
     "name": "Club Rugby Alcalá",
     "leagueName": "Club Rugby Alcalá",
-    "shortName": "Alcalá",
+    "shortName": "CR Alcalá",
     "city": "Alcalá de Henares",
-    "stadium": "Campo de Alcalá",
+    "stadium": "Campo de CR Alcalá",
     "colors": {
       "primary": "#C8102E",
       "secondary": "#FFFFFF",
@@ -35,7 +35,7 @@
       "awayShorts": "#C8102E"
     },
     "isPlayerControlled": false,
-    "aiLevel": 9.5,
+    "aiLevel": 9.6,
     "logo": "CRA.png",
     "group": "A"
   },
@@ -55,7 +55,7 @@
       "awayShorts": "#1D4F91"
     },
     "isPlayerControlled": false,
-    "aiLevel": 8.9,
+    "aiLevel": 9.1,
     "logo": "IIR.png",
     "group": "A"
   },
@@ -75,7 +75,7 @@
       "awayShorts": "#4A90C2"
     },
     "isPlayerControlled": false,
-    "aiLevel": 8.7,
+    "aiLevel": 8.9,
     "logo": "SIT.png",
     "group": "A"
   },
@@ -95,7 +95,7 @@
       "awayShorts": "#0B6E4F"
     },
     "isPlayerControlled": false,
-    "aiLevel": 8.6,
+    "aiLevel": 8.8,
     "logo": "TAS.png",
     "group": "A"
   },
@@ -115,7 +115,7 @@
       "awayShorts": "#111111"
     },
     "isPlayerControlled": false,
-    "aiLevel": 8,
+    "aiLevel": 8.3,
     "logo": "AER.png",
     "group": "A"
   },
@@ -135,7 +135,7 @@
       "awayShorts": "#A3262A"
     },
     "isPlayerControlled": false,
-    "aiLevel": 8.1,
+    "aiLevel": 8.4,
     "logo": "GET.png",
     "group": "A"
   },
@@ -155,7 +155,7 @@
       "awayShorts": "#5B2A86"
     },
     "isPlayerControlled": false,
-    "aiLevel": 7.7,
+    "aiLevel": 8.1,
     "logo": "HOR.png",
     "group": "A"
   },
@@ -175,7 +175,7 @@
       "awayShorts": "#FFFFFF"
     },
     "isPlayerControlled": false,
-    "aiLevel": 8,
+    "aiLevel": 8.3,
     "logo": "RUN.png",
     "group": "A"
   },
@@ -195,7 +195,7 @@
       "awayShorts": "#1F4E9C"
     },
     "isPlayerControlled": false,
-    "aiLevel": 6.8,
+    "aiLevel": 7.3,
     "logo": "OPB.png",
     "group": "A"
   },
@@ -215,7 +215,7 @@
       "awayShorts": "#7B1E1E"
     },
     "isPlayerControlled": false,
-    "aiLevel": 5.7,
+    "aiLevel": 6.4,
     "logo": "TOL.png",
     "group": "A"
   },
@@ -235,7 +235,7 @@
       "awayShorts": "#F07D1A"
     },
     "isPlayerControlled": false,
-    "aiLevel": 5.8,
+    "aiLevel": 6.5,
     "logo": "OSP.png",
     "group": "A"
   },
@@ -263,9 +263,9 @@
     "teamId": "ARQ",
     "name": "Arquitectura B",
     "leagueName": "Arquitectura B",
-    "shortName": "Arquitectura",
+    "shortName": "Arquitectura B",
     "city": "Madrid",
-    "stadium": "Campo de Arquitectura",
+    "stadium": "Campo de Arquitectura B",
     "colors": {
       "primary": "#FFFFFF",
       "secondary": "#D32F2F",
@@ -275,7 +275,7 @@
       "awayShorts": "#FFFFFF"
     },
     "isPlayerControlled": false,
-    "aiLevel": 9.5,
+    "aiLevel": 9.6,
     "logo": "ARQ.png",
     "group": "B"
   },
@@ -295,7 +295,7 @@
       "awayShorts": "#1D3F8F"
     },
     "isPlayerControlled": false,
-    "aiLevel": 8.9,
+    "aiLevel": 9.1,
     "logo": "ALR.png",
     "group": "B"
   },
@@ -315,7 +315,7 @@
       "awayShorts": "#111111"
     },
     "isPlayerControlled": false,
-    "aiLevel": 8.8,
+    "aiLevel": 9,
     "logo": "GEO.png",
     "group": "B"
   },
@@ -335,7 +335,7 @@
       "awayShorts": "#F2D21B"
     },
     "isPlayerControlled": false,
-    "aiLevel": 8,
+    "aiLevel": 8.3,
     "logo": "FIL.png",
     "group": "B"
   },
@@ -355,7 +355,7 @@
       "awayShorts": "#FFFFFF"
     },
     "isPlayerControlled": false,
-    "aiLevel": 7.9,
+    "aiLevel": 8.3,
     "logo": "JAB.png",
     "group": "B"
   },
@@ -375,7 +375,7 @@
       "awayShorts": "#2B2B2B"
     },
     "isPlayerControlled": false,
-    "aiLevel": 7.7,
+    "aiLevel": 8.1,
     "logo": "RIV.png",
     "group": "B"
   },
@@ -395,7 +395,7 @@
       "awayShorts": "#2E7D32"
     },
     "isPlayerControlled": false,
-    "aiLevel": 7.4,
+    "aiLevel": 7.8,
     "logo": "DWA.png",
     "group": "B"
   },
@@ -403,9 +403,9 @@
     "teamId": "AVR",
     "name": "Ahorramas Vallecas Rugby Unión",
     "leagueName": "Ahorramas Vallecas Rugby Unión",
-    "shortName": "Vallecas",
+    "shortName": "Vallecas RU",
     "city": "Madrid",
-    "stadium": "Campo de Vallecas",
+    "stadium": "Campo de Vallecas RU",
     "colors": {
       "primary": "#D7262E",
       "secondary": "#111111",
@@ -415,7 +415,7 @@
       "awayShorts": "#D7262E"
     },
     "isPlayerControlled": false,
-    "aiLevel": 7.3,
+    "aiLevel": 7.8,
     "logo": "AVR.png",
     "group": "B"
   },
@@ -435,7 +435,7 @@
       "awayShorts": "#1B5E20"
     },
     "isPlayerControlled": false,
-    "aiLevel": 7.2,
+    "aiLevel": 7.7,
     "logo": "VET.png",
     "group": "B"
   },
@@ -455,7 +455,7 @@
       "awayShorts": "#C62828"
     },
     "isPlayerControlled": false,
-    "aiLevel": 6.7,
+    "aiLevel": 7.3,
     "logo": "SEG.png",
     "group": "B"
   },
@@ -475,7 +475,7 @@
       "awayShorts": "#1B2A4A"
     },
     "isPlayerControlled": false,
-    "aiLevel": 6.9,
+    "aiLevel": 7.4,
     "logo": "CPV.png",
     "group": "B"
   }

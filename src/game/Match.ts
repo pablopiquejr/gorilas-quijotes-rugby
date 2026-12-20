@@ -80,8 +80,8 @@ interface Bubble { text: string; t: number; who: Ent | 'bench' | 'coach' | 'fan'
 
 /** Míster del club: Emma, argentino, pelo negro y sin barba. De pie junto a nuestro banquillo. */
 const COACH_X = 34.2, COACH_Y = FIELD_W + 2.6;
-const COACH_LOOK = { height: 'medium', build: 'slim', skinTone: 'light', hair: { style: 'short', color: 'black' }, facialHair: { style: 'none', color: 'black' }, eyes: 'dark' } as const;
-const COACH_KIT: Kit = { shirt: '#1A1A1A', detail: '#FF4FA3', shorts: '#2B2B33', socks: '#1A1A1A' };
+export const COACH_LOOK = { height: 'medium', build: 'slim', skinTone: 'light', hair: { style: 'short', color: 'black' }, facialHair: { style: 'none', color: 'black' }, eyes: 'dark' } as const;
+export const COACH_KIT: Kit = { shirt: '#1A1A1A', detail: '#FF4FA3', shorts: '#2B2B33', socks: '#1A1A1A' };
 
 /** Registro de lo que hace el usuario en el partido (para la charla de Emma en el descanso). */
 export interface PlayLog {
@@ -128,14 +128,14 @@ const POLLO_KICK = ['Esa la fallas...', 'Uy, esa no entra ni de broma', 'Yo la m
  * Pollo en la banda, de aficionado, cuando no juegas con los Gorilas (selecciones y demás clubes):
  * a los profesionales también les dice que él lo haría mejor.
  */
-const POLLO_FAN: Player = {
+export const POLLO_FAN: Player = {
   id: 'pollo-fan', teamId: 'GQJ', dorsal: 2, name: 'Pollo', nickname: 'Pollo', position: 'Talonador',
   preferredPositions: ['Talonador'], playablePositions: [], line: 'FORWARD',
   attributes: { speed: 3, scrum: 8, lineout: 8, strength: 8, passing: 7, tackling: 8, stamina: 8, kicking: 5, catching: 8 },
   appearance: { height: 'short', build: 'heavy', skinTone: 'light', hair: { style: 'bald', color: 'none' }, facialHair: { style: 'goatee', color: 'gray' }, eyes: 'dark' },
   traits: ['complainer'],
 };
-const FAN_KIT: Kit = { shirt: '#FF4FA3', detail: '#FFFFFF', shorts: '#2B3A55', socks: '#2B2B33' };
+export const FAN_KIT: Kit = { shirt: '#FF4FA3', detail: '#FFFFFF', shorts: '#2B3A55', socks: '#2B2B33' };
 const FAN_X = 22, FAN_Y = FIELD_W + 3.2;
 const POLLO_FAN_LINES = [
   '¡Eso lo hago yo mejor, y con tres cervezas encima!', '¡Tanto profesional y ninguno empuja como en Yuncos!',

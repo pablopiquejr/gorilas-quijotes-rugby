@@ -68,6 +68,8 @@ export interface Team {
   group?: string;
   /** Equipo inventado (no hay datos reales) */
   fictional?: boolean;
+  /** Invitado (la Selección Española del final de la campaña): no sale en clasificaciones ni en la lista de rivales. */
+  guest?: boolean;
 }
 
 export interface MatchResult {
@@ -90,6 +92,8 @@ export interface Fixture {
   /** Fase (liga madrileña): P1 = 1ª fase; ASC = grupo de ascenso; PER = grupo de permanencia. */
   stage?: 'P1' | 'ASC' | 'PER';
   group?: string;
+  /** Partido especial (la Selección Española en Yuncos): no cuenta para la clasificación. */
+  special?: boolean;
 }
 
 export interface PackMeta {
@@ -181,6 +185,39 @@ export interface SeasonSave {
   phase2?: Fixture[];
   /** La partida ya usa el Grupo B real de 3ª Regional (migración de partidas antiguas). */
   realGroupB?: boolean;
+  /** Modo Campaña: división, objetivo y equipos de cada división esta temporada. */
+  campaign?: CampaignState;
+}
+
+/** 3 = 3ª Regional, 2 = 2ª División, 1 = 1ª División (lo más alto: DH y DH B no, que somos un equipo social). */
+export type Division = 1 | 2 | 3;
+/** realista: acaba al ser campeón de 1ª. reducida: acaba al ascender. */
+export type CampaignGoal = 'realista' | 'reducida';
+export type SeasonOutcome = 'up' | 'down' | 'stay' | 'champion';
+
+export interface CampaignSeasonSummary {
+  season: string; division: Division; pos: number; table: string; points: number; outcome: SeasonOutcome;
+}
+
+export interface CampaignState {
+  /** Año de inicio de la temporada (2026 = 2026/2027). */
+  year: number;
+  division: Division;
+  goal: CampaignGoal;
+  /** Ya se ha elegido el objetivo al empezar esta temporada. */
+  goalChosen: boolean;
+  /** Equipos de cada división esta temporada, por grupo ('A'/'B'; la 1ª solo 'A'). */
+  pyramid: Record<Division, Record<string, string[]>>;
+  /** Partida de antes de la campaña por divisiones: usa el calendario real de 3ª. */
+  legacy?: boolean;
+  /** Temporadas anteriores (para el resumen del final). */
+  past: CampaignSeasonSummary[];
+  /** Resultado de esta temporada, calculado al terminarla. */
+  result?: { outcome: SeasonOutcome; pos: number; table: string; points: number; next: Division; nextPyramid: Record<Division, Record<string, string[]>>; champion: string; up: string[]; down: string[] };
+  /** Final de campaña: copa -> partido contra España -> asado -> hecho. */
+  finale?: { reason: 'champion' | 'ascent'; stage: 'cup' | 'special' | 'asado' | 'done' };
+  /** Partido especial contra la Selección Española (se desbloquea tras la copa). */
+  special?: Fixture;
 }
 
 export interface Lineup {

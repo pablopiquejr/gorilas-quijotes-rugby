@@ -1,0 +1,173 @@
+[
+  {
+    "teamId": "AQU",
+    "name": "Arquitectura",
+    "leagueName": "Arquitectura",
+    "shortName": "Arquitectura",
+    "city": "Madrid",
+    "stadium": "Campo de Arquitectura",
+    "colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#D32F2F",
+      "shorts": "#D32F2F",
+      "awayPrimary": "#D32F2F",
+      "awaySecondary": "#FFFFFF",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 10,
+    "logo": "AQU.png"
+  },
+  {
+    "teamId": "OLP",
+    "name": "Olímpico de Pozuelo Rugby",
+    "leagueName": "Olímpico de Pozuelo Rugby",
+    "shortName": "Olímpico",
+    "city": "Pozuelo de Alarcón",
+    "stadium": "Campo de Olímpico",
+    "colors": {
+      "primary": "#1F4E9C",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#1F4E9C",
+      "awayShorts": "#1F4E9C"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 10,
+    "logo": "OLP.png"
+  },
+  {
+    "teamId": "LIC",
+    "name": "Liceo Francés",
+    "leagueName": "Liceo Francés",
+    "shortName": "Liceo Francés",
+    "city": "Madrid",
+    "stadium": "Campo de Liceo Francés",
+    "colors": {
+      "primary": "#1A3A8C",
+      "secondary": "#E53935",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#E53935",
+      "awaySecondary": "#1A3A8C",
+      "awayShorts": "#1A3A8C"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.1,
+    "logo": "LIC.png"
+  },
+  {
+    "teamId": "SIF",
+    "name": "San Isidro Fuencarral",
+    "leagueName": "San Isidro Fuencarral",
+    "shortName": "San Isidro F.",
+    "city": "Madrid",
+    "stadium": "Campo de San Isidro F.",
+    "colors": {
+      "primary": "#4A90C2",
+      "secondary": "#8B1E3F",
+      "shorts": "#8B1E3F",
+      "awayPrimary": "#8B1E3F",
+      "awaySecondary": "#4A90C2",
+      "awayShorts": "#4A90C2"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.9,
+    "logo": "SIF.png"
+  },
+  {
+    "teamId": "TRC",
+    "name": "Torrelodones RC",
+    "leagueName": "Torrelodones RC",
+    "shortName": "Torrelodones RC",
+    "city": "Torrelodones",
+    "stadium": "Campo de Torrelodones RC",
+    "colors": {
+      "primary": "#F7E000",
+      "secondary": "#111111",
+      "shorts": "#111111",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#F7E000",
+      "awayShorts": "#F7E000"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.2,
+    "logo": "TRC.png"
+  },
+  {
+    "teamId": "CCT",
+    "name": "Complutense Cisneros Theta",
+    "leagueName": "Complutense Cisneros Theta",
+    "shortName": "Cisneros Theta",
+    "city": "Madrid",
+    "stadium": "Campo de Cisneros Theta",
+    "colors": {
+      "primary": "#1B2A4A",
+      "secondary": "#E2B23A",
+      "shorts": "#E2B23A",
+      "awayPrimary": "#E2B23A",
+      "awaySecondary": "#1B2A4A",
+      "awayShorts": "#1B2A4A"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.1,
+    "logo": "CCT.png"
+  },
+  {
+    "teamId": "SAN",
+    "name": "Sanse Scrum",
+    "leagueName": "Sanse Scrum",
+    "shortName": "Sanse Scrum",
+    "city": "San Sebastián de los Reyes",
+    "stadium": "Campo de Sanse Scrum",
+    "colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#C8102E",
+      "shorts": "#C8102E",
+      "awayPrimary": "#C8102E",
+      "awaySecondary": "#FFFFFF",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.9,
+    "logo": "SAN.png"
+  },
+  {
+    "teamId": "MBR",
+    "name": "Madrid Barbarians RFC",
+    "leagueName": "Madrid Barbarians RFC",
+    "shortName": "Barbarians RFC",
+    "city": "Madrid",
+    "stadium": "Campo de Barbarians RFC",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#E83E8C",
+      "shorts": "#E83E8C",
+      "awayPrimary": "#E83E8C",
+      "awaySecondary": "#111111",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.8,
+    "logo": "MBR.png"
+  },
+  {
+    "teamId": "HON",
+    "name": "XV Hortaleza Negro",
+    "leagueName": "XV Hortaleza Negro",
+    "shortName": "Hortaleza N.",
+    "city": "Madrid",
+    "stadium": "Campo de Hortaleza N.",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#5B2A86",
+      "shorts": "#5B2A86",
+      "awayPrimary": "#5B2A86",
+      "awaySecondary": "#111111",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.8,
+    "logo": "HON.png"
+  }
+]

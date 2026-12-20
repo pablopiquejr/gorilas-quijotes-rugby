@@ -18839,5 +18839,1060 @@
     "specialRole": "",
     "bio": "",
     "traits": []
+  },
+  {
+    "id": "esp-01",
+    "teamId": "ESP",
+    "dorsal": 1,
+    "name": "Thierry Futeu",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 10,
+      "lineout": 10,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "curly",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-02",
+    "teamId": "ESP",
+    "dorsal": 2,
+    "name": "Santiago Ovejero",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 9,
+      "stamina": 9,
+      "kicking": 4,
+      "catching": 8,
+      "scrum": 10,
+      "lineout": 10,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "buzz",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-03",
+    "teamId": "ESP",
+    "dorsal": 3,
+    "name": "Joel Merkler",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 6,
+      "tackling": 10,
+      "stamina": 8,
+      "kicking": 6,
+      "catching": 7,
+      "scrum": 10,
+      "lineout": 10,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "light-beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-04",
+    "teamId": "ESP",
+    "dorsal": 4,
+    "name": "Matthew Foulds",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 8,
+      "tackling": 10,
+      "stamina": 8,
+      "kicking": 5,
+      "catching": 9,
+      "scrum": 9,
+      "lineout": 10,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-05",
+    "teamId": "ESP",
+    "dorsal": 5,
+    "name": "Ignacio Piñeiro",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 10,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 10,
+      "lineout": 10,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "long",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-06",
+    "teamId": "ESP",
+    "dorsal": 6,
+    "name": "Manex Ariceta",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 9,
+      "passing": 7,
+      "tackling": 10,
+      "stamina": 9,
+      "kicking": 6,
+      "catching": 10,
+      "scrum": 8,
+      "lineout": 9,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "buzz",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "light-beard",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-07",
+    "teamId": "ESP",
+    "dorsal": 7,
+    "name": "Vicente Boronat",
+    "nickname": "",
+    "position": "Flanker Ciego",
+    "preferredPositions": [
+      "Flanker Ciego"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 9,
+      "stamina": 9,
+      "kicking": 7,
+      "catching": 8,
+      "scrum": 8,
+      "lineout": 9,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-08",
+    "teamId": "ESP",
+    "dorsal": 8,
+    "name": "Raphael Nieto",
+    "nickname": "",
+    "position": "Número 8",
+    "preferredPositions": [
+      "Número 8"
+    ],
+    "playablePositions": [
+      "Flanker Abierto",
+      "Flanker Ciego"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 8,
+      "passing": 8,
+      "tackling": 10,
+      "stamina": 10,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 7,
+      "lineout": 8,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "curly",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-09",
+    "teamId": "ESP",
+    "dorsal": 9,
+    "name": "Estanislao Bay",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 8,
+      "passing": 10,
+      "tackling": 7,
+      "stamina": 10,
+      "kicking": 10,
+      "catching": 10,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 6
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "short",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-10",
+    "teamId": "ESP",
+    "dorsal": 10,
+    "name": "Gonzalo López-Bontempo",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 10,
+      "tackling": 7,
+      "stamina": 9,
+      "kicking": 10,
+      "catching": 10,
+      "scrum": 6,
+      "lineout": 5,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "short",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "receding",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-11",
+    "teamId": "ESP",
+    "dorsal": 11,
+    "name": "Martiniano Cian",
+    "nickname": "",
+    "position": "Ala Izquierdo",
+    "preferredPositions": [
+      "Ala Izquierdo"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 10,
+      "kicking": 9,
+      "catching": 10,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light",
+      "hair": {
+        "style": "receding",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-12",
+    "teamId": "ESP",
+    "dorsal": 12,
+    "name": "Álvar Gimeno",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 9,
+      "tackling": 10,
+      "stamina": 9,
+      "kicking": 8,
+      "catching": 10,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "short",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-13",
+    "teamId": "ESP",
+    "dorsal": 13,
+    "name": "Yago Fernández",
+    "nickname": "",
+    "position": "Segundo Centro",
+    "preferredPositions": [
+      "Segundo Centro"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Ala Izquierdo"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 10,
+      "tackling": 10,
+      "stamina": 9,
+      "kicking": 8,
+      "catching": 9,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "receding",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-14",
+    "teamId": "ESP",
+    "dorsal": 14,
+    "name": "Gauthier Minguillon",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 8,
+      "tackling": 8,
+      "stamina": 9,
+      "kicking": 9,
+      "catching": 10,
+      "scrum": 6,
+      "lineout": 7,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "fair",
+      "hair": {
+        "style": "receding",
+        "color": "dark-brown"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "dark-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-15",
+    "teamId": "ESP",
+    "dorsal": 15,
+    "name": "JW Bell",
+    "nickname": "",
+    "position": "Zaguero",
+    "preferredPositions": [
+      "Zaguero"
+    ],
+    "playablePositions": [
+      "Ala Derecho",
+      "Ala Izquierdo",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 10,
+      "tackling": 8,
+      "stamina": 10,
+      "kicking": 9,
+      "catching": 10,
+      "scrum": 5,
+      "lineout": 7,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "light-beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-16",
+    "teamId": "ESP",
+    "dorsal": 16,
+    "name": "Hugo Pirlet",
+    "nickname": "",
+    "position": "Pilier Izquierdo",
+    "preferredPositions": [
+      "Pilier Izquierdo"
+    ],
+    "playablePositions": [
+      "Pilier Derecho",
+      "Talonador"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 7,
+      "passing": 7,
+      "tackling": 9,
+      "stamina": 9,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 10,
+      "lineout": 10,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "tan",
+      "hair": {
+        "style": "short",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-17",
+    "teamId": "ESP",
+    "dorsal": 17,
+    "name": "Álvaro García",
+    "nickname": "",
+    "position": "Talonador",
+    "preferredPositions": [
+      "Talonador"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo",
+      "Pilier Derecho"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 9,
+      "kicking": 5,
+      "catching": 7,
+      "scrum": 10,
+      "lineout": 9,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "light",
+      "hair": {
+        "style": "short",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-18",
+    "teamId": "ESP",
+    "dorsal": 18,
+    "name": "Jon Zabala",
+    "nickname": "",
+    "position": "Pilier Derecho",
+    "preferredPositions": [
+      "Pilier Derecho"
+    ],
+    "playablePositions": [
+      "Pilier Izquierdo"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 5,
+      "passing": 7,
+      "tackling": 8,
+      "stamina": 8,
+      "kicking": 4,
+      "catching": 7,
+      "scrum": 10,
+      "lineout": 10,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "short",
+      "build": "heavy",
+      "skinTone": "fair",
+      "hair": {
+        "style": "long",
+        "color": "brown"
+      },
+      "facialHair": {
+        "style": "stubble",
+        "color": "brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-19",
+    "teamId": "ESP",
+    "dorsal": 19,
+    "name": "Pablo Guirao",
+    "nickname": "",
+    "position": "Segunda Línea",
+    "preferredPositions": [
+      "Segunda Línea"
+    ],
+    "playablePositions": [
+      "Segunda Línea",
+      "Flanker Abierto"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 6,
+      "passing": 7,
+      "tackling": 9,
+      "stamina": 8,
+      "kicking": 6,
+      "catching": 8,
+      "scrum": 10,
+      "lineout": 10,
+      "strength": 10
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "long",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "light-beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-20",
+    "teamId": "ESP",
+    "dorsal": 20,
+    "name": "Álex Saleta",
+    "nickname": "",
+    "position": "Flanker Abierto",
+    "preferredPositions": [
+      "Flanker Abierto"
+    ],
+    "playablePositions": [
+      "Flanker Ciego",
+      "Número 8"
+    ],
+    "line": "FORWARD",
+    "attributes": {
+      "speed": 10,
+      "passing": 8,
+      "tackling": 10,
+      "stamina": 9,
+      "kicking": 6,
+      "catching": 9,
+      "scrum": 8,
+      "lineout": 7,
+      "strength": 9
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "heavy",
+      "skinTone": "medium",
+      "hair": {
+        "style": "receding",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-21",
+    "teamId": "ESP",
+    "dorsal": 21,
+    "name": "Kerman Aurrekoetxea",
+    "nickname": "",
+    "position": "Medio Melé",
+    "preferredPositions": [
+      "Medio Melé"
+    ],
+    "playablePositions": [
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 9,
+      "passing": 9,
+      "tackling": 10,
+      "stamina": 10,
+      "kicking": 10,
+      "catching": 10,
+      "scrum": 6,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "heavy",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "receding",
+        "color": "light-brown"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "light-brown"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-22",
+    "teamId": "ESP",
+    "dorsal": 22,
+    "name": "Bautista Güemes",
+    "nickname": "",
+    "position": "Apertura",
+    "preferredPositions": [
+      "Apertura"
+    ],
+    "playablePositions": [
+      "Primer Centro",
+      "Zaguero",
+      "Medio Melé"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 10,
+      "tackling": 7,
+      "stamina": 10,
+      "kicking": 10,
+      "catching": 10,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "medium",
+      "hair": {
+        "style": "long",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "none",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-23",
+    "teamId": "ESP",
+    "dorsal": 23,
+    "name": "Iñaki Mateu",
+    "nickname": "",
+    "position": "Primer Centro",
+    "preferredPositions": [
+      "Primer Centro"
+    ],
+    "playablePositions": [
+      "Segundo Centro",
+      "Apertura"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 10,
+      "tackling": 10,
+      "stamina": 8,
+      "kicking": 9,
+      "catching": 9,
+      "scrum": 6,
+      "lineout": 5,
+      "strength": 8
+    },
+    "appearance": {
+      "height": "tall",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "long",
+        "color": "black"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "black"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
+  },
+  {
+    "id": "esp-24",
+    "teamId": "ESP",
+    "dorsal": 24,
+    "name": "Alejandro Laforga",
+    "nickname": "",
+    "position": "Ala Derecho",
+    "preferredPositions": [
+      "Ala Derecho"
+    ],
+    "playablePositions": [
+      "Ala Izquierdo",
+      "Zaguero"
+    ],
+    "line": "BACK",
+    "attributes": {
+      "speed": 10,
+      "passing": 10,
+      "tackling": 8,
+      "stamina": 9,
+      "kicking": 9,
+      "catching": 10,
+      "scrum": 5,
+      "lineout": 6,
+      "strength": 7
+    },
+    "appearance": {
+      "height": "medium",
+      "build": "slim",
+      "skinTone": "light-medium",
+      "hair": {
+        "style": "receding",
+        "color": "blond"
+      },
+      "facialHair": {
+        "style": "beard",
+        "color": "blond"
+      },
+      "eyes": "dark"
+    },
+    "specialRole": "",
+    "bio": "",
+    "traits": []
   }
 ]

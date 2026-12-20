@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { Fixture, Pack, SeasonSave, Settings } from './data/types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CampaignState, Fixture, Pack, SeasonSave, Settings } from './data/types';
 import { DataManager } from './data/DataManager';
-import { loadActive, loadSeason, loadSettings, newSeason, saveActive, saveSeason, saveSettings } from './save/storage';
-import { skipByeRounds } from './season/season';
+import { deleteAllSeasons, latestCampaignIndex, loadActive, loadSeason, loadSettings, newSeason, saveActive, saveSeason, saveSettings } from './save/storage';
+import { seasonFinished, skipByeRounds } from './season/season';
+import { CAMPAIGN_PACK, ME, composeCampaignPack, computeSeasonResult, goalReached, isCampaignSave, makeSpecialFixture, newCampaign, nextCampaignState, type CampaignBase } from './season/campaign';
+import { Cinematic, type CineKind } from './ui/screens/Cinematic';
 import { Menu } from './ui/screens/Menu';
 import { PackSelect } from './ui/screens/PackSelect';
 import { SeasonHub } from './ui/screens/SeasonHub';
@@ -13,7 +15,23 @@ import { sfx } from './game/audio';
 import { music } from './game/music';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 
-export type Screen = 'MENU' | 'PACK_SELECT' | 'SEASON_HUB' | 'PRE_MATCH' | 'MATCH' | 'SETTINGS';
+export type Screen = 'MENU' | 'PACK_SELECT' | 'SEASON_HUB' | 'PRE_MATCH' | 'MATCH' | 'SETTINGS' | 'CINEMATIC';
+
+/**
+ * Comprueba la campaña tras cada cambio: al acabar la temporada calcula quién sube y quién baja,
+ * y lanza el final (copa al cumplir el objetivo; asado tras el partido contra España).
+ */
+function campaignCheck(base: CampaignBase | null, pack: Pack, s: SeasonSave): CineKind | null {
+  if (!s.campaign || !base) return null;
+  const c = (s.campaign = { ...s.campaign });
+  if (!c.result && seasonFinished(pack, s)) c.result = computeSeasonResult(base, pack, s);
+  if (c.result && !c.finale) {
+    const g = goalReached(c);
+    if (g) { c.finale = { reason: g, stage: 'cup' }; return 'cup'; }
+  }
+  if (c.finale?.stage === 'special' && c.special && s.fixtures[c.special.id]) { c.finale = { ...c.finale, stage: 'asado' }; return 'asado'; }
+  return null;
+}
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('MENU');
@@ -25,6 +43,8 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [updateReady, setUpdateReady] = useState(false);
+  const [cine, setCine] = useState<CineKind | null>(null);
+  const baseRef = useRef<CampaignBase | null>(null);
 
   // Nueva versión publicada: se aplica fuera de los partidos para no cortar el juego
   useEffect(() => {
@@ -59,42 +79,81 @@ export default function App() {
   }, [audioReady, settings.music, settings.sound, screen]);
   useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), 2200); return () => clearTimeout(t); } }, [toast]);
 
-  const reloadPack = useCallback(async (packId: string) => {
-    const p = await DataManager.getPack(packId);
+  /** Paquete de una temporada: en la campaña se monta con la división de los Gorilas de ese año. */
+  const packFor = useCallback(async (s: SeasonSave): Promise<Pack> => {
+    if (isCampaignSave(s)) {
+      const base = await DataManager.getCampaignBase();
+      baseRef.current = base;
+      if (!s.campaign) s.campaign = newCampaign(base, s.seasonIndex > 0);
+      const p = composeCampaignPack(base, s);
+      setPack(p);
+      return p;
+    }
+    baseRef.current = null;
+    const p = await DataManager.getPack(s.packId);
     setPack(p);
     return p;
   }, []);
 
-  /** Abre (o crea) la temporada de un pack para un equipo. */
-  const openSeason = useCallback(async (packId: string, seasonIndex: number, teamId?: string, fresh = false) => {
+  /** Abre (o crea) la temporada de un pack para un equipo. `campaign`: estado de la campaña para una temporada nueva. */
+  const openSeason = useCallback(async (packId: string, seasonIndex: number, teamId?: string, fresh = false, campaign?: CampaignState) => {
     try {
       setError(null);
-      const p = await reloadPack(packId);
       let s = fresh ? null : loadSeason(packId, seasonIndex);
       if (!s) {
-        const tid = teamId || p.meta.controlledTeamId || p.teams[0].teamId;
-        s = newSeason(packId, seasonIndex, tid);
-        skipByeRounds(p, s, settings);
-        saveSeason(s);
-      } else {
-        // simula lo que falte hasta la jornada actual (p. ej. el Grupo B tras actualizar los datos)
-        skipByeRounds(p, s, settings);
-        saveSeason(s);
+        if (packId === CAMPAIGN_PACK && (!teamId || teamId === ME)) {
+          s = newSeason(packId, seasonIndex, ME);
+          if (campaign) s.campaign = campaign;
+        } else {
+          const bp = await DataManager.getPack(packId);
+          s = newSeason(packId, seasonIndex, teamId || bp.meta.controlledTeamId || bp.teams[0].teamId);
+        }
       }
+      const p = await packFor(s);
+      // simula lo que falte hasta la jornada actual (p. ej. el Grupo B tras actualizar los datos)
+      skipByeRounds(p, s, settings);
+      const go = campaignCheck(baseRef.current, p, s);
+      saveSeason(s);
       saveActive({ packId, seasonIndex });
       setSave(s);
-      setScreen('SEASON_HUB');
+      if (go) { setCine(go); setScreen('CINEMATIC'); } else setScreen('SEASON_HUB');
     } catch (e) {
       setError((e as Error).message);
     }
-  }, [reloadPack, settings]);
+  }, [packFor, settings]);
+
+  /** Campaña nueva desde cero (se conservan la plantilla editada y las alineaciones). */
+  const newCampaignRun = useCallback(() => {
+    deleteAllSeasons(CAMPAIGN_PACK);
+    openSeason(CAMPAIGN_PACK, 0, ME, true);
+  }, [openSeason]);
 
   const continueActive = useCallback(() => {
     const a = loadActive();
     if (a) openSeason(a.packId, a.seasonIndex);
   }, [openSeason]);
 
-  const updateSave = (s: SeasonSave) => { saveSeason(s); setSave({ ...s }); };
+  /** Guarda la temporada; si toca una escena del final de campaña, la devuelve. */
+  const updateSave = (s: SeasonSave): CineKind | null => {
+    const go = pack ? campaignCheck(baseRef.current, pack, s) : null;
+    saveSeason(s);
+    setSave({ ...s });
+    return go;
+  };
+  const playCine = (k: CineKind) => { setCine(k); setScreen('CINEMATIC'); };
+  /** Fin de una escena: la copa desbloquea el partido contra España; el asado cierra la campaña. */
+  const cineDone = () => {
+    if (save?.campaign && pack) {
+      const c = { ...save.campaign };
+      const s: SeasonSave = { ...save, campaign: c };
+      if (cine === 'cup' && c.finale?.stage === 'cup') { c.finale = { ...c.finale, stage: 'special' }; c.special = makeSpecialFixture(pack, s); }
+      else if (cine === 'asado' && c.finale?.stage === 'asado') c.finale = { ...c.finale, stage: 'done' };
+      saveSeason(s);
+      setSave(s);
+    }
+    setCine(null);
+    setScreen(save ? 'SEASON_HUB' : 'MENU');
+  };
 
   return (
     <>
@@ -102,7 +161,10 @@ export default function App() {
       {screen === 'MENU' && (
         <Menu
           onContinue={loadActive() ? continueActive : undefined}
-          onCampaign={(fresh) => openSeason('madrid-gorilas', 0, 'GQJ', fresh)}
+          onCampaign={(fresh) => {
+            if (fresh) newCampaignRun();
+            else { const n = latestCampaignIndex(); openSeason(CAMPAIGN_PACK, n ?? 0, ME, n == null); }
+          }}
           onTournament={() => setScreen('PACK_SELECT')}
           onSettings={() => setScreen('SETTINGS')}
           error={error}
@@ -119,11 +181,16 @@ export default function App() {
           pack={pack}
           save={save}
           settings={settings}
-          onSave={updateSave}
-          onReloadPack={() => reloadPack(pack.meta.id)}
+          onSave={(s) => { const go = updateSave(s); if (go) playCine(go); }}
+          onReloadPack={() => packFor(save)}
           onPlay={(f) => { setFixture(f); setScreen('PRE_MATCH'); }}
           onMenu={() => setScreen('MENU')}
-          onNewSeason={() => openSeason(pack.meta.id, save.seasonIndex + 1, save.controlledTeamId, true)}
+          onNewSeason={() => {
+            if (save.campaign?.result) openSeason(CAMPAIGN_PACK, save.seasonIndex + 1, ME, true, nextCampaignState(save.campaign));
+            else openSeason(pack.meta.id, save.seasonIndex + 1, save.controlledTeamId, true);
+          }}
+          onNewCampaign={newCampaignRun}
+          onCinematic={playCine}
           onToast={setToast}
         />
       )}
@@ -138,8 +205,11 @@ export default function App() {
         <MatchScreen
           pack={pack} save={save} fixture={fixture} setup={setup} settings={settings}
           onSettings={setSettings}
-          onDone={(s) => { if (s) updateSave(s); setScreen('SEASON_HUB'); }}
+          onDone={(s) => { const go = s ? updateSave(s) : null; if (go) playCine(go); else setScreen('SEASON_HUB'); }}
         />
+      )}
+      {screen === 'CINEMATIC' && cine && pack && save && (
+        <Cinematic kind={cine} pack={pack} save={save} onDone={cineDone} />
       )}
       </ErrorBoundary>
       {toast && <div className="toast">{toast}</div>}

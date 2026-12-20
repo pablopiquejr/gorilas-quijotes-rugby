@@ -295,7 +295,7 @@ const LEAGUE_TEAMS = [
     colors: { primary: '#D7262E', secondary: '#111111', shorts: '#111111', awayPrimary: '#111111', awaySecondary: '#D7262E', awayShorts: '#111111' }, isPlayerControlled: false, aiLevel: 5, logo: 'VAL.png' },
   { teamId: 'MAD', name: 'MAD Boadilla - Rugby Alcorcón', leagueName: 'MAD Boadilla - Rugby Alcorcón', shortName: 'MAD', city: 'Boadilla del Monte', stadium: 'Campo de Boadilla',
     colors: { primary: '#111111', secondary: '#2E8B3D', shorts: '#111111', awayPrimary: '#2E8B3D', awaySecondary: '#111111', awayShorts: '#FFFFFF' }, isPlayerControlled: false, aiLevel: 4, logo: 'MAD.png' },
-  { teamId: 'OSO', name: 'Osos del Pardo B', leagueName: 'Osos del Pardo B', shortName: 'Osos', city: 'El Pardo', stadium: 'Campo de El Pardo',
+  { teamId: 'OSO', name: 'Osos del Pardo B', leagueName: 'Osos del Pardo B', shortName: 'Osos B', city: 'El Pardo', stadium: 'Campo de El Pardo',
     colors: { primary: '#F07D1A', secondary: '#1F3C88', shorts: '#1F3C88', awayPrimary: '#1F3C88', awaySecondary: '#F07D1A', awayShorts: '#FFFFFF' }, isPlayerControlled: false, aiLevel: 2, logo: 'OSO.png' },
 ];
 const C = (p, s, sh = s) => ({ primary: p, secondary: s, shorts: sh, awayPrimary: s, awaySecondary: p, awayShorts: p });
@@ -304,6 +304,13 @@ const C = (p, s, sh = s) => ({ primary: p, secondary: s, shorts: sh, awayPrimary
  * Misma vara que los niveles del Grupo A (Alcalá ≈ 10, Vallecas ≈ 7, Osos B ≈ 4).
  */
 const levelFromTable = (J, PTS, TF, TC) => Math.round(clamp(5.6 + 0.9 * (PTS / J) + 0.025 * ((TF - TC) / J), 4, 10) * 10) / 10;
+/**
+ * Escala por división (campaña con ascensos y descensos): cada clasificación da 4..10 dentro de su
+ * división, y las superiores se comprimen hacia arriba para que la 2ª sea más dura que la 3ª y la 1ª
+ * más que la 2ª. 3ª: 4..10 (sin cambios); 2ª: 5..10; 1ª: 6..10.
+ */
+const DIV_FLOOR = { 3: 4, 2: 5, 1: 6 };
+const divLevel = (L, div) => Math.round((DIV_FLOOR[div] + ((L - 4) * (10 - DIV_FLOOR[div])) / 6) * 10) / 10;
 /** Equipos con su clasificación real: [id, nombre, corto, ciudad, colores, J, G, E, P, TF, TC, EF, EC, BO, BD, PTS]. */
 function tableTeams(rows, group, stadiumOf = (t) => `Campo de ${t.shortName}`) {
   return rows.map(([teamId, name, shortName, city, colors, J, G, E, P, TF, TC, EF, EC, BO, BD, PTS]) => {
@@ -384,11 +391,67 @@ function write(rel, data) {
   fs.writeFileSync(p, JSON.stringify(data, null, 2) + '\n');
 }
 
+// ===== Selección Española: el partido especial del final de la campaña (viene a Yuncos) =====
+// Jugadores reales: convocatoria de la World Rugby Nations Cup 2026 (Wikipedia). El escudo es propio
+// (bandas roja y gualda con un balón), no el de la Federación.
+const ESP_TEAM = {
+  teamId: 'ESP', name: 'Selección Española', leagueName: 'Selección Española', shortName: 'España', city: 'Madrid', stadium: 'Estadio Nacional Complutense',
+  colors: { primary: '#C8102E', secondary: '#F1BF00', shorts: '#1B2A5E', awayPrimary: '#FFFFFF', awaySecondary: '#C8102E', awayShorts: '#1B2A5E' },
+  isPlayerControlled: false, aiLevel: 9.5, logo: 'ESP.png', guest: true,
+};
+// [dorsal, nombre, puesto (1-15)]: XV y banquillo
+const ESP_SQUAD = [
+  [1, 'Thierry Futeu', 1], [2, 'Santiago Ovejero', 2], [3, 'Joel Merkler', 3], [4, 'Matthew Foulds', 4], [5, 'Ignacio Piñeiro', 5],
+  [6, 'Manex Ariceta', 6], [7, 'Vicente Boronat', 7], [8, 'Raphael Nieto', 8], [9, 'Estanislao Bay', 9], [10, 'Gonzalo López-Bontempo', 10],
+  [11, 'Martiniano Cian', 11], [12, 'Álvar Gimeno', 12], [13, 'Yago Fernández', 13], [14, 'Gauthier Minguillon', 14], [15, 'JW Bell', 15],
+  [16, 'Hugo Pirlet', 1], [17, 'Álvaro García', 2], [18, 'Jon Zabala', 3], [19, 'Pablo Guirao', 4], [20, 'Álex Saleta', 6],
+  [21, 'Kerman Aurrekoetxea', 9], [22, 'Bautista Güemes', 10], [23, 'Iñaki Mateu', 12], [24, 'Alejandro Laforga', 14],
+];
+/** Internacionales: misma forma por puesto, pero sin el tope de 6,5-7 de los clubes (media en torno a targetMean). */
+function shapeAttrsPro(group, dev, targetMean) {
+  const T = TEMPLATE[group];
+  const raw = {};
+  for (const a of ATTRS) raw[a] = T[a] + (dev[a] || 0);
+  const mean = ATTRS.reduce((t, a) => t + raw[a], 0) / ATTRS.length;
+  const out = {};
+  for (const a of ATTRS) out[a] = clamp(Math.round(raw[a] + targetMean - mean), 1, 10);
+  return out;
+}
+function namedRoster(team, squad, targetMean) {
+  return squad.map(([dorsal, name, n], i) => {
+    const rnd = mulberry32(hashStr(team.teamId + ':' + name));
+    const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+    const g = GROUP(n);
+    const dev = {};
+    for (const a of ATTRS) dev[a] = (rnd() * 2 - 1) * 0.8;
+    if (rnd() < 0.35) dev[pick(ATTRS)] += 1.2;
+    const attributes = shapeAttrsPro(g, dev, targetMean + (rnd() * 0.4 - 0.2));
+    const height = g === 'LOCK' ? 'tall' : g === 'FRONT' ? pick(['short', 'medium']) : g === 'HALF' ? pick(['short', 'medium']) : pick(['medium', 'medium', 'tall']);
+    const build = g === 'FRONT' || g === 'LOCK' ? 'heavy' : g === 'LOOSE' ? pick(['heavy', 'slim']) : pick(['slim', 'slim', 'heavy']);
+    const style = pick(['short', 'short', 'fringe', 'buzz', 'curly', 'long', 'receding']);
+    const hairColor = pick(['black', 'black', 'dark-brown', 'dark-brown', 'brown', 'light-brown', 'blond']);
+    return {
+      id: `${team.teamId.toLowerCase()}-${String(i + 1).padStart(2, '0')}`,
+      teamId: team.teamId, dorsal, name, nickname: '',
+      position: POS[n], preferredPositions: [POS[n]], playablePositions: PLAYABLE[n].map((k) => POS[k]),
+      line: n <= 8 ? 'FORWARD' : 'BACK', attributes,
+      appearance: {
+        height, build, skinTone: pick(['fair', 'light', 'light', 'light-medium', 'light-medium', 'medium', 'tan']),
+        hair: { style, color: hairColor },
+        facialHair: { style: pick(['none', 'none', 'stubble', 'beard', 'light-beard']), color: hairColor }, eyes: 'dark',
+      },
+      specialRole: '', bio: '', traits: [],
+    };
+  });
+}
+const espRoster = namedRoster(ESP_TEAM, ESP_SQUAD, 8.3);
+
 // ===== Pack: madrid-gorilas =====
 const gqj = buildGQJ();
 const leagueRoster = [...gqj];
 for (const t of LEAGUE_TEAMS) if (t.teamId !== 'GQJ') leagueRoster.push(...genRoster(t, 'es', t.aiLevel));
 for (const t of GROUP_B) leagueRoster.push(...genRoster(t, 'es', t.aiLevel));
+leagueRoster.push(...espRoster);
 LEAGUE_TEAMS.forEach((t) => { t.group = 'A'; });
 const bumpLevel = (t) => { if (t.aiLevel != null) t.aiLevel = Math.min(10, t.aiLevel + (LEVEL_BUMP[t.teamId] || 0)); };
 LEAGUE_TEAMS.forEach(bumpLevel);
@@ -400,7 +463,7 @@ write('packs/madrid-gorilas/pack.json', {
   // 1ª fase: Grupos A y B a una vuelta. 2ª fase: los 4 primeros de cada grupo -> Grupo Ascenso; el resto -> Grupo Permanencia.
   format: { type: 'madrid-3r', promoteTop: 4, ascend: 2, phase2Start: '2027-02-07', phase2Days: 7 },
 });
-write('packs/madrid-gorilas/teams.json', [...LEAGUE_TEAMS, ...GROUP_B]);
+write('packs/madrid-gorilas/teams.json', [...LEAGUE_TEAMS, ...GROUP_B, ESP_TEAM]);
 write('packs/madrid-gorilas/roster.json', leagueRoster);
 
 /**
@@ -443,7 +506,7 @@ write('packs/madrid-gorilas/schedule.json', [
 // ===== Pack: 2ª División de Madrid (Grupos A y B, clasificaciones reales a 20/12/2026) =====
 const DIV2_A = tableTeams([
   ['CCI', 'Complutense Cisneros Cinco', 'Cisneros Cinco', 'Madrid', C('#1B2A4A', '#E2B23A'), 8, 7, 0, 1, 379, 186, 62, 30, 8, 1, 37],
-  ['CRA', 'Club Rugby Alcalá', 'Alcalá', 'Alcalá de Henares', C('#C8102E', '#FFFFFF'), 8, 6, 0, 2, 364, 196, 55, 29, 6, 0, 30],
+  ['CRA', 'Club Rugby Alcalá', 'CR Alcalá', 'Alcalá de Henares', C('#C8102E', '#FFFFFF'), 8, 6, 0, 2, 364, 196, 55, 29, 6, 0, 30],
   ['IIR', 'Ingenieros Industriales Las Rozas', 'Las Rozas', 'Las Rozas', C('#1D4F91', '#F2C230'), 8, 5, 0, 3, 312, 278, 50, 43, 6, 2, 28],
   ['SIT', 'San Isidro Tres Olivos', 'San Isidro', 'Madrid', C('#4A90C2', '#8B1E3F'), 7, 4, 0, 3, 223, 172, 36, 27, 5, 2, 23],
   ['TAS', 'Tasman Rugby Boadilla', 'Tasman', 'Boadilla del Monte', C('#0B6E4F', '#FFFFFF'), 7, 4, 1, 2, 193, 171, 30, 28, 5, 0, 23],
@@ -457,14 +520,14 @@ const DIV2_A = tableTeams([
 ], 'A');
 const DIV2_B = tableTeams([
   ['MAJ', 'C.R. Majadahonda', 'Majadahonda', 'Majadahonda', C('#1B2A6B', '#C8102E'), 8, 7, 0, 1, 301, 193, 45, 28, 8, 0, 36],
-  ['ARQ', 'Arquitectura B', 'Arquitectura', 'Madrid', C('#FFFFFF', '#D32F2F'), 8, 6, 1, 1, 224, 133, 38, 21, 6, 0, 32],
+  ['ARQ', 'Arquitectura B', 'Arquitectura B', 'Madrid', C('#FFFFFF', '#D32F2F'), 8, 6, 1, 1, 224, 133, 38, 21, 6, 0, 32],
   ['ALR', 'Rugby Alcorcón', 'Alcorcón', 'Alcorcón', C('#1D3F8F', '#FFFFFF'), 8, 5, 0, 3, 246, 189, 35, 28, 6, 2, 28],
   ['GEO', 'Geológicas RFUC', 'Geológicas', 'Madrid', C('#111111', '#C9A227'), 8, 5, 0, 3, 228, 216, 34, 32, 7, 1, 28],
   ['FIL', 'FILO Rugby Club', 'FILO', 'Madrid', C('#F2D21B', '#111111'), 8, 4, 0, 4, 163, 154, 24, 21, 3, 2, 21],
   ['JAB', 'Jabatos Móstoles R.C.', 'Jabatos', 'Móstoles', C('#FFFFFF', '#111111'), 8, 4, 0, 4, 158, 138, 21, 18, 2, 2, 20],
   ['RIV', 'CAR Rivas', 'Rivas', 'Rivas-Vaciamadrid', C('#2B2B2B', '#BDBDBD'), 8, 3, 0, 5, 217, 207, 33, 30, 3, 3, 18],
   ['DWA', 'Villalba Dwarfs', 'Dwarfs', 'Collado Villalba', C('#2E7D32', '#FDD835'), 8, 3, 0, 5, 206, 235, 27, 35, 3, 2, 17],
-  ['AVR', 'Ahorramas Vallecas Rugby Unión', 'Vallecas', 'Madrid', C('#D7262E', '#111111'), 8, 3, 0, 5, 188, 213, 28, 29, 3, 1, 16],
+  ['AVR', 'Ahorramas Vallecas Rugby Unión', 'Vallecas RU', 'Madrid', C('#D7262E', '#111111'), 8, 3, 0, 5, 188, 213, 28, 29, 3, 1, 16],
   ['VET', 'C.R. Veterinaria', 'Veterinaria', 'Madrid', C('#1B5E20', '#FFFFFF'), 8, 3, 0, 5, 169, 241, 28, 38, 4, 0, 16],
   ['SEG', 'BigMat Tabanera Lobos Segovia', 'Lobos Segovia', 'Segovia', C('#C62828', '#FFFFFF'), 7, 2, 0, 5, 112, 234, 13, 36, 2, 2, 12],
   ['CPV', 'Complutense Cisneros Palito-V', 'Palito-V', 'Madrid', C('#1B2A4A', '#E2B23A'), 7, 1, 1, 5, 137, 196, 20, 30, 3, 3, 12],
@@ -489,9 +552,54 @@ write('packs/madrid-2div/pack.json', {
   // 1ª fase: Grupos A y B a una vuelta. 2ª fase: los 6 primeros de cada grupo -> Grupo Ascenso; el resto -> Grupo Permanencia.
   format: { type: 'madrid-3r', promoteTop: 6, ascend: 2, phase2Start: '2027-02-07', phase2Days: 7 },
 });
+// la semilla de los nombres usa el nivel de su tabla (así no cambian); después, la escala de 2ª División
+const div2Roster = div2Teams.flatMap((t) => genRoster(t, 'es', t.aiLevel));
+div2Teams.forEach((t) => { t.aiLevel = divLevel(t.aiLevel, 2); });
 write('packs/madrid-2div/teams.json', div2Teams);
-write('packs/madrid-2div/roster.json', div2Teams.flatMap((t) => genRoster(t, 'es', t.aiLevel)));
+write('packs/madrid-2div/roster.json', div2Roster);
 write('packs/madrid-2div/schedule.json', div2Fixtures);
+
+// ===== Pack: 1ª División de Madrid (grupo único de 9, clasificación real a 20/12/2026) =====
+// Liga a doble vuelta. Escudos: captura de rugbymadrid.com.
+const DIV1 = tableTeams([
+  ['AQU', 'Arquitectura', 'Arquitectura', 'Madrid', C('#FFFFFF', '#D32F2F'), 8, 7, 0, 1, 307, 103, 49, 11, 7, 1, 36],
+  ['OLP', 'Olímpico de Pozuelo Rugby', 'Olímpico', 'Pozuelo de Alarcón', C('#1F4E9C', '#FFFFFF'), 7, 7, 0, 0, 250, 143, 36, 20, 7, 0, 35],
+  ['LIC', 'Liceo Francés', 'Liceo Francés', 'Madrid', C('#1A3A8C', '#E53935', '#FFFFFF'), 8, 5, 1, 2, 204, 142, 29, 21, 4, 0, 26],
+  ['SIF', 'San Isidro Fuencarral', 'San Isidro F.', 'Madrid', C('#4A90C2', '#8B1E3F'), 8, 4, 0, 4, 188, 179, 27, 25, 5, 3, 24],
+  ['TRC', 'Torrelodones RC', 'Torrelodones RC', 'Torrelodones', C('#F7E000', '#111111'), 8, 2, 1, 5, 170, 206, 24, 31, 4, 2, 16],
+  ['CCT', 'Complutense Cisneros Theta', 'Cisneros Theta', 'Madrid', C('#1B2A4A', '#E2B23A'), 8, 2, 0, 6, 184, 242, 28, 39, 5, 2, 15],
+  ['SAN', 'Sanse Scrum', 'Sanse Scrum', 'San Sebastián de los Reyes', C('#FFFFFF', '#C8102E'), 8, 3, 0, 5, 144, 258, 23, 36, 2, 0, 14],
+  ['MBR', 'Madrid Barbarians RFC', 'Barbarians RFC', 'Madrid', C('#111111', '#E83E8C'), 8, 2, 1, 5, 121, 237, 17, 36, 2, 1, 13],
+  ['HON', 'XV Hortaleza Negro', 'Hortaleza N.', 'Madrid', C('#111111', '#5B2A86'), 7, 1, 1, 5, 122, 180, 13, 27, 2, 2, 10],
+]);
+const div1Teams = DIV1.map((x) => { const { group, ...t } = x.team; return t; });
+const div1Roster = div1Teams.flatMap((t) => genRoster(t, 'es', t.aiLevel));
+div1Teams.forEach((t) => { t.aiLevel = divLevel(t.aiLevel, 1); });
+// domingos; la 1ª vuelta acaba antes de Navidad (como la real) y la 2ª va de enero a marzo
+const DIV1_DATES = ['2026-10-04', '2026-10-18', '2026-10-25', '2026-11-08', '2026-11-15', '2026-11-22', '2026-11-29', '2026-12-13', '2026-12-20',
+  '2027-01-10', '2027-01-17', '2027-01-24', '2027-01-31', '2027-02-14', '2027-02-21', '2027-02-28', '2027-03-07', '2027-03-14'];
+const div1Venue = Object.fromEntries(div1Teams.map((t) => [t.teamId, t.stadium]));
+const div1Fixtures = [];
+{
+  const firstLeg = roundRobin(div1Teams.map((t) => t.teamId), '2026-10-04', 7).map((ms) => ms.map((m) => [m.home, m.away]));
+  const legs = [...firstLeg, ...firstLeg.map((ms) => ms.map(([h, a]) => [a, h]))];
+  legs.forEach((ms, i) => {
+    const playing = new Set(ms.flat());
+    ms.forEach(([home, away], j) => div1Fixtures.push({
+      id: `r${i + 1}-m${j + 1}`, round: i + 1, date: DIV1_DATES[i], time: '12:00', homeTeamId: home, awayTeamId: away, venue: div1Venue[home], played: false, result: null,
+    }));
+    for (const t of div1Teams) if (!playing.has(t.teamId)) div1Fixtures.push({ id: `r${i + 1}-bye-${t.teamId}`, round: i + 1, date: DIV1_DATES[i], time: null, homeTeamId: t.teamId, awayTeamId: null, venue: null, played: false, result: null, bye: true });
+  });
+}
+write('packs/madrid-1div/pack.json', {
+  schemaVersion: SCHEMA_VERSION, id: 'madrid-1div', name: 'Liga Regional - 1ª División', season: '2026/2027',
+  competition: 'Liga Autonómica - 1ª División', mode: 'tournament', controlledTeamId: null,
+  description: 'Los 9 clubes de 1ª División de Madrid, con sus escudos. Liga a doble vuelta. Elige tu equipo. La clasificación real (20/12/2026) calibra el nivel de cada rival.',
+  calibration: { date: '2026-12-20', table: DIV1.map((x) => { const { group, ...r } = x.row; return r; }) },
+});
+write('packs/madrid-1div/teams.json', div1Teams);
+write('packs/madrid-1div/roster.json', div1Roster);
+write('packs/madrid-1div/schedule.json', div1Fixtures);
 
 // ===== Pack: six-nations =====
 const SIX = [
@@ -543,7 +651,8 @@ write('packs/custom/schedule.json', buildSchedule(roundRobin(CUSTOM.map((t) => t
 write('index.json', {
   version: '1.0.0', schemaVersion: SCHEMA_VERSION, defaultPack: 'madrid-gorilas',
   packs: [
-    { id: 'madrid-gorilas', name: 'Liga Regional - Gorilas Quijotes', description: 'Temporada oficial con Gorilas Quijotes y clubes regionales.', path: 'packs/madrid-gorilas', mode: 'campaign' },
+    { id: 'madrid-gorilas', name: 'Liga Regional - Gorilas Quijotes', description: 'Modo Campaña: Gorilas Quijotes desde 3ª Regional hasta 1ª División.', path: 'packs/madrid-gorilas', mode: 'campaign' },
+    { id: 'madrid-1div', name: 'Liga Regional - 1ª División', description: 'Los 9 clubes de 1ª División de Madrid, con sus escudos. Liga a doble vuelta. Elige tu equipo.', path: 'packs/madrid-1div', mode: 'tournament' },
     { id: 'madrid-2div', name: 'Liga Regional - 2ª División', description: 'Los 24 clubes de 2ª División de Madrid (Grupos A y B), con sus escudos. Elige tu equipo.', path: 'packs/madrid-2div', mode: 'tournament' },
     { id: 'six-nations', name: 'Torneo Internacional Seis Naciones', description: 'Competición de selecciones nacionales europeas.', path: 'packs/six-nations', mode: 'tournament' },
     { id: 'custom', name: 'Liga Personalizada', description: 'Liga editable por el usuario (Editor de Equipos).', path: 'packs/custom', mode: 'tournament' },
@@ -563,4 +672,4 @@ write('schemas/roster-schema.json', { $schema: 'https://json-schema.org/draft/20
 write('schemas/schedule-schema.json', { $schema: 'https://json-schema.org/draft/2020-12/schema', title: 'Schedule', type: 'array', items: { type: 'object',
   required: ['id', 'round', 'homeTeamId'], properties: { round: { type: 'integer' }, date: { type: 'string' }, homeTeamId: { type: 'string' }, awayTeamId: { type: ['string', 'null'] }, played: { type: 'boolean' } } } });
 
-console.log(`Datos generados: GQJ ${gqj.length} jugadores, liga ${leagueRoster.length}, 6N ${sixRoster.length}.`);
+console.log(`Datos generados: GQJ ${gqj.length} jugadores, liga ${leagueRoster.length}, 2ª ${div2Roster.length}, 1ª ${div1Roster.length}, España ${espRoster.length}, 6N ${sixRoster.length}.`);

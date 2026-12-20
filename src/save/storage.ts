@@ -78,6 +78,32 @@ export function newSeason(packId: string, seasonIndex: number, controlledTeamId:
   const now = new Date().toISOString();
   return { schemaVersion: SCHEMA_VERSION, packId, seasonIndex, controlledTeamId, createdAt: now, updatedAt: now, fixtures: {}, history: [], lastStats: null, realGroupB: true };
 }
+/** Índices de temporada guardados de un paquete (la campaña va sumando temporadas). */
+export function seasonIndexes(packId: string): number[] {
+  const pre = `${PREFIX}save_${packId}_season_`;
+  const out: number[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i)!;
+    if (k.startsWith(pre)) { const n = Number(k.slice(pre.length)); if (Number.isInteger(n)) out.push(n); }
+  }
+  return out.sort((x, y) => x - y);
+}
+export function latestSeasonIndex(packId: string): number | null {
+  const all = seasonIndexes(packId);
+  return all.length ? all[all.length - 1] : null;
+}
+/** Última temporada de la campaña de los Gorilas (la que se continúa desde el menú). */
+export function latestCampaignIndex(): number | null {
+  for (const n of seasonIndexes('madrid-gorilas').reverse()) {
+    const s = loadSeason('madrid-gorilas', n);
+    if (s && s.controlledTeamId === 'GQJ') return n;
+  }
+  return null;
+}
+/** Borra todas las temporadas de un paquete (nueva campaña). La plantilla editada y las alineaciones se conservan. */
+export function deleteAllSeasons(packId: string) {
+  for (const n of seasonIndexes(packId)) localStorage.removeItem(saveKey(packId, n));
+}
 export function listSeasons(): SeasonSave[] {
   const out: SeasonSave[] = [];
   for (let i = 0; i < localStorage.length; i++) {

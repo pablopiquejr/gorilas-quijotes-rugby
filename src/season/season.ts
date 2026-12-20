@@ -43,9 +43,11 @@ export function simulateScore(levelHome: number, levelAway: number, seed: number
   return { homeScore, awayScore, homeTries: th, awayTries: ta, simulated: true };
 }
 
-/** Calendario completo: el del pack más la 2ª fase (si ya se ha generado). */
+/** Calendario completo: el del pack, la 2ª fase (si ya se ha generado) y el partido especial de la campaña. */
 export function allFixtures(pack: Pack, save: SeasonSave): Fixture[] {
-  return save.phase2 ? [...pack.schedule, ...save.phase2] : pack.schedule;
+  const sp = save.campaign?.special;
+  if (!save.phase2 && !sp) return pack.schedule;
+  return [...pack.schedule, ...(save.phase2 ?? []), ...(sp ? [sp] : [])];
 }
 
 export function fixturesWithResults(pack: Pack, save: SeasonSave): Fixture[] {
@@ -75,10 +77,10 @@ export function myTableKey(pack: Pack, save: SeasonSave): TableKey {
 
 export function standings(pack: Pack, save: SeasonSave, key?: TableKey): StandingRow[] {
   const k = key ?? myTableKey(pack, save);
-  const fx = fixturesWithResults(pack, save).filter((f) => (!k.stage || f.stage === k.stage) && (!k.group || f.group === k.group));
+  const fx = fixturesWithResults(pack, save).filter((f) => !f.special && (!k.stage || f.stage === k.stage) && (!k.group || f.group === k.group));
   const ids = new Set<string>();
   if (k.stage) for (const f of fx) { ids.add(f.homeTeamId); if (f.awayTeamId) ids.add(f.awayTeamId); }
-  else for (const t of pack.teams) ids.add(t.teamId);
+  else for (const t of pack.teams) if (!t.guest) ids.add(t.teamId);
   const rows = new Map<string, StandingRow>();
   for (const id of ids) rows.set(id, { teamId: id, J: 0, G: 0, E: 0, P: 0, TF: 0, TC: 0, EF: 0, EC: 0, BO: 0, BD: 0, PTS: 0 });
   for (const f of fx) {
@@ -203,7 +205,7 @@ export function seedFor(...parts: (string | number)[]): number {
  */
 export function statsWindow(pack: Pack, save: SeasonSave): { open: boolean; label: string; nextAt: string; until: string } {
   const mine = allFixtures(pack, save)
-    .filter((f) => !f.bye && f.awayTeamId && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId))
+    .filter((f) => !f.bye && !f.special && f.awayTeamId && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId))
     .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   const played = mine.filter((f) => save.fixtures[f.id]);
   // Navidad de la temporada: 25 de diciembre entre el primer y el último partido

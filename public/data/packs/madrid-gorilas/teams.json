@@ -163,7 +163,7 @@
     "teamId": "OSO",
     "name": "Osos del Pardo B",
     "leagueName": "Osos del Pardo B",
-    "shortName": "Osos",
+    "shortName": "Osos B",
     "city": "El Pardo",
     "stadium": "Campo de El Pardo",
     "colors": {
@@ -338,5 +338,25 @@
     "aiLevel": 4.9,
     "logo": "IVI.png",
     "group": "B"
+  },
+  {
+    "teamId": "ESP",
+    "name": "Selección Española",
+    "leagueName": "Selección Española",
+    "shortName": "España",
+    "city": "Madrid",
+    "stadium": "Estadio Nacional Complutense",
+    "colors": {
+      "primary": "#C8102E",
+      "secondary": "#F1BF00",
+      "shorts": "#1B2A5E",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#C8102E",
+      "awayShorts": "#1B2A5E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.5,
+    "logo": "ESP.png",
+    "guest": true
   }
 ]
