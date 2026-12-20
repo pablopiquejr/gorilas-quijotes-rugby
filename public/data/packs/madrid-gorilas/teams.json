@@ -16,7 +16,8 @@
     },
     "isPlayerControlled": true,
     "aiLevel": null,
-    "logo": "GQJ.png"
+    "logo": "GQJ.png",
+    "group": "A"
   },
   {
     "teamId": "ALC",
@@ -35,7 +36,8 @@
     },
     "isPlayerControlled": false,
     "aiLevel": 10,
-    "logo": "ALC.png"
+    "logo": "ALC.png",
+    "group": "A"
   },
   {
     "teamId": "CAU",
@@ -54,7 +56,8 @@
     },
     "isPlayerControlled": false,
     "aiLevel": 9.5,
-    "logo": "CAU.png"
+    "logo": "CAU.png",
+    "group": "A"
   },
   {
     "teamId": "CIS",
@@ -73,7 +76,8 @@
     },
     "isPlayerControlled": false,
     "aiLevel": 8,
-    "logo": "CIS.png"
+    "logo": "CIS.png",
+    "group": "A"
   },
   {
     "teamId": "SIL",
@@ -92,7 +96,8 @@
     },
     "isPlayerControlled": false,
     "aiLevel": 8,
-    "logo": "SIL.png"
+    "logo": "SIL.png",
+    "group": "A"
   },
   {
     "teamId": "CAN",
@@ -111,7 +116,8 @@
     },
     "isPlayerControlled": false,
     "aiLevel": 8,
-    "logo": "CAN.png"
+    "logo": "CAN.png",
+    "group": "A"
   },
   {
     "teamId": "VAL",
@@ -130,7 +136,8 @@
     },
     "isPlayerControlled": false,
     "aiLevel": 7,
-    "logo": "VAL.png"
+    "logo": "VAL.png",
+    "group": "A"
   },
   {
     "teamId": "MAD",
@@ -149,7 +156,8 @@
     },
     "isPlayerControlled": false,
     "aiLevel": 6,
-    "logo": "MAD.png"
+    "logo": "MAD.png",
+    "group": "A"
   },
   {
     "teamId": "OSO",
@@ -168,6 +176,196 @@
     },
     "isPlayerControlled": false,
     "aiLevel": 4.5,
-    "logo": "OSO.png"
+    "logo": "OSO.png",
+    "group": "A"
+  },
+  {
+    "teamId": "LOB",
+    "name": "Lobos del Jarama",
+    "leagueName": "Lobos del Jarama",
+    "shortName": "Lobos",
+    "city": "San Fernando",
+    "stadium": "Campo de Lobos",
+    "colors": {
+      "primary": "#4A4F57",
+      "secondary": "#F2C230",
+      "shorts": "#F2C230",
+      "awayPrimary": "#F2C230",
+      "awaySecondary": "#4A4F57",
+      "awayShorts": "#4A4F57"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8,
+    "logo": null,
+    "group": "B",
+    "fictional": true
+  },
+  {
+    "teamId": "HAL",
+    "name": "Halcones de la Sierra",
+    "leagueName": "Halcones de la Sierra",
+    "shortName": "Halcones",
+    "city": "Collado Villalba",
+    "stadium": "Campo de Halcones",
+    "colors": {
+      "primary": "#0F5E9C",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#0F5E9C",
+      "awayShorts": "#0F5E9C"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7,
+    "logo": null,
+    "group": "B",
+    "fictional": true
+  },
+  {
+    "teamId": "CIE",
+    "name": "Ciervos de Aranjuez",
+    "leagueName": "Ciervos de Aranjuez",
+    "shortName": "Ciervos",
+    "city": "Aranjuez",
+    "stadium": "Campo de Ciervos",
+    "colors": {
+      "primary": "#7A1F2B",
+      "secondary": "#E8D3A2",
+      "shorts": "#E8D3A2",
+      "awayPrimary": "#E8D3A2",
+      "awaySecondary": "#7A1F2B",
+      "awayShorts": "#7A1F2B"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6.5,
+    "logo": null,
+    "group": "B",
+    "fictional": true
+  },
+  {
+    "teamId": "CUE",
+    "name": "Cuervos de Getafe",
+    "leagueName": "Cuervos de Getafe",
+    "shortName": "Cuervos",
+    "city": "Getafe",
+    "stadium": "Campo de Cuervos",
+    "colors": {
+      "primary": "#151515",
+      "secondary": "#9CA3AF",
+      "shorts": "#151515",
+      "awayPrimary": "#9CA3AF",
+      "awaySecondary": "#151515",
+      "awayShorts": "#151515"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6,
+    "logo": null,
+    "group": "B",
+    "fictional": true
+  },
+  {
+    "teamId": "ZOR",
+    "name": "Zorros del Henares",
+    "leagueName": "Zorros del Henares",
+    "shortName": "Zorros",
+    "city": "Alcalá de Henares",
+    "stadium": "Campo de Zorros",
+    "colors": {
+      "primary": "#D9661F",
+      "secondary": "#1E1E1E",
+      "shorts": "#1E1E1E",
+      "awayPrimary": "#1E1E1E",
+      "awaySecondary": "#D9661F",
+      "awayShorts": "#D9661F"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 5.5,
+    "logo": null,
+    "group": "B",
+    "fictional": true
+  },
+  {
+    "teamId": "BUH",
+    "name": "Búhos de Moratalaz",
+    "leagueName": "Búhos de Moratalaz",
+    "shortName": "Búhos",
+    "city": "Madrid",
+    "stadium": "Campo de Búhos",
+    "colors": {
+      "primary": "#5B3A87",
+      "secondary": "#F5F5F5",
+      "shorts": "#F5F5F5",
+      "awayPrimary": "#F5F5F5",
+      "awaySecondary": "#5B3A87",
+      "awayShorts": "#5B3A87"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 5,
+    "logo": null,
+    "group": "B",
+    "fictional": true
+  },
+  {
+    "teamId": "JAB",
+    "name": "Jabalíes de Guadarrama",
+    "leagueName": "Jabalíes de Guadarrama",
+    "shortName": "Jabalíes",
+    "city": "Guadarrama",
+    "stadium": "Campo de Jabalíes",
+    "colors": {
+      "primary": "#2F5233",
+      "secondary": "#C9A227",
+      "shorts": "#C9A227",
+      "awayPrimary": "#C9A227",
+      "awaySecondary": "#2F5233",
+      "awayShorts": "#2F5233"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 4,
+    "logo": null,
+    "group": "B",
+    "fictional": true
+  },
+  {
+    "teamId": "LIN",
+    "name": "Linces del Manzanares",
+    "leagueName": "Linces del Manzanares",
+    "shortName": "Linces",
+    "city": "Madrid",
+    "stadium": "Campo de Linces",
+    "colors": {
+      "primary": "#0E7C86",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#0E7C86",
+      "awayShorts": "#0E7C86"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 3.5,
+    "logo": null,
+    "group": "B",
+    "fictional": true
+  },
+  {
+    "teamId": "COR",
+    "name": "Corsarios de Leganés",
+    "leagueName": "Corsarios de Leganés",
+    "shortName": "Corsarios",
+    "city": "Leganés",
+    "stadium": "Campo de Corsarios",
+    "colors": {
+      "primary": "#1C2541",
+      "secondary": "#E63946",
+      "shorts": "#E63946",
+      "awayPrimary": "#E63946",
+      "awaySecondary": "#1C2541",
+      "awayShorts": "#1C2541"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 3,
+    "logo": null,
+    "group": "B",
+    "fictional": true
   }
 ]

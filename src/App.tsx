@@ -11,6 +11,7 @@ import { MatchScreen } from './ui/screens/MatchScreen';
 import { SettingsScreen } from './ui/screens/SettingsScreen';
 import { sfx } from './game/audio';
 import { music } from './game/music';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 
 export type Screen = 'MENU' | 'PACK_SELECT' | 'SEASON_HUB' | 'PRE_MATCH' | 'MATCH' | 'SETTINGS';
 
@@ -93,6 +94,7 @@ export default function App() {
 
   return (
     <>
+      <ErrorBoundary key={screen} onExit={() => setScreen('MENU')}>
       {screen === 'MENU' && (
         <Menu
           onContinue={loadActive() ? continueActive : undefined}
@@ -135,6 +137,7 @@ export default function App() {
           onDone={(s) => { if (s) updateSave(s); setScreen('SEASON_HUB'); }}
         />
       )}
+      </ErrorBoundary>
       {toast && <div className="toast">{toast}</div>}
       <div className="rotate">
         <div className="phone" />

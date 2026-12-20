@@ -8,7 +8,9 @@
     "awayTeamId": "CAU",
     "venue": "Campo Central Complutense",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r1-m2",
@@ -19,7 +21,9 @@
     "awayTeamId": "SIL",
     "venue": "Ceferino Toribio de Yuncos",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r1-m3",
@@ -30,7 +34,9 @@
     "awayTeamId": "VAL",
     "venue": "Campo de Boadilla",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r1-m4",
@@ -41,7 +47,9 @@
     "awayTeamId": "ALC",
     "venue": "Campo del Real Canoe",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r1-bye-OSO",
@@ -53,7 +61,9 @@
     "venue": null,
     "played": false,
     "result": null,
-    "bye": true
+    "bye": true,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r2-m1",
@@ -64,7 +74,9 @@
     "awayTeamId": "OSO",
     "venue": "Campo del CAU Madrid",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r2-m2",
@@ -75,7 +87,9 @@
     "awayTeamId": "CIS",
     "venue": "Campo de Rugby de Alcobendas",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r2-m3",
@@ -86,7 +100,9 @@
     "awayTeamId": "GQJ",
     "venue": "Campo de Vallecas",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r2-m4",
@@ -97,7 +113,9 @@
     "awayTeamId": "MAD",
     "venue": "Campo de Rugby de Alcalá",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r2-bye-CAN",
@@ -109,7 +127,9 @@
     "venue": null,
     "played": false,
     "result": null,
-    "bye": true
+    "bye": true,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r3-m1",
@@ -120,7 +140,9 @@
     "awayTeamId": "SIL",
     "venue": "Campo del CAU Madrid",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r3-m2",
@@ -131,7 +153,9 @@
     "awayTeamId": "VAL",
     "venue": "Campo Central Complutense",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r3-m3",
@@ -142,7 +166,9 @@
     "awayTeamId": "ALC",
     "venue": "Ceferino Toribio de Yuncos",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r3-m4",
@@ -153,7 +179,9 @@
     "awayTeamId": "CAN",
     "venue": "Campo de El Pardo",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r3-bye-MAD",
@@ -165,7 +193,9 @@
     "venue": null,
     "played": false,
     "result": null,
-    "bye": true
+    "bye": true,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r4-m1",
@@ -176,7 +206,9 @@
     "awayTeamId": "OSO",
     "venue": "Campo de Rugby de Alcobendas",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r4-m2",
@@ -187,7 +219,9 @@
     "awayTeamId": "CAU",
     "venue": "Campo de Vallecas",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r4-m3",
@@ -198,7 +232,9 @@
     "awayTeamId": "CIS",
     "venue": "Campo de Rugby de Alcalá",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r4-m4",
@@ -209,7 +245,9 @@
     "awayTeamId": "MAD",
     "venue": "Campo del Real Canoe",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r4-bye-GQJ",
@@ -221,7 +259,9 @@
     "venue": null,
     "played": false,
     "result": null,
-    "bye": true
+    "bye": true,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r5-m1",
@@ -232,7 +272,9 @@
     "awayTeamId": "ALC",
     "venue": "Campo de El Pardo",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r5-m2",
@@ -243,7 +285,9 @@
     "awayTeamId": "SIL",
     "venue": "Campo del Real Canoe",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r5-m3",
@@ -254,7 +298,9 @@
     "awayTeamId": "CAU",
     "venue": "Campo de Boadilla",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r5-m4",
@@ -265,7 +311,9 @@
     "awayTeamId": "CIS",
     "venue": "Ceferino Toribio de Yuncos",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r5-bye-VAL",
@@ -277,7 +325,9 @@
     "venue": null,
     "played": false,
     "result": null,
-    "bye": true
+    "bye": true,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r6-m1",
@@ -288,7 +338,9 @@
     "awayTeamId": "OSO",
     "venue": "Campo de Vallecas",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r6-m2",
@@ -299,7 +351,9 @@
     "awayTeamId": "SIL",
     "venue": "Campo de Rugby de Alcalá",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r6-m3",
@@ -310,7 +364,9 @@
     "awayTeamId": "CIS",
     "venue": "Campo del Real Canoe",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r6-m4",
@@ -321,7 +377,9 @@
     "awayTeamId": "GQJ",
     "venue": "Campo de Boadilla",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r6-bye-CAU",
@@ -333,7 +391,9 @@
     "venue": null,
     "played": false,
     "result": null,
-    "bye": true
+    "bye": true,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r7-m1",
@@ -344,7 +404,9 @@
     "awayTeamId": "ALC",
     "venue": "Campo de Vallecas",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r7-m2",
@@ -355,7 +417,9 @@
     "awayTeamId": "CAN",
     "venue": "Campo del CAU Madrid",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r7-m3",
@@ -366,7 +430,9 @@
     "awayTeamId": "MAD",
     "venue": "Campo Central Complutense",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r7-m4",
@@ -377,7 +443,9 @@
     "awayTeamId": "GQJ",
     "venue": "Campo de El Pardo",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r7-bye-SIL",
@@ -389,7 +457,9 @@
     "venue": null,
     "played": false,
     "result": null,
-    "bye": true
+    "bye": true,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r8-m1",
@@ -400,7 +470,9 @@
     "awayTeamId": "VAL",
     "venue": "Campo de Rugby de Alcobendas",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r8-m2",
@@ -411,7 +483,9 @@
     "awayTeamId": "ALC",
     "venue": "Campo del CAU Madrid",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r8-m3",
@@ -422,7 +496,9 @@
     "awayTeamId": "CAN",
     "venue": "Ceferino Toribio de Yuncos",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r8-m4",
@@ -433,7 +509,9 @@
     "awayTeamId": "MAD",
     "venue": "Campo de El Pardo",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r8-bye-CIS",
@@ -445,7 +523,9 @@
     "venue": null,
     "played": false,
     "result": null,
-    "bye": true
+    "bye": true,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r9-m1",
@@ -456,7 +536,9 @@
     "awayTeamId": "CAN",
     "venue": "Campo de Vallecas",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r9-m2",
@@ -467,7 +549,9 @@
     "awayTeamId": "MAD",
     "venue": "Campo de Rugby de Alcobendas",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r9-m3",
@@ -478,7 +562,9 @@
     "awayTeamId": "GQJ",
     "venue": "Campo del CAU Madrid",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r9-m4",
@@ -489,7 +575,9 @@
     "awayTeamId": "OSO",
     "venue": "Campo Central Complutense",
     "played": false,
-    "result": null
+    "result": null,
+    "stage": "P1",
+    "group": "A"
   },
   {
     "id": "r9-bye-ALC",
@@ -501,6 +589,602 @@
     "venue": null,
     "played": false,
     "result": null,
-    "bye": true
+    "bye": true,
+    "stage": "P1",
+    "group": "A"
+  },
+  {
+    "id": "b-r1-m1",
+    "round": 1,
+    "date": "2026-10-03",
+    "time": "16:00",
+    "homeTeamId": "HAL",
+    "awayTeamId": "COR",
+    "venue": "Campo de Halcones",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r1-m2",
+    "round": 1,
+    "date": "2026-10-03",
+    "time": "16:00",
+    "homeTeamId": "CIE",
+    "awayTeamId": "LIN",
+    "venue": "Campo de Ciervos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r1-m3",
+    "round": 1,
+    "date": "2026-10-03",
+    "time": "16:00",
+    "homeTeamId": "CUE",
+    "awayTeamId": "JAB",
+    "venue": "Campo de Cuervos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r1-m4",
+    "round": 1,
+    "date": "2026-10-03",
+    "time": "16:00",
+    "homeTeamId": "ZOR",
+    "awayTeamId": "BUH",
+    "venue": "Campo de Zorros",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r1-bye-LOB",
+    "round": 1,
+    "date": "2026-10-03",
+    "time": null,
+    "homeTeamId": "LOB",
+    "awayTeamId": null,
+    "venue": null,
+    "played": false,
+    "result": null,
+    "bye": true,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r2-m1",
+    "round": 2,
+    "date": "2026-10-18",
+    "time": "16:00",
+    "homeTeamId": "COR",
+    "awayTeamId": "LOB",
+    "venue": "Campo de Corsarios",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r2-m2",
+    "round": 2,
+    "date": "2026-10-18",
+    "time": "16:00",
+    "homeTeamId": "JAB",
+    "awayTeamId": "HAL",
+    "venue": "Campo de Jabalíes",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r2-m3",
+    "round": 2,
+    "date": "2026-10-18",
+    "time": "16:00",
+    "homeTeamId": "BUH",
+    "awayTeamId": "CIE",
+    "venue": "Campo de Búhos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r2-m4",
+    "round": 2,
+    "date": "2026-10-18",
+    "time": "16:00",
+    "homeTeamId": "ZOR",
+    "awayTeamId": "CUE",
+    "venue": "Campo de Zorros",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r2-bye-LIN",
+    "round": 2,
+    "date": "2026-10-18",
+    "time": null,
+    "homeTeamId": "LIN",
+    "awayTeamId": null,
+    "venue": null,
+    "played": false,
+    "result": null,
+    "bye": true,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r3-m1",
+    "round": 3,
+    "date": "2026-10-24",
+    "time": "16:00",
+    "homeTeamId": "LOB",
+    "awayTeamId": "LIN",
+    "venue": "Campo de Lobos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r3-m2",
+    "round": 3,
+    "date": "2026-10-24",
+    "time": "16:00",
+    "homeTeamId": "COR",
+    "awayTeamId": "JAB",
+    "venue": "Campo de Corsarios",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r3-m3",
+    "round": 3,
+    "date": "2026-10-24",
+    "time": "16:00",
+    "homeTeamId": "HAL",
+    "awayTeamId": "ZOR",
+    "venue": "Campo de Halcones",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r3-m4",
+    "round": 3,
+    "date": "2026-10-24",
+    "time": "16:00",
+    "homeTeamId": "CIE",
+    "awayTeamId": "CUE",
+    "venue": "Campo de Ciervos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r3-bye-BUH",
+    "round": 3,
+    "date": "2026-10-24",
+    "time": null,
+    "homeTeamId": "BUH",
+    "awayTeamId": null,
+    "venue": null,
+    "played": false,
+    "result": null,
+    "bye": true,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r4-m1",
+    "round": 4,
+    "date": "2026-11-08",
+    "time": "16:00",
+    "homeTeamId": "JAB",
+    "awayTeamId": "LOB",
+    "venue": "Campo de Jabalíes",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r4-m2",
+    "round": 4,
+    "date": "2026-11-08",
+    "time": "16:00",
+    "homeTeamId": "BUH",
+    "awayTeamId": "LIN",
+    "venue": "Campo de Búhos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r4-m3",
+    "round": 4,
+    "date": "2026-11-08",
+    "time": "16:00",
+    "homeTeamId": "ZOR",
+    "awayTeamId": "COR",
+    "venue": "Campo de Zorros",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r4-m4",
+    "round": 4,
+    "date": "2026-11-08",
+    "time": "16:00",
+    "homeTeamId": "CIE",
+    "awayTeamId": "HAL",
+    "venue": "Campo de Ciervos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r4-bye-CUE",
+    "round": 4,
+    "date": "2026-11-08",
+    "time": null,
+    "homeTeamId": "CUE",
+    "awayTeamId": null,
+    "venue": null,
+    "played": false,
+    "result": null,
+    "bye": true,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r5-m1",
+    "round": 5,
+    "date": "2026-11-21",
+    "time": "16:00",
+    "homeTeamId": "LOB",
+    "awayTeamId": "BUH",
+    "venue": "Campo de Lobos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r5-m2",
+    "round": 5,
+    "date": "2026-11-21",
+    "time": "16:00",
+    "homeTeamId": "JAB",
+    "awayTeamId": "ZOR",
+    "venue": "Campo de Jabalíes",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r5-m3",
+    "round": 5,
+    "date": "2026-11-21",
+    "time": "16:00",
+    "homeTeamId": "LIN",
+    "awayTeamId": "CUE",
+    "venue": "Campo de Linces",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r5-m4",
+    "round": 5,
+    "date": "2026-11-21",
+    "time": "16:00",
+    "homeTeamId": "COR",
+    "awayTeamId": "CIE",
+    "venue": "Campo de Corsarios",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r5-bye-HAL",
+    "round": 5,
+    "date": "2026-11-21",
+    "time": null,
+    "homeTeamId": "HAL",
+    "awayTeamId": null,
+    "venue": null,
+    "played": false,
+    "result": null,
+    "bye": true,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r6-m1",
+    "round": 6,
+    "date": "2026-11-29",
+    "time": "16:00",
+    "homeTeamId": "ZOR",
+    "awayTeamId": "LOB",
+    "venue": "Campo de Zorros",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r6-m2",
+    "round": 6,
+    "date": "2026-11-29",
+    "time": "16:00",
+    "homeTeamId": "CUE",
+    "awayTeamId": "BUH",
+    "venue": "Campo de Cuervos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r6-m3",
+    "round": 6,
+    "date": "2026-11-29",
+    "time": "16:00",
+    "homeTeamId": "CIE",
+    "awayTeamId": "JAB",
+    "venue": "Campo de Ciervos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r6-m4",
+    "round": 6,
+    "date": "2026-11-29",
+    "time": "16:00",
+    "homeTeamId": "HAL",
+    "awayTeamId": "LIN",
+    "venue": "Campo de Halcones",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r6-bye-COR",
+    "round": 6,
+    "date": "2026-11-29",
+    "time": null,
+    "homeTeamId": "COR",
+    "awayTeamId": null,
+    "venue": null,
+    "played": false,
+    "result": null,
+    "bye": true,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r7-m1",
+    "round": 7,
+    "date": "2026-12-13",
+    "time": "16:00",
+    "homeTeamId": "LOB",
+    "awayTeamId": "CUE",
+    "venue": "Campo de Lobos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r7-m2",
+    "round": 7,
+    "date": "2026-12-13",
+    "time": "16:00",
+    "homeTeamId": "ZOR",
+    "awayTeamId": "CIE",
+    "venue": "Campo de Zorros",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r7-m3",
+    "round": 7,
+    "date": "2026-12-13",
+    "time": "16:00",
+    "homeTeamId": "BUH",
+    "awayTeamId": "HAL",
+    "venue": "Campo de Búhos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r7-m4",
+    "round": 7,
+    "date": "2026-12-13",
+    "time": "16:00",
+    "homeTeamId": "LIN",
+    "awayTeamId": "COR",
+    "venue": "Campo de Linces",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r7-bye-JAB",
+    "round": 7,
+    "date": "2026-12-13",
+    "time": null,
+    "homeTeamId": "JAB",
+    "awayTeamId": null,
+    "venue": null,
+    "played": false,
+    "result": null,
+    "bye": true,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r8-m1",
+    "round": 8,
+    "date": "2026-12-20",
+    "time": "16:00",
+    "homeTeamId": "CIE",
+    "awayTeamId": "LOB",
+    "venue": "Campo de Ciervos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r8-m2",
+    "round": 8,
+    "date": "2026-12-20",
+    "time": "16:00",
+    "homeTeamId": "HAL",
+    "awayTeamId": "CUE",
+    "venue": "Campo de Halcones",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r8-m3",
+    "round": 8,
+    "date": "2026-12-20",
+    "time": "16:00",
+    "homeTeamId": "COR",
+    "awayTeamId": "BUH",
+    "venue": "Campo de Corsarios",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r8-m4",
+    "round": 8,
+    "date": "2026-12-20",
+    "time": "16:00",
+    "homeTeamId": "LIN",
+    "awayTeamId": "JAB",
+    "venue": "Campo de Linces",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r8-bye-ZOR",
+    "round": 8,
+    "date": "2026-12-20",
+    "time": null,
+    "homeTeamId": "ZOR",
+    "awayTeamId": null,
+    "venue": null,
+    "played": false,
+    "result": null,
+    "bye": true,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r9-m1",
+    "round": 9,
+    "date": "2027-01-17",
+    "time": "16:00",
+    "homeTeamId": "LOB",
+    "awayTeamId": "HAL",
+    "venue": "Campo de Lobos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r9-m2",
+    "round": 9,
+    "date": "2027-01-17",
+    "time": "16:00",
+    "homeTeamId": "CUE",
+    "awayTeamId": "COR",
+    "venue": "Campo de Cuervos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r9-m3",
+    "round": 9,
+    "date": "2027-01-17",
+    "time": "16:00",
+    "homeTeamId": "ZOR",
+    "awayTeamId": "LIN",
+    "venue": "Campo de Zorros",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r9-m4",
+    "round": 9,
+    "date": "2027-01-17",
+    "time": "16:00",
+    "homeTeamId": "BUH",
+    "awayTeamId": "JAB",
+    "venue": "Campo de Búhos",
+    "played": false,
+    "result": null,
+    "stage": "P1",
+    "group": "B"
+  },
+  {
+    "id": "b-r9-bye-CIE",
+    "round": 9,
+    "date": "2027-01-17",
+    "time": null,
+    "homeTeamId": "CIE",
+    "awayTeamId": null,
+    "venue": null,
+    "played": false,
+    "result": null,
+    "bye": true,
+    "stage": "P1",
+    "group": "B"
   }
 ]

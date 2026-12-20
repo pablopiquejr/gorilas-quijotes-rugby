@@ -296,6 +296,23 @@ const LEAGUE_TEAMS = [
   { teamId: 'OSO', name: 'Osos del Pardo B', leagueName: 'Osos del Pardo B', shortName: 'Osos', city: 'El Pardo', stadium: 'Campo de El Pardo',
     colors: { primary: '#F07D1A', secondary: '#1F3C88', shorts: '#1F3C88', awayPrimary: '#1F3C88', awaySecondary: '#F07D1A', awayShorts: '#FFFFFF' }, isPlayerControlled: false, aiLevel: 2, logo: 'OSO.png' },
 ];
+// Grupo B de 3ª Regional: equipos FICTICIOS (no hay datos reales); se simulan en segundo plano
+// y se cruzan con el Grupo A en la 2ª fase (ascenso / permanencia).
+const C = (p, s, sh = s) => ({ primary: p, secondary: s, shorts: sh, awayPrimary: s, awaySecondary: p, awayShorts: p });
+const GROUP_B = [
+  ['LOB', 'Lobos del Jarama', 'Lobos', 'San Fernando', C('#4A4F57', '#F2C230'), 8],
+  ['HAL', 'Halcones de la Sierra', 'Halcones', 'Collado Villalba', C('#0F5E9C', '#FFFFFF'), 7],
+  ['CIE', 'Ciervos de Aranjuez', 'Ciervos', 'Aranjuez', C('#7A1F2B', '#E8D3A2'), 6.5],
+  ['CUE', 'Cuervos de Getafe', 'Cuervos', 'Getafe', C('#151515', '#9CA3AF', '#151515'), 6],
+  ['ZOR', 'Zorros del Henares', 'Zorros', 'Alcalá de Henares', C('#D9661F', '#1E1E1E'), 5.5],
+  ['BUH', 'Búhos de Moratalaz', 'Búhos', 'Madrid', C('#5B3A87', '#F5F5F5'), 5],
+  ['JAB', 'Jabalíes de Guadarrama', 'Jabalíes', 'Guadarrama', C('#2F5233', '#C9A227'), 4],
+  ['LIN', 'Linces del Manzanares', 'Linces', 'Madrid', C('#0E7C86', '#FFFFFF'), 3.5],
+  ['COR', 'Corsarios de Leganés', 'Corsarios', 'Leganés', C('#1C2541', '#E63946'), 3],
+].map(([teamId, name, shortName, city, colors, aiLevel]) => ({
+  teamId, name, leagueName: name, shortName, city, stadium: `Campo de ${shortName}`, colors, isPlayerControlled: false, aiLevel, logo: null, group: 'B', fictional: true,
+}));
+
 // Calendario oficial 2026/2027 (MatchReady) — la campaña arranca sin resultados.
 const F = (home, away, date, time) => ({ home, away, date, time });
 const LEAGUE_ROUNDS = [
@@ -315,16 +332,16 @@ const CALIBRATION = [
   ['VAL', 6, 2, 0, 4, 158, 187, 24, 30, 2, 0, 10], ['MAD', 6, 1, 0, 5, 119, 197, 18, 32, 3, 1, 8], ['OSO', 6, 0, 0, 6, 29, 578, 5, 94, 0, 0, 0],
 ].map(([teamId, J, G, E, P, TF, TC, EF, EC, BO, BD, PTS]) => ({ teamId, J, G, E, P, TF, TC, EF, EC, BO, BD, PTS }));
 
-function buildSchedule(rounds, teams) {
+function buildSchedule(rounds, teams, extra = {}, prefix = '') {
   const byId = Object.fromEntries(teams.map((t) => [t.teamId, t]));
   const out = [];
   rounds.forEach((r, i) => {
     const playing = new Set(r.flatMap((m) => [m.home, m.away]));
     r.forEach((m, j) => out.push({
-      id: `r${i + 1}-m${j + 1}`, round: i + 1, date: m.date, time: m.time, homeTeamId: m.home, awayTeamId: m.away,
-      venue: byId[m.home].stadium, played: false, result: null,
+      id: `${prefix}r${i + 1}-m${j + 1}`, round: i + 1, date: m.date, time: m.time, homeTeamId: m.home, awayTeamId: m.away,
+      venue: byId[m.home].stadium, played: false, result: null, ...extra,
     }));
-    for (const t of teams) if (!playing.has(t.teamId)) out.push({ id: `r${i + 1}-bye-${t.teamId}`, round: i + 1, date: r[0].date, time: null, homeTeamId: t.teamId, awayTeamId: null, venue: null, played: false, result: null, bye: true });
+    for (const t of teams) if (!playing.has(t.teamId)) out.push({ id: `${prefix}r${i + 1}-bye-${t.teamId}`, round: i + 1, date: r[0].date, time: null, homeTeamId: t.teamId, awayTeamId: null, venue: null, played: false, result: null, bye: true, ...extra });
   });
   return out;
 }
@@ -358,6 +375,8 @@ function write(rel, data) {
 const gqj = buildGQJ();
 const leagueRoster = [...gqj];
 for (const t of LEAGUE_TEAMS) if (t.teamId !== 'GQJ') leagueRoster.push(...genRoster(t, 'es', t.aiLevel));
+for (const t of GROUP_B) leagueRoster.push(...genRoster(t, 'es', t.aiLevel));
+LEAGUE_TEAMS.forEach((t) => { t.group = 'A'; });
 const bumpLevel = (t) => { if (t.aiLevel != null) t.aiLevel = Math.min(10, t.aiLevel + (LEVEL_BUMP[t.teamId] || 0)); };
 LEAGUE_TEAMS.forEach(bumpLevel);
 write('packs/madrid-gorilas/pack.json', {
@@ -365,10 +384,17 @@ write('packs/madrid-gorilas/pack.json', {
   competition: 'Liga Autonómica - 3ª Regional - Grupo A', mode: 'campaign', controlledTeamId: 'GQJ',
   description: 'Temporada oficial con Gorilas Quijotes y clubes regionales. La competición arranca desde cero; la clasificación real (19/12/2026) solo calibra la IA de cada rival.',
   calibration: { date: '2026-12-19', table: CALIBRATION },
+  // 1ª fase: Grupos A y B a una vuelta. 2ª fase: los 4 primeros de cada grupo -> Grupo Ascenso; el resto -> Grupo Permanencia.
+  format: { type: 'madrid-3r', promoteTop: 4, ascend: 2, phase2Start: '2027-02-07', phase2Days: 7 },
 });
-write('packs/madrid-gorilas/teams.json', LEAGUE_TEAMS);
+write('packs/madrid-gorilas/teams.json', [...LEAGUE_TEAMS, ...GROUP_B]);
 write('packs/madrid-gorilas/roster.json', leagueRoster);
-write('packs/madrid-gorilas/schedule.json', buildSchedule(LEAGUE_ROUNDS, LEAGUE_TEAMS));
+// el Grupo B juega en las mismas fechas que el A (fecha del primer partido de cada jornada)
+const B_ROUNDS = roundRobin(GROUP_B.map((t) => t.teamId), '2026-10-03', 7).map((ms, i) => ms.map((m) => ({ ...m, date: LEAGUE_ROUNDS[i][0].date })));
+write('packs/madrid-gorilas/schedule.json', [
+  ...buildSchedule(LEAGUE_ROUNDS, LEAGUE_TEAMS, { stage: 'P1', group: 'A' }),
+  ...buildSchedule(B_ROUNDS, GROUP_B, { stage: 'P1', group: 'B' }, 'b-'),
+]);
 
 // ===== Pack: six-nations =====
 const SIX = [

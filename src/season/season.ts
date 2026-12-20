@@ -43,18 +43,45 @@ export function simulateScore(levelHome: number, levelAway: number, seed: number
   return { homeScore, awayScore, homeTries: th, awayTries: ta, simulated: true };
 }
 
+/** Calendario completo: el del pack más la 2ª fase (si ya se ha generado). */
+export function allFixtures(pack: Pack, save: SeasonSave): Fixture[] {
+  return save.phase2 ? [...pack.schedule, ...save.phase2] : pack.schedule;
+}
+
 export function fixturesWithResults(pack: Pack, save: SeasonSave): Fixture[] {
-  return pack.schedule.map((f) => {
+  return allFixtures(pack, save).map((f) => {
     const r = save.fixtures[f.id];
     return r ? { ...f, played: true, result: r } : { ...f, played: false, result: null };
   });
 }
 
 /** Clasificación: 4 victoria, 2 empate, +1 bonus ofensivo (4+ ensayos), +1 bonus defensivo (perder por 7 o menos). */
-export function standings(pack: Pack, save: SeasonSave): StandingRow[] {
+export interface TableKey { stage?: Fixture['stage']; group?: string; label: string }
+
+/** Tablas disponibles: en la liga madrileña, 1ª fase A y B y (si existe) los grupos de la 2ª fase. */
+export function tableKeys(pack: Pack, save: SeasonSave): TableKey[] {
+  if (!pack.meta.format) return [{ label: pack.meta.competition || 'Clasificación' }];
+  const keys: TableKey[] = [{ stage: 'P1', group: 'A', label: '1ª fase · Grupo A' }, { stage: 'P1', group: 'B', label: '1ª fase · Grupo B' }];
+  if (save.phase2) keys.unshift({ stage: 'ASC', group: 'ASC', label: 'Grupo Ascenso' }, { stage: 'PER', group: 'PER', label: 'Grupo Permanencia' });
+  return keys;
+}
+/** Tabla en la que está ahora el equipo controlado. */
+export function myTableKey(pack: Pack, save: SeasonSave): TableKey {
+  const keys = tableKeys(pack, save);
+  if (!pack.meta.format) return keys[0];
+  const me = save.controlledTeamId;
+  return keys.find((k) => allFixtures(pack, save).some((f) => f.stage === k.stage && f.group === k.group && (f.homeTeamId === me || f.awayTeamId === me))) || keys[0];
+}
+
+export function standings(pack: Pack, save: SeasonSave, key?: TableKey): StandingRow[] {
+  const k = key ?? myTableKey(pack, save);
+  const fx = fixturesWithResults(pack, save).filter((f) => (!k.stage || f.stage === k.stage) && (!k.group || f.group === k.group));
+  const ids = new Set<string>();
+  if (k.stage) for (const f of fx) { ids.add(f.homeTeamId); if (f.awayTeamId) ids.add(f.awayTeamId); }
+  else for (const t of pack.teams) ids.add(t.teamId);
   const rows = new Map<string, StandingRow>();
-  for (const t of pack.teams) rows.set(t.teamId, { teamId: t.teamId, J: 0, G: 0, E: 0, P: 0, TF: 0, TC: 0, EF: 0, EC: 0, BO: 0, BD: 0, PTS: 0 });
-  for (const f of fixturesWithResults(pack, save)) {
+  for (const id of ids) rows.set(id, { teamId: id, J: 0, G: 0, E: 0, P: 0, TF: 0, TC: 0, EF: 0, EC: 0, BO: 0, BD: 0, PTS: 0 });
+  for (const f of fx) {
     if (f.bye || !f.result || !f.awayTeamId) continue;
     const h = rows.get(f.homeTeamId), a = rows.get(f.awayTeamId);
     if (!h || !a) continue;
@@ -71,8 +98,8 @@ function apply(row: StandingRow, pf: number, pa: number, tf: number, ta: number)
 }
 
 export function nextFixture(pack: Pack, save: SeasonSave): Fixture | null {
-  const mine = pack.schedule
-    .filter((f) => !save.fixtures[f.id] && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId))
+  const mine = allFixtures(pack, save)
+    .filter((f) => !f.bye && f.awayTeamId && !save.fixtures[f.id] && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId))
     .sort((a, b) => a.round - b.round);
   return mine[0] ?? null;
 }
@@ -80,30 +107,69 @@ export function nextFixture(pack: Pack, save: SeasonSave): Fixture | null {
 export function currentRound(pack: Pack, save: SeasonSave): number {
   const n = nextFixture(pack, save);
   if (n) return n.round;
-  return Math.max(...pack.schedule.map((f) => f.round)) + 1;
+  return Math.max(...allFixtures(pack, save).map((f) => f.round)) + 1;
 }
 
 /** Registra el resultado de un partido del usuario y simula el resto de partidos de esa jornada (y descansos previos). */
 export function recordAndAdvance(pack: Pack, save: SeasonSave, fixtureId: string, result: MatchResult, settings: Settings) {
   save.fixtures[fixtureId] = result;
-  const fx = pack.schedule.find((f) => f.id === fixtureId)!;
+  const fx = allFixtures(pack, save).find((f) => f.id === fixtureId)!;
   simulateRoundsUpTo(pack, save, fx.round, settings);
+  maybeStartPhase2(pack, save);
+}
+
+/**
+ * Liga madrileña: al terminar la 1ª fase (Grupos A y B), los `promoteTop` primeros de cada grupo
+ * pasan al Grupo Ascenso y el resto al Grupo Permanencia. Puntos a cero, una vuelta.
+ */
+export function maybeStartPhase2(pack: Pack, save: SeasonSave) {
+  const fm = pack.meta.format;
+  if (!fm || save.phase2) return;
+  const p1 = pack.schedule.filter((f) => f.stage === 'P1' && !f.bye && f.awayTeamId);
+  if (!p1.length || p1.some((f) => !save.fixtures[f.id])) return;
+  const ta = standings(pack, save, { stage: 'P1', group: 'A', label: '' }).map((r) => r.teamId);
+  const tb = standings(pack, save, { stage: 'P1', group: 'B', label: '' }).map((r) => r.teamId);
+  const asc = [...ta.slice(0, fm.promoteTop), ...tb.slice(0, fm.promoteTop)];
+  const per = [...ta.slice(fm.promoteTop), ...tb.slice(fm.promoteTop)];
+  const base = Math.max(...pack.schedule.map((f) => f.round));
+  const byId = new Map(pack.teams.map((t) => [t.teamId, t]));
+  const out: Fixture[] = [];
+  for (const [stage, ids] of [['ASC', asc], ['PER', per]] as const) {
+    const list: (string | null)[] = [...ids];
+    if (list.length % 2) list.push(null);
+    const n = list.length;
+    for (let r = 0; r < n - 1; r++) {
+      const date = new Date(new Date(fm.phase2Start + 'T12:00:00Z').getTime() + r * fm.phase2Days * 86400000).toISOString().slice(0, 10);
+      const round = base + r + 1;
+      for (let i = 0; i < n / 2; i++) {
+        const a = list[i], b = list[n - 1 - i];
+        const [h, w] = r % 2 === 0 ? [a, b] : [b, a];
+        const id = `${stage.toLowerCase()}-r${r + 1}-m${i + 1}`;
+        if (h && w) out.push({ id, round, date, time: '16:00', homeTeamId: h, awayTeamId: w, venue: byId.get(h)?.stadium ?? null, played: false, result: null, stage, group: stage });
+        else if (h || w) out.push({ id: id + '-bye', round, date, time: null, homeTeamId: (h || w)!, awayTeamId: null, venue: null, played: false, result: null, bye: true, stage, group: stage });
+      }
+      list.splice(1, 0, list.pop()!);
+    }
+  }
+  save.phase2 = out;
 }
 
 export function simulateRoundsUpTo(pack: Pack, save: SeasonSave, round: number, settings: Settings) {
-  for (const f of pack.schedule) {
+  for (const f of allFixtures(pack, save)) {
     if (f.round > round || f.bye || !f.awayTeamId || save.fixtures[f.id]) continue;
     if (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId) continue;
     const seed = hashStr(save.createdAt + f.id);
     save.fixtures[f.id] = simulateScore(teamLevel(pack, f.homeTeamId, settings), teamLevel(pack, f.awayTeamId, settings), seed);
   }
+  maybeStartPhase2(pack, save);
 }
 
 /** Si al usuario le toca descansar en la siguiente jornada, avanza simulándola. */
 export function skipByeRounds(pack: Pack, save: SeasonSave, settings: Settings) {
-  const maxRound = Math.max(...pack.schedule.map((f) => f.round));
+  maybeStartPhase2(pack, save);
+  const maxRound = Math.max(...allFixtures(pack, save).map((f) => f.round));
   for (let r = 1; r <= maxRound; r++) {
-    const mine = pack.schedule.find((f) => f.round === r && !f.bye && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId));
+    const mine = allFixtures(pack, save).find((f) => f.round === r && !f.bye && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId));
     const pending = mine && !save.fixtures[mine.id];
     if (pending) return;
     simulateRoundsUpTo(pack, save, r, settings);
@@ -136,7 +202,7 @@ export function seedFor(...parts: (string | number)[]): number {
  * o en Navidad (tras el último partido antes del 25 de diciembre; si el calendario no pasa por Navidad, a mitad).
  */
 export function statsWindow(pack: Pack, save: SeasonSave): { open: boolean; label: string; nextAt: string; until: string } {
-  const mine = pack.schedule
+  const mine = allFixtures(pack, save)
     .filter((f) => !f.bye && f.awayTeamId && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId))
     .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   const played = mine.filter((f) => save.fixtures[f.id]);

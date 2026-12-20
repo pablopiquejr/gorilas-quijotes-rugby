@@ -64,6 +64,10 @@ export interface Team {
   isPlayerControlled: boolean;
   aiLevel: number | null;
   logo?: string | null;
+  /** Grupo de 1ª fase (liga madrileña) */
+  group?: string;
+  /** Equipo inventado (no hay datos reales) */
+  fictional?: boolean;
 }
 
 export interface MatchResult {
@@ -83,6 +87,9 @@ export interface Fixture {
   played: boolean;
   result: MatchResult | null;
   bye?: boolean;
+  /** Fase (liga madrileña): P1 = 1ª fase; ASC = grupo de ascenso; PER = grupo de permanencia. */
+  stage?: 'P1' | 'ASC' | 'PER';
+  group?: string;
 }
 
 export interface PackMeta {
@@ -96,6 +103,8 @@ export interface PackMeta {
   description?: string;
   editable?: boolean;
   calibration?: { date: string; table: Array<Record<string, number | string>> };
+  /** Formato de competición en dos fases (3ª Regional de Madrid). */
+  format?: { type: 'madrid-3r'; promoteTop: number; ascend: number; phase2Start: string; phase2Days: number };
 }
 
 export interface PackIndexEntry { id: string; name: string; description: string; path: string; mode: string }
@@ -168,6 +177,8 @@ export interface SeasonSave {
   condition?: Record<string, { streak: number; out: number }>;
   /** Lesionados en el último partido (para avisar). */
   lastInjured?: string[];
+  /** Calendario de la 2ª fase, generado al acabar la 1ª según la clasificación. */
+  phase2?: Fixture[];
 }
 
 export interface Lineup {

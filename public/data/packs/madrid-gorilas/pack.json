@@ -137,5 +137,12 @@
         "PTS": 0
       }
     ]
+  },
+  "format": {
+    "type": "madrid-3r",
+    "promoteTop": 4,
+    "ascend": 2,
+    "phase2Start": "2027-02-07",
+    "phase2Days": 7
   }
 }

@@ -52,8 +52,11 @@ function drawBody(ctx: CanvasRenderingContext2D, ap: Appearance, kit: Kit, frame
   const skinD = shade(skin, 0.82);
   const heavy = ap.build === 'heavy';
   const legLen = ap.height === 'short' ? 2 : ap.height === 'medium' ? 3 : 4;
+  // Grande = fuerte, no gordo: hombros anchos, cintura estrecha (forma de V), brazos y muslos gruesos,
+  // trapecios marcados y cabeza de tamaño normal.
   const torsoW = heavy ? 8 : 6;
-  const headW = heavy ? 6 : 5;
+  const waistW = heavy ? 6 : torsoW;
+  const headW = 5;
   const cx = Math.floor(W / 2);
   const back = frame === FRAME.BACK;
   const cheer = frame === FRAME.CHEER;
@@ -82,20 +85,38 @@ function drawBody(ctx: CanvasRenderingContext2D, ap: Appearance, kit: Kit, frame
     const lc = top ? skin : sockBand ? detail : socks;
     const rc = top ? skinD : sockBand ? detail : shade(socks, 0.85);
     const ld = i >= legLen - 2 ? lOff : 0, rd = i >= legLen - 2 ? rOff : 0;
-    px(lx + ld, y, lc, 2, 1);
-    px(rx + rd, y, rc, 2, 1);
+    if (heavy && i === 0) {
+      // Muslos de delantero
+      px(lx - 1 + ld, y, lc, 3, 1);
+      px(rx + rd, y, rc, 3, 1);
+    } else {
+      px(lx + ld, y, lc, 2, 1);
+      px(rx + rd, y, rc, 2, 1);
+    }
   }
   px(lx + lOff - (lOff < 0 ? 0 : 0), bootY, '#141414', 2, 1);
   px(rx + rOff, bootY, '#141414', 2, 1);
 
   // Pantalón
   const sx = cx - Math.floor(torsoW / 2);
-  px(sx, shortsY, shortsC, torsoW, 2);
+  const wx = cx - Math.floor(waistW / 2);
+  px(wx, shortsY, shortsC, waistW, 2);
+  if (heavy) { px(wx - 1, shortsY + 1, shortsC, 1, 1); px(wx + waistW, shortsY + 1, shortsC, 1, 1); }
   px(cx - 0, shortsY + 1, shade(shortsC, 0.8), 1, 1);
 
   // Torso
-  px(sx, torsoY, shirt, torsoW, 4);
-  px(sx, torsoY + 3, shirtD, torsoW, 1);
+  if (heavy) {
+    px(sx, torsoY, shirt, torsoW, 2);            // pecho y hombros
+    px(wx, torsoY + 2, shirt, waistW, 1);        // cintura
+    px(wx, torsoY + 3, shirtD, waistW, 1);
+    px(sx, torsoY, shade(shirt, 1.12), 1, 1);    // deltoides con brillo
+    px(sx + torsoW - 1, torsoY, shirtD, 1, 1);
+    px(cx - 3, torsoY - 1, shirt, 1, 1);         // trapecios
+    px(cx + 2, torsoY - 1, shirtD, 1, 1);
+  } else {
+    px(sx, torsoY, shirt, torsoW, 4);
+    px(sx, torsoY + 3, shirtD, torsoW, 1);
+  }
   // Franja / aro de detalle
   px(sx, torsoY + 1, detail, torsoW, 1);
   if (!back) px(cx - 1, torsoY, detail, 2, 1); // cuello
@@ -104,7 +125,20 @@ function drawBody(ctx: CanvasRenderingContext2D, ap: Appearance, kit: Kit, frame
   // Brazos
   const armY = cheer ? torsoY - 3 : torsoY;
   const runSwing = frame === FRAME.RUN1 ? 1 : frame === FRAME.RUN2 ? -1 : 0;
-  if (cheer) {
+  if (heavy) {
+    // Brazos de 2 px con bíceps
+    if (cheer) {
+      px(sx - 2, torsoY - 3, skin, 2, 3); px(sx - 2, torsoY, shirt, 2, 1);
+      px(sx + torsoW, torsoY - 3, skinD, 2, 3); px(sx + torsoW, torsoY, shirtD, 2, 1);
+    } else {
+      px(sx - 2, armY, shirt, 2, 1);
+      px(sx - 2, armY + 1 + Math.max(0, runSwing), skin, 2, 1);
+      px(sx - 1, armY + 2 + Math.max(0, runSwing), skinD, 1, 1);
+      px(sx + torsoW, armY, shirtD, 2, 1);
+      px(sx + torsoW, armY + 1 + Math.max(0, -runSwing), skinD, 2, 1);
+      px(sx + torsoW, armY + 2 + Math.max(0, -runSwing), shade(skinD, 0.9), 1, 1);
+    }
+  } else if (cheer) {
     px(sx - 1, torsoY - 3, skin, 1, 3); px(sx - 1, torsoY, shirt, 1, 1);
     px(sx + torsoW, torsoY - 3, skin, 1, 3); px(sx + torsoW, torsoY, shirt, 1, 1);
   } else {

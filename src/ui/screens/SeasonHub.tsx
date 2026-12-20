@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Fixture, Pack, SeasonSave, Settings } from '../../data/types';
 import { kitOf } from '../../data/types';
 import { applyAfterMatch, matchdayXV } from '../../season/fatigue';
-import { statsWindow } from '../../season/season';
+import { statsWindow, tableKeys, myTableKey, type TableKey } from '../../season/season';
 import { fixturesWithResults, formatDate, nextFixture, recordAndAdvance, seasonFinished, simulateScore, skipByeRounds, standings, teamById, teamLabel, teamLevel, seedFor } from '../../season/season';
 import { Crest, KitSwatch } from '../common';
 import { displayName } from '../../data/positions';
@@ -21,9 +21,16 @@ export function SeasonHub(props: {
   const [tab, setTab] = useState<Tab>('match');
   const me = teamById(pack, save.controlledTeamId)!;
   const next = nextFixture(pack, save);
-  const table = useMemo(() => standings(pack, save), [pack, save]);
+  const keys = useMemo(() => tableKeys(pack, save), [pack, save]);
+  const myKey = useMemo(() => myTableKey(pack, save), [pack, save]);
+  const [keyIdx, setKeyIdx] = useState<number | null>(null);
+  const shownKey: TableKey = (keyIdx != null && keys[keyIdx]) || myKey;
+  const table = useMemo(() => standings(pack, save, myKey), [pack, save, myKey]);
+  const shown = useMemo(() => standings(pack, save, shownKey), [pack, save, shownKey]);
   const finished = seasonFinished(pack, save);
   const myPos = table.findIndex((r) => r.teamId === me.teamId) + 1;
+  const fm = pack.meta.format;
+  const inAsc = myKey.stage === 'ASC';
 
   const simulate = (f: Fixture) => {
     if (!confirm('¿Simular este partido sin jugarlo?')) return;
@@ -47,7 +54,7 @@ export function SeasonHub(props: {
           <Crest team={me} />
           <div className="col" style={{ gap: 0 }}>
             <h2>{me.name}</h2>
-            <span className="small muted">{pack.meta.competition} · {pack.meta.season} · {myPos}º</span>
+            <span className="small muted">{fm ? (pack.meta.competition || '').replace(/ - Grupo [A-Z]$/, '') : pack.meta.competition} · {pack.meta.season} · {fm ? myKey.label + ' · ' : ''}{myPos}º</span>
           </div>
         </div>
         <button className="dark sm" onClick={props.onMenu}>Menú</button>
@@ -78,15 +85,31 @@ export function SeasonHub(props: {
             {next ? null : (
               <div className="col center" style={{ gap: 8 }}>
                 <h2 className="gold">¡Temporada terminada!</h2>
-                <div>Campeón: <b className="pink">{teamLabel(teamById(pack, table[0].teamId))}</b></div>
-                <div>{me.shortName || me.name}: {myPos}º con {table[myPos - 1].PTS} puntos</div>
+                {fm && save.phase2 ? (() => {
+                  const asc = standings(pack, save, { stage: 'ASC', group: 'ASC', label: '' });
+                  const up = asc.slice(0, fm.ascend).map((r) => teamById(pack, r.teamId)?.shortName).join(' y ');
+                  const iUp = inAsc && myPos <= fm.ascend;
+                  return (
+                    <>
+                      <div>Campeón: <b className="pink">{teamLabel(teamById(pack, asc[0].teamId))}</b></div>
+                      <div className="small">Ascienden: <b className="gold">{up}</b></div>
+                      <div>{me.shortName || me.name}: {myPos}º del {myKey.label} con {table[myPos - 1].PTS} puntos</div>
+                      <div className={iUp ? 'gold' : 'muted'}>{iUp ? '¡ASCENSO! Los Gorilas suben de categoría.' : inAsc ? 'Esta vez no hubo ascenso. El año que viene.' : 'Temporada en el Grupo Permanencia.'}</div>
+                    </>
+                  );
+                })() : (
+                  <>
+                    <div>Campeón: <b className="pink">{teamLabel(teamById(pack, table[0].teamId))}</b></div>
+                    <div>{me.shortName || me.name}: {myPos}º con {table[myPos - 1].PTS} puntos</div>
+                  </>
+                )}
                 <button className="green" onClick={props.onNewSeason}>Nueva temporada</button>
               </div>
             )}
           </div>
           <div className="panel col scroll" style={{ flex: '0 0 34%' }}>
-            <h3>Clasificación</h3>
-            <MiniTable pack={pack} rows={table.slice(0, 9)} me={me.teamId} />
+            <h3>{fm ? myKey.label : 'Clasificación'}</h3>
+            <MiniTable pack={pack} rows={table.slice(0, 10)} me={me.teamId} cut={fm ? (myKey.stage === 'P1' ? fm.promoteTop : myKey.stage === 'ASC' ? fm.ascend : 0) : 0} />
             {save.history.length > 0 && (() => {
               const h = save.history[save.history.length - 1];
               const top = Object.entries(h.stats.carries).sort((a, b) => b[1] - a[1])[0];
@@ -105,13 +128,21 @@ export function SeasonHub(props: {
 
       {tab === 'table' && (
         <div className="panel scroll">
+          {keys.length > 1 && (
+            <div className="row" style={{ flexWrap: 'wrap', gap: 4, marginBottom: 6 }}>
+              {keys.map((k, i) => (
+                <button key={k.label} className={'sm ' + (k.label === shownKey.label ? 'gold' : 'dark')} onClick={() => { sfx.click(); setKeyIdx(i); }}>{k.label}</button>
+              ))}
+            </div>
+          )}
           <table>
             <thead><tr><th>#</th><th className="l">Equipo</th><th>J</th><th>G</th><th>E</th><th>P</th><th>TF</th><th>TC</th><th>DT</th><th>EF</th><th>BO</th><th>BD</th><th>PTS</th></tr></thead>
             <tbody>
-              {table.map((r, i) => {
+              {shown.map((r, i) => {
                 const t = teamById(pack, r.teamId);
+                const cut = fm && ((shownKey.stage === 'P1' && i === fm.promoteTop) || (shownKey.stage === 'ASC' && i === fm.ascend));
                 return (
-                  <tr key={r.teamId} className={r.teamId === me.teamId ? 'me' : ''}>
+                  <tr key={r.teamId} className={(r.teamId === me.teamId ? 'me' : '') + (cut ? ' cut' : '')}>
                     <td>{i + 1}</td><td className="l">{teamLabel(t)}</td><td>{r.J}</td><td>{r.G}</td><td>{r.E}</td><td>{r.P}</td>
                     <td>{r.TF}</td><td>{r.TC}</td><td>{r.TF - r.TC}</td><td>{r.EF}</td><td>{r.BO}</td><td>{r.BD}</td><td><b className="gold">{r.PTS}</b></td>
                   </tr>
@@ -119,6 +150,11 @@ export function SeasonHub(props: {
               })}
             </tbody>
           </table>
+          {fm && (
+            <div className="small muted" style={{ marginTop: 6 }}>
+              Formato Madrid: 1ª fase a doble vuelta en dos grupos. Los {fm.promoteTop} primeros de cada grupo pasan al Grupo Ascenso y el resto al Grupo Permanencia (2ª fase a una vuelta, puntos a cero). Suben los {fm.ascend} primeros del Grupo Ascenso. Los equipos del Grupo B son inventados.
+            </div>
+          )}
           <div className="small muted" style={{ marginTop: 6 }}>4 pts victoria · 2 empate · +1 bonus ofensivo (4+ ensayos) · +1 bonus defensivo (perder por 7 o menos).</div>
           <div className="small muted" style={{ marginTop: 4 }}>
             La liga del juego empieza desde cero. Cómo juega cada rival solo lo sabe Emma: lo cuenta en la previa y en el descanso.
@@ -149,7 +185,7 @@ export function SeasonHub(props: {
               <>
                 <h3>Rivales</h3>
                 {pack.teams.filter((t) => t.teamId !== me.teamId).map((t) => (
-                  <div key={t.teamId} className="list-item"><Crest team={t} /><span className="grow">{teamLabel(t)}</span><span className="small muted">{t.stadium}</span><span className="gold small">IA {t.aiLevel ?? '-'}</span></div>
+                  <div key={t.teamId} className="list-item"><Crest team={t} /><span className="grow">{teamLabel(t)}</span><span className="small muted">{t.stadium}</span>{t.group && <span className="gold small">Grupo {t.group}</span>}</div>
                 ))}
               </>
             )}
@@ -166,7 +202,7 @@ function NextMatch({ pack, f, me, onPlay, onSim }: { pack: Pack; f: Fixture; me:
   const meT = home ? h : a;
   return (
     <>
-      <div className="small gold">JORNADA {f.round} · {formatDate(f.date, f.time)}</div>
+      <div className="small gold">{stageLabel(f)}JORNADA {f.round} · {formatDate(f.date, f.time)}</div>
       <div className="row center" style={{ gap: 16 }}>
         <div className="col center"><Crest team={h} big /><b>{h.shortName || h.name}</b></div>
         <div className="huge pink">VS</div>
@@ -182,12 +218,16 @@ function NextMatch({ pack, f, me, onPlay, onSim }: { pack: Pack; f: Fixture; me:
   );
 }
 
-function MiniTable({ pack, rows, me }: { pack: Pack; rows: ReturnType<typeof standings>; me: string }) {
+function stageLabel(f: Fixture) {
+  return f.stage === 'ASC' ? '2ª FASE · ASCENSO · ' : f.stage === 'PER' ? '2ª FASE · PERMANENCIA · ' : '';
+}
+
+function MiniTable({ pack, rows, me, cut = 0 }: { pack: Pack; rows: ReturnType<typeof standings>; me: string; cut?: number }) {
   return (
     <table>
       <tbody>
         {rows.map((r, i) => (
-          <tr key={r.teamId} className={r.teamId === me ? 'me' : ''}>
+          <tr key={r.teamId} className={(r.teamId === me ? 'me' : '') + (cut && i === cut ? ' cut' : '')}>
             <td>{i + 1}</td><td className="l">{teamById(pack, r.teamId)?.shortName}</td><td>{r.J}</td><td><b>{r.PTS}</b></td>
           </tr>
         ))}
@@ -197,13 +237,16 @@ function MiniTable({ pack, rows, me }: { pack: Pack; rows: ReturnType<typeof sta
 }
 
 function Calendar({ pack, save, me }: { pack: Pack; save: SeasonSave; me: string }) {
-  const fx = fixturesWithResults(pack, save);
+  const all = fixturesWithResults(pack, save);
+  // Solo el grupo en el que juega el equipo en cada fase.
+  const myGroups = new Set(all.filter((f) => f.homeTeamId === me || f.awayTeamId === me).map((f) => `${f.stage}|${f.group}`));
+  const fx = all.filter((f) => !f.group || myGroups.has(`${f.stage}|${f.group}`));
   const rounds = [...new Set(fx.map((f) => f.round))];
   return (
     <div className="col">
       {rounds.map((r) => (
         <div key={r}>
-          <h3>Jornada {r}</h3>
+          <h3>{stageLabel(fx.find((f) => f.round === r)!).replace(/ · $/, ' · ')}Jornada {r}</h3>
           <table>
             <tbody>
               {fx.filter((f) => f.round === r).map((f) => {
