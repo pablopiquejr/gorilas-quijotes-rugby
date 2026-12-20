@@ -132,7 +132,9 @@ const POLLO_JABS: Record<string, string[]> = {
   Raz: ['¡Raz, gabacho, que esto no es el Top 14!', 'Raz, ¿eso es rugby o es un desfile en París?'],
   Hugo: ['¡Hugo, agáchate que tapas el sol!', 'Hugo y Golum: para el touch no hace falta escalera'],
   Golum: ['¡Golum, que desde ahí arriba no ves el balón!', 'Golum, ¿qué tiempo hace ahí arriba?'],
-  Gabi: ['¡Gabi, que no te veo entre tanto delantero!', 'Gabi, ponte de puntillas que no llegas al ruck', '¿Dónde está Gabi? Ah, ahí abajo'],
+  Gabi: ['¡Gabi, que no te veo entre tanto delantero!', 'Gabi, ponte de puntillas que no llegas al ruck', '¿Dónde está Gabi? Ah, ahí abajo',
+    'Gabi, peruano enano: por debajo de los placajes pasas sin agacharte', '¡Aúpa Gabi! Peruano, enano y medio melé: lo tiene todo'],
+  Magestad: ['¡Mages, el gitano más rápido del equipo! Bueno, y el único', '¡Olé, Mages! Con ese arte de gitano bailas a cualquiera'],
   Marco: ['Marco se quita la camiseta y lleva un jersey debajo... ¡ah no, que es su pelo!', '¡Marco, con ese pelo no te hace falta térmica!'],
 };
 const POLLO_KICK = ['Esa la fallas...', 'Uy, esa no entra ni de broma', 'Yo la metía con los ojos cerrados', 'Venga, a fallarla como siempre'];
