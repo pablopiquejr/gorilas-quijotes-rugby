@@ -92,7 +92,7 @@ export function Menu(props: {
             <div className="small muted">Ya tienes una campaña de Gorilas Quijotes guardada ({where}).</div>
             <div className="row">
               <button className="green grow" onClick={() => { setAskNew(false); props.onCampaign(false); }}>Continuar</button>
-              <button className="red grow" onClick={() => { if (confirm('¿Empezar de cero en 3ª Regional? Se perderán las temporadas de la campaña (la plantilla editada se conserva).')) { setAskNew(false); props.onCampaign(true); } }}>Nueva</button>
+              <button className="red grow" onClick={() => { if (confirm('¿Empezar de cero en 3ª Regional? Se perderán las temporadas de la campaña y los Gorilas vuelven a su nivel inicial (la plantilla editada se conserva).')) { setAskNew(false); props.onCampaign(true); } }}>Nueva</button>
             </div>
             <button className="ghost sm" onClick={() => setAskNew(false)}>Cancelar</button>
           </div>

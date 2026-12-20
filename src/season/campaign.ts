@@ -1,4 +1,4 @@
-import type { CampaignState, Division, Fixture, Pack, PackMeta, SeasonOutcome, SeasonSave, Team } from '../data/types';
+import type { AttrKey, CampaignState, Division, Fixture, Pack, PackMeta, Player, SeasonOutcome, SeasonSave, Team } from '../data/types';
 import { DEFAULT_SETTINGS, SCHEMA_VERSION } from '../data/types';
 import { hashStr, mulberry32 } from '../game/rng';
 import { allFixtures, simulateRoundsUpTo, standings, type TableKey } from './season';
@@ -162,6 +162,19 @@ const seasonSeed = (save: SeasonSave, extra = '') => hashStr(`${save.createdAt}|
 // Paquete de la temporada
 
 /** Monta el paquete de la temporada de campaña: los equipos de la división de los Gorilas, sus plantillas y el calendario. */
+/** Lo que mejoran los Gorilas por cada temporada de campaña ya jugada, en cada estadística. */
+export const GROWTH_PER_SEASON = 0.5;
+/** Mejora acumulada de los Gorilas: +0,5 por temporada (tras 3 temporadas, +1,5). */
+export const campaignGrowth = (c: CampaignState | undefined) => (c ? GROWTH_PER_SEASON * c.past.length : 0);
+
+/** Jugador con la mejora de la campaña: cada estadística sube `g` sin pasar nunca de 10. */
+export function grownPlayer(p: Player, g: number): Player {
+  if (g <= 0) return p;
+  const attributes = { ...p.attributes };
+  for (const k of Object.keys(attributes) as AttrKey[]) attributes[k] = Math.min(10, Math.round((attributes[k] + g) * 10) / 10);
+  return { ...p, attributes, baseAttributes: p.attributes };
+}
+
 export function composeCampaignPack(base: CampaignBase, save: SeasonSave): Pack {
   const c = save.campaign!;
   const d = DIVISIONS[c.division];
@@ -180,7 +193,10 @@ export function composeCampaignPack(base: CampaignBase, save: SeasonSave): Pack 
   const all = [...teams, ...guests];
   const ids = new Set(all.map((t) => t.teamId));
   const seen = new Set<string>();
-  const roster = [...base[3].roster, ...base[2].roster, ...base[1].roster].filter((p) => ids.has(p.teamId) && !seen.has(p.id) && !!seen.add(p.id));
+  const growth = campaignGrowth(c);
+  const roster = [...base[3].roster, ...base[2].roster, ...base[1].roster]
+    .filter((p) => ids.has(p.teamId) && !seen.has(p.id) && !!seen.add(p.id))
+    .map((p) => (p.teamId === ME ? grownPlayer(p, growth) : p));
   const real = usesRealSchedule(c);
   const schedule = real ? base[3].schedule : generateSchedule(c.division, groups, c.year, (id) => idx.teams.get(id)?.stadium ?? null, seasonSeed(save, 'cal'));
   const meta: PackMeta = {
@@ -189,6 +205,7 @@ export function composeCampaignPack(base: CampaignBase, save: SeasonSave): Pack 
     competition: d.competition,
     description: base[3].meta.description,
     format: d.format ? { ...d.format, phase2Start: real ? base[3].meta.format!.phase2Start : phase2StartFor(schedule, d.weekday, c.year), phase2Days: 7 } : undefined,
+    growth,
   };
   return { meta, teams: all, roster, schedule };
 }

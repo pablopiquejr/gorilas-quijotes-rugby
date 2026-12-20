@@ -46,6 +46,8 @@ export interface Player {
   bio?: string;
   traits?: string[];
   custom?: boolean;
+  /** Estadísticas sin la mejora de la campaña (solo en la temporada de campaña ya montada). */
+  baseAttributes?: Record<AttrKey, number>;
 }
 
 export interface TeamColors {
@@ -109,6 +111,8 @@ export interface PackMeta {
   calibration?: { date: string; table: Array<Record<string, number | string>> };
   /** Formato de competición en dos fases (3ª Regional de Madrid). */
   format?: { type: 'madrid-3r'; promoteTop: number; ascend: number; phase2Start: string; phase2Days: number };
+  /** Mejora de los Gorilas en esta temporada de campaña: se suma a cada estadística (máx. 10). */
+  growth?: number;
 }
 
 export interface PackIndexEntry { id: string; name: string; description: string; path: string; mode: string }

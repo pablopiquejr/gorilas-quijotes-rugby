@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { CampaignGoal, CampaignState, Fixture, Pack, SeasonSave, Settings, Team } from '../../data/types';
-import { DIVISIONS, finaleTitle, outcomeText, seasonLabel } from '../../season/campaign';
+import { DIVISIONS, GROWTH_PER_SEASON, campaignGrowth, finaleTitle, outcomeText, seasonLabel } from '../../season/campaign';
 import type { CineKind } from './Cinematic';
 import { kitOf } from '../../data/types';
 import { applyAfterMatch, matchdayXV } from '../../season/fatigue';
@@ -222,6 +222,7 @@ export function SeasonHub(props: {
               </button>
             </div>
             <div className="small muted">En las dos, el final es el partido contra la Selección Española en Yuncos y el asado con ellos. Por encima de 1ª no subimos: ni DH B ni DH, que somos un equipo social.</div>
+            {campaignGrowth(camp) > 0 && <div className="small lime">Los Gorilas llevan +{campaignGrowth(camp).toFixed(1)} de media por las temporadas jugadas (ninguna estadística pasa de 10).</div>}
           </div>
         </div>
       )}
@@ -254,7 +255,7 @@ function CampaignEnd({ pack, c, me, onNewSeason, onNewCampaign, onCinematic }: {
           <button className="dark sm" onClick={() => onCinematic?.('cup')}>Ver la copa</button>
           <button className="dark sm" onClick={() => onCinematic?.('asado')}>Ver el asado</button>
         </div>
-        <button className="green" onClick={() => { if (confirm('¿Empezar una campaña nueva desde 3ª Regional? La plantilla y las alineaciones se conservan.')) onNewCampaign?.(); }}>Nueva campaña</button>
+        <button className="green" onClick={() => { if (confirm('¿Empezar una campaña nueva desde 3ª Regional? Los Gorilas vuelven a su nivel inicial; la plantilla editada y las alineaciones se conservan.')) onNewCampaign?.(); }}>Nueva campaña</button>
       </>
     );
   }
@@ -287,6 +288,7 @@ function CampaignEnd({ pack, c, me, onNewSeason, onNewCampaign, onCinematic }: {
       <div>{name}: {r.pos}º del {r.table} con {r.points} puntos</div>
       <div className={r.outcome === 'up' ? 'gold' : r.outcome === 'down' ? 'red' : 'muted'}>{msg}</div>
       <div className="small muted">Próxima temporada: {nextDiv.name} · {seasonLabel(c.year + 1)}</div>
+      <div className="small lime" style={{ textAlign: 'center' }}>Los Gorilas mejoran: +{GROWTH_PER_SEASON.toFixed(1)} de media cada jugador para la próxima temporada (en total +{(campaignGrowth(c) + GROWTH_PER_SEASON).toFixed(1)}; ninguna estadística pasa de 10).</div>
       <button className="green" onClick={onNewSeason}>Nueva temporada</button>
     </>
   );

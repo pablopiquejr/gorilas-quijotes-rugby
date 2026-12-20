@@ -14,8 +14,12 @@ const HAIR_COLORS: [HairColor, string][] = [['black', 'Negro'], ['dark-brown', '
 const FACIAL: [FacialStyle, string][] = [['none', 'Sin barba'], ['stubble', 'Sombra'], ['light-beard', 'Poco poblada'], ['beard', 'Barba'], ['full-beard', 'Poblada'], ['long-beard', 'Larga'], ['goatee', 'Perilla'], ['moustache', 'Bigote'], ['goatee-moustache', 'Perilla y bigote']];
 const SKINS: [Appearance['skinTone'], string][] = [['fair', 'Blanco claro'], ['light', 'Blanco'], ['light-medium', 'Blanco algo moreno'], ['medium', 'Algo moreno'], ['tan', 'Moreno'], ['dark', 'Oscuro']];
 
+/** Estadística con un decimal solo si lo tiene (7 · 7.5). */
+const fmtStat = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+
 export function RosterEditor({ pack, save, teamId, onReloadPack, onToast }: { pack: Pack; save: SeasonSave; teamId: string; onReloadPack: () => Promise<Pack>; onToast: (s: string) => void }) {
   const win = statsWindow(pack, save);
+  const growth = pack.meta.growth ?? 0;
   const team = pack.teams.find((t) => t.teamId === teamId)!;
   const [players, setPlayers] = useState<Player[]>(() => pack.roster.filter((p) => p.teamId === teamId));
   const [selId, setSelId] = useState<string | null>(players[0]?.id ?? null);
@@ -35,8 +39,26 @@ export function RosterEditor({ pack, save, teamId, onReloadPack, onToast }: { pa
   const updAp = (patch: Partial<Appearance>) => sel && update({ appearance: { ...sel.appearance, ...patch } });
   const updAttr = (k: AttrKey, v: number) => { if (win.open && sel) update({ attributes: { ...sel.attributes, [k]: v } }); };
 
+  /**
+   * En la campaña las estadísticas que se ven llevan la mejora de las temporadas jugadas; se guardan sin ella
+   * (la plantilla base), para que no se sume dos veces: lo que no se ha tocado vuelve a su valor base y lo
+   * cambiado se guarda restando la mejora.
+   */
+  const toBase = (p: Player): Player => {
+    const { baseAttributes: _b, ...rest } = p;
+    if (!growth) return rest;
+    const o = pack.roster.find((x) => x.id === p.id);
+    const attributes = { ...p.attributes };
+    for (const k of ATTR_KEYS) {
+      attributes[k] = o?.baseAttributes && o.attributes[k] === p.attributes[k]
+        ? o.baseAttributes[k]
+        : Math.max(1, Math.min(10, Math.round((p.attributes[k] - growth) * 10) / 10));
+    }
+    return { ...rest, attributes };
+  };
+
   const persist = async () => {
-    saveRosterOverride(pack.meta.id, players);
+    saveRosterOverride(pack.meta.id, players.map(toBase));
     clearSpriteCache();
     await onReloadPack();
     setDirty(false);
@@ -56,7 +78,7 @@ export function RosterEditor({ pack, save, teamId, onReloadPack, onToast }: { pa
   };
   const exportRoster = () => {
     const others = pack.roster.filter((p) => p.teamId !== teamId);
-    downloadJson('roster.json', [...players, ...others]);
+    downloadJson('roster.json', [...players, ...others].map(({ baseAttributes: _b, ...p }) => p));
   };
   const importRoster = async () => {
     try {
@@ -142,10 +164,13 @@ export function RosterEditor({ pack, save, teamId, onReloadPack, onToast }: { pa
               : `Bloqueadas: solo se cambian al inicio de temporada y en Navidad. Próxima ventana: ${win.nextAt}.`}
             {' '}El aspecto (pelo, barba, altura, casco...) se puede cambiar siempre.
           </div>
+          {growth > 0 && (
+            <div className="small gold">Experiencia de campaña: +{fmtStat(growth)} en cada estadística por las temporadas jugadas (nunca pasa de 10).</div>
+          )}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
             {ATTR_KEYS.map((k) => (
-              <label key={k}>{ATTR_NAME[k]} <b className="gold">{sel.attributes[k]}</b>
-                <input type="range" min={1} max={10} value={sel.attributes[k]} disabled={!win.open} onChange={(e) => updAttr(k, Number(e.target.value))} />
+              <label key={k}>{ATTR_NAME[k]} <b className="gold">{fmtStat(sel.attributes[k])}</b>
+                <input type="range" min={1} max={10} step={0.5} value={sel.attributes[k]} disabled={!win.open} onChange={(e) => updAttr(k, Number(e.target.value))} />
               </label>
             ))}
           </div>

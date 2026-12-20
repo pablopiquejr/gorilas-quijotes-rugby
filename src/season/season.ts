@@ -29,18 +29,62 @@ function poisson(lambda: number, rnd: () => number): number {
   return k - 1;
 }
 
-/** Simulación rápida de un partido a partir de los niveles. Determinista según la semilla. */
+/** Ventaja de jugar en casa, en puntos de media. */
+const HOME_ADV = 0.35;
+/** Probabilidad mínima de que gane el de menos media, por grande que sea la diferencia. */
+export const UPSET_MIN = 0.03;
+
+/**
+ * Probabilidades de un partido según la media de cada equipo (y la ventaja de campo): cuanta más
+ * diferencia, más gana el favorito, pero el de menos media siempre tiene alguna opción.
+ */
+export function winChances(levelHome: number, levelAway: number): { home: number; draw: number; away: number } {
+  const d = levelHome - levelAway + HOME_ADV;
+  const draw = 0.045 * Math.exp(-Math.abs(d) / 1.6);
+  const fav = Math.min(1 - UPSET_MIN, 1 / (1 + Math.exp(-0.75 * Math.abs(d))));
+  const favWin = (1 - draw) * fav, dogWin = (1 - draw) * (1 - fav);
+  return d >= 0 ? { home: favWin, draw, away: dogWin } : { home: dogWin, draw, away: favWin };
+}
+
+/**
+ * Simulación de un partido a partir de la media de los equipos. Determinista según la semilla.
+ * Primero se sortea el resultado con las probabilidades de winChances (puede haber sorpresa) y luego
+ * se saca un marcador creíble: si gana el favorito, tanto más amplio cuanta más diferencia; si da la
+ * sorpresa, un partido apretado.
+ */
 export function simulateScore(levelHome: number, levelAway: number, seed: number): MatchResult {
   const rnd = mulberry32(seed);
-  const diff = levelHome - levelAway + 0.4; // ventaja de campo
-  const lh = Math.max(0.3, 3.0 * Math.exp(diff * 0.27));
-  const la = Math.max(0.3, 3.0 * Math.exp(-diff * 0.27));
-  const th = poisson(lh, rnd), ta = poisson(la, rnd);
-  const conv = (tries: number, lvl: number) => { let c = 0; for (let i = 0; i < tries; i++) if (rnd() < 0.35 + lvl * 0.04) c++; return c; };
-  const pens = (lvl: number) => poisson(0.4 + lvl * 0.06, rnd);
-  const homeScore = th * 5 + conv(th, levelHome) * 2 + pens(levelHome) * 3;
-  const awayScore = ta * 5 + conv(ta, levelAway) * 2 + pens(levelAway) * 3;
-  return { homeScore, awayScore, homeTries: th, awayTries: ta, simulated: true };
+  const ch = winChances(levelHome, levelAway);
+  const u = rnd();
+  const outcome: 'H' | 'D' | 'A' = u < ch.home ? 'H' : u < ch.home + ch.draw ? 'D' : 'A';
+  const d = levelHome - levelAway + HOME_ADV;
+  // Si gana el de menos media, el marcador sale de un partido igualado (el favorito tuvo un mal día)
+  const upset = (outcome === 'H' && d < 0) || (outcome === 'A' && d > 0);
+  const k = outcome === 'D' ? 0.06 : upset ? 0.05 : 0.22;
+  const lh = Math.min(12, Math.max(0.3, 3.0 * Math.exp(d * k)));
+  const la = Math.min(12, Math.max(0.3, 3.0 * Math.exp(-d * k)));
+  const side = (lam: number, lvl: number) => {
+    const tries = poisson(lam, rnd);
+    let conv = 0;
+    for (let i = 0; i < tries; i++) if (rnd() < 0.35 + lvl * 0.04) conv++;
+    const pens = poisson(0.4 + lvl * 0.06, rnd);
+    return { tries, pts: tries * 5 + conv * 2 + pens * 3 };
+  };
+  let h = side(lh, levelHome), a = side(la, levelAway);
+  const ok = () => (outcome === 'H' ? h.pts > a.pts : outcome === 'A' ? a.pts > h.pts : h.pts === a.pts);
+  for (let i = 0; i < 80 && !ok(); i++) {
+    h = side(lh, levelHome);
+    a = side(la, levelAway);
+  }
+  if (!ok()) {
+    if (outcome === 'D') a = { ...h };
+    else {
+      // último recurso: el que tiene que ganar suma ensayos transformados hasta pasar por delante
+      const w = outcome === 'H' ? h : a, l = outcome === 'H' ? a : h;
+      while (w.pts <= l.pts) { w.tries++; w.pts += 7; }
+    }
+  }
+  return { homeScore: h.pts, awayScore: a.pts, homeTries: h.tries, awayTries: a.tries, simulated: true };
 }
 
 /** Calendario completo: el del pack, la 2ª fase (si ya se ha generado) y el partido especial de la campaña. */
