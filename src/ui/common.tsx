@@ -4,13 +4,15 @@ import { renderPortrait } from '../game/render/sprites';
 
 const BASE = import.meta.env.BASE_URL;
 
-export function Crest({ team, big = false }: { team?: Team | null; big?: boolean }) {
-  if (!team) return <span className="crest-ph">—</span>;
-  if (team.logo) return <img className={'crest' + (big ? ' big' : '')} src={`${BASE}assets/logos/${team.logo}`} alt={team.teamId} />;
-  const s = big ? 64 : 34;
+/** Escudo del equipo. `small` es para dentro de las tablas (clasificación y calendario). */
+export function Crest({ team, big = false, small = false }: { team?: Team | null; big?: boolean; small?: boolean }) {
+  const size = big ? ' big' : small ? ' sm' : '';
+  if (!team) return <span className={'crest-ph' + size}>—</span>;
+  if (team.logo) return <img className={'crest' + size} src={`${BASE}assets/logos/${team.logo}`} alt={team.teamId} />;
+  const s = big ? 64 : small ? 18 : 34;
   return (
-    <span className="crest-ph" style={{ width: s, height: s, background: team.colors.primary, color: team.colors.secondary, borderColor: '#000', boxShadow: `inset 0 -6px 0 ${team.colors.secondary}` }}>
-      {team.teamId}
+    <span className={'crest-ph' + size} style={{ width: s, height: s, background: team.colors.primary, color: team.colors.secondary, borderColor: '#000', boxShadow: `inset 0 -${small ? 3 : 6}px 0 ${team.colors.secondary}` }}>
+      {small ? '' : team.teamId}
     </span>
   );
 }

@@ -11,6 +11,13 @@
       "mode": "campaign"
     },
     {
+      "id": "madrid-2div",
+      "name": "Liga Regional - 2ª División",
+      "description": "Los 24 clubes de 2ª División de Madrid (Grupos A y B), con sus escudos. Elige tu equipo.",
+      "path": "packs/madrid-2div",
+      "mode": "tournament"
+    },
+    {
       "id": "six-nations",
       "name": "Torneo Internacional Seis Naciones",
       "description": "Competición de selecciones nacionales europeas.",

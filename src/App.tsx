@@ -76,6 +76,10 @@ export default function App() {
         s = newSeason(packId, seasonIndex, tid);
         skipByeRounds(p, s, settings);
         saveSeason(s);
+      } else {
+        // simula lo que falte hasta la jornada actual (p. ej. el Grupo B tras actualizar los datos)
+        skipByeRounds(p, s, settings);
+        saveSeason(s);
       }
       saveActive({ packId, seasonIndex });
       setSave(s);

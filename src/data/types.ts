@@ -179,6 +179,8 @@ export interface SeasonSave {
   lastInjured?: string[];
   /** Calendario de la 2ª fase, generado al acabar la 1ª según la clasificación. */
   phase2?: Fixture[];
+  /** La partida ya usa el Grupo B real de 3ª Regional (migración de partidas antiguas). */
+  realGroupB?: boolean;
 }
 
 export interface Lineup {

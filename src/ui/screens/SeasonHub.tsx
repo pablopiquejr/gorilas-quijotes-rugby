@@ -94,7 +94,7 @@ export function SeasonHub(props: {
                       <div>Campeón: <b className="pink">{teamLabel(teamById(pack, asc[0].teamId))}</b></div>
                       <div className="small">Ascienden: <b className="gold">{up}</b></div>
                       <div>{me.shortName || me.name}: {myPos}º del {myKey.label} con {table[myPos - 1].PTS} puntos</div>
-                      <div className={iUp ? 'gold' : 'muted'}>{iUp ? '¡ASCENSO! Los Gorilas suben de categoría.' : inAsc ? 'Esta vez no hubo ascenso. El año que viene.' : 'Temporada en el Grupo Permanencia.'}</div>
+                      <div className={iUp ? 'gold' : 'muted'}>{iUp ? `¡ASCENSO! ${me.shortName || me.name} sube de categoría.` : inAsc ? 'Esta vez no hubo ascenso. El año que viene.' : 'Temporada en el Grupo Permanencia.'}</div>
                     </>
                   );
                 })() : (
@@ -143,7 +143,7 @@ export function SeasonHub(props: {
                 const cut = fm && ((shownKey.stage === 'P1' && i === fm.promoteTop) || (shownKey.stage === 'ASC' && i === fm.ascend));
                 return (
                   <tr key={r.teamId} className={(r.teamId === me.teamId ? 'me' : '') + (cut ? ' cut' : '')}>
-                    <td>{i + 1}</td><td className="l">{teamLabel(t)}</td><td>{r.J}</td><td>{r.G}</td><td>{r.E}</td><td>{r.P}</td>
+                    <td>{i + 1}</td><td className="l"><Crest team={t} small />{teamLabel(t)}</td><td>{r.J}</td><td>{r.G}</td><td>{r.E}</td><td>{r.P}</td>
                     <td>{r.TF}</td><td>{r.TC}</td><td>{r.TF - r.TC}</td><td>{r.EF}</td><td>{r.BO}</td><td>{r.BD}</td><td><b className="gold">{r.PTS}</b></td>
                   </tr>
                 );
@@ -152,7 +152,7 @@ export function SeasonHub(props: {
           </table>
           {fm && (
             <div className="small muted" style={{ marginTop: 6 }}>
-              Formato Madrid: 1ª fase a doble vuelta en dos grupos. Los {fm.promoteTop} primeros de cada grupo pasan al Grupo Ascenso y el resto al Grupo Permanencia (2ª fase a una vuelta, puntos a cero). Suben los {fm.ascend} primeros del Grupo Ascenso. Los equipos del Grupo B son inventados.
+              Formato Madrid: 1ª fase a una vuelta en dos grupos. Los {fm.promoteTop} primeros de cada grupo pasan al Grupo Ascenso y el resto al Grupo Permanencia (2ª fase a una vuelta, puntos a cero). Suben los {fm.ascend} primeros del Grupo Ascenso. Los niveles de los rivales salen de las clasificaciones reales de diciembre.
             </div>
           )}
           <div className="small muted" style={{ marginTop: 6 }}>4 pts victoria · 2 empate · +1 bonus ofensivo (4+ ensayos) · +1 bonus defensivo (perder por 7 o menos).</div>
@@ -255,9 +255,9 @@ function Calendar({ pack, save, me }: { pack: Pack; save: SeasonSave; me: string
                 return (
                   <tr key={f.id} className={mine ? 'me' : ''}>
                     <td className="l small muted">{formatDate(f.date, f.time)}</td>
-                    <td className="l">{teamLabel(teamById(pack, f.homeTeamId))}</td>
+                    <td className="l"><Crest team={teamById(pack, f.homeTeamId)} small />{teamLabel(teamById(pack, f.homeTeamId))}</td>
                     <td><b className="gold">{f.result ? `${f.result.homeScore} - ${f.result.awayScore}` : 'vs'}</b></td>
-                    <td className="l">{teamLabel(teamById(pack, f.awayTeamId))}</td>
+                    <td className="l"><Crest team={teamById(pack, f.awayTeamId)} small />{teamLabel(teamById(pack, f.awayTeamId))}</td>
                   </tr>
                 );
               })}

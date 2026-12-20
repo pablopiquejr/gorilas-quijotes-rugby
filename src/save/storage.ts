@@ -41,10 +41,22 @@ export function saveActive(a: { packId: string; seasonIndex: number } | null) {
   if (a) write(PREFIX + 'active', a); else localStorage.removeItem(PREFIX + 'active');
 }
 
+/** Equipos inventados que tuvo el Grupo B de 3ª Regional antes de tener los reales. */
+const OLD_FICTIONAL_B = new Set(['LOB', 'HAL', 'CIE', 'CUE', 'ZOR', 'BUH', 'JAB', 'LIN', 'COR']);
+
 function migrate(s: SeasonSave): SeasonSave {
-  // Hueco para migraciones futuras (schemaVersion semántico).
   if (!s.history) s.history = [];
   if (!s.fixtures) s.fixtures = {};
+  // Grupo B real (20/12/2026): sus partidos simulados con los equipos inventados se vuelven a simular
+  // con los reales, y si la 2ª fase ya se había sorteado con ellos, se vuelve a sortear.
+  if (s.packId === 'madrid-gorilas' && !s.realGroupB) {
+    for (const id of Object.keys(s.fixtures)) if (id.startsWith('b-')) delete s.fixtures[id];
+    if (s.phase2?.some((f) => OLD_FICTIONAL_B.has(f.homeTeamId) || (!!f.awayTeamId && OLD_FICTIONAL_B.has(f.awayTeamId)))) {
+      for (const f of s.phase2) delete s.fixtures[f.id];
+      s.phase2 = undefined;
+    }
+    s.realGroupB = true;
+  }
   s.schemaVersion = SCHEMA_VERSION;
   return s;
 }
@@ -64,7 +76,7 @@ export function deleteSeason(packId: string, seasonIndex: number) {
 }
 export function newSeason(packId: string, seasonIndex: number, controlledTeamId: string): SeasonSave {
   const now = new Date().toISOString();
-  return { schemaVersion: SCHEMA_VERSION, packId, seasonIndex, controlledTeamId, createdAt: now, updatedAt: now, fixtures: {}, history: [], lastStats: null };
+  return { schemaVersion: SCHEMA_VERSION, packId, seasonIndex, controlledTeamId, createdAt: now, updatedAt: now, fixtures: {}, history: [], lastStats: null, realGroupB: true };
 }
 export function listSeasons(): SeasonSave[] {
   const out: SeasonSave[] = [];

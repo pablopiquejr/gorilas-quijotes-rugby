@@ -180,192 +180,163 @@
     "group": "A"
   },
   {
-    "teamId": "LOB",
-    "name": "Lobos del Jarama",
-    "leagueName": "Lobos del Jarama",
-    "shortName": "Lobos",
-    "city": "San Fernando",
-    "stadium": "Campo de Lobos",
+    "teamId": "POZ",
+    "name": "CRC Pozuelo",
+    "leagueName": "CRC Pozuelo",
+    "shortName": "Pozuelo",
+    "city": "Pozuelo de Alarcón",
+    "stadium": "Campo de Pozuelo",
     "colors": {
-      "primary": "#4A4F57",
-      "secondary": "#F2C230",
-      "shorts": "#F2C230",
-      "awayPrimary": "#F2C230",
-      "awaySecondary": "#4A4F57",
-      "awayShorts": "#4A4F57"
+      "primary": "#1F3F9C",
+      "secondary": "#F2D21B",
+      "shorts": "#F2D21B",
+      "awayPrimary": "#F2D21B",
+      "awaySecondary": "#1F3F9C",
+      "awayShorts": "#1F3F9C"
     },
     "isPlayerControlled": false,
-    "aiLevel": 8,
-    "logo": null,
-    "group": "B",
-    "fictional": true
+    "aiLevel": 10,
+    "logo": "POZ.png",
+    "group": "B"
   },
   {
-    "teamId": "HAL",
-    "name": "Halcones de la Sierra",
-    "leagueName": "Halcones de la Sierra",
-    "shortName": "Halcones",
+    "teamId": "TOR",
+    "name": "Torrelodones - Arquitectura",
+    "leagueName": "Torrelodones - Arquitectura",
+    "shortName": "Torrelodones",
+    "city": "Torrelodones",
+    "stadium": "Campo de Torrelodones",
+    "colors": {
+      "primary": "#F7E000",
+      "secondary": "#111111",
+      "shorts": "#111111",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#F7E000",
+      "awayShorts": "#F7E000"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.2,
+    "logo": "TOR.png",
+    "group": "B"
+  },
+  {
+    "teamId": "BAR",
+    "name": "Barbarians Geo",
+    "leagueName": "Barbarians Geo",
+    "shortName": "Barbarians",
+    "city": "Madrid",
+    "stadium": "Campo de Barbarians",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#E83E8C",
+      "shorts": "#E83E8C",
+      "awayPrimary": "#E83E8C",
+      "awaySecondary": "#111111",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 10,
+    "logo": "BAR.png",
+    "group": "B"
+  },
+  {
+    "teamId": "GUA",
+    "name": "Rugby Guadalajara",
+    "leagueName": "Rugby Guadalajara",
+    "shortName": "Guadalajara",
+    "city": "Guadalajara",
+    "stadium": "Campo de Guadalajara",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#111111",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.6,
+    "logo": "GUA.png",
+    "group": "B"
+  },
+  {
+    "teamId": "SOT",
+    "name": "Soto Caminos",
+    "leagueName": "Soto Caminos",
+    "shortName": "Soto Caminos",
+    "city": "Madrid",
+    "stadium": "Campo de Soto Caminos",
+    "colors": {
+      "primary": "#C8102E",
+      "secondary": "#F2B705",
+      "shorts": "#F2B705",
+      "awayPrimary": "#F2B705",
+      "awaySecondary": "#C8102E",
+      "awayShorts": "#C8102E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.2,
+    "logo": "SOT.png",
+    "group": "B"
+  },
+  {
+    "teamId": "HOV",
+    "name": "XV Hortaleza Verde",
+    "leagueName": "XV Hortaleza Verde",
+    "shortName": "Hortaleza V.",
+    "city": "Madrid",
+    "stadium": "Campo de Hortaleza V.",
+    "colors": {
+      "primary": "#5B2A86",
+      "secondary": "#2E9E5B",
+      "shorts": "#2E9E5B",
+      "awayPrimary": "#2E9E5B",
+      "awaySecondary": "#5B2A86",
+      "awayShorts": "#5B2A86"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6.1,
+    "logo": "HOV.png",
+    "group": "B"
+  },
+  {
+    "teamId": "TIT",
+    "name": "Madrid Titanes CR",
+    "leagueName": "Madrid Titanes CR",
+    "shortName": "Titanes",
+    "city": "Madrid",
+    "stadium": "Campo de Titanes",
+    "colors": {
+      "primary": "#F5F5F5",
+      "secondary": "#111111",
+      "shorts": "#111111",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#F5F5F5",
+      "awayShorts": "#F5F5F5"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 5.4,
+    "logo": "TIT.png",
+    "group": "B"
+  },
+  {
+    "teamId": "IVI",
+    "name": "Industriales Villalba",
+    "leagueName": "Industriales Villalba",
+    "shortName": "Industriales",
     "city": "Collado Villalba",
-    "stadium": "Campo de Halcones",
+    "stadium": "Campo de Industriales",
     "colors": {
-      "primary": "#0F5E9C",
-      "secondary": "#FFFFFF",
-      "shorts": "#FFFFFF",
-      "awayPrimary": "#FFFFFF",
-      "awaySecondary": "#0F5E9C",
-      "awayShorts": "#0F5E9C"
+      "primary": "#1E7F3C",
+      "secondary": "#F2D21B",
+      "shorts": "#F2D21B",
+      "awayPrimary": "#F2D21B",
+      "awaySecondary": "#1E7F3C",
+      "awayShorts": "#1E7F3C"
     },
     "isPlayerControlled": false,
-    "aiLevel": 7,
-    "logo": null,
-    "group": "B",
-    "fictional": true
-  },
-  {
-    "teamId": "CIE",
-    "name": "Ciervos de Aranjuez",
-    "leagueName": "Ciervos de Aranjuez",
-    "shortName": "Ciervos",
-    "city": "Aranjuez",
-    "stadium": "Campo de Ciervos",
-    "colors": {
-      "primary": "#7A1F2B",
-      "secondary": "#E8D3A2",
-      "shorts": "#E8D3A2",
-      "awayPrimary": "#E8D3A2",
-      "awaySecondary": "#7A1F2B",
-      "awayShorts": "#7A1F2B"
-    },
-    "isPlayerControlled": false,
-    "aiLevel": 6.5,
-    "logo": null,
-    "group": "B",
-    "fictional": true
-  },
-  {
-    "teamId": "CUE",
-    "name": "Cuervos de Getafe",
-    "leagueName": "Cuervos de Getafe",
-    "shortName": "Cuervos",
-    "city": "Getafe",
-    "stadium": "Campo de Cuervos",
-    "colors": {
-      "primary": "#151515",
-      "secondary": "#9CA3AF",
-      "shorts": "#151515",
-      "awayPrimary": "#9CA3AF",
-      "awaySecondary": "#151515",
-      "awayShorts": "#151515"
-    },
-    "isPlayerControlled": false,
-    "aiLevel": 6,
-    "logo": null,
-    "group": "B",
-    "fictional": true
-  },
-  {
-    "teamId": "ZOR",
-    "name": "Zorros del Henares",
-    "leagueName": "Zorros del Henares",
-    "shortName": "Zorros",
-    "city": "Alcalá de Henares",
-    "stadium": "Campo de Zorros",
-    "colors": {
-      "primary": "#D9661F",
-      "secondary": "#1E1E1E",
-      "shorts": "#1E1E1E",
-      "awayPrimary": "#1E1E1E",
-      "awaySecondary": "#D9661F",
-      "awayShorts": "#D9661F"
-    },
-    "isPlayerControlled": false,
-    "aiLevel": 5.5,
-    "logo": null,
-    "group": "B",
-    "fictional": true
-  },
-  {
-    "teamId": "BUH",
-    "name": "Búhos de Moratalaz",
-    "leagueName": "Búhos de Moratalaz",
-    "shortName": "Búhos",
-    "city": "Madrid",
-    "stadium": "Campo de Búhos",
-    "colors": {
-      "primary": "#5B3A87",
-      "secondary": "#F5F5F5",
-      "shorts": "#F5F5F5",
-      "awayPrimary": "#F5F5F5",
-      "awaySecondary": "#5B3A87",
-      "awayShorts": "#5B3A87"
-    },
-    "isPlayerControlled": false,
-    "aiLevel": 5,
-    "logo": null,
-    "group": "B",
-    "fictional": true
-  },
-  {
-    "teamId": "JAB",
-    "name": "Jabalíes de Guadarrama",
-    "leagueName": "Jabalíes de Guadarrama",
-    "shortName": "Jabalíes",
-    "city": "Guadarrama",
-    "stadium": "Campo de Jabalíes",
-    "colors": {
-      "primary": "#2F5233",
-      "secondary": "#C9A227",
-      "shorts": "#C9A227",
-      "awayPrimary": "#C9A227",
-      "awaySecondary": "#2F5233",
-      "awayShorts": "#2F5233"
-    },
-    "isPlayerControlled": false,
-    "aiLevel": 4,
-    "logo": null,
-    "group": "B",
-    "fictional": true
-  },
-  {
-    "teamId": "LIN",
-    "name": "Linces del Manzanares",
-    "leagueName": "Linces del Manzanares",
-    "shortName": "Linces",
-    "city": "Madrid",
-    "stadium": "Campo de Linces",
-    "colors": {
-      "primary": "#0E7C86",
-      "secondary": "#FFFFFF",
-      "shorts": "#FFFFFF",
-      "awayPrimary": "#FFFFFF",
-      "awaySecondary": "#0E7C86",
-      "awayShorts": "#0E7C86"
-    },
-    "isPlayerControlled": false,
-    "aiLevel": 3.5,
-    "logo": null,
-    "group": "B",
-    "fictional": true
-  },
-  {
-    "teamId": "COR",
-    "name": "Corsarios de Leganés",
-    "leagueName": "Corsarios de Leganés",
-    "shortName": "Corsarios",
-    "city": "Leganés",
-    "stadium": "Campo de Corsarios",
-    "colors": {
-      "primary": "#1C2541",
-      "secondary": "#E63946",
-      "shorts": "#E63946",
-      "awayPrimary": "#E63946",
-      "awaySecondary": "#1C2541",
-      "awayShorts": "#1C2541"
-    },
-    "isPlayerControlled": false,
-    "aiLevel": 3,
-    "logo": null,
-    "group": "B",
-    "fictional": true
+    "aiLevel": 4.9,
+    "logo": "IVI.png",
+    "group": "B"
   }
 ]

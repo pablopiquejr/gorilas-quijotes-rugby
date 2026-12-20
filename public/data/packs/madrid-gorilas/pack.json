@@ -6,9 +6,9 @@
   "competition": "Liga Autonómica - 3ª Regional - Grupo A",
   "mode": "campaign",
   "controlledTeamId": "GQJ",
-  "description": "Temporada oficial con Gorilas Quijotes y clubes regionales. La competición arranca desde cero; la clasificación real (19/12/2026) solo calibra la IA de cada rival.",
+  "description": "Temporada oficial con Gorilas Quijotes y clubes regionales. La competición arranca desde cero; las clasificaciones reales (Grupo A a 19/12/2026 y Grupo B a 20/12/2026) solo calibran el nivel de cada rival.",
   "calibration": {
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "table": [
       {
         "teamId": "GQJ",
@@ -22,7 +22,8 @@
         "EC": 8,
         "BO": 5,
         "BD": 0,
-        "PTS": 29
+        "PTS": 29,
+        "group": "A"
       },
       {
         "teamId": "ALC",
@@ -36,7 +37,8 @@
         "EC": 14,
         "BO": 6,
         "BD": 2,
-        "PTS": 28
+        "PTS": 28,
+        "group": "A"
       },
       {
         "teamId": "CAU",
@@ -50,7 +52,8 @@
         "EC": 17,
         "BO": 5,
         "BD": 0,
-        "PTS": 25
+        "PTS": 25,
+        "group": "A"
       },
       {
         "teamId": "CIS",
@@ -64,7 +67,8 @@
         "EC": 32,
         "BO": 4,
         "BD": 1,
-        "PTS": 17
+        "PTS": 17,
+        "group": "A"
       },
       {
         "teamId": "SIL",
@@ -78,7 +82,8 @@
         "EC": 17,
         "BO": 2,
         "BD": 1,
-        "PTS": 15
+        "PTS": 15,
+        "group": "A"
       },
       {
         "teamId": "CAN",
@@ -92,7 +97,8 @@
         "EC": 20,
         "BO": 1,
         "BD": 1,
-        "PTS": 14
+        "PTS": 14,
+        "group": "A"
       },
       {
         "teamId": "VAL",
@@ -106,7 +112,8 @@
         "EC": 30,
         "BO": 2,
         "BD": 0,
-        "PTS": 10
+        "PTS": 10,
+        "group": "A"
       },
       {
         "teamId": "MAD",
@@ -120,7 +127,8 @@
         "EC": 32,
         "BO": 3,
         "BD": 1,
-        "PTS": 8
+        "PTS": 8,
+        "group": "A"
       },
       {
         "teamId": "OSO",
@@ -134,7 +142,128 @@
         "EC": 94,
         "BO": 0,
         "BD": 0,
-        "PTS": 0
+        "PTS": 0,
+        "group": "A"
+      },
+      {
+        "teamId": "POZ",
+        "group": "B",
+        "J": 6,
+        "G": 6,
+        "E": 0,
+        "P": 0,
+        "TF": 386,
+        "TC": 26,
+        "EF": 62,
+        "EC": 4,
+        "BO": 6,
+        "BD": 0,
+        "PTS": 30
+      },
+      {
+        "teamId": "TOR",
+        "group": "B",
+        "J": 6,
+        "G": 4,
+        "E": 0,
+        "P": 2,
+        "TF": 268,
+        "TC": 191,
+        "EF": 44,
+        "EC": 30,
+        "BO": 5,
+        "BD": 1,
+        "PTS": 22
+      },
+      {
+        "teamId": "BAR",
+        "group": "B",
+        "J": 5,
+        "G": 4,
+        "E": 0,
+        "P": 1,
+        "TF": 297,
+        "TC": 53,
+        "EF": 47,
+        "EC": 9,
+        "BO": 4,
+        "BD": 0,
+        "PTS": 20
+      },
+      {
+        "teamId": "GUA",
+        "group": "B",
+        "J": 5,
+        "G": 4,
+        "E": 0,
+        "P": 1,
+        "TF": 175,
+        "TC": 104,
+        "EF": 27,
+        "EC": 17,
+        "BO": 4,
+        "BD": 0,
+        "PTS": 20
+      },
+      {
+        "teamId": "SOT",
+        "group": "B",
+        "J": 6,
+        "G": 2,
+        "E": 0,
+        "P": 4,
+        "TF": 161,
+        "TC": 199,
+        "EF": 27,
+        "EC": 34,
+        "BO": 3,
+        "BD": 1,
+        "PTS": 12
+      },
+      {
+        "teamId": "HOV",
+        "group": "B",
+        "J": 6,
+        "G": 1,
+        "E": 0,
+        "P": 5,
+        "TF": 96,
+        "TC": 226,
+        "EF": 17,
+        "EC": 36,
+        "BO": 2,
+        "BD": 1,
+        "PTS": 7
+      },
+      {
+        "teamId": "TIT",
+        "group": "B",
+        "J": 6,
+        "G": 1,
+        "E": 0,
+        "P": 5,
+        "TF": 84,
+        "TC": 315,
+        "EF": 14,
+        "EC": 51,
+        "BO": 1,
+        "BD": 0,
+        "PTS": 5
+      },
+      {
+        "teamId": "IVI",
+        "group": "B",
+        "J": 6,
+        "G": 1,
+        "E": 0,
+        "P": 5,
+        "TF": 53,
+        "TC": 406,
+        "EF": 9,
+        "EC": 66,
+        "BO": 1,
+        "BD": 0,
+        "PTS": 5
       }
     ]
   },
