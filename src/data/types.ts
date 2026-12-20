@@ -179,10 +179,12 @@ export interface Settings {
   music: boolean;
   vibration: boolean;
   showHints: boolean;
+  /** Versión de los ajustes: en la 2 los controles en pantalla pasan a estar apagados de serie. */
+  settingsV?: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  difficulty: 'normal', matchLength: 'normal', defenseFast: false, forwardPassRule: 'block', sound: true, music: true, vibration: true, showHints: true,
+  difficulty: 'normal', matchLength: 'normal', defenseFast: false, forwardPassRule: 'block', sound: true, music: true, vibration: true, showHints: false, settingsV: 2,
 };
 
 export interface StandingRow {

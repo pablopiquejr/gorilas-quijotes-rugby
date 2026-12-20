@@ -281,7 +281,7 @@ export function SeasonHub(props: {
               <button className={(camp.peaceful ? 'green' : 'dark') + ' sm'} onClick={togglePeaceful}>Modo pacífico: {camp.peaceful ? 'SÍ' : 'NO'}</button>
               <span className="small">Simulando ganas todos los partidos y jugando es casi imposible perder: para que todo el mundo vea el final.</span>
             </div>
-            <div className="small muted">En las dos, el final es el partido contra la Selección Española en Yuncos y el asado con ellos. Por encima de 1ª no subimos: ni DH B ni DH, que somos un equipo social.</div>
+            <div className="small muted">En las dos, al final os espera una sorpresa. Por encima de 1ª no subimos: ni DH B ni DH, que somos un equipo social.</div>
             {campaignGrowth(camp) > 0 && <div className="small lime">Los Gorilas llevan +{campaignGrowth(camp).toFixed(1)} de media por las temporadas jugadas (ninguna estadística pasa de 10).</div>}
           </div>
         </div>

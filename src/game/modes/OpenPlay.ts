@@ -77,6 +77,8 @@ export class OpenPlay implements Mode {
   // Lado derecho: pases y patada. El lado izquierdo es para el joystick.
   passL: Button = { id: 'passL', x: VIEW_W - 54, y: 208, w: 48, h: 18, label: '  IZQ', color: '#3949AB' };
   passR: Button = { id: 'passR', x: VIEW_W - 54, y: 230, w: 48, h: 18, label: '  DCHA', color: '#3949AB' };
+  /** Cuadro de controles al empezar (solo con «Mostrar controles» en Ajustes). */
+  hintT: number;
   lastBallX = 0;
   passChecked = new Set<Ent>();
   /** El 9 espera en la base del ruck hasta que el usuario actúa (o pase automático al apertura). */
@@ -128,6 +130,7 @@ export class OpenPlay implements Mode {
     if (opts.play) this.play = { call: opts.play, active: true, pair: kind === 'scrum' || kind === 'lineout' ? 12 : 10 };
     this.thenPlay = opts.then ?? null;
     this.rucks = opts.rucks ?? 0;
+    this.hintT = m.firstPossession && m.cfg.settings.showHints ? 7 : 0;
     m.firstPossession = false;
     m.stats.phases++;
     if ((kind === 'restart' || kind === 'tap') && !continuous) m.snapCamera();
@@ -169,6 +172,7 @@ export class OpenPlay implements Mode {
   // ------------------------------------------------------------------ update
   update(dt: number) {
     const m = this.m;
+    if (this.hintT > 0) this.hintT -= dt;
     if (this.sub === 'setup') this.updateSetup(dt);
     else if (this.sub === 'live') this.updateLive(dt);
     else if (this.sub === 'ruck') this.updateRuck(dt);
@@ -660,6 +664,9 @@ export class OpenPlay implements Mode {
 
   /** Botones del panel de jugadas del primer ruck. */
   menuOpen() { return this.sub === 'ruck' && !!this.ruck?.choose; }
+
+  /** Ayudas de controles en pantalla (Ajustes > Mostrar controles; de serie, apagadas). */
+  get hints() { return this.m.cfg.settings.showHints; }
 
   private buildChoice() {
     if (this.choiceBtns.length) return;
@@ -1355,6 +1362,7 @@ export class OpenPlay implements Mode {
     ctx.fillStyle = '#1E7F43';
     ctx.beginPath(); ctx.arc(kx, ky, 6, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+    if (!j && this.hintT > 0) text(ctx, 'MOVER', JOY.x, JOY.y + JOY.r + 3, '#FFFFFF', 'center');
   }
 
   /** Panel del primer ruck: tripleta y luego línea. */
@@ -1403,6 +1411,7 @@ export class OpenPlay implements Mode {
           for (let i = 0; i < 4; i++) ctx.fillRect(ax - i, Math.round(ay + (side < 0 ? -2 + i : 2 - i)), i * 2 + 1, 1);
         }
       }
+      if (this.kickAim && this.hints) text(ctx, 'TOCA EL PUNTO DE DESTINO DE LA PATADA', VIEW_W / 2 + 30, 190, '#FFD54F', 'center');
     }
     if (this.sub === 'ruck' && this.ruck?.choose) this.drawChoice(ctx);
     else if (this.sub === 'ruck' && this.ruck) {
@@ -1420,6 +1429,31 @@ export class OpenPlay implements Mode {
       text(ctx, this.m.cfg.userTeam.teamId, x0 - 2, y0 + 1, '#FFFFFF', 'right');
       text(ctx, this.m.cfg.oppTeam.teamId, x0 + W + 3, y0 + 1, '#FFFFFF');
       bar(ctx, x0, y0 + 14, W, 3, 1 - r.t / RUCK_T, '#FFD54F');
+    }
+    if (this.hints && this.atBase && this.sub === 'live' && this.carrier) {
+      const des = this.designated();
+      const lab = this.chainLabel();
+      const msg = des && lab
+        ? `FLECHAS: A ${shortName(des.p).toUpperCase()} · JUGADA ${lab}`
+        : 'FLECHAS: A LA TRIPLETA · TOCA AL 10 PARA DÁRSELA EN LA SOMBRA';
+      ctx.fillStyle = 'rgba(5,5,5,0.78)';
+      ctx.font = FONT;
+      const bw = Math.max(300, Math.ceil(ctx.measureText(msg).width) + 14);
+      ctx.fillRect(Math.round(VIEW_W / 2 - bw / 2), 52, bw, 16);
+      text(ctx, msg, VIEW_W / 2, 54, '#FFD54F', 'center');
+      bar(ctx, VIEW_W / 2 - 40, 64, 80, 2, 1 - this.baseT / 2.2, '#FFD54F');
+    }
+    if (this.hintT > 0 && this.sub === 'live') {
+      const a = Math.min(1, this.hintT);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      const hx = Math.round(VIEW_W / 2 - 120);
+      ctx.fillRect(hx, 150, 300, 44);
+      text(ctx, 'JOYSTICK (IZQ.): MOVER AL PORTADOR', hx + 4, 153, '#FFFFFF');
+      text(ctx, 'DESLIZA RÁPIDO: FINTA · TOCA COMPAÑERO: PASE', hx + 4, 163, '#FFFFFF');
+      text(ctx, 'FLECHAS: PASE AL MEJOR COLOCADO DE ESE LADO', hx + 4, 173, '#FFFFFF');
+      text(ctx, 'ICONO ROJO: ESTÁ POR DELANTE (PASE ADELANTADO)', hx + 4, 183, '#FF8A80');
+      ctx.globalAlpha = 1;
     }
   }
 }

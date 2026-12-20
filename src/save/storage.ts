@@ -31,7 +31,11 @@ function write(key: string, value: unknown) {
 export const saveKey = (packId: string, seasonIndex: number) => `${PREFIX}save_${packId}_season_${seasonIndex}`;
 
 export function loadSettings(): Settings {
-  return { ...DEFAULT_SETTINGS, ...read<Partial<Settings>>(PREFIX + 'settings', {}) };
+  const stored = read<Partial<Settings> | null>(PREFIX + 'settings', null);
+  const s = { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
+  // ajustes de antes: los controles en pantalla pasan a estar apagados de serie (una sola vez; luego manda lo que elijas)
+  if (stored && (stored.settingsV ?? 1) < 2) { s.showHints = false; s.settingsV = 2; saveSettings(s); }
+  return s;
 }
 export function saveSettings(s: Settings) { write(PREFIX + 'settings', s); }
 
