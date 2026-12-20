@@ -3,7 +3,7 @@ import type { Ent } from '../entities';
 import { VIEW_W } from '../constants';
 import { sfx } from '../audio';
 import { drawButton, hit, text, textOutline, type Button } from '../render/draw';
-import { LINE_PLAYS, isPodPlay, playColor, playHelp, playLabel, type PlayCall } from '../plays';
+import { DEFAULT_LINE, LINE_PLAYS, isPodPlay, playColor, playHelp, playLabel, type PlayCall } from '../plays';
 
 /**
  * Pausa de colocación antes de una jugada (cambio de posesión, melé, touch, saque...).
@@ -32,7 +32,7 @@ export class ArrangeMode implements Mode {
     this.title = title; this.sub = sub; this.color = color;
     if (plays) {
       const gqj = m.cfg.userTeam.teamId === 'GQJ';
-      if (isPodPlay(m.playCall)) m.playCall = 'cruz';
+      if (isPodPlay(m.playCall)) m.playCall = DEFAULT_LINE;
       const w = 86, gap = 6, x0 = Math.round(VIEW_W / 2 - (LINE_PLAYS.length * (w + gap) - gap) / 2);
       this.playBtns = LINE_PLAYS.map((call, i) => ({ call, b: { id: call, x: x0 + i * (w + gap), y: 112, w, h: 22, label: playLabel(call, gqj) } }));
     }

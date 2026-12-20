@@ -239,10 +239,10 @@ export class Match {
   firstPossession = true;
   flash = 0;
   /** Jugada de la línea pedida para la próxima melé o touch propia (se recuerda la última). */
-  playCall: PlayCall = 'cruz';
+  playCall: PlayCall = 'heineken';
   /** Últimas jugadas elegidas en el primer ruck (salen por defecto si no se toca nada). */
   podCall: PlayCall = 'rojo';
-  lineCall: PlayCall = 'cruz';
+  lineCall: PlayCall = 'heineken';
   /** Dedo principal (para los modos de un solo dedo). */
   private primaryId: number | null = null;
   /** Tamaño de la grada para el ambiente sonoro (0..1). */

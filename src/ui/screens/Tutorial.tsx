@@ -3,7 +3,7 @@ import type { Pack, Player, Settings } from '../../data/types';
 import { kitOf } from '../../data/types';
 import { Match } from '../../game/Match';
 import { GameHost } from '../../game/GameHost';
-import { LESSON_COUNT, POLLOS_KIT, POLLOS_TEAM, REF_KIT, TutorialDirector, polloLook, pollosXV, refereePlayer } from '../../game/tutorial';
+import { POLLOS_KIT, POLLOS_TEAM, REF_KIT, TutorialDirector, polloLook, pollosXV, refereePlayer } from '../../game/tutorial';
 import { autoLineup } from '../../data/positions';
 import { loadLineup } from '../../save/storage';
 import { goFullscreen } from '../common';
@@ -23,7 +23,6 @@ export function TutorialScreen({ pack, settings, onSettings, onDone }: {
   const matchRef = useRef<Match | null>(null);
   const dirRef = useRef<TutorialDirector | null>(null);
   const [overlay, setOverlay] = useState<Overlay>(null);
-  const [stage, setStage] = useState<{ st: string; li: number }>({ st: 'talk', li: -1 });
   const [, force] = useState(0);
   const doneRef = useRef(false);
   const finish = (completed: boolean) => {
@@ -32,6 +31,8 @@ export function TutorialScreen({ pack, settings, onSettings, onDone }: {
     sfx.click();
     onDone(completed);
   };
+  const finishRef = useRef(finish);
+  finishRef.current = finish;
 
   useEffect(() => {
     let cancelled = false;
@@ -56,7 +57,7 @@ export function TutorialScreen({ pack, settings, onSettings, onDone }: {
         seed: (Date.now() & 0xffff) || 7, venue: me.stadium, weather: 'clear', allUserRoster: players,
         referee: { player: refereePlayer(look), kit: REF_KIT },
       });
-      const dir = new TutorialDirector(m, { onStage: (st, li) => setStage({ st, li }) });
+      const dir = new TutorialDirector(m, { onExit: () => finishRef.current(false) });
       m.director = dir;
       m.onEvent = (e) => {
         if (e.type === 'pause') setOverlay('pause');
@@ -84,17 +85,10 @@ export function TutorialScreen({ pack, settings, onSettings, onDone }: {
   }, [overlay]);
 
   const resume = () => { if (m) { m.paused = false; setOverlay(null); goFullscreen(); sfx.click(); } };
-  const inLesson = stage.st !== 'match' && stage.li >= 0 && stage.li < LESSON_COUNT;
 
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#000' }}>
       <div className="match-wrap"><canvas ref={canvasRef} className="game" /></div>
-      {!overlay && (
-        <div className="row" style={{ position: 'absolute', top: 6, right: 6, zIndex: 5, gap: 4 }}>
-          {inLesson && <button className="dark sm" onClick={() => { sfx.click(); dirRef.current?.skipLesson(); }}>Siguiente lección</button>}
-          <button className="dark sm" onClick={() => finish(false)}>Saltar tutorial</button>
-        </div>
-      )}
       {m && overlay === 'pause' && (
         <div className="overlay">
           <div className="panel pinkb col" style={{ minWidth: 280 }}>

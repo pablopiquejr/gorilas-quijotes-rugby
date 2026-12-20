@@ -59,7 +59,7 @@ export function refereePlayer(look: Appearance): Player {
 const INTRO = [
   '¡Buenas! Soy Pollo y hoy hago de árbitro, que alguien con criterio tiene que poner orden en este campo.',
   'Enfrente, el mejor equipo del mundo: quince Pollos. Delanteros todos, como Dios manda. Os voy a enseñar a jugar, mecánica a mecánica.',
-  'Si os aburrís, arriba a la derecha podéis saltar el tutorial. Pero luego no vengáis llorando.',
+  'Si os aburrís, a la derecha tenéis SIGUIENTE para saltar una lección y SALIR para iros. Pero luego no vengáis llorando.',
 ];
 
 const OUTRO = [
@@ -149,7 +149,7 @@ const LESSONS: Lesson[] = [
     intro: [
       'Ahora atacan los Pollos, y ya van a tope. En defensa no corres tú: placas tú.',
       'Cuando salga el anillo, toca justo cuando el círculo amarillo llegue a la zona verde. Cuanto más justo, mejor placaje. Con un PERFECTO hasta les robáis el balón.',
-      'Mientras ellos se lo piensan, el botón >> de abajo a la derecha acelera el juego.',
+      'Si lo falláis, rompe la línea y los vuestros le persiguen: el primero que le alcance tiene otro anillo. Y el botón >> acelera el juego mientras ellos se lo piensan.',
     ],
     ok: '¡Placaje! Bajito y a las piernas, como os enseñé yo.',
     fail: '¡Os han pasado por encima! Normal, son Pollos. Otra vez.',
@@ -160,7 +160,7 @@ const LESSONS: Lesson[] = [
     id: 'ruck', title: 'RUCK', goal: 'DEJA QUE TE PLAQUEN Y GANA EL RUCK', need: 1,
     intro: [
       'Cuando placan a uno de los vuestros hay ruck: tocad rápido, muchas veces, para empujar y ganar el balón.',
-      'En el primer ruck de cada ataque elegís dos jugadas: la de la tripleta de delanteros (ROJO o NEGRO) y la de la línea (CRUZ, SOMBRA o ZAGUERO). Si no tocáis, salen las de siempre.',
+      'En el primer ruck de cada ataque elegís dos jugadas: la de la tripleta (ROJO o NEGRO) y la de la línea (HEINEKEN, CRUZ, SOMBRA o ZAGUERO). Si solo elegís la de la tripleta, sale HEINEKEN: a la mano.',
       'Corred contra los Pollos, que placar es lo único que saben hacer.',
     ],
     ok: '¡Ruck ganado! Ahí, en el barro, es donde se ganan los partidos.',
@@ -239,9 +239,13 @@ type Stage = 'talk' | 'play' | 'praise' | 'retry' | 'match';
 interface Counters { passes: number; fwd: number; kicks: number; tackles: number; missed: number; rucksWon: number; rucksLost: number; scrumsWon: number; scrumsLost: number; lineoutsWon: number; lineoutsLost: number; pens: number; tries: number }
 
 export interface TutorialHooks {
-  /** Cambio de etapa (para los botones de la pantalla). */
+  /** Cambio de etapa. */
   onStage?: (stage: Stage, lesson: number) => void;
+  /** Botón SALIR del campo. */
+  onExit?: () => void;
 }
+
+interface TutBtn { id: 'next' | 'exit'; x: number; y: number; w: number; h: number; label: string }
 
 export class TutorialDirector implements Director {
   m: Match;
@@ -560,10 +564,32 @@ export class TutorialDirector implements Director {
   }
 
   // ------------------------------------------------------------------ toques
-  pointerDown(): boolean {
+  pointerDown(x: number, y: number): boolean {
+    for (const b of this.buttons()) {
+      if (x < b.x - 3 || x > b.x + b.w + 3 || y < b.y - 4 || y > b.y + b.h + 4) continue;
+      sfx.click();
+      if (b.id === 'exit') this.hooks.onExit?.();
+      else this.skipLesson();
+      return true;
+    }
     if (this.stage !== 'talk') return false;
     this.advance();
     return true;
+  }
+
+  /**
+   * Botones dentro del campo (por debajo del marcador, donde no los tapa la barra del móvil):
+   * SIGUIENTE salta la lección (o la presentación) y SALIR deja el tutorial.
+   */
+  private buttons(): TutBtn[] {
+    const m = this.m;
+    const y = this.stage === 'talk' ? HUD_H + 74 : m.mode instanceof GoalKick ? VIEW_H - 32 : this.stage === 'match' ? HUD_H + 4 : HUD_H + 15;
+    const out: TutBtn[] = [];
+    let x = VIEW_W - 4;
+    const add = (id: TutBtn['id'], label: string) => { const w = Math.round(label.length * 5.4 + 10); x -= w; out.push({ id, x, y, w, h: 13, label }); x -= 5; };
+    add('exit', 'SALIR');
+    if (this.stage !== 'match' && this.li < LESSONS.length) add('next', this.li < 0 ? 'SALTAR INTRO >>' : 'SIGUIENTE >>');
+    return out;
   }
 
   key(code: string, down: boolean): boolean {
@@ -584,6 +610,13 @@ export class TutorialDirector implements Director {
   render(ctx: CanvasRenderingContext2D) {
     if (this.stage === 'talk') this.renderTalk(ctx);
     else if (this.stage !== 'match' && this.lesson) this.renderStrip(ctx);
+    for (const b of this.buttons()) {
+      ctx.fillStyle = 'rgba(5,5,5,0.82)';
+      ctx.fillRect(b.x, b.y, b.w, b.h);
+      ctx.fillStyle = b.id === 'exit' ? '#FF7043' : '#FFD54F';
+      ctx.fillRect(b.x, b.y + b.h - 1, b.w, 1);
+      text(ctx, b.label, b.x + b.w / 2, b.y + 3, '#FFFFFF', 'center');
+    }
   }
 
   /** Panel del árbitro: retrato, nombre y el texto saliendo letra a letra. */

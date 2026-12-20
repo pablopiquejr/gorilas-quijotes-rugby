@@ -2,15 +2,19 @@ import type { Match, Mode, OppBallOpts } from '../Match';
 import { Ent, formation } from '../entities';
 import { VIEW_W } from '../constants';
 import { clamp } from '../rng';
-import { sfx } from '../audio';
+import { crowd, sfx } from '../audio';
 import { drawButton, hit, panel, text, textOutline, type Button } from '../render/draw';
 import { displayName, shortName } from '../../data/positions';
 
 interface Qte { r: number; t: number; tackler: Ent; window: number; source: 'break' | 'routine' | 'cover'; done: boolean; result?: 'perfect' | 'good' | 'miss' }
 
 /**
- * Ataque rival: se simula por fases (estilo Retro Bowl) con animación sobre el campo
- * y un minijuego de placaje por tiempo que puede provocar una recuperación.
+ * Ataque rival, fase a fase (estilo Retro Bowl, pero con jugadas de verdad sobre el campo):
+ *  - el 9 la saca del ruck y un portador carga contra la línea;
+ *  - nuestra defensa se coloca y sube sola: el placador llega al portador y los de al lado cierran;
+ *  - muchos placajes se juegan con el anillo (toca cuando el amarillo llega al verde);
+ *  - si se falla, el portador rompe la línea y los defensores le persiguen (el zaguero cierra el
+ *    ángulo): el primero que le alcanza tiene otro anillo para placarle. Si nadie llega, ensayo.
  */
 export class OppDrive implements Mode {
   name = 'OPP_DRIVE';
@@ -35,6 +39,18 @@ export class OppDrive implements Mode {
   firstRunner: Ent | null = null;
   /** Tutorial: solo fases con placaje a tocar (sin robos, golpes ni patadas al azar). */
   drill = false;
+  /** Pase del 9 al portador: el balón vuela mientras el portador arranca. */
+  feed: { fx: number; fy: number; t: number; dur: number } | null = null;
+  /** Anillo de placaje que sale cuando el placador llega al portador. */
+  contactQte: 'break' | 'routine' | null = null;
+  /** La carrera acaba en la línea de ensayo (pick and go junto a la línea). */
+  tryOnArrival = false;
+  /** Línea rota: el portador corre hacia la marca y los defensores le persiguen. */
+  chase: { runner: Ent; t: number } | null = null;
+  /** Patada rival en el aire (a touch o en largo). */
+  kickAnim: { fx: number; fy: number; tx: number; ty: number; t: number; dur: number; then: () => void } | null = null;
+  pending: (() => void) | null = null;
+  pendingT = 0;
 
   constructor(m: Match, x: number, reason: string, opts: OppBallOpts = {}) {
     this.m = m;
@@ -49,8 +65,7 @@ export class OppDrive implements Mode {
     this.log.push(intro[reason] || `Ataca ${this.tla}`);
     if (reason === 'intercept') this.x = clamp(this.x - m.rng.range(10, 30), 1, 97);
     this.place();
-    m.ball.state = 'held';
-    if (opts.carrier && opts.carrier.canAct) { m.ball.holder = opts.carrier; this.firstRunner = opts.carrier; this.stepT = 0.5; }
+    if (opts.carrier && opts.carrier.canAct) { m.ball.holder = opts.carrier; m.ball.state = 'held'; this.firstRunner = opts.carrier; this.stepT = 0.5; }
     if (!opts.continuous) m.snapCamera();
     for (const e of m.all) if (e.state === 'cheer') e.state = 'run';
     if (reason === 'penalty') this.stepT = 0.6;
@@ -59,64 +74,216 @@ export class OppDrive implements Mode {
 
   get L() { return this.m.oppLevel; }
 
-  focus() { return { x: this.m.ball.x, y: this.m.ball.y, lead: -70 }; }
-  hudRight() { return `DEFENSA | ${this.tla} A ${Math.round(this.x)}M`; }
+  focus() { return { x: this.m.ball.x, y: this.m.ball.y, lead: this.chase ? -40 : -70 }; }
+  hudRight() { return this.chase ? '¡LÍNEA ROTA!' : `DEFENSA | ${this.tla} A ${Math.round(this.x)}M`; }
 
   private place() {
     const m = this.m;
     const f = formation(m.opp, m.user, this.x, this.y, -1, 'ruck');
     for (const [e, t] of f.targets) { e.tx = t.x; e.ty = t.y; }
-    const nine = m.opp.find((e) => e.pos === 9)!;
-    m.ball.holder = nine;
+    // el balón queda en el suelo, en el ruck: de ahí lo saca el 9 con el pase de la fase siguiente
+    const b = m.ball;
+    b.holder = null; b.state = 'dead'; b.x = this.x; b.y = this.y; b.z = 0;
   }
 
+  // ------------------------------------------------------------------ cada fotograma
   update(dt: number) {
     const m = this.m;
-    const sp = this.fast ? 3 : 1;
+    // con la línea rota o el anillo en marcha no se acelera
+    const sp = this.fast && !this.qte && !this.chase ? 3 : 1;
+    const d = dt * sp;
+    if (this.kickAnim) this.updateKick(d);
+    else if (this.chase) this.updateChase(d);
+    else this.updateRun(d);
+    for (const e of m.all) e.integrate(d);
+    if (!this.kickAnim && !this.feed) m.ball.follow();
+    if (this.qte) { this.updateQte(dt); return; }
+    if (this.chase || this.kickAnim) return;
+    if (this.ended) { this.tickPending(dt); return; }
+    this.stepT -= d;
+    // la fase siguiente no empieza hasta que acaba la carrera de esta
+    if (this.stepT <= 0 && this.runT >= 1 && !this.feed) this.step();
+  }
+
+  /** Fase normal: pase del 9, carrera del portador, la línea sube y el placador llega. */
+  private updateRun(d: number) {
+    const m = this.m;
+    const r = this.runner;
+    const running = !!r && this.runT < 1;
+    const rt = this.runTackler;
+    // los dos defensores más cercanos al choque cierran al lado del placador (doble placaje)
+    const helpers = running
+      ? m.user.filter((e) => e.canAct && e !== rt && e.pos !== 15).sort((a, b) => a.dist(this.runTo.x, this.runTo.y) - b.dist(this.runTo.x, this.runTo.y)).slice(0, 2)
+      : [];
     for (const e of m.all) {
-      if (e === this.runner && this.runT < 1) continue;
-      if (e.canAct && e !== this.qte?.tackler) e.moveTo(e.tx, e.ty, e.maxSpeed * 0.9, dt * sp);
-      e.integrate(dt * sp);
+      if (!e.canAct) continue;
+      if (e === r && (running || this.qte)) { if (!running) e.steer(0, 0, d, 20); continue; }
+      if (e === this.qte?.tackler) continue;
+      if (e === rt && running) continue;
+      if (e.team === 0 && running && r) {
+        const hi = helpers.indexOf(e);
+        if (hi >= 0) { e.moveTo(this.runTo.x - 1.0, this.runTo.y + (hi ? 1.4 : -1.4), e.maxSpeed * 0.95, d); continue; }
+        // la línea sube hacia el portador (los que están cerca de su carril)
+        if (e.pos !== 15 && Math.abs(e.ty - r.y) < 14) { e.moveTo(e.tx + 1.6, e.ty + (r.y - e.ty) * 0.12, e.maxSpeed * 0.8, d); continue; }
+      }
+      e.moveTo(e.tx, e.ty, e.maxSpeed * 0.9, d);
     }
-    if (this.runner && this.runT < 1) {
-      this.runT = Math.min(1, this.runT + (dt * sp) / this.runDur);
-      const r = this.runner;
+    if (r && this.feed) {
+      // el balón vuela del 9 al portador, que ya arranca
+      const f = this.feed;
+      const b = m.ball;
+      f.t += d;
+      const k = Math.min(1, f.t / f.dur);
+      b.holder = null; b.state = 'pass';
+      b.x = f.fx + (r.x - f.fx) * k; b.y = f.fy + (r.y - f.fy) * k; b.z = 0.9 + Math.sin(k * Math.PI) * 0.7;
+      if (k >= 1) { this.feed = null; b.state = 'held'; b.holder = r; }
+    }
+    if (r && running) {
+      this.runT = Math.min(1, this.runT + d / this.runDur);
       r.x = this.runFrom.x + (this.runTo.x - this.runFrom.x) * this.runT;
       r.y = this.runFrom.y + (this.runTo.y - this.runFrom.y) * this.runT;
-      r.vx = (this.runTo.x - this.runFrom.x) / this.runDur; r.vy = 0;
+      r.vx = (this.runTo.x - this.runFrom.x) / this.runDur; r.vy = (this.runTo.y - this.runFrom.y) / this.runDur;
       r.facing = -1;
-      r.anim += dt * sp * 8;
-      m.ball.holder = r;
-      if (this.runT >= 1) {
-        r.vx = 0;
-        const t2 = this.runTackler;
-        // solo cae si hay un defensor encima (el que le placa cae con él)
-        if (t2 && t2.canAct && t2.dist(r.x, r.y) < 2.6) {
-          r.state = 'down'; r.timer = 0.6;
-          t2.state = 'down'; t2.timer = 0.8; t2.x = r.x - 0.7; t2.y = r.y;
-          sfx.tackle();
-        }
-        // sin nadie que llegue: no cae solo; se para y se juega la fase siguiente desde ahí
-        this.runTackler = null;
-        if (!this.qte) this.place();
+      r.anim += d * 8;
+      if (!this.feed) m.ball.holder = r;
+      // placaje normal: el defensor elegido llega al punto final de la carrera a la vez que el portador
+      if (rt && rt.canAct && !this.qte) {
+        const left = Math.max(0.05, (1 - this.runT) * this.runDur);
+        const tx = this.runTo.x - 0.7, ty = this.runTo.y;
+        const need = rt.dist(tx, ty) / left;
+        rt.moveTo(tx, ty, clamp(need, rt.maxSpeed * 0.6, rt.maxSpeed * 1.7), d, 30);
+      }
+      // choque con anillo: sale en cuanto el placador llega al portador
+      if (this.contactQte && rt && rt.canAct && !this.feed && rt.dist(r.x, r.y) < 1.8) { this.contact(rt); return; }
+      if (this.runT >= 1) this.arrive();
+    }
+    // durante el anillo, el placador se le echa encima
+    const tk = this.qte?.tackler;
+    if (tk && r && tk.canAct) tk.moveTo(r.x - 0.6, r.y, tk.maxSpeed * 1.15, d);
+  }
+
+  /** Fin de la carrera: anillo, ensayo junto a la línea o placaje de un compañero. */
+  private arrive() {
+    const m = this.m;
+    const r = this.runner!;
+    r.vx = 0; r.vy = 0;
+    if (this.feed) { this.feed = null; m.ball.state = 'held'; m.ball.holder = r; }
+    if (this.contactQte) {
+      const tk = this.runTackler && this.runTackler.canAct ? this.runTackler : this.nearestDefender(r);
+      if (tk) { this.contact(tk); return; }
+      this.contactQte = null;
+    }
+    if (this.tryOnArrival) { this.tryOnArrival = false; this.oppTry(); return; }
+    const t2 = this.runTackler;
+    // solo cae si hay un defensor encima (el que le placa cae con él)
+    if (t2 && t2.canAct && t2.dist(r.x, r.y) < 2.6) {
+      r.state = 'down'; r.timer = 0.6;
+      t2.state = 'down'; t2.timer = 0.8; t2.x = r.x - 0.7; t2.y = r.y;
+      m.stats.tacklesMade++;
+      sfx.tackle();
+    }
+    this.runTackler = null;
+    if (!this.qte) this.place();
+  }
+
+  private contact(tk: Ent) {
+    const src = this.contactQte!;
+    this.contactQte = null;
+    this.runT = 1;
+    this.runTackler = null;
+    if (this.runner) { this.runner.vx = 0; this.runner.vy = 0; }
+    this.startQte(src, tk);
+  }
+
+  private nearestDefender(r: Ent): Ent | null {
+    return this.m.user.filter((e) => e.canAct).sort((a, b) => a.dist(r.x, r.y) - b.dist(r.x, r.y))[0] ?? null;
+  }
+
+  // ------------------------------------------------------------------ línea rota
+  private startChase(r: Ent) {
+    const m = this.m;
+    this.chase = { runner: r, t: 0 };
+    this.runner = r;
+    this.runT = 1;
+    this.runTackler = null;
+    this.contactQte = null;
+    this.feed = null;
+    r.state = 'run';
+    m.ball.holder = r; m.ball.state = 'held';
+    this.push(`¡${shortName(r.p)} rompe la línea!`);
+    crowd.roar(0.6);
+  }
+
+  /** El portador corre hacia la marca esquivando; todos los nuestros le persiguen con anticipación. */
+  private updateChase(d: number) {
+    const m = this.m;
+    const ch = this.chase!;
+    const r = ch.runner;
+    ch.t += d;
+    if (!r.canAct) { this.chase = null; this.x = clamp(r.x, 1, 99); this.y = r.y; this.place(); this.stepT = 0.8; return; }
+    // portador: hacia la línea de ensayo, un poco hacia los palos y apartándose del que le viene de frente
+    r.runM += Math.hypot(r.vx, r.vy) * d;
+    const speed = r.maxSpeed * r.runMul * 0.98;
+    let vy = clamp((35 - r.y) * 0.06, -1.2, 1.2);
+    const front = m.user.filter((e) => e.canAct && e.x < r.x + 0.5 && e.x > r.x - 9).sort((a, b) => a.dist(r.x, r.y) - b.dist(r.x, r.y))[0];
+    if (front) vy += (Math.sign(r.y - front.y) || 1) * clamp(4 - Math.abs(r.y - front.y), 0, 4) * 0.8;
+    if (r.y < 6) vy = Math.max(vy, 1.5);
+    if (r.y > 64) vy = Math.min(vy, -1.5);
+    vy = clamp(vy, -speed * 0.6, speed * 0.6);
+    r.steer(-Math.sqrt(Math.max(0, speed * speed - vy * vy)), vy, d, 16);
+    r.facing = -1;
+    r.anim += d * 2;
+    // defensores: persecución (los que van por detrás) y ángulo de cierre (los que están delante)
+    const tk = this.qte?.tackler;
+    for (const e of m.user) {
+      if (!e.canAct) continue;
+      if (e === tk) { e.moveTo(r.x - 0.5, r.y, e.maxSpeed * 1.2, d, 24); continue; }
+      const dist = e.dist(r.x, r.y);
+      const t = clamp(dist / Math.max(1, e.maxSpeed), 0, 1.6);
+      e.moveTo(r.x + r.vx * t, clamp(r.y + r.vy * t, 1, 69), e.maxSpeed, d, 20);
+    }
+    // apoyos del portador: los tres más cercanos le siguen por detrás; el resto, al trote
+    const sup = m.opp.filter((e) => e !== r && e.canAct).sort((a, b) => a.dist(r.x, r.y) - b.dist(r.x, r.y));
+    sup.forEach((e, i) => {
+      if (i < 3) e.moveTo(r.x + 3 + i * 1.5, clamp(r.y + (i % 2 ? 3 : -3), 1, 69), e.maxSpeed * 0.95, d);
+      else e.moveTo(e.x - 2, e.y, e.maxSpeed * 0.5, d);
+    });
+    if (this.qte) return;
+    if (r.x <= 0.3) { this.chase = null; this.oppTry(); return; }
+    // el primero que le alcanza: anillo de placaje
+    if (ch.t > 0.35) {
+      const catcher = m.user.filter((e) => e.canAct && e.dist(r.x, r.y) < 1.5).sort((a, b) => a.dist(r.x, r.y) - b.dist(r.x, r.y))[0];
+      if (catcher) {
+        this.push(`¡${shortName(catcher.p)} le alcanza!`);
+        this.startQte('cover', catcher);
       }
     }
-    // el placador corre de verdad hacia el corredor
-    const tk = this.qte?.tackler;
-    if (tk && this.runner && tk.canAct) { tk.moveTo(this.runner.x - 0.6, this.runner.y, tk.maxSpeed * 1.15, dt * sp); }
-    // placaje normal: el defensor elegido llega al punto final de la carrera a la vez que el corredor
-    const rt = this.runTackler;
-    if (rt && rt.canAct && this.runner && this.runT < 1 && !this.qte) {
-      const left = Math.max(0.05, (1 - this.runT) * this.runDur);
-      const tx = this.runTo.x - 0.7, ty = this.runTo.y;
-      const need = rt.dist(tx, ty) / left;
-      rt.moveTo(tx, ty, clamp(need, rt.maxSpeed * 0.6, rt.maxSpeed * 1.7), dt * sp, 30);
+  }
+
+  // ------------------------------------------------------------------ patadas
+  private kickTo(tx: number, ty: number, then: () => void) {
+    const m = this.m;
+    const b = m.ball;
+    const fx = b.x, fy = b.y;
+    this.kickAnim = { fx, fy, tx, ty, t: 0, dur: clamp(Math.hypot(tx - fx, ty - fy) / 20, 0.9, 2.2), then };
+    b.holder = null; b.state = 'air';
+    this.runner = null; this.runT = 1; this.runTackler = null; this.contactQte = null; this.feed = null;
+    sfx.kick();
+  }
+
+  private updateKick(d: number) {
+    const k = this.kickAnim!;
+    const b = this.m.ball;
+    k.t += d;
+    const u = Math.min(1, k.t / k.dur);
+    b.x = k.fx + (k.tx - k.fx) * u; b.y = k.fy + (k.ty - k.fy) * u; b.z = Math.sin(u * Math.PI) * (3 + k.dur * 5);
+    // nuestros zagueros y alas van a por el balón; los demás se giran y suben hacia donde cae
+    for (const e of this.m.all) {
+      if (!e.canAct) continue;
+      if (e.team === 0 && (e.pos === 15 || e.pos === 11 || e.pos === 14)) e.moveTo(k.tx + 1, clamp(k.ty, 2, 68), e.maxSpeed, d);
+      else e.moveTo(e.x + (k.tx - e.x) * 0.5, e.y + (k.ty - e.y) * 0.2, e.maxSpeed * 0.55, d);
     }
-    m.ball.follow();
-    if (this.qte) { this.updateQte(dt); return; }
-    if (this.ended) { this.tickPending(dt); return; }
-    this.stepT -= dt * sp;
-    if (this.stepT <= 0) this.step();
+    if (u >= 1) { const cb = k.then; this.kickAnim = null; b.z = 0; b.state = 'dead'; cb(); }
   }
 
   private push(s: string) { this.log.push(s); if (this.log.length > 3) this.log.shift(); }
@@ -131,21 +298,26 @@ export class OppDrive implements Mode {
     return (rng.chance(0.55) && fw.length ? rng.pick(fw) : rng.pick(bk.length ? bk : pool));
   }
 
-  private animateGain(gain: number, tackle = true, keepRunner = false) {
+  /** Prepara la carrera de la fase: pase del 9, portador y placador que le espera. */
+  private animateGain(gain: number, keepRunner = false) {
+    const m = this.m;
     const r = keepRunner && this.runner && this.runner.canAct ? this.runner : this.pickRunner();
+    const b = m.ball;
     this.runner = r;
     // sale desde donde está (recibe el pase del 9), no desde el punto del balón
     this.runFrom = { x: r.x, y: r.y };
     this.x = clamp(this.x - gain, -2, 99);
-    this.y = clamp(r.y + this.m.rng.normal(0, 4), 6, 64);
+    this.y = clamp(r.y + m.rng.normal(0, 3), 6, 64);
     this.runTo = { x: this.x, y: this.y };
     this.runT = 0;
     this.runDur = clamp(Math.hypot(this.runTo.x - r.x, this.runTo.y - r.y) / 6.5, 0.6, 2.4);
+    // pase desde el ruck (o desde quien la tenga) hasta el portador
+    const pd = Math.hypot(b.x - r.x, b.y - r.y);
+    this.feed = !keepRunner && b.holder !== r && pd > 1.5 ? { fx: b.x, fy: b.y, t: 0, dur: clamp(pd / 16, 0.25, 0.6) } : null;
+    if (!this.feed) { b.holder = r; b.state = 'held'; }
     // el defensor que antes puede llegar al final de la carrera es quien le placa
     const to = this.runTo;
-    // (si se ha escapado, el que le persigue tiene que llegar desde atrás)
-    const tk = this.m.user.filter((e) => e.canAct).sort((a, b) => a.dist(to.x, to.y) / a.maxSpeed - b.dist(to.x, to.y) / b.maxSpeed)[0] || null;
-    this.runTackler = tackle || (tk && tk.dist(to.x, to.y) < tk.maxSpeed * this.runDur * 1.7) ? tk : null;
+    this.runTackler = m.user.filter((e) => e.canAct).sort((a, c) => a.dist(to.x, to.y) / a.maxSpeed - c.dist(to.x, to.y) / c.maxSpeed)[0] || null;
   }
 
   private userTackler(): Ent {
@@ -168,15 +340,15 @@ export class OppDrive implements Mode {
 
     if (m.halfOver && this.phase > 1) {
       this.push(`${this.tla} patea fuera: ¡tiempo cumplido!`);
-      this.end(() => m.lineout(x, 'top', true));
+      const side: 'top' | 'bottom' = this.y < 35 ? 'top' : 'bottom';
+      this.kickTo(clamp(x - 8, 5, 95), side === 'top' ? 0 : 70, () => this.end(() => m.lineout(clamp(x - 8, 5, 95), side, true)));
       return;
     }
 
     if (this.drill) {
       this.animateGain(m.rng.range(1, 3));
       this.push(`Fase ${this.phase}`);
-      if (this.x <= 0) { this.oppTry(); return; }
-      this.startQte('routine');
+      this.contactQte = 'routine';
       return;
     }
 
@@ -220,23 +392,27 @@ export class OppDrive implements Mode {
         }
         return;
       }
+      // patada a touch y touch suya más adelante
+      const tx = clamp(x - rng.range(12, 25), 6, 94);
+      const side: 'top' | 'bottom' = this.y < 35 ? 'top' : 'bottom';
       this.push(`Golpe para ${this.tla}: patada a touch`);
-      this.animateGain(rng.range(12, 25));
-      m.flagUp = 2;
+      this.kickTo(tx, side === 'top' ? 0 : 70, () => { m.flagUp = 2; this.end(() => m.lineout(tx, side, false)); });
       return;
     }
     if ((r -= pKick) < 0) {
       const land = clamp(x - rng.range(22, 30 + L * 2), 8, 96);
       this.push(`${this.tla} patea en largo`);
-      this.x = land;
-      sfx.kick();
-      if (rng.chance(0.5)) {
-        this.end(() => m.banner('TOUCH', 'Saque de lateral nuestro', 1.1, '#FFFFFF', () => m.lineout(land, rng.chance(0.5) ? 'top' : 'bottom', true)));
-      } else {
-        const catcher = m.user.find((e) => e.pos === 15) || m.user[14];
-        this.push(`${displayName(catcher.p)} recibe`);
-        this.end(() => m.userBall(land, clamp(35 + rng.range(-20, 20), 8, 62), 'restart', false));
-      }
+      const toTouch = rng.chance(0.5);
+      const side: 'top' | 'bottom' = rng.chance(0.5) ? 'top' : 'bottom';
+      const ly = toTouch ? (side === 'top' ? 0 : 70) : clamp(35 + rng.range(-20, 20), 8, 62);
+      this.kickTo(land, ly, () => {
+        if (toTouch) this.end(() => m.banner('TOUCH', 'Saque de lateral nuestro', 1.1, '#FFFFFF', () => m.lineout(land, side, true)));
+        else {
+          const catcher = m.user.find((e) => e.pos === 15) || m.user[14];
+          this.push(`${displayName(catcher.p)} recibe`);
+          this.end(() => m.userBall(land, ly, 'restart', false));
+        }
+      });
       return;
     }
     if ((r -= pErr) < 0) {
@@ -245,27 +421,26 @@ export class OppDrive implements Mode {
       this.end(() => m.banner('¡AVANT RIVAL!', 'Melé a favor', 1.2, '#7CFC6A', () => m.scrum(x, this.y, true)));
       return;
     }
-    if ((r -= pBreak) < 0 && this.qteCount < 3) {
-      // Ruptura -> minijuego de placaje
-      const gain = rng.range(6, 10);
-      this.animateGain(gain);
+    if ((r -= pBreak) < 0) {
+      // ruptura: el portador encuentra un hueco y solo queda el anillo del que le sale al paso
+      this.animateGain(rng.range(5, 9));
+      if (this.runTo.x < 2) { this.runTo.x = 2; this.x = 2; }
+      this.contactQte = 'break';
       this.push(`¡Ruptura de ${shortName(this.runner!.p)}!`);
-      this.startQte('break');
       return;
     }
     // Fase normal
     const gain = rng.range(-1, 2.5 + L * 0.65) - (D - 6) * 0.35;
     this.animateGain(gain);
     this.push(gain >= 0 ? `Fase ${this.phase}: +${Math.round(gain)} m` : `Fase ${this.phase}: placaje de ${shortName(tackler.p)} (${Math.round(gain)} m)`);
-    if (gain < 1) m.stats.tacklesMade++;
-    if (this.x <= 0) { this.oppTry(); return; }
-    if (this.qteCount < 3 && rng.chance(0.18)) this.startQte('routine');
+    if (this.x <= 0) { this.tryOnArrival = true; return; }
+    // muchos placajes se juegan con el anillo; el resto los hacen los compañeros solos
+    if (rng.chance(this.qteCount < 4 ? 0.5 : 0.3)) this.contactQte = 'routine';
   }
 
   private startQte(source: 'break' | 'routine' | 'cover', who?: Ent) {
-    // el defensor más cercano al punto donde acaba la carrera (o el zaguero que cubre)
-    const to = this.runTo;
-    const tackler = who || this.m.user.filter((e) => e.canAct).sort((a, b) => a.dist(to.x, to.y) - b.dist(to.x, to.y))[0] || this.userTackler();
+    const r = this.runner;
+    const tackler = who || (r && this.nearestDefender(r)) || this.userTackler();
     this.qteCount++;
     this.runTackler = null;
     const win = 3 + tackler.attr.tackling * 0.45;
@@ -303,53 +478,45 @@ export class OppDrive implements Mode {
     const name = displayName(q.tackler.p);
     const runner = this.runner;
     if (q.result !== 'miss') {
-      // placaje de verdad: el placador está encima del corredor y caen los dos
+      // placaje de verdad: el placador está encima del portador y caen los dos; ahí se forma el ruck
+      this.chase = null;
       if (runner) {
-        if (q.source === 'cover') { this.runT = 1; this.x = clamp(runner.x, -1, 99); this.y = runner.y; }
-        runner.state = 'down'; runner.timer = 0.6;
+        runner.state = 'down'; runner.timer = 0.6; runner.vx = runner.vy = 0;
         q.tackler.x = runner.x - 0.7; q.tackler.y = runner.y;
         q.tackler.state = 'down'; q.tackler.timer = 0.8;
+        this.x = clamp(runner.x, 1, 99); this.y = clamp(runner.y, 4, 66);
       }
-    }
-    if (q.result === 'perfect') {
       m.stats.tacklesMade++;
-      if (q.source === 'break' || rng.chance(0.6)) {
+      if (q.result === 'perfect' && (q.source === 'break' || q.source === 'cover' || rng.chance(0.6))) {
         m.stats.turnoversWon++;
         this.push(`¡Placaje y robo de ${name}!`);
         sfx.good();
         this.end(() => m.banner('¡PLACAJE PERFECTO!', `${name} recupera`, 1.3, '#7CFC6A', () => m.userBall(this.x, this.y, 'ruck', false)));
         return;
       }
-      this.push(`¡Placaje dominante de ${name}!`);
-      this.x = clamp(this.x + 3, 1, 99);
+      if (q.result === 'perfect') { this.push(`¡Placaje dominante de ${name}!`); this.x = clamp(this.x + 2, 1, 99); }
+      else this.push(`Placaje de ${name}`);
       this.place();
-    } else if (q.result === 'good') {
-      m.stats.tacklesMade++;
-      this.push(`Placaje de ${name}`);
-      this.place();
-    } else {
-      m.log.tacklesMissed++;
-      { const n = shortName(q.tackler.p); m.log.missedBy[n] = (m.log.missedBy[n] || 0) + 1; }
-      // el que falla se va al suelo
-      q.tackler.state = 'down'; q.tackler.timer = 1.0;
-      const extra = q.source === 'routine' ? rng.range(5, 12) : rng.range(18, 40);
-      this.push(`¡Se escapa! +${Math.round(extra)} m`);
-      this.animateGain(extra, q.source === 'routine', true);
-      // línea rota: sale el zaguero a placar
-      const fb = m.user.find((e) => e.pos === 15 && e.canAct && e !== q.tackler);
-      if (q.source !== 'routine' && fb) {
-        this.push(`¡Sale ${shortName(fb.p)}, el zaguero, a cubrir!`);
-        this.startQte('cover', fb);
-        return;
-      }
-      if (this.x <= 0) { this.oppTry(); return; }
+      this.stepT = 0.8;
+      return;
     }
+    // fallado: el placador se va al suelo y el portador rompe la línea (le persiguen los demás)
+    m.log.tacklesMissed++;
+    { const n = shortName(q.tackler.p); m.log.missedBy[n] = (m.log.missedBy[n] || 0) + 1; }
+    q.tackler.state = 'down'; q.tackler.timer = 1.0;
+    if (runner && runner.canAct) {
+      if (this.chase) this.chase.t = 0;
+      else this.startChase(runner);
+      return;
+    }
+    this.place();
     this.stepT = 0.8;
   }
 
   private oppTry() {
     const m = this.m;
     const rng = m.rng;
+    this.chase = null;
     m.addScore(1, 5, 'try');
     this.push(`¡Ensayo de ${this.tla}!`);
     sfx.whistle(); sfx.groan();
@@ -365,10 +532,7 @@ export class OppDrive implements Mode {
     this.pending = cb;
     this.pendingT = this.fast ? 0.35 : 0.9;
   }
-  pending: (() => void) | null = null;
-  pendingT = 0;
 
-  // update hook del pendiente
   private tickPending(dt: number) {
     if (!this.pending) return;
     this.pendingT -= dt;
@@ -377,7 +541,7 @@ export class OppDrive implements Mode {
 
   pointerDown(x: number, y: number) {
     if (this.qte) { this.tapQte(); return; }
-    if (hit(this.fastBtn, x, y)) { this.fast = !this.fast; sfx.click(); }
+    if (!this.chase && hit(this.fastBtn, x, y)) { this.fast = !this.fast; sfx.click(); }
   }
   key(code: string, down: boolean) {
     if (!down) return;
@@ -392,7 +556,8 @@ export class OppDrive implements Mode {
     text(ctx, `DEFENSA · ${this.tla} ATACA`, 8, 216, '#FF7043');
     this.log.slice(-2).forEach((l, i) => text(ctx, l, 8, 226 + i * 10, '#FFFFFF'));
     this.fastBtn.label = this.fast ? '>> x3' : '>> x1';
-    if (!this.qte) drawButton(ctx, this.fastBtn);
+    if (!this.qte && !this.chase) drawButton(ctx, this.fastBtn);
+    if (this.chase && !this.qte) textOutline(ctx, '¡LÍNEA ROTA! ¡A POR ÉL!', VIEW_W / 2, 40, '#FF7043');
     if (this.qte) {
       const q = this.qte;
       const r = this.runner || m.opp[0];
@@ -407,7 +572,7 @@ export class OppDrive implements Mode {
       if (!q.done) {
         ctx.strokeStyle = '#FFD54F'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(cx + 0.5, cy + 0.5, Math.max(1, q.r), 0, Math.PI * 2); ctx.stroke();
-        textOutline(ctx, '¡PLACAJE! ¡TOCA YA!', VIEW_W / 2, 40, '#FFD54F');
+        textOutline(ctx, q.source === 'cover' ? '¡LE ALCANZAS! ¡TOCA YA!' : '¡PLACAJE! ¡TOCA YA!', VIEW_W / 2, 40, '#FFD54F');
         text(ctx, `${displayName(q.tackler.p)} (Pla ${q.tackler.attr.tackling})`, VIEW_W / 2, 60, '#FFFFFF', 'center');
       } else {
         const lbl = q.result === 'perfect' ? '¡PERFECTO!' : q.result === 'good' ? '¡BIEN!' : '¡FALLADO!';
