@@ -55,12 +55,25 @@ export interface MatchConfig {
   allUserRoster: Player[];
   /** Tiempo del día del partido. */
   weather?: WeatherKind;
+  /** Árbitro en el campo (tutorial): es el único que habla en todo el partido. */
+  referee?: { player: Player; kit: Kit };
 }
 
 export type MatchEvent =
   | { type: 'halftime' }
   | { type: 'fulltime' }
   | { type: 'pause' };
+
+/** Guion que manda sobre el partido (tutorial): se actualiza y se dibuja encima, y puede quedarse con los toques. */
+export interface Director {
+  update(dtReal: number): void;
+  render(ctx: CanvasRenderingContext2D): void;
+  /** true si se queda con el toque (p. ej. para pasar el texto del árbitro). */
+  pointerDown(x: number, y: number): boolean;
+  key(code: string, down: boolean): boolean;
+  /** Frase del árbitro cuando le toca hablar ('' = ahora se calla). */
+  line(): string;
+}
 
 /**
  * Opciones para dar el balón al usuario sin pausa (juego continuo).
@@ -234,6 +247,12 @@ export class Match {
   private primaryId: number | null = null;
   /** Tamaño de la grada para el ambiente sonoro (0..1). */
   crowdSize = 0.6;
+  /** Árbitro en el campo (tutorial): Pollo con el silbato. Si está, es el único que habla. */
+  referee: Ent | null = null;
+  /** Guion del tutorial (lecciones). */
+  director: Director | null = null;
+  /** Texto del centro del marcador en lugar del reloj (tutorial). */
+  hudLabel: string | null = null;
 
   constructor(cfg: MatchConfig) {
     this.cfg = cfg;
@@ -289,6 +308,14 @@ export class Match {
     }
     if (cfg.userTeam.teamId === 'GQJ') {
       this.coach = { sprite: makeSprite('coach-emma', COACH_LOOK, COACH_KIT, false), cheer: 0 };
+    }
+    if (cfg.referee) {
+      // Tutorial: Pollo de árbitro. Ni míster ni Pollo en la banda: solo habla él.
+      this.referee = new Ent(cfg.referee.player, 0, 0, cfg.referee.kit, false);
+      this.referee.x = 44; this.referee.y = 42;
+      this.coach = null;
+      this.polloFan = null;
+      this.bubbleT = 3;
     }
     this.benchOpp = cfg.oppBench.map((p) => ({ p, sprite: makeSprite(spriteKey(p.id, cfg.oppKit, false), p.appearance, cfg.oppKit, false) }));
     const pak = all.find((p) => p.traits?.includes('linesman'));
@@ -465,6 +492,13 @@ export class Match {
     this.floaters.push({ text: textStr, x, y, t: 0, color });
   }
   say(line?: string) {
+    if (this.referee) {
+      const t = line ?? (this.director ? this.director.line() : '');
+      this.bubbleT = this.rng.range(5, 9);
+      if (!t) return;
+      this.bubbles = [{ text: t, t: clamp(t.length * 0.065, 2.6, 6), who: this.referee }];
+      return;
+    }
     if (!this.pollo || this.polloGone) return;
     const who: Ent | 'bench' | 'fan' = this.polloEnt || (this.polloFan ? 'fan' : 'bench');
     this.bubbles = [...this.bubbles.filter((b) => b.who === 'coach'), { text: line || this.polloLine(), t: 3.2, who }];
@@ -491,6 +525,13 @@ export class Match {
 
   /** Botón de pausa: «Que Pollo cierre la boca». En el campo: roja por pesado. En el banquillo: se va a casa. */
   shutPollo(): string {
+    if (this.referee) {
+      // al árbitro no le calla nadie
+      this.bubbles = [{ text: '¿Callarme a mí? ¡Que soy el árbitro! Amarilla para ti, por listo.', t: 3.8, who: this.referee }];
+      this.bubbleT = 7;
+      sfx.whistle();
+      return 'arbitro';
+    }
     if (!this.pollo || this.polloGone) return '';
     const e = this.polloEnt;
     if (e && e.state !== 'out') {
@@ -535,6 +576,7 @@ export class Match {
     }
     if (this.mode.clockRunning && !this.finished) this.clock += dt * this.clockRate;
     this.mode.update(dt);
+    if (this.referee) this.moveReferee(dt);
     // Linier: Pak sigue la línea del balón
     if (this.linier) {
       this.linier.moveTo(clamp(this.ball.x, 0, 100), FIELD_W + 1.6, 6, dt);
@@ -545,7 +587,7 @@ export class Match {
     this.floaters = this.floaters.filter((f) => f.t < 1.3);
     for (const c of this.confetti) { c.x += c.vx * dtReal; c.y += c.vy * dtReal; c.vx += Math.sin(this.t * 5 + c.y) * 10 * dtReal; c.life -= dtReal; }
     this.confetti = this.confetti.filter((c) => c.life > 0 && c.y < 280);
-    if (this.pollo) {
+    if (this.pollo || this.referee) {
       this.bubbleT -= dtReal;
       if (this.bubbleT <= 0) this.say();
     }
@@ -563,6 +605,18 @@ export class Match {
     const k = Math.min(1, dtReal * 5);
     this.cam.x = lerp(this.cam.x, tx, k);
     this.cam.y = lerp(this.cam.y, ty, k);
+    this.director?.update(dtReal);
+  }
+
+  /** El árbitro sigue el juego por detrás del balón y a un lado, sin tapar al portador. */
+  private moveReferee(dt: number) {
+    const r = this.referee!;
+    const b = this.ball;
+    const side = b.y < 35 ? 1 : -1;
+    const tx = clamp(b.x - 5, -3, 103), ty = clamp(b.y + side * 8, 3, 67);
+    if (r.dist(tx, ty) > 1.5) r.moveTo(tx, ty, 6.5, dt); else r.steer(0, 0, dt, 8);
+    r.integrate(dt);
+    if (Math.abs(r.vx) < 0.4) r.facing = b.x >= r.x ? 1 : -1;
   }
 
   snapCamera() {
@@ -609,6 +663,7 @@ export class Match {
       ctx.fillStyle = `rgba(255,255,255,${(this.flash * 0.8).toFixed(2)})`;
       ctx.fillRect(0, HUD_H, VIEW_W, PLAY_H);
     }
+    this.director?.render(ctx);
   }
 
   renderWorld(ctx: CanvasRenderingContext2D) {
@@ -626,7 +681,7 @@ export class Match {
     const title = this.theme.isCeferino ? 'CEFERINO TORIBIO' : this.theme.homeName.toUpperCase();
     drawScoreboard(ctx, wx(this.theme.isCeferino ? 80 : 50, 0) - cx, 6 - cy, title, homeScore);
     // Sombras
-    for (const e of this.all) {
+    for (const e of this.referee ? [...this.all, this.referee] : this.all) {
       const s = this.toScreen(e.x, e.y);
       ellipse(ctx, s.sx, s.sy - HUD_H, e.state === 'down' ? 6 : 4, 1, 'rgba(0,0,0,0.3)');
     }
@@ -644,6 +699,7 @@ export class Match {
     const list: D[] = [];
     for (const e of this.all) list.push({ d: e.y, draw: () => this.drawEnt(ctx, e) });
     if (this.linier) list.push({ d: this.linier.y, draw: () => this.drawLinier(ctx) });
+    if (this.referee) list.push({ d: this.referee.y, draw: () => this.drawEnt(ctx, this.referee!) });
     list.push({ d: this.ball.y + 0.05, draw: () => this.drawBall(ctx) });
     for (const xl of [0, 100]) list.push({ d: 35, draw: () => drawPosts(ctx, xl, cx, cy - HUD_H, this.theme.padColor) });
     if (this.theme.isCeferino) {
@@ -677,7 +733,7 @@ export class Match {
         bubble(ctx, 'POLLO: ' + bb.text, sx, sy);
       } else {
         const s = this.toScreen(bb.who.x, bb.who.y);
-        bubble(ctx, 'POLLO: ' + bb.text, clamp(s.sx, 30, VIEW_W - 30), clamp(s.sy - 18, 50, 262));
+        bubble(ctx, 'POLLO: ' + bb.text, clamp(s.sx, 30, VIEW_W - 30), clamp(s.sy - 18, 50, 262), bb.who === this.referee ? 210 : 140);
       }
     }
   }
@@ -813,7 +869,7 @@ export class Match {
     ctx.fillStyle = this.cfg.oppKit.shirt; ctx.fillRect(sx, 5, 4, 8);
     ctx.fillStyle = this.cfg.oppKit.detail; ctx.fillRect(sx, 8, 4, 2);
     const mins = Math.floor(this.clock / 60), secs = Math.floor(this.clock % 60);
-    text(ctx, `${this.half === 1 ? '1ª PARTE' : '2ª PARTE'} ${pad(mins)}:${pad(secs)}`, 192, 5, this.halfOver ? '#FF7043' : '#FFD54F', 'center');
+    text(ctx, this.hudLabel ?? `${this.half === 1 ? '1ª PARTE' : '2ª PARTE'} ${pad(mins)}:${pad(secs)}`, 192, 5, this.halfOver ? '#FF7043' : '#FFD54F', 'center');
     drawWeatherIcon(ctx, this.weather.kind, 252, 5, this.t);
     const right = this.mode.hudRight ? this.mode.hudRight() : `FASE ${this.phase}`;
     text(ctx, right, VIEW_W - 4, 5, '#7CFC6A', 'right');
@@ -854,6 +910,7 @@ export class Match {
   // ------------------------------------------------------------------ input
   pointerDown(x: number, y: number, id = 0) {
     if (this.hitPause(x, y)) { this.paused = true; this.onEvent({ type: 'pause' }); return; }
+    if (this.director?.pointerDown(x, y)) return;
     if (this.primaryId === null) this.primaryId = id;
     if (this.blocking) { const b = this.banners[0]; if (b.t > 0.5 && b.t < b.dur - 0.2) b.t = b.dur - 0.2; return; }
     this.mode.pointerDown?.(x, y, id);
@@ -870,6 +927,7 @@ export class Match {
   }
   key(code: string, down: boolean) {
     if (down && (code === 'Escape' || code === 'KeyP')) { this.paused = true; this.onEvent({ type: 'pause' }); return; }
+    if (this.director?.key(code, down)) return;
     if (!this.blocking) this.mode.key?.(code, down);
   }
 

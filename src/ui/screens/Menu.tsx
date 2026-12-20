@@ -12,6 +12,7 @@ export function Menu(props: {
   onContinue?: () => void;
   onCampaign: (fresh: boolean) => void;
   onTournament: () => void;
+  onTutorial: () => void;
   onSettings: () => void;
   error: string | null;
 }) {
@@ -67,7 +68,10 @@ export function Menu(props: {
         </div>
         {props.onContinue && <button className="green" onClick={() => { sfx.unlock(); sfx.click(); props.onContinue!(); }}>▶ Continuar</button>}
         <button onClick={campaign}>Modo Campaña</button>
-        <button className="dark" onClick={() => { sfx.unlock(); sfx.click(); props.onTournament(); }}>Torneo / Packs</button>
+        <div className="row" style={{ gap: 9 }}>
+          <button className="dark grow" onClick={() => { sfx.unlock(); sfx.click(); props.onTournament(); }}>Torneo / Packs</button>
+          <button className="dark grow" onClick={() => { sfx.unlock(); sfx.click(); props.onTutorial(); }}>Tutorial</button>
+        </div>
         <button className="dark" onClick={() => { sfx.unlock(); sfx.click(); props.onSettings(); }}>Ajustes y guardado</button>
         {install && !standalone && (
           <button className="gold" onClick={async () => { await install.prompt(); setInstall(null); }}>⬇ Instalar app</button>

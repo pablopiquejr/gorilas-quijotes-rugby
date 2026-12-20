@@ -33,6 +33,8 @@ export class OppDrive implements Mode {
   runTackler: Ent | null = null;
   /** Primer portador cuando se viene de una recogida (sin pase mágico al 9). */
   firstRunner: Ent | null = null;
+  /** Tutorial: solo fases con placaje a tocar (sin robos, golpes ni patadas al azar). */
+  drill = false;
 
   constructor(m: Match, x: number, reason: string, opts: OppBallOpts = {}) {
     this.m = m;
@@ -167,6 +169,14 @@ export class OppDrive implements Mode {
     if (m.halfOver && this.phase > 1) {
       this.push(`${this.tla} patea fuera: ¡tiempo cumplido!`);
       this.end(() => m.lineout(x, 'top', true));
+      return;
+    }
+
+    if (this.drill) {
+      this.animateGain(m.rng.range(1, 3));
+      this.push(`Fase ${this.phase}`);
+      if (this.x <= 0) { this.oppTry(); return; }
+      this.startQte('routine');
       return;
     }
 

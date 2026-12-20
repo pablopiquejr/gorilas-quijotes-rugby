@@ -5,12 +5,13 @@ import type { CineKind } from './Cinematic';
 import { kitOf } from '../../data/types';
 import { applyAfterMatch, matchdayXV } from '../../season/fatigue';
 import { statsWindow, tableKeys, myTableKey, type TableKey } from '../../season/season';
-import { fixturesWithResults, formatDate, nextFixture, recordAndAdvance, seasonFinished, simulateScore, skipByeRounds, standings, teamById, teamLabel, teamLevel, seedFor } from '../../season/season';
+import { allFixtures, fixturesWithResults, formatDate, nextFixture, recordAndAdvance, seasonFinished, simulateScore, skipByeRounds, standings, teamById, teamLabel, teamLevel, seedFor } from '../../season/season';
 import { Crest, KitSwatch } from '../common';
 import { displayName } from '../../data/positions';
 import { RosterEditor } from './RosterEditor';
 import { TeamEditor } from './TeamEditor';
 import { sfx } from '../../game/audio';
+import { setTutorialSeen, tutorialSeen } from '../../save/storage';
 
 type Tab = 'match' | 'table' | 'calendar' | 'roster' | 'club';
 
@@ -18,7 +19,7 @@ export function SeasonHub(props: {
   pack: Pack; save: SeasonSave; settings: Settings;
   onSave: (s: SeasonSave) => void; onReloadPack: () => Promise<Pack>;
   onPlay: (f: Fixture) => void; onMenu: () => void; onNewSeason: () => void; onToast: (s: string) => void;
-  onNewCampaign?: () => void; onCinematic?: (k: CineKind) => void;
+  onNewCampaign?: () => void; onCinematic?: (k: CineKind) => void; onTutorial?: () => void;
 }) {
   const { pack, save, settings } = props;
   const [tab, setTab] = useState<Tab>('match');
@@ -35,6 +36,9 @@ export function SeasonHub(props: {
   const fm = pack.meta.format;
   const inAsc = myKey.stage === 'ASC';
   const camp = save.campaign;
+  // Tutorial: se ofrece una vez, antes del primer partido de la temporada (luego queda en el menú)
+  const [askTut, setAskTut] = useState(() => !!props.onTutorial && !tutorialSeen()
+    && !allFixtures(pack, save).some((f) => !f.bye && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId) && !!save.fixtures[f.id]));
   const chooseGoal = (goal: CampaignGoal) => { sfx.click(); props.onSave({ ...save, campaign: { ...camp!, goal, goalChosen: true } }); };
 
   const simulate = (f: Fixture) => {
@@ -208,7 +212,20 @@ export function SeasonHub(props: {
           </div>
         </div>
       )}
-      {camp && !camp.goalChosen && !camp.result && !camp.finale && (
+      {askTut && (
+        <div className="overlay">
+          <div className="panel pinkb col" style={{ maxWidth: 520, gap: 8 }}>
+            <h2>Antes de empezar: tutorial</h2>
+            <div className="small">Un entrenamiento contra quince Pollos con Pollo de árbitro. Te explica cada cosa (moverte, pases, patadas, placajes, rucks, melés, touches y palos) y luego jugáis un partido abierto.</div>
+            <div className="small muted">Dura unos minutos y se puede saltar en cualquier momento. Siempre está en el menú, en «Tutorial».</div>
+            <div className="row">
+              <button className="green grow" onClick={() => { sfx.click(); setAskTut(false); props.onTutorial?.(); }}>Hacer el tutorial</button>
+              <button className="dark grow" onClick={() => { sfx.click(); setTutorialSeen('skipped'); setAskTut(false); }}>Saltar</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {!askTut && camp && !camp.goalChosen && !camp.result && !camp.finale && (
         <div className="overlay">
           <div className="panel pinkb col" style={{ maxWidth: 540, gap: 8 }}>
             <h2>Temporada {seasonLabel(camp.year)} · {DIVISIONS[camp.division].name}</h2>

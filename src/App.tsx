@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CampaignState, Fixture, Pack, SeasonSave, Settings } from './data/types';
 import { DataManager } from './data/DataManager';
-import { deleteAllSeasons, latestCampaignIndex, loadActive, loadSeason, loadSettings, newSeason, saveActive, saveSeason, saveSettings } from './save/storage';
+import { deleteAllSeasons, latestCampaignIndex, loadActive, loadSeason, loadSettings, newSeason, saveActive, saveSeason, saveSettings, setTutorialSeen, tutorialSeen } from './save/storage';
 import { seasonFinished, skipByeRounds } from './season/season';
 import { CAMPAIGN_PACK, ME, composeCampaignPack, computeSeasonResult, goalReached, isCampaignSave, makeSpecialFixture, newCampaign, nextCampaignState, type CampaignBase } from './season/campaign';
 import { Cinematic, type CineKind } from './ui/screens/Cinematic';
@@ -11,11 +11,16 @@ import { SeasonHub } from './ui/screens/SeasonHub';
 import { PreMatch, type MatchSetup } from './ui/screens/PreMatch';
 import { MatchScreen } from './ui/screens/MatchScreen';
 import { SettingsScreen } from './ui/screens/SettingsScreen';
+import { TutorialScreen } from './ui/screens/Tutorial';
+import { goFullscreen } from './ui/common';
 import { sfx } from './game/audio';
 import { music } from './game/music';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 
-export type Screen = 'MENU' | 'PACK_SELECT' | 'SEASON_HUB' | 'PRE_MATCH' | 'MATCH' | 'SETTINGS' | 'CINEMATIC';
+export type Screen = 'MENU' | 'PACK_SELECT' | 'SEASON_HUB' | 'PRE_MATCH' | 'MATCH' | 'SETTINGS' | 'CINEMATIC' | 'TUTORIAL';
+
+/** Pantallas de partido: sin música de menú ni recarga por actualización. */
+const inGame = (s: Screen) => s === 'MATCH' || s === 'TUTORIAL';
 
 /**
  * Comprueba la campaña tras cada cambio: al acabar la temporada calcula quién sube y quién baja,
@@ -45,6 +50,8 @@ export default function App() {
   const [updateReady, setUpdateReady] = useState(false);
   const [cine, setCine] = useState<CineKind | null>(null);
   const baseRef = useRef<CampaignBase | null>(null);
+  const [tutPack, setTutPack] = useState<Pack | null>(null);
+  const [tutBack, setTutBack] = useState<Screen>('MENU');
 
   // Nueva versión publicada: se aplica fuera de los partidos para no cortar el juego
   useEffect(() => {
@@ -53,7 +60,7 @@ export default function App() {
     return () => window.removeEventListener('gqj-update', h);
   }, []);
   useEffect(() => {
-    if (updateReady && screen !== 'MATCH') {
+    if (updateReady && !inGame(screen)) {
       (window as unknown as { __gqjApplyUpdate?: () => void }).__gqjApplyUpdate?.();
     }
   }, [updateReady, screen]);
@@ -71,7 +78,7 @@ export default function App() {
     return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
   }, []);
   useEffect(() => {
-    const want = () => audioReady && settings.music && settings.sound && screen !== 'MATCH' && document.visibilityState === 'visible';
+    const want = () => audioReady && settings.music && settings.sound && !inGame(screen) && document.visibilityState === 'visible';
     const sync = () => { if (want()) music.start(); else music.stop(); };
     sync();
     document.addEventListener('visibilitychange', sync);
@@ -141,6 +148,25 @@ export default function App() {
     return go;
   };
   const playCine = (k: CineKind) => { setCine(k); setScreen('CINEMATIC'); };
+
+  /** Tutorial con los Gorilas (los de la campaña en curso si se viene de ella) contra quince Pollos. */
+  const openTutorial = async (back: Screen) => {
+    goFullscreen();
+    try {
+      const hasGqj = (p: Pack | null) => !!p && p.roster.filter((x) => x.teamId === ME).length >= 15 && p.teams.some((t) => t.teamId === ME);
+      const p = hasGqj(pack) ? pack! : await DataManager.getPack(CAMPAIGN_PACK);
+      setTutPack(p);
+      setTutBack(back);
+      setScreen('TUTORIAL');
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  const tutorialDone = (completed: boolean) => {
+    if (completed || !tutorialSeen()) setTutorialSeen(completed ? 'done' : 'skipped');
+    setTutPack(null);
+    setScreen(tutBack === 'SEASON_HUB' && pack && save ? 'SEASON_HUB' : 'MENU');
+  };
   /** Fin de una escena: la copa desbloquea el partido contra España; el asado cierra la campaña. */
   const cineDone = () => {
     if (save?.campaign && pack) {
@@ -166,6 +192,7 @@ export default function App() {
             else { const n = latestCampaignIndex(); openSeason(CAMPAIGN_PACK, n ?? 0, ME, n == null); }
           }}
           onTournament={() => setScreen('PACK_SELECT')}
+          onTutorial={() => openTutorial('MENU')}
           onSettings={() => setScreen('SETTINGS')}
           error={error}
         />
@@ -191,6 +218,7 @@ export default function App() {
           }}
           onNewCampaign={newCampaignRun}
           onCinematic={playCine}
+          onTutorial={() => openTutorial('SEASON_HUB')}
           onToast={setToast}
         />
       )}
@@ -207,6 +235,9 @@ export default function App() {
           onSettings={setSettings}
           onDone={(s) => { const go = s ? updateSave(s) : null; if (go) playCine(go); else setScreen('SEASON_HUB'); }}
         />
+      )}
+      {screen === 'TUTORIAL' && tutPack && (
+        <TutorialScreen pack={tutPack} settings={settings} onSettings={setSettings} onDone={tutorialDone} />
       )}
       {screen === 'CINEMATIC' && cine && pack && save && (
         <Cinematic kind={cine} pack={pack} save={save} onDone={cineDone} />

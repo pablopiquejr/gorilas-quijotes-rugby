@@ -8,6 +8,7 @@ import { DEFAULT_SETTINGS, SCHEMA_VERSION, type Lineup, type Pack, type Player, 
  *  - gqj_roster_${packId}            -> Player[] (plantilla editada del equipo controlado + altas)
  *  - gqj_lineup_${packId}_${teamId}  -> Lineup
  *  - gqj_custompack                  -> { meta, teams, roster, schedule }
+ *  - gqj_tutorial                    -> 'done' | 'skipped' (ya se ofreció el tutorial)
  */
 const PREFIX = 'gqj_';
 
@@ -40,6 +41,12 @@ export function loadActive(): { packId: string; seasonIndex: number } | null {
 export function saveActive(a: { packId: string; seasonIndex: number } | null) {
   if (a) write(PREFIX + 'active', a); else localStorage.removeItem(PREFIX + 'active');
 }
+
+/** El tutorial se ofrece una vez antes de la primera temporada; luego queda en el menú. */
+export function tutorialSeen(): boolean {
+  return read<string | null>(PREFIX + 'tutorial', null) !== null;
+}
+export function setTutorialSeen(v: 'done' | 'skipped') { write(PREFIX + 'tutorial', v); }
 
 /** Equipos inventados que tuvo el Grupo B de 3ª Regional antes de tener los reales. */
 const OLD_FICTIONAL_B = new Set(['LOB', 'HAL', 'CIE', 'CUE', 'ZOR', 'BUH', 'JAB', 'LIN', 'COR']);
