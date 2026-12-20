@@ -54,6 +54,10 @@ export class OppDrive implements Mode {
   chase: { runner: Ent; t: number } | null = null;
   /** Patada rival en el aire (a touch o en largo). */
   kickAnim: { fx: number; fy: number; tx: number; ty: number; t: number; dur: number; then: () => void } | null = null;
+  /** Balón suelto tras la patada larga: bota y van a por él los de los dos equipos (sigue el juego según quién lo coja). */
+  loose: { t: number; miss: Map<Ent, number> } | null = null;
+  /** La persecución viene de recoger la patada (no de romper la línea). */
+  chaseFromKick = false;
   pending: (() => void) | null = null;
   pendingT = 0;
 
@@ -80,7 +84,7 @@ export class OppDrive implements Mode {
   get L() { return this.m.oppLevel; }
 
   focus() { return { x: this.m.ball.x, y: this.m.ball.y, lead: this.chase ? -40 : -70 }; }
-  hudRight() { return this.chase ? '¡LÍNEA ROTA!' : `DEFENSA | ${this.tla} A ${Math.round(this.x)}M`; }
+  hudRight() { return this.loose ? '¡BALÓN SUELTO!' : this.chase ? (this.chaseFromKick ? '¡A POR ÉL!' : '¡LÍNEA ROTA!') : `DEFENSA | ${this.tla} A ${Math.round(this.x)}M`; }
 
   private place() {
     const m = this.m;
@@ -95,16 +99,17 @@ export class OppDrive implements Mode {
   update(dt: number) {
     const m = this.m;
     // con la línea rota o el anillo en marcha no se acelera
-    const sp = this.fast && !this.qte && !this.chase ? 3 : 1;
+    const sp = this.fast && !this.qte && !this.chase && !this.loose ? 3 : 1;
     const d = dt * sp;
     if (this.kickAnim) this.updateKick(d);
+    else if (this.loose) this.updateLoose(d);
     else if (this.chase) this.updateChase(d);
     else this.updateRun(d);
     for (const e of m.all) e.integrate(d);
-    if (!this.kickAnim && !this.feed) m.ball.follow();
+    if (!this.kickAnim && !this.feed && !this.loose) m.ball.follow();
     if (this.qte) { this.updateQte(dt); return; }
-    if (this.chase || this.kickAnim) return;
     if (this.ended) { this.tickPending(dt); return; }
+    if (this.chase || this.kickAnim || this.loose) return;
     this.stepT -= d;
     // la fase siguiente no empieza hasta que acaba la carrera de esta
     if (this.stepT <= 0 && this.runT >= 1 && !this.feed) this.step();
@@ -215,6 +220,7 @@ export class OppDrive implements Mode {
   private startChase(r: Ent) {
     const m = this.m;
     this.chase = { runner: r, t: 0 };
+    this.chaseFromKick = false;
     this.runner = r;
     this.runT = 1;
     this.runTackler = null;
@@ -289,13 +295,138 @@ export class OppDrive implements Mode {
     k.t += d;
     const u = Math.min(1, k.t / k.dur);
     b.x = k.fx + (k.tx - k.fx) * u; b.y = k.fy + (k.ty - k.fy) * u; b.z = Math.sin(u * Math.PI) * (3 + k.dur * 5);
-    // nuestros zagueros y alas van a por el balón; los demás se giran y suben hacia donde cae
+    // nuestro zaguero y alas van a por el balón (el más cercano, debajo; los otros dos, cubriendo); los tres
+    // rivales más rápidos en llegar suben a presionar la recepción; los demás se giran y suben hacia donde cae
+    const ly = clamp(k.ty, 2, 68);
+    const back = this.m.user.filter((e) => e.canAct && (e.pos === 15 || e.pos === 11 || e.pos === 14)).sort((a, b) => a.dist(k.tx, ly) - b.dist(k.tx, ly));
+    const chasers = this.m.opp.filter((e) => e.canAct && e.state !== 'down').sort((a, b) => a.dist(k.tx, ly) - b.dist(k.tx, ly)).slice(0, 3);
     for (const e of this.m.all) {
       if (!e.canAct) continue;
-      if (e.team === 0 && (e.pos === 15 || e.pos === 11 || e.pos === 14)) e.moveTo(k.tx + 1, clamp(k.ty, 2, 68), e.maxSpeed, d);
+      const bi = back.indexOf(e);
+      if (bi === 0) e.moveTo(k.tx + 0.6, ly, e.maxSpeed, d);
+      else if (bi > 0) e.moveTo(k.tx - 4, clamp(ly + (bi === 1 ? -7 : 7), 2, 68), e.maxSpeed * 0.9, d);
+      else if (chasers.includes(e)) e.moveTo(k.tx + 1, clamp(ly + (e.y - ly) * 0.3, 2, 68), e.maxSpeed, d);
       else e.moveTo(e.x + (k.tx - e.x) * 0.5, e.y + (k.ty - e.y) * 0.2, e.maxSpeed * 0.55, d);
     }
     if (u >= 1) { const cb = k.then; this.kickAnim = null; b.z = 0; b.state = 'dead'; cb(); }
+  }
+
+  /** La patada larga cae en el campo: o la cazamos al vuelo o bota y es de quien llegue antes. */
+  private landKick(land: number, ly: number) {
+    const m = this.m;
+    const b = m.ball;
+    const k = { dx: land - this.x, dy: ly - this.y };
+    const catcher = m.user.filter((e) => e.canAct).sort((a, c) => a.dist(land, ly) - c.dist(land, ly))[0];
+    if (catcher && catcher.dist(land, ly) < 1.8 && m.rng.chance(clamp(0.62 + catcher.attr.catching * 0.035, 0.6, 0.95))) {
+      b.x = land; b.y = ly; b.z = 1.2;
+      this.push(`${displayName(catcher.p)} la caza al vuelo`);
+      this.userGather(catcher, true);
+      return;
+    }
+    if (catcher && catcher.dist(land, ly) < 1.8) { this.push(`¡A ${shortName(catcher.p)} se le escapa!`); m.float('¡SE LE ESCAPA!', land, ly, '#FF5252'); }
+    else this.push('¡Bota el balón!');
+    // bote de balón oval: sigue la dirección de la patada, frenado y con un quiebro
+    const n = Math.max(1, Math.hypot(k.dx, k.dy));
+    b.holder = null; b.state = 'loose'; b.x = land; b.y = ly; b.z = 0.05;
+    b.vx = (k.dx / n) * m.rng.range(3, 7); b.vy = (k.dy / n) * m.rng.range(3, 7) + m.rng.range(-2.5, 2.5); b.vz = m.rng.range(3, 5);
+    b.bounces = 1;
+    this.loose = { t: 0, miss: new Map() };
+    sfx.click();
+  }
+
+  /** Balón suelto: bota y rueda; los tres más cercanos de cada equipo van a por él y el resto se acerca. */
+  private updateLoose(d: number) {
+    const m = this.m;
+    const b = m.ball;
+    const L = this.loose!;
+    L.t += d;
+    // física del bote
+    b.vz -= 18 * d;
+    b.x += b.vx * d; b.y += b.vy * d; b.z += b.vz * d;
+    if (b.z <= 0) {
+      b.z = 0;
+      if (b.vz < -1.2) {
+        b.vz = -b.vz * 0.5; b.bounces++;
+        // el oval bota raro
+        b.vx *= m.rng.range(0.55, 1.05); b.vy = b.vy * 0.7 + m.rng.range(-2.2, 2.2);
+      } else { b.vz = 0; b.vx *= Math.max(0, 1 - 2.2 * d); b.vy *= Math.max(0, 1 - 2.2 * d); }
+    }
+    // fuera por la banda tras botar: touch nuestra
+    if (b.y < 0 || b.y > 70) {
+      const side: 'top' | 'bottom' = b.y < 0 ? 'top' : 'bottom';
+      const tx = clamp(b.x, 5, 95);
+      this.loose = null; b.vx = b.vy = b.vz = 0; b.state = 'dead';
+      this.push('Sale por la banda');
+      this.end(() => m.banner('TOUCH', 'Saque de lateral nuestro', 1.1, '#FFFFFF', () => m.lineout(tx, side, true)));
+      return;
+    }
+    // muerta tras la línea de balón muerto: saque de 22 nuestro
+    if (b.x < -9) {
+      this.loose = null; b.vx = b.vy = b.vz = 0; b.state = 'dead';
+      this.push('Balón muerto');
+      this.end(() => m.banner('BALÓN MUERTO', 'Saque de 22 nuestro', 1.2, '#7CFC6A', () => m.dropOut(0)));
+      return;
+    }
+    // jugadores: los tres más cercanos de cada equipo, a por el balón (anticipando el bote); el resto se acerca
+    for (const team of [m.user, m.opp]) {
+      const list = team.filter((e) => e.canAct && e.state !== 'down').sort((a, c) => a.dist(b.x, b.y) - c.dist(b.x, b.y));
+      list.forEach((e, i) => {
+        if (i < 3) {
+          const t = clamp(e.dist(b.x, b.y) / Math.max(1, e.maxSpeed), 0, 0.8);
+          e.moveTo(b.x + b.vx * t, clamp(b.y + b.vy * t, 0.5, 69.5), e.maxSpeed, d, 22);
+        } else e.moveTo(e.x + (b.x - e.x) * 0.4, e.y + (b.y - e.y) * 0.25, e.maxSpeed * 0.5, d);
+      });
+    }
+    // recogida: el primero que llega con el balón a mano (si se le escapa, rebota y espera un momento)
+    for (const [e, cd] of L.miss) L.miss.set(e, cd - d);
+    if (L.t > 0.25 && b.z < 1.8) {
+      const near = m.all.filter((e) => e.canAct && e.state !== 'down' && e.dist(b.x, b.y) < 1.1 && (L.miss.get(e) ?? 0) <= 0)
+        .sort((a, c) => a.dist(b.x, b.y) - c.dist(b.x, b.y))[0];
+      if (near) {
+        const p = clamp(0.5 + near.attr.catching * 0.045 - b.z * 0.12 - Math.hypot(b.vx, b.vy) * 0.03, 0.3, 0.95);
+        if (m.rng.chance(p)) {
+          this.loose = null; b.vx = b.vy = b.vz = 0;
+          if (near.team === 0) this.userGather(near, false); else this.oppGather(near);
+          return;
+        }
+        L.miss.set(near, 0.6);
+        m.float('¡SE LE ESCAPA!', near.x, near.y, near.team === 0 ? '#FF5252' : '#7CFC6A');
+        b.vz = m.rng.range(1.5, 3); b.vx = m.rng.range(-3, 3); b.vy = m.rng.range(-3, 3); b.z = Math.max(b.z, 0.3);
+      }
+    }
+    // tanto tiempo suelta, que al final alguien se tira encima: el nuestro más cercano
+    if (L.t > 7) {
+      const e = m.user.filter((u) => u.canAct).sort((a, c) => a.dist(b.x, b.y) - c.dist(b.x, b.y))[0];
+      if (e) { this.loose = null; b.vx = b.vy = b.vz = 0; this.userGather(e, false); }
+    }
+  }
+
+  /** La cogemos nosotros: se sigue jugando, ahora atacamos (en nuestra zona de ensayo, saque de 22). */
+  private userGather(e: Ent, full: boolean) {
+    const m = this.m;
+    const b = m.ball;
+    b.holder = e; b.state = 'held'; b.vx = b.vy = b.vz = 0;
+    this.push(`¡${shortName(e.p)} recoge!`);
+    sfx.good();
+    if (e.x <= 0) {
+      this.end(() => m.banner('LA POSAMOS EN NUESTRA ZONA', 'Saque de 22 nuestro', 1.2, '#7CFC6A', () => m.dropOut(0)));
+      return;
+    }
+    m.float(full ? '¡CAZADA!' : '¡RECOGIDA!', e.x, e.y, '#7CFC6A');
+    this.ended = true;
+    m.userBall(clamp(e.x, 1, 99), e.y, 'restart', false, { continuous: true, carrier: e });
+  }
+
+  /** La coge el rival: corre hacia nuestra línea y le tenemos que alcanzar (o ensayo). */
+  private oppGather(e: Ent) {
+    const m = this.m;
+    this.push(`¡${shortName(e.p)} recoge la patada!`);
+    m.float('¡LA RECOGEN!', e.x, e.y, '#FF7043');
+    sfx.bad();
+    if (e.x <= 0.3) { m.ball.holder = e; m.ball.state = 'held'; this.oppTry(); return; }
+    this.startChase(e);
+    this.chaseFromKick = true;
+    this.log[this.log.length - 1] = `¡${shortName(e.p)} recoge y corre!`;
   }
 
   private push(s: string) { this.log.push(s); if (this.log.length > 3) this.log.shift(); }
@@ -466,11 +597,7 @@ export class OppDrive implements Mode {
       const ly = toTouch ? (side === 'top' ? 0 : 70) : clamp(35 + rng.range(-20, 20), 8, 62);
       this.kickTo(land, ly, () => {
         if (toTouch) this.end(() => m.banner('TOUCH', 'Saque de lateral nuestro', 1.1, '#FFFFFF', () => m.lineout(land, side, true)));
-        else {
-          const catcher = m.user.find((e) => e.pos === 15) || m.user[14];
-          this.push(`${displayName(catcher.p)} recibe`);
-          this.end(() => m.userBall(land, ly, 'restart', false));
-        }
+        else this.landKick(land, ly);
       });
       return;
     }
@@ -603,7 +730,7 @@ export class OppDrive implements Mode {
 
   pointerDown(x: number, y: number) {
     if (this.qte) { this.tapQte(); return; }
-    if (!this.chase && hit(this.fastBtn, x, y)) { this.fast = !this.fast; sfx.click(); }
+    if (!this.chase && !this.loose && hit(this.fastBtn, x, y)) { this.fast = !this.fast; sfx.click(); }
   }
   key(code: string, down: boolean) {
     if (!down) return;
@@ -619,8 +746,9 @@ export class OppDrive implements Mode {
     this.log.slice(-2).forEach((l, i) => text(ctx, l, 8, 226 + i * 10, '#FFFFFF'));
     this.fastBtn.label = this.fast ? '>> x3' : '>> x1';
     this.fastBtn.x = VIEW_W - 58;
-    if (!this.qte && !this.chase) drawButton(ctx, this.fastBtn);
-    if (this.chase && !this.qte) textOutline(ctx, '¡LÍNEA ROTA! ¡A POR ÉL!', VIEW_W / 2, 40, '#FF7043');
+    if (!this.qte && !this.chase && !this.loose) drawButton(ctx, this.fastBtn);
+    if (this.chase && !this.qte) textOutline(ctx, this.chaseFromKick ? '¡HAN RECOGIDO LA PATADA! ¡A POR ÉL!' : '¡LÍNEA ROTA! ¡A POR ÉL!', VIEW_W / 2, 40, '#FF7043');
+    if (this.loose) textOutline(ctx, '¡BALÓN SUELTO!', VIEW_W / 2, 40, '#FFD54F');
     if (this.qte) {
       const q = this.qte;
       const r = this.runner || m.opp[0];

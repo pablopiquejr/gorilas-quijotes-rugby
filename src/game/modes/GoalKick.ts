@@ -1,5 +1,5 @@
 import type { Match, Mode } from '../Match';
-import { COLORS, CROSSBAR, G, HUD_H, POST_HALF, VIEW_W } from '../constants';
+import { COLORS, CROSSBAR, FONT, G, HUD_H, POST_HALF, VIEW_W } from '../constants';
 import { clamp } from '../rng';
 import { sfx } from '../audio';
 import { dotted, rugbyBall, text, textOutline } from '../render/draw';
@@ -258,13 +258,24 @@ export class GoalKick implements Mode {
       textOutline(ctx, why, qx, qy - 18, col, '#000', 'center', false);
     }
 
-    // Viento (a la derecha del botón de pausa)
+    // Viento (a la derecha del botón de pausa): flecha con punta hacia donde sopla y su fuerza
     const wkmh = Math.round(Math.abs(this.wind) * 3.6);
-    text(ctx, `VIENTO ${wkmh} KM/H`, 40, HUD_H + 6, '#FFFFFF');
-    const ax = 48, ay = HUD_H + 20, len = Math.round(this.wind * 6);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(Math.min(ax, ax + len) + 20, ay, Math.abs(len) + 1, 2);
-    ctx.fillRect(ax + 20 + len + (len > 0 ? 0 : -2), ay - 2, 3, 6);
+    const dir = this.wind > 0.15 ? 1 : this.wind < -0.15 ? -1 : 0;
+    ctx.fillStyle = 'rgba(5,5,5,0.7)';
+    ctx.font = FONT;
+    const label = dir ? `VIENTO ${wkmh} KM/H ${dir > 0 ? 'DCHA.' : 'IZDA.'}` : 'SIN VIENTO';
+    const bw = Math.max(92, Math.ceil(ctx.measureText(label).width) + 10);
+    ctx.fillRect(36, HUD_H + 3, bw, 28);
+    text(ctx, label, 41, HUD_H + 6, '#FFFFFF');
+    if (dir) {
+      const cx = 36 + Math.round(bw / 2), ay = HUD_H + 22;
+      const len = Math.max(10, Math.round(Math.abs(this.wind) * 8)); // largo según la fuerza
+      const x0 = Math.round(cx - (dir * len) / 2), x1 = Math.round(cx + (dir * len) / 2);
+      ctx.fillStyle = '#7FD8FF';
+      ctx.fillRect(Math.min(x0, x1), ay - 1, Math.abs(x1 - x0), 3);
+      // punta de flecha (triángulo)
+      for (let i = 0; i <= 4; i++) ctx.fillRect(x1 + dir * i, ay - 4 + i, 1, 9 - i * 2);
+    }
     text(ctx, `${displayName(kk.p)} · PAT ${kk.attr.kicking}`, VIEW_W - 8, HUD_H + 6, '#FFD54F', 'right');
     text(ctx, `${Math.round(this.dist)}M · ${this.offset > 0 ? 'PALOS A LA DCHA.' : this.offset < 0 ? 'PALOS A LA IZDA.' : 'CENTRADO'}`, VIEW_W - 8, HUD_H + 16, '#FFFFFF', 'right');
 

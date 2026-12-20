@@ -244,6 +244,8 @@ export interface CampaignState {
   goal: CampaignGoal;
   /** Ya se ha elegido el objetivo al empezar esta temporada. */
   goalChosen: boolean;
+  /** Modo pacífico: simulando se ganan todos los partidos y jugando los rivales son flojísimos (para ver el final). */
+  peaceful?: boolean;
   /** Equipos de cada división esta temporada, por grupo ('A'/'B'; la 1ª solo 'A'). */
   pyramid: Record<Division, Record<string, string[]>>;
   /** Partida de antes de la campaña por divisiones: usa el calendario real de 3ª. */

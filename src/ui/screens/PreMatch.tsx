@@ -97,7 +97,8 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
       oppBench: ol.bench.map((id) => oppPlayers.find((p) => p.id === id)!).filter(Boolean).slice(0, 8),
       userKit: kit, oppKit: oppKitChoice, kickerId: lineup.kicker, receiver,
       seed: seedFor(save.createdAt, fixture.id, Date.now()),
-      oppLevel: teamLevel(pack, opp.teamId, settings),
+      // modo pacífico de la campaña: rivales flojísimos (casi imposible perder)
+      oppLevel: save.campaign?.peaceful ? 0 : teamLevel(pack, opp.teamId, settings),
       weather,
     });
   };

@@ -30,10 +30,10 @@ export class ArrangeMode implements Mode {
   constructor(m: Match, next: Mode, dest: Map<Ent, { x: number; y: number }>, title: string, sub: string, color: string, plays = false) {
     this.m = m; this.next = next; this.dest = dest;
     this.title = title; this.sub = sub; this.color = color;
-    if (plays) {
+    if (plays && !m.noPlays) {
       const gqj = m.cfg.userTeam.teamId === 'GQJ';
       if (isPodPlay(m.playCall)) m.playCall = DEFAULT_LINE;
-      const w = 86, gap = 6, x0 = Math.round(VIEW_W / 2 - (LINE_PLAYS.length * (w + gap) - gap) / 2);
+      const w = 80, gap = 5, x0 = Math.round(VIEW_W / 2 - (LINE_PLAYS.length * (w + gap) - gap) / 2);
       this.playBtns = LINE_PLAYS.map((call, i) => ({ call, b: { id: call, x: x0 + i * (w + gap), y: 112, w, h: 22, label: playLabel(call, gqj) } }));
     }
   }

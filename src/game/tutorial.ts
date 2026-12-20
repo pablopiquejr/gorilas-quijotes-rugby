@@ -91,7 +91,7 @@ const TIP = {
   polloTry: '¡Ensayo de los Pollos! Normal: son todos como yo.',
 };
 
-type LessonId = 'move' | 'pass' | 'kick' | 'tackle' | 'ruck' | 'scrum' | 'lineout' | 'goal';
+type LessonId = 'move' | 'pass' | 'kick' | 'tackle' | 'ruck' | 'plays' | 'scrum' | 'lineout' | 'goal';
 
 interface Lesson {
   id: LessonId;
@@ -105,6 +105,8 @@ interface Lesson {
   tips: string[];
   /** Los Pollos van despacio (primeras lecciones de ataque). */
   slow?: boolean;
+  /** Con menú de jugadas (solo en la lección de jugadas; en las demás no sale). */
+  plays?: boolean;
   setup(m: Match): void;
 }
 
@@ -160,7 +162,6 @@ const LESSONS: Lesson[] = [
     id: 'ruck', title: 'RUCK', goal: 'DEJA QUE TE PLAQUEN Y GANA EL RUCK', need: 1,
     intro: [
       'Cuando placan a uno de los vuestros hay ruck: tocad rápido, muchas veces, para empujar y ganar el balón.',
-      'Cuando ganáis el primer ruck de cada ataque elegís dos jugadas: la de la tripleta (ROJO o NEGRO) y la de la línea (HEINEKEN, CRUZ, SOMBRA o ZAGUERO). Si solo elegís la de la tripleta, sale HEINEKEN: a la mano.',
       'Corred contra los Pollos, que placar es lo único que saben hacer.',
     ],
     ok: '¡Ruck ganado! Ahí, en el barro, es donde se ganan los partidos.',
@@ -169,10 +170,23 @@ const LESSONS: Lesson[] = [
     setup: (m) => m.userBall(42, 35, 'restart', false),
   },
   {
+    id: 'plays', title: 'JUGADAS', goal: 'GANA EL RUCK Y ELIGE LAS DOS JUGADAS', need: 1, plays: true,
+    intro: [
+      'Ahora, jugadas. El menú solo sale cuando ganáis el primer ruck de cada ataque: el balón espera en el ruck mientras elegís.',
+      'Arriba, la de la tripleta de delanteros, los gordos: ROJO, la punta carga o se la da al de fuera; NEGRO, se la da por detrás al 10.',
+      'Abajo, la de la línea: HEINEKEN (a la mano), CRUZ, SOMBRA, ESPALDA o ZAGUERO. Al tocar una veis qué hace. Si solo elegís la de los gordos, sale HEINEKEN.',
+      'Si no tocáis nada, salen las últimas. Y en vuestra melé o touch, antes de entrar, elegís solo la de la línea.',
+    ],
+    ok: '¡Jugada pedida! Si sale bien, es mía. Si sale mal, del 10.',
+    fail: 'Sin ruck no hay jugada. Venga, que os plaquen y a ganarlo. Otra.',
+    tips: ['¡Corre contra ellos, que te plaquen!', '¡Gana el ruck!', 'Elige arriba la de los gordos y abajo la de la línea.'],
+    setup: (m) => m.userBall(42, 35, 'restart', false),
+  },
+  {
     id: 'scrum', title: 'MELÉ', goal: 'GANA LA MELÉ', need: 1,
     intro: [
       '¡Mi momento favorito! ¡A la melé, a la melé, a la melé!',
-      'Antes de entrar elegís la jugada de la línea. Luego, en la melé, tocad cuando el cursor blanco pase por lo verde. Tres veces.',
+      'En la melé, tocad cuando el cursor blanco pase por lo verde. Tres veces.',
       'Lo verde claro del centro es perfecto. Y si fallas, los Pollos os pasan por encima, que pesamos lo nuestro.',
     ],
     ok: '¡Melé ganada! Esto lo hacemos todo los delanteros.',
@@ -183,7 +197,7 @@ const LESSONS: Lesson[] = [
   {
     id: 'lineout', title: 'TOUCH', goal: 'GANA LA TOUCH', need: 1,
     intro: [
-      'Touch: saque de banda. Primero elegís la jugada de la línea y luego a qué zona se tira: DELANTE, MEDIO o ATRÁS.',
+      'Touch: saque de banda. Primero elegís a qué zona se tira: DELANTE, MEDIO o ATRÁS.',
       'Después tocad cuando el saltador esté en lo más alto de la barra. Si salta Golum, ni hace falta: llega de puntillas.',
     ],
     ok: '¡Touch ganada! Ese saque lo hago yo con los ojos cerrados, pero bueno.',
@@ -236,7 +250,7 @@ class TalkMode implements Mode {
 type Stage = 'talk' | 'play' | 'praise' | 'retry' | 'match';
 
 /** Partida de contadores para saber si se ha hecho lo que pide la lección. */
-interface Counters { passes: number; fwd: number; kicks: number; tackles: number; missed: number; rucksWon: number; rucksLost: number; scrumsWon: number; scrumsLost: number; lineoutsWon: number; lineoutsLost: number; pens: number; tries: number }
+interface Counters { plays: number; passes: number; fwd: number; kicks: number; tackles: number; missed: number; rucksWon: number; rucksLost: number; scrumsWon: number; scrumsLost: number; lineoutsWon: number; lineoutsLost: number; pens: number; tries: number }
 
 export interface TutorialHooks {
   /** Cambio de etapa. */
@@ -319,7 +333,7 @@ export class TutorialDirector implements Director {
     const m = this.m;
     return {
       passes: m.log.passes, fwd: m.log.forwardPasses, kicks: m.log.kicks, tackles: m.stats.tacklesMade, missed: m.log.tacklesMissed,
-      rucksWon: m.log.rucksWon, rucksLost: m.log.rucksLost, scrumsWon: m.stats.scrumsWon, scrumsLost: m.stats.scrumsLost,
+      plays: m.playsChosen, rucksWon: m.log.rucksWon, rucksLost: m.log.rucksLost, scrumsWon: m.stats.scrumsWon, scrumsLost: m.stats.scrumsLost,
       lineoutsWon: m.stats.lineoutsWon, lineoutsLost: m.stats.lineoutsLost, pens: m.stats.penalties[0], tries: m.stats.tries[0],
     };
   }
@@ -329,6 +343,7 @@ export class TutorialDirector implements Director {
     const L = this.lesson!;
     const m = this.m;
     this.setSlow(!!L.slow);
+    m.noPlays = !L.plays;
     this.neutralize();
     m.bubbles = [];
     this.prog = 0;
@@ -388,6 +403,7 @@ export class TutorialDirector implements Director {
     m.hudLabel = null;
     m.firstPossession = true;
     this.stage = 'match';
+    m.noPlays = false;
     this.lastOppScore = 0;
     this.shownTips.clear();
     this.hooks.onStage?.('match', this.li);
@@ -489,6 +505,11 @@ export class TutorialDirector implements Director {
         this.prog = c.rucksWon - b0.rucksWon;
         done = this.prog >= L.need;
         failed = c.rucksLost > b0.rucksLost || !attack;
+        break;
+      case 'plays':
+        this.prog = c.plays - b0.plays;
+        done = this.prog >= L.need;
+        failed = !done && (c.rucksLost > b0.rucksLost || !attack);
         break;
       case 'scrum':
         this.prog = c.scrumsWon - b0.scrumsWon;

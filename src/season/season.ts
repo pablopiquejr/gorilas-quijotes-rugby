@@ -59,6 +59,17 @@ export function winChances(levelHome: number, levelAway: number): { home: number
  * se saca un marcador creíble: si gana el favorito, tanto más amplio cuanta más diferencia; si da la
  * sorpresa, un partido apretado.
  */
+/** Modo pacífico: el resultado simulado siempre es victoria nuestra (si no, sumamos ensayos transformados hasta ganar). */
+export function forceWin(r: MatchResult, home: boolean): MatchResult {
+  const out = { ...r };
+  const us = () => (home ? out.homeScore : out.awayScore), them = () => (home ? out.awayScore : out.homeScore);
+  while (us() <= them()) {
+    if (home) { out.homeScore += 7; out.homeTries++; } else { out.awayScore += 7; out.awayTries++; }
+  }
+  delete out.winner; delete out.decider;
+  return out;
+}
+
 export function simulateScore(levelHome: number, levelAway: number, seed: number): MatchResult {
   const rnd = mulberry32(seed);
   const ch = winChances(levelHome, levelAway);

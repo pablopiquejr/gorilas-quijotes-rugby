@@ -5,7 +5,7 @@ import type { CineKind } from './Cinematic';
 import { kitOf } from '../../data/types';
 import { applyAfterMatch, matchdayXV } from '../../season/fatigue';
 import { KO_LABEL, cupFormat, cupOutcome, isKo, koWinnerId, madridFormat, statsWindow, tableKeys, myTableKey, type TableKey } from '../../season/season';
-import { allFixtures, fixturesWithResults, formatDate, nextFixture, recordAndAdvance, seasonFinished, simulateScore, skipByeRounds, standings, teamById, teamLabel, teamLevel, seedFor } from '../../season/season';
+import { allFixtures, fixturesWithResults, forceWin, formatDate, nextFixture, recordAndAdvance, seasonFinished, simulateScore, skipByeRounds, standings, teamById, teamLabel, teamLevel, seedFor } from '../../season/season';
 import { Crest, KitSwatch } from '../common';
 import { displayName } from '../../data/positions';
 import { RosterEditor } from './RosterEditor';
@@ -51,11 +51,17 @@ export function SeasonHub(props: {
     }
   };
 
+  const togglePeaceful = () => {
+    sfx.click();
+    props.onSave({ ...save, campaign: { ...camp!, peaceful: !camp!.peaceful } });
+  };
+
   const simulate = (f: Fixture) => {
     if (!confirm('¿Simular este partido sin jugarlo?')) return;
     const home = f.homeTeamId === me.teamId;
     const lu = teamLevel(pack, me.teamId), lo = teamLevel(pack, home ? f.awayTeamId! : f.homeTeamId, settings);
-    const r = simulateScore(home ? lu : lo, home ? lo : lu, seedFor(save.createdAt, f.id, 'sim'));
+    const r0 = simulateScore(home ? lu : lo, home ? lo : lu, seedFor(save.createdAt, f.id, 'sim'));
+    const r = camp?.peaceful ? forceWin(r0, home) : r0;
     const s = { ...save, fixtures: { ...save.fixtures } };
     const xv = matchdayXV(pack, save);
     recordAndAdvance(pack, s, f.id, r, settings);
@@ -74,7 +80,7 @@ export function SeasonHub(props: {
           <Crest team={me} />
           <div className="col" style={{ gap: 0 }}>
             <h2>{me.name}</h2>
-            <span className="small muted">{fm ? (pack.meta.competition || '').replace(/ - Grupo [A-Z]$/, '') : pack.meta.competition} · {pack.meta.season} · {next && isKo(next) ? KO_LABEL[next.stage as KoStage] : <>{fm || cup ? myKey.label + ' · ' : ''}{myPos}º</>}</span>
+            <span className="small muted">{fm ? (pack.meta.competition || '').replace(/ - Grupo [A-Z]$/, '') : pack.meta.competition} · {pack.meta.season} · {next && isKo(next) ? KO_LABEL[next.stage as KoStage] : <>{fm || cup ? myKey.label + ' · ' : ''}{myPos}º</>}{camp?.peaceful ? ' · Modo pacífico' : ''}</span>
           </div>
         </div>
         <button className="dark sm" onClick={props.onMenu}>Menú</button>
@@ -103,6 +109,9 @@ export function SeasonHub(props: {
                 <div className="small gold">⚠ {w.label}: último momento para cambiar las estadísticas de los jugadores (pestaña Plantilla). Tras el próximo partido se bloquean hasta {w.until}. El aspecto se cambia cuando quieras.</div>
               ) : null;
             })()}
+            {next && camp && (
+              <button className={(camp.peaceful ? 'green' : 'dark') + ' sm'} onClick={togglePeaceful}>Modo pacífico: {camp.peaceful ? 'SÍ' : 'NO'}</button>
+            )}
             {!next && camp && (
               <div className="col center" style={{ gap: 8 }}>
                 <CampaignEnd pack={pack} c={camp} me={me} onNewSeason={props.onNewSeason} onNewCampaign={props.onNewCampaign} onCinematic={props.onCinematic} />
@@ -264,6 +273,10 @@ export function SeasonHub(props: {
               <button className={(camp.goal === 'reducida' ? 'green' : 'dark') + ' grow'} onClick={() => chooseGoal('reducida')}>
                 Reducida<br /><span className="small">{camp.division === 1 ? 'En 1ª también acaba al ser campeón' : 'Acaba al ascender'}</span>
               </button>
+            </div>
+            <div className="row" style={{ alignItems: 'center' }}>
+              <button className={(camp.peaceful ? 'green' : 'dark') + ' sm'} onClick={togglePeaceful}>Modo pacífico: {camp.peaceful ? 'SÍ' : 'NO'}</button>
+              <span className="small">Simulando ganas todos los partidos y jugando es casi imposible perder: para que todo el mundo vea el final.</span>
             </div>
             <div className="small muted">En las dos, el final es el partido contra la Selección Española en Yuncos y el asado con ellos. Por encima de 1ª no subimos: ni DH B ni DH, que somos un equipo social.</div>
             {campaignGrowth(camp) > 0 && <div className="small lime">Los Gorilas llevan +{campaignGrowth(camp).toFixed(1)} de media por las temporadas jugadas (ninguna estadística pasa de 10).</div>}

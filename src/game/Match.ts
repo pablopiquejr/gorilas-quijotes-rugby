@@ -247,6 +247,10 @@ export class Match {
   /** Últimas jugadas elegidas en el primer ruck (salen por defecto si no se toca nada). */
   podCall: PlayCall = 'rojo';
   lineCall: PlayCall = 'heineken';
+  /** Sin menú de jugadas (tutorial, salvo la lección de jugadas): ni en el primer ruck ni en melé y touch. */
+  noPlays = false;
+  /** Veces que se han elegido las jugadas tras ganar el primer ruck (para el tutorial). */
+  playsChosen = 0;
   /** Dedo principal (para los modos de un solo dedo). */
   private primaryId: number | null = null;
   /** Tamaño de la grada para el ambiente sonoro (0..1). */

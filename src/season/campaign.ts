@@ -315,7 +315,7 @@ export function goalReached(c: CampaignState): 'champion' | 'ascent' | null {
 export function nextCampaignState(c: CampaignState): CampaignState {
   const r = c.result!;
   return {
-    year: c.year + 1, division: r.next, goal: c.goal, goalChosen: false, pyramid: r.nextPyramid,
+    year: c.year + 1, division: r.next, goal: c.goal, goalChosen: false, peaceful: c.peaceful, pyramid: r.nextPyramid,
     past: [...c.past, { season: seasonLabel(c.year), division: c.division, pos: r.pos, table: r.table, points: r.points, outcome: r.outcome }],
   };
 }
