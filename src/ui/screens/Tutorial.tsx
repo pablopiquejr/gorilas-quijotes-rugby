@@ -3,6 +3,7 @@ import type { Pack, Player, Settings } from '../../data/types';
 import { kitOf } from '../../data/types';
 import { Match } from '../../game/Match';
 import { GameHost } from '../../game/GameHost';
+import { fitViewTo, resetViewWidth } from '../../game/constants';
 import { POLLOS_KIT, POLLOS_TEAM, REF_KIT, TutorialDirector, polloLook, pollosXV, refereePlayer } from '../../game/tutorial';
 import { autoLineup } from '../../data/positions';
 import { loadLineup } from '../../save/storage';
@@ -39,6 +40,8 @@ export function TutorialScreen({ pack, settings, onSettings, onDone }: {
     (async () => {
       try { await Promise.all([document.fonts.load('8px Silkscreen'), document.fonts.load('16px Silkscreen')]); } catch { /* sigue */ }
       if (cancelled || !canvasRef.current) return;
+      // ancho de la vista según la pantalla (antes de crear el partido: botones y cámara lo usan)
+      { const r = canvasRef.current.getBoundingClientRect(); fitViewTo(r.width, r.height); }
       const me = pack.teams.find((t) => t.teamId === 'GQJ')!;
       const players = pack.roster.filter((p) => p.teamId === 'GQJ');
       const ids = new Set(players.map((p) => p.id));
@@ -53,7 +56,7 @@ export function TutorialScreen({ pack, settings, onSettings, onDone }: {
         userXV: xv, userBench: bench, oppXV: pollosXV(look), oppBench: [],
         userKit: kitOf(me, 'home'), oppKit: POLLOS_KIT,
         userIsHome: true, kickerId: lu.kicker ?? null, oppLevel: 3,
-        settings: { ...settings, matchLength: 'corta', showHints: true },
+        settings: { ...settings, matchLength: 'corta', defenseFast: false, showHints: true },
         seed: (Date.now() & 0xffff) || 7, venue: me.stadium, weather: 'clear', allUserRoster: players,
         referee: { player: refereePlayer(look), kit: REF_KIT },
       });
@@ -74,7 +77,7 @@ export function TutorialScreen({ pack, settings, onSettings, onDone }: {
       dir.begin();
       force((x) => x + 1);
     })();
-    return () => { cancelled = true; hostRef.current?.stop(); crowd.stop(); };
+    return () => { cancelled = true; hostRef.current?.stop(); crowd.stop(); resetViewWidth(); };
   }, []);
 
   const m = matchRef.current;

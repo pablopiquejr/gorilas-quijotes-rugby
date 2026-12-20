@@ -1,4 +1,4 @@
-import { VIEW_H, VIEW_W } from './constants';
+import { VIEW_H, VIEW_W, fitViewTo } from './constants';
 import type { Match } from './Match';
 import { sfx } from './audio';
 
@@ -35,6 +35,8 @@ export class GameHost {
    */
   private resize() {
     const r = this.canvas.getBoundingClientRect();
+    // la vista se ensancha hasta la proporción de la pantalla: sin bandas negras a los lados
+    fitViewTo(r.width || window.innerWidth, r.height || window.innerHeight);
     const css = Math.min((r.width || window.innerWidth) / VIEW_W, (r.height || window.innerHeight) / VIEW_H);
     const k = Math.max(1, Math.min(5, Math.round(css * (window.devicePixelRatio || 1))));
     if (k === this.k && this.canvas.width === VIEW_W * k) return;

@@ -17,6 +17,7 @@ type Tab = 'match' | 'table' | 'calendar' | 'roster' | 'club';
 
 export function SeasonHub(props: {
   pack: Pack; save: SeasonSave; settings: Settings;
+  onSettings?: (s: Settings) => void;
   onSave: (s: SeasonSave) => void; onReloadPack: () => Promise<Pack>;
   onPlay: (f: Fixture) => void; onMenu: () => void; onNewSeason: () => void; onToast: (s: string) => void;
   onNewCampaign?: () => void; onCinematic?: (k: CineKind) => void; onTutorial?: () => void;
@@ -40,7 +41,15 @@ export function SeasonHub(props: {
   // Tutorial: se ofrece una vez, antes del primer partido de la temporada (luego queda en el menú)
   const [askTut, setAskTut] = useState(() => !!props.onTutorial && !tutorialSeen()
     && !allFixtures(pack, save).some((f) => !f.bye && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId) && !!save.fixtures[f.id]));
-  const chooseGoal = (goal: CampaignGoal) => { sfx.click(); props.onSave({ ...save, campaign: { ...camp!, goal, goalChosen: true } }); };
+  const chooseGoal = (goal: CampaignGoal) => {
+    sfx.click();
+    props.onSave({ ...save, campaign: { ...camp!, goal, goalChosen: true } });
+    // temporada reducida: partidos cortos (2' por parte) y ataque rival a x3 (se puede cambiar en Ajustes)
+    if (goal === 'reducida' && props.onSettings) {
+      props.onSettings({ ...settings, matchLength: 'corta', defenseFast: true });
+      props.onToast("Reducida: partidos de 2' por parte y ataque rival a x3 (se cambia en Ajustes)");
+    }
+  };
 
   const simulate = (f: Fixture) => {
     if (!confirm('¿Simular este partido sin jugarlo?')) return;

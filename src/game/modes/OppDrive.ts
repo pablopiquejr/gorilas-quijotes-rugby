@@ -5,6 +5,7 @@ import { clamp } from '../rng';
 import { crowd, sfx } from '../audio';
 import { drawButton, hit, panel, text, textOutline, type Button } from '../render/draw';
 import { displayName, shortName } from '../../data/positions';
+import { oppPlayLabel, type OppPlay } from '../plays';
 
 interface Qte { r: number; t: number; tackler: Ent; window: number; source: 'break' | 'routine' | 'cover'; done: boolean; result?: 'perfect' | 'good' | 'miss' }
 
@@ -25,7 +26,9 @@ export class OppDrive implements Mode {
   phase = 0;
   stepT = 2.0;
   log: string[] = [];
-  fast = false;
+  /** A x3 (lo comparte todo el partido: se mantiene de un ataque rival al siguiente). */
+  get fast() { return this.m.defFast; }
+  set fast(v: boolean) { this.m.defFast = v; }
   runner: Ent | null = null;
   runFrom = { x: 0, y: 0 }; runTo = { x: 0, y: 0 }; runT = 1; runDur = 0.7;
   qte: Qte | null = null;
@@ -39,8 +42,10 @@ export class OppDrive implements Mode {
   firstRunner: Ent | null = null;
   /** Tutorial: solo fases con placaje a tocar (sin robos, golpes ni patadas al azar). */
   drill = false;
-  /** Pase del 9 al portador: el balón vuela mientras el portador arranca. */
-  feed: { fx: number; fy: number; t: number; dur: number } | null = null;
+  /** Pase del 9 al portador: el balón vuela mientras el portador arranca (via: pases intermedios por la línea). */
+  feed: { fx: number; fy: number; t: number; dur: number; via: Ent[] } | null = null;
+  /** Jugada de la fase en curso. */
+  play: OppPlay = 'carga';
   /** Anillo de placaje que sale cuando el placador llega al portador. */
   contactQte: 'break' | 'routine' | null = null;
   /** La carrera acaba en la línea de ensayo (pick and go junto a la línea). */
@@ -129,14 +134,21 @@ export class OppDrive implements Mode {
       e.moveTo(e.tx, e.ty, e.maxSpeed * 0.9, d);
     }
     if (r && this.feed) {
-      // el balón vuela del 9 al portador, que ya arranca
+      // el balón vuela del 9 al portador (pasando por la línea si la jugada es a la mano), que ya arranca
       const f = this.feed;
       const b = m.ball;
+      const to = f.via[0] ?? r;
       f.t += d;
       const k = Math.min(1, f.t / f.dur);
       b.holder = null; b.state = 'pass';
-      b.x = f.fx + (r.x - f.fx) * k; b.y = f.fy + (r.y - f.fy) * k; b.z = 0.9 + Math.sin(k * Math.PI) * 0.7;
-      if (k >= 1) { this.feed = null; b.state = 'held'; b.holder = r; }
+      b.x = f.fx + (to.x - f.fx) * k; b.y = f.fy + (to.y - f.fy) * k; b.z = 0.9 + Math.sin(k * Math.PI) * 0.7;
+      if (k >= 1) {
+        if (f.via.length) {
+          const v = f.via.shift()!;
+          const nx = f.via[0] ?? r;
+          this.feed = { fx: v.x, fy: v.y, t: 0, dur: clamp(Math.hypot(nx.x - v.x, nx.y - v.y) / 16, 0.2, 0.45), via: f.via };
+        } else { this.feed = null; b.state = 'held'; b.holder = r; }
+      }
     }
     if (r && running) {
       this.runT = Math.min(1, this.runT + d / this.runDur);
@@ -288,6 +300,12 @@ export class OppDrive implements Mode {
 
   private push(s: string) { this.log.push(s); if (this.log.length > 3) this.log.shift(); }
 
+  /** Nombre de la jugada encima del portador (la carga no se anuncia: es la de siempre). */
+  private announce(label: string) {
+    const r = this.runner;
+    if (r && this.play !== 'carga') this.m.float(label, r.x, r.y, '#FF7043');
+  }
+
   private pickRunner(): Ent {
     const rng = this.m.rng;
     if (this.firstRunner && this.firstRunner.canAct) { const f = this.firstRunner; this.firstRunner = null; return f; }
@@ -298,22 +316,57 @@ export class OppDrive implements Mode {
     return (rng.chance(0.55) && fw.length ? rng.pick(fw) : rng.pick(bk.length ? bk : pool));
   }
 
-  /** Prepara la carrera de la fase: pase del 9, portador y placador que le espera. */
-  private animateGain(gain: number, keepRunner = false) {
+  /**
+   * Jugada de la fase: quién lleva el balón, por dónde corre y por quién pasa antes. Si falta alguien
+   * (lesionado, en el suelo), sale una carga.
+   */
+  private callPlay(): { play: OppPlay; runner: Ent | null; via: Ent[]; ty?: number } {
     const m = this.m;
-    const r = keepRunner && this.runner && this.runner.canAct ? this.runner : this.pickRunner();
+    const rng = m.rng;
+    const by = (n: number) => m.opp.find((e) => e.pos === n && e.canAct) || null;
+    const near = this.x < 12; // junto a la línea de ensayo: casi siempre carga de delanteros
+    const w: [OppPlay, number][] = near ? [['carga', 0.72], ['mano', 0.18], ['cruce', 0.1], ['zaguero', 0]] : [['carga', 0.45], ['mano', 0.25], ['cruce', 0.18], ['zaguero', 0.12]];
+    let r = rng.next() * w.reduce((s, [, p]) => s + p, 0);
+    let play: OppPlay = 'carga';
+    for (const [p, q] of w) { if ((r -= q) < 0) { play = p; break; } }
+    const ten = by(10), twelve = by(12), thirteen = by(13);
+    // lado abierto: hacia donde hay más campo desde el ruck
+    const open = this.y < 35 ? 1 : -1;
+    if (play === 'mano' && ten && twelve) {
+      const wing = [by(11), by(14)].filter(Boolean).sort((a, c) => (c!.y - a!.y) * open)[0] || thirteen;
+      if (wing) return { play, runner: wing, via: [ten, twelve, ...(thirteen && wing !== thirteen ? [thirteen] : [])] };
+    }
+    if (play === 'cruce' && ten && (twelve || thirteen)) {
+      const c = twelve || thirteen!;
+      // corta hacia dentro, contra la defensa que se abre hacia fuera
+      return { play, runner: c, via: [ten], ty: clamp(c.y - open * 6, 6, 64) };
+    }
+    if (play === 'zaguero' && ten) {
+      const fb = by(15);
+      if (fb && twelve && thirteen) return { play, runner: fb, via: [ten], ty: clamp((twelve.y + thirteen.y) / 2, 6, 64) };
+    }
+    return { play: 'carga', runner: null, via: [] };
+  }
+
+  /** Prepara la carrera de la fase: pase del 9, portador y placador que le espera. */
+  private animateGain(gain: number, keepRunner = false, call?: { runner: Ent | null; via: Ent[]; ty?: number }) {
+    const m = this.m;
+    const r = keepRunner && this.runner && this.runner.canAct ? this.runner : call?.runner && call.runner.canAct ? call.runner : this.pickRunner();
     const b = m.ball;
     this.runner = r;
     // sale desde donde está (recibe el pase del 9), no desde el punto del balón
     this.runFrom = { x: r.x, y: r.y };
     this.x = clamp(this.x - gain, -2, 99);
-    this.y = clamp(r.y + m.rng.normal(0, 3), 6, 64);
+    this.y = clamp((call?.ty ?? r.y) + m.rng.normal(0, call?.ty != null ? 1.5 : 3), 6, 64);
     this.runTo = { x: this.x, y: this.y };
     this.runT = 0;
     this.runDur = clamp(Math.hypot(this.runTo.x - r.x, this.runTo.y - r.y) / 6.5, 0.6, 2.4);
-    // pase desde el ruck (o desde quien la tenga) hasta el portador
-    const pd = Math.hypot(b.x - r.x, b.y - r.y);
-    this.feed = !keepRunner && b.holder !== r && pd > 1.5 ? { fx: b.x, fy: b.y, t: 0, dur: clamp(pd / 16, 0.25, 0.6) } : null;
+    // pase desde el ruck (o desde quien la tenga) hasta el portador, por la línea si la jugada lo pide
+    const via = !keepRunner && call ? call.via.filter((e) => e.canAct && e !== r) : [];
+    const first = via[0] ?? r;
+    const pd = Math.hypot(b.x - first.x, b.y - first.y);
+    this.feed = !keepRunner && b.holder !== r && (pd > 1.5 || via.length) ? { fx: b.x, fy: b.y, t: 0, dur: clamp(pd / 16, 0.25, 0.6), via } : null;
+    if (via.length) this.runDur = Math.max(this.runDur, 0.45 + via.length * 0.32);
     if (!this.feed) { b.holder = r; b.state = 'held'; }
     // el defensor que antes puede llegar al final de la carrera es quien le placa
     const to = this.runTo;
@@ -352,12 +405,18 @@ export class OppDrive implements Mode {
       return;
     }
 
+    // jugada de la fase: a la mano y la entrada del 15 rompen más pero se equivocan más; la carga, al revés
+    const call = this.callPlay();
+    this.play = call.play;
+    const BREAK: Record<OppPlay, number> = { carga: 0.6, mano: 1.35, cruce: 1.15, zaguero: 1.4 };
+    const ERR: Record<OppPlay, number> = { carga: 0.8, mano: 1.4, cruce: 1.1, zaguero: 1.2 };
     const pTurn = clamp(0.1 - diff * 0.022, 0.05, 0.3);
     const pPenUser = 0.05;
     const pPenOpp = clamp(0.045 + diff * 0.01, 0.02, 0.09);
-    const pBreak = clamp(0.08 + diff * 0.022, 0.015, 0.22);
+    const pBreak = clamp(0.08 + diff * 0.022, 0.015, 0.22) * BREAK[call.play];
     const pKick = x > 62 ? 0.24 : x > 40 ? 0.06 : 0;
-    const pErr = clamp(0.05 - diff * 0.006, 0.02, 0.09);
+    const pErr = clamp(0.05 - diff * 0.006, 0.02, 0.09) * ERR[call.play];
+    const label = oppPlayLabel(call.play, this.tla === 'GQJ');
     let r = rng.next();
     const tackler = this.userTackler();
 
@@ -417,22 +476,25 @@ export class OppDrive implements Mode {
     }
     if ((r -= pErr) < 0) {
       sfx.whistle();
-      this.push(`¡Avant de ${this.tla}!`);
+      this.push(call.play === 'carga' ? `¡Avant de ${this.tla}!` : `${label}: ¡avant de ${this.tla}!`);
       this.end(() => m.banner('¡AVANT RIVAL!', 'Melé a favor', 1.2, '#7CFC6A', () => m.scrum(x, this.y, true)));
       return;
     }
     if ((r -= pBreak) < 0) {
       // ruptura: el portador encuentra un hueco y solo queda el anillo del que le sale al paso
-      this.animateGain(rng.range(5, 9));
+      this.animateGain(rng.range(5, 9) + (call.play === 'carga' ? 0 : 2), false, call);
       if (this.runTo.x < 2) { this.runTo.x = 2; this.x = 2; }
       this.contactQte = 'break';
-      this.push(`¡Ruptura de ${shortName(this.runner!.p)}!`);
+      this.announce(label);
+      this.push(`${label}: ¡ruptura de ${shortName(this.runner!.p)}!`);
       return;
     }
-    // Fase normal
-    const gain = rng.range(-1, 2.5 + L * 0.65) - (D - 6) * 0.35;
-    this.animateGain(gain);
-    this.push(gain >= 0 ? `Fase ${this.phase}: +${Math.round(gain)} m` : `Fase ${this.phase}: placaje de ${shortName(tackler.p)} (${Math.round(gain)} m)`);
+    // Fase normal: la carga gana poco y segura; las jugadas por fuera, más o nada
+    const base = rng.range(-1, 2.5 + L * 0.65) - (D - 6) * 0.35;
+    const gain = call.play === 'carga' ? base * 0.8 : call.play === 'mano' ? base * 1.25 + rng.range(-1.5, 1.5) : base * 1.1;
+    this.animateGain(gain, false, call);
+    this.announce(label);
+    this.push(gain >= 0 ? `Fase ${this.phase} · ${label}: +${Math.round(gain)} m` : `Fase ${this.phase} · ${label}: placaje de ${shortName(tackler.p)} (${Math.round(gain)} m)`);
     if (this.x <= 0) { this.tryOnArrival = true; return; }
     // muchos placajes se juegan con el anillo; el resto los hacen los compañeros solos
     if (rng.chance(this.qteCount < 4 ? 0.5 : 0.3)) this.contactQte = 'routine';
@@ -556,6 +618,7 @@ export class OppDrive implements Mode {
     text(ctx, `DEFENSA · ${this.tla} ATACA`, 8, 216, '#FF7043');
     this.log.slice(-2).forEach((l, i) => text(ctx, l, 8, 226 + i * 10, '#FFFFFF'));
     this.fastBtn.label = this.fast ? '>> x3' : '>> x1';
+    this.fastBtn.x = VIEW_W - 58;
     if (!this.qte && !this.chase) drawButton(ctx, this.fastBtn);
     if (this.chase && !this.qte) textOutline(ctx, '¡LÍNEA ROTA! ¡A POR ÉL!', VIEW_W / 2, 40, '#FF7043');
     if (this.qte) {

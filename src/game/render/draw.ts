@@ -1,4 +1,4 @@
-import { FONT, FONT_BIG } from '../constants';
+import { FONT, FONT_BIG, VIEW_W } from '../constants';
 
 /** Alinea a mano y redondea el inicio del texto a píxel entero (centrar un ancho impar dejaba medio píxel y la letra se emborronaba). */
 function snapX(ctx: CanvasRenderingContext2D, s: string, x: number, align: CanvasTextAlign): number {
@@ -96,7 +96,7 @@ export function bubble(ctx: CanvasRenderingContext2D, s: string, x: number, y: n
   const w = Math.min(maxW, Math.max(...lines.map((l) => ctx.measureText(l).width))) + 8;
   const h = lines.length * 9 + 4;
   let bx = Math.round(align === 'left' ? x - 8 : align === 'right' ? x + 8 - w : x - w / 2), by = Math.round(y - h - 5);
-  bx = Math.max(2, Math.min(480 - w - 2, bx));
+  bx = Math.max(2, Math.min(VIEW_W - w - 2, bx));
   // si tapa los mandos, sube por encima de ellos
   for (const z of avoid) {
     if (bx < z.x + z.w && bx + w > z.x && by < z.y + z.h && by + h + 3 > z.y) by = z.y - h - 6;

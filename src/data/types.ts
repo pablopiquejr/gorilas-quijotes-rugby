@@ -171,6 +171,8 @@ export function kitOf(team: Team, choice: KitChoice): Kit {
 export interface Settings {
   difficulty: 'facil' | 'normal' | 'dificil';
   matchLength: 'corta' | 'normal' | 'larga';
+  /** Ataque rival a x3 de serie (el botón >> del partido lo cambia). */
+  defenseFast: boolean;
   forwardPassRule: 'block' | 'scrum';
   sound: boolean;
   /** Música 8 bits en los menús. */
@@ -180,7 +182,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  difficulty: 'normal', matchLength: 'normal', forwardPassRule: 'block', sound: true, music: true, vibration: true, showHints: true,
+  difficulty: 'normal', matchLength: 'normal', defenseFast: false, forwardPassRule: 'block', sound: true, music: true, vibration: true, showHints: true,
 };
 
 export interface StandingRow {

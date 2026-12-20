@@ -183,6 +183,7 @@ export class LineoutMode implements Mode {
   }
 
   renderOverlay(ctx: CanvasRenderingContext2D) {
+    this.buttons.forEach((b, i) => { b.x = VIEW_W / 2 - 120 + i * 82; });
     if (this.state === 'choose') {
       panel(ctx, VIEW_W / 2 - 130, 196, 260, 56, '#FFD54F');
       text(ctx, this.userThrow ? 'ELIGE ZONA DE SAQUE' : 'ELIGE ZONA A DISPUTAR', VIEW_W / 2, 202, '#FFD54F', 'center');

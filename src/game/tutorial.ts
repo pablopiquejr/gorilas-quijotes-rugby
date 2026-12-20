@@ -160,7 +160,7 @@ const LESSONS: Lesson[] = [
     id: 'ruck', title: 'RUCK', goal: 'DEJA QUE TE PLAQUEN Y GANA EL RUCK', need: 1,
     intro: [
       'Cuando placan a uno de los vuestros hay ruck: tocad rápido, muchas veces, para empujar y ganar el balón.',
-      'En el primer ruck de cada ataque elegís dos jugadas: la de la tripleta (ROJO o NEGRO) y la de la línea (HEINEKEN, CRUZ, SOMBRA o ZAGUERO). Si solo elegís la de la tripleta, sale HEINEKEN: a la mano.',
+      'Cuando ganáis el primer ruck de cada ataque elegís dos jugadas: la de la tripleta (ROJO o NEGRO) y la de la línea (HEINEKEN, CRUZ, SOMBRA o ZAGUERO). Si solo elegís la de la tripleta, sale HEINEKEN: a la mano.',
       'Corred contra los Pollos, que placar es lo único que saben hacer.',
     ],
     ok: '¡Ruck ganado! Ahí, en el barro, es donde se ganan los partidos.',

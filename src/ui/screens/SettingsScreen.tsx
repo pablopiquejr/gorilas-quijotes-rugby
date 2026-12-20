@@ -29,6 +29,8 @@ export function SettingsScreen({ settings, onChange, onBack, onToast }: { settin
           <div className="row"><Opt k="difficulty" v="facil" label="Fácil" /><Opt k="difficulty" v="normal" label="Normal" /><Opt k="difficulty" v="dificil" label="Difícil" /></div>
           <h3>Duración del partido</h3>
           <div className="row"><Opt k="matchLength" v="corta" label="Corta (2' x parte)" /><Opt k="matchLength" v="normal" label="Normal (4')" /><Opt k="matchLength" v="larga" label="Larga (7')" /></div>
+          <h3>Ataque rival</h3>
+          <div className="row"><Opt k="defenseFast" v={false} label="Velocidad normal (x1)" /><Opt k="defenseFast" v={true} label="Rápido (x3)" /></div>
           <h3>Pase adelantado</h3>
           <div className="row"><Opt k="forwardPassRule" v="block" label="Bloquear pase" /><Opt k="forwardPassRule" v="scrum" label="Pitar melé" /></div>
           <h3>Sonido y vibración</h3>

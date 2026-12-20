@@ -235,6 +235,7 @@ export default function App() {
           pack={pack}
           save={save}
           settings={settings}
+          onSettings={setSettings}
           onSave={(s) => { const go = updateSave(s); if (go) playCine(go); }}
           onReloadPack={() => packFor(save)}
           onPlay={(f) => { setFixture(f); setScreen('PRE_MATCH'); }}

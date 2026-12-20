@@ -1,6 +1,19 @@
 // Resolución lógica y proyección del mundo (metros -> píxeles)
-export const VIEW_W = 480;
+/** Ancho base de la vista. */
+export const BASE_VIEW_W = 480;
+/**
+ * Ancho lógico de la vista: 480 de base y más en pantallas alargadas (los móviles de 19,5:9), para que
+ * el partido llene la pantalla sin bandas negras a los lados. El alto es siempre 270.
+ */
+export let VIEW_W = BASE_VIEW_W;
 export const VIEW_H = 270;
+/** Ajusta el ancho lógico a la proporción de la zona de juego (px CSS). Entre 480 y 640, par. */
+export function fitViewTo(w: number, h: number) {
+  if (!(w > 0 && h > 0)) return;
+  VIEW_W = Math.max(BASE_VIEW_W, Math.min(640, Math.round((VIEW_H * w) / h / 2) * 2));
+}
+/** Vuelve al ancho base (escenas que se dibujan a 480). */
+export function resetViewWidth() { VIEW_W = BASE_VIEW_W; }
 export const HUD_H = 18;
 export const PLAY_H = VIEW_H - HUD_H; // 252
 

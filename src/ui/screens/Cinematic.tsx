@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { Pack, Player, SeasonSave } from '../../data/types';
 import { kitOf } from '../../data/types';
 import { Cine, type CineData, type CineKind } from '../../game/cinematic';
-import { VIEW_H, VIEW_W } from '../../game/constants';
+import { VIEW_H, VIEW_W, resetViewWidth } from '../../game/constants';
 import { autoLineup } from '../../data/positions';
 import { loadLineup } from '../../save/storage';
 import { DIVISIONS, ME, finaleTitle, outcomeText, seasonLabel } from '../../season/campaign';
@@ -67,6 +67,7 @@ export function Cinematic({ kind, pack, save, onDone }: { kind: CineKind; pack: 
       try { await Promise.all([document.fonts.load('8px Silkscreen'), document.fonts.load('16px Silkscreen')]); } catch { /* sigue */ }
       if (stopped || !ref.current) return;
       const canvas = ref.current;
+      resetViewWidth(); // las escenas se dibujan a 480 de ancho
       const ctx = canvas.getContext('2d', { alpha: false })!;
       const scene = new Cine(buildData(kind, pack, save));
       (window as unknown as { __cine?: Cine }).__cine = scene;

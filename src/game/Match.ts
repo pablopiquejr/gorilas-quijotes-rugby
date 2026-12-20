@@ -210,6 +210,8 @@ export class Match {
   phase = 1;
   mode: Mode;
   timeScale = 1;
+  /** Ataque rival a x3: sale de Ajustes y se mantiene todo el partido aunque se cambie con el botón. */
+  defFast = false;
   paused = false;
   t = 0;
   banners: Banner[] = [];
@@ -276,6 +278,7 @@ export class Match {
     };
     sfx.enabled = cfg.settings.sound;
     sfx.vibration = cfg.settings.vibration;
+    this.defFast = !!cfg.settings.defenseFast;
 
     // Estadio
     const home = cfg.userIsHome ? cfg.userTeam : cfg.oppTeam;
@@ -871,8 +874,8 @@ export class Match {
     ctx.fillStyle = this.cfg.oppKit.shirt; ctx.fillRect(sx, 5, 4, 8);
     ctx.fillStyle = this.cfg.oppKit.detail; ctx.fillRect(sx, 8, 4, 2);
     const mins = Math.floor(this.clock / 60), secs = Math.floor(this.clock % 60);
-    text(ctx, this.hudLabel ?? `${this.half === 1 ? '1ª PARTE' : '2ª PARTE'} ${pad(mins)}:${pad(secs)}`, 192, 5, this.halfOver ? '#FF7043' : '#FFD54F', 'center');
-    drawWeatherIcon(ctx, this.weather.kind, 252, 5, this.t);
+    text(ctx, this.hudLabel ?? `${this.half === 1 ? '1ª PARTE' : '2ª PARTE'} ${pad(mins)}:${pad(secs)}`, VIEW_W / 2 - 48, 5, this.halfOver ? '#FF7043' : '#FFD54F', 'center');
+    drawWeatherIcon(ctx, this.weather.kind, VIEW_W / 2 + 12, 5, this.t);
     const right = this.mode.hudRight ? this.mode.hudRight() : `FASE ${this.phase}`;
     text(ctx, right, VIEW_W - 4, 5, '#7CFC6A', 'right');
     // Pausa: botón grande bajo el marcador
@@ -887,7 +890,7 @@ export class Match {
 
   private hitPause(x: number, y: number) {
     const pb = PAUSE_BTN;
-    return (x >= pb.x - 6 && x <= pb.x + pb.w + 8 && y >= pb.y - 8 && y <= pb.y + pb.h + 8) || (y < HUD_H && x > 240 && x < 290);
+    return (x >= pb.x - 6 && x <= pb.x + pb.w + 8 && y >= pb.y - 8 && y <= pb.y + pb.h + 8) || (y < HUD_H && x > VIEW_W / 2 && x < VIEW_W / 2 + 50);
   }
 
   renderBanner(ctx: CanvasRenderingContext2D) {
@@ -902,7 +905,7 @@ export class Match {
     ctx.fillStyle = b.color;
     ctx.fillRect(0, y - 6, Math.round(VIEW_W * k), 1);
     ctx.fillRect(VIEW_W - Math.round(VIEW_W * k), y + (b.sub ? 33 : 23), Math.round(VIEW_W * k), 1);
-    const off = (1 - k) * 240;
+    const off = (1 - k) * (VIEW_W / 2);
     textOutline(ctx, b.text, VIEW_W / 2 - off, y, b.color);
     if (b.sub) text(ctx, b.sub, VIEW_W / 2 + off, y + 20, '#FFFFFF', 'center');
   }

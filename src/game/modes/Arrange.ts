@@ -77,6 +77,10 @@ export class ArrangeMode implements Mode {
   key(code: string, down: boolean) { if (down && this.readyT >= 0 && (code === 'Space' || code === 'Enter')) this.go(); }
 
   renderOverlay(ctx: CanvasRenderingContext2D) {
+    if (this.playBtns.length) {
+      const pw = 86, gap = 6, px0 = Math.round(VIEW_W / 2 - (this.playBtns.length * (pw + gap) - gap) / 2);
+      this.playBtns.forEach((p, i) => { p.b.x = px0 + i * (pw + gap); });
+    }
     const w = 260, x0 = Math.round(VIEW_W / 2 - w / 2), y0 = 30;
     ctx.fillStyle = 'rgba(5,5,5,0.86)';
     ctx.fillRect(x0, y0, w, 52);

@@ -3,6 +3,7 @@ import type { Fixture, KoStage, MatchResult, MatchStats, Pack, SeasonSave, Setti
 import { kitOf } from '../../data/types';
 import { Match } from '../../game/Match';
 import { GameHost } from '../../game/GameHost';
+import { fitViewTo, resetViewWidth } from '../../game/constants';
 import type { MatchSetup } from './PreMatch';
 import { KO_LABEL, cupFormat, isKo, koWinnerId, recordAndAdvance, resolveKoDraw, seedFor, skipByeRounds, teamById } from '../../season/season';
 import { applyAfterMatch } from '../../season/fatigue';
@@ -35,6 +36,8 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
     (async () => {
       try { await Promise.all([document.fonts.load('8px Silkscreen'), document.fonts.load('16px Silkscreen')]); } catch { /* sigue */ }
       if (cancelled || !canvasRef.current) return;
+      // ancho de la vista según la pantalla (antes de crear el partido: botones y cámara lo usan)
+      { const r = canvasRef.current.getBoundingClientRect(); fitViewTo(r.width, r.height); }
       const m = new Match({
         userTeam: me, oppTeam: opp,
         userXV: setup.userXV, userBench: setup.userBench, oppXV: setup.oppXV, oppBench: setup.oppBench,
@@ -55,7 +58,7 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
       m.start(setup.receiver);
       force((x) => x + 1);
     })();
-    return () => { cancelled = true; hostRef.current?.stop(); crowd.stop(); };
+    return () => { cancelled = true; hostRef.current?.stop(); crowd.stop(); resetViewWidth(); };
   }, []);
 
   const m = matchRef.current;

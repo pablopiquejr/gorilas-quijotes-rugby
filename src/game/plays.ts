@@ -12,7 +12,7 @@
  *
  * Cuándo se eligen:
  *  - Melé y touch propias: solo jugada de la línea (los delanteros están en la fase estática).
- *  - Primer ruck de cada posesión: dos jugadas encadenadas, tripleta y luego línea. Si solo se elige la de
+ *  - Primer ruck de cada posesión, después de ganarlo: dos jugadas encadenadas, tripleta y luego línea. Si solo se elige la de
  *    la tripleta, la de la línea es HEINEKEN. Con negro la línea arranca en cuanto el 10 recibe (la sombra,
  *    en el ruck siguiente); con rojo el delantero choca y la línea sale del ruck siguiente.
  */
@@ -37,6 +37,19 @@ const HELP: Record<PlayCall, string> = {
 };
 
 export const playLabel = (c: PlayCall, gqj: boolean) => (gqj ? GQJ : GENERIC)[c];
+
+/**
+ * Jugadas del rival cuando ataca (fase a fase). Los equipos que no son los Quijotes usan nombres genéricos;
+ * si el rival son los Gorilas, sus nombres de siempre.
+ *  - carga:   un delantero coge el balón junto al ruck y choca (pocos metros, pocos errores).
+ *  - mano:    a la mano: el balón va por la línea (10, 12, 13) hasta el ala (más hueco, más riesgo).
+ *  - cruce:   el 10 se la da al centro que corta hacia dentro, contra la defensa que se abre.
+ *  - zaguero: el 15 entra en la línea entre los centros.
+ */
+export type OppPlay = 'carga' | 'mano' | 'cruce' | 'zaguero';
+const OPP_GENERIC: Record<OppPlay, string> = { carga: 'CARGA', mano: 'A LA MANO', cruce: 'CRUCE', zaguero: 'ENTRA EL 15' };
+const OPP_GQJ: Record<OppPlay, string> = { carga: 'ROJO', mano: 'HEINEKEN', cruce: 'CRUZ', zaguero: 'ZAGUERO' };
+export const oppPlayLabel = (p: OppPlay, gqj: boolean) => (gqj ? OPP_GQJ : OPP_GENERIC)[p];
 export const playHelp = (c: PlayCall) => HELP[c];
 /** Color del botón de cada jugada. */
 export const playColor = (c: PlayCall) => (c === 'rojo' ? '#C62828' : c === 'negro' ? '#111111' : c === 'heineken' ? '#2E7D32' : '#FF4FA3');

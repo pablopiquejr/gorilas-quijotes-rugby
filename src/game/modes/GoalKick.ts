@@ -7,7 +7,10 @@ import { FRAME } from '../render/sprites';
 import { displayName } from '../../data/positions';
 
 const HORIZON = 84;
-const F = 210; // focal
+/** Focal máxima (patadas largas); las cortas abren el plano para que la H se vea entera desde el principio. */
+const F_MAX = 210;
+/** Altura de los palos dibujados (m). */
+const POSTS_TOP = 12;
 const CAM_BACK = 4.5;
 const CAM_H = 1.7;
 
@@ -30,8 +33,10 @@ export class GoalKick implements Mode {
   success = false;
   resultT = 0;
   spot: { x: number; y: number };
-  /** La cámara sube con el balón para no perderlo por encima del marcador. */
+  /** La cámara solo sube si el balón se va por encima del marcador (la H se ve entera desde el principio). */
   camY = 0;
+  /** Focal de esta patada: con la H completa bajo el marcador, a cualquier distancia. */
+  F: number;
   /** Estela del balón en vuelo. */
   trail: { d: number; l: number; h: number }[] = [];
   trailT = 0;
@@ -51,6 +56,8 @@ export class GoalKick implements Mode {
     }
     this.wind = m.rng.range(-3.5, 3.5);
     this.ball = { d: 0, l: 0, h: 0.15 };
+    // la parte de arriba de los palos queda al menos 8 px por debajo del marcador
+    this.F = Math.min(F_MAX, ((HORIZON - HUD_H - 8) * (this.dist + CAM_BACK)) / (POSTS_TOP - CAM_H));
   }
 
   get kicker() { return this.m.kicker; }
@@ -92,15 +99,15 @@ export class GoalKick implements Mode {
     } else if (this.state === 'result') {
       this.resultT += dt;
     }
-    // la cámara sube si el balón se va por arriba (y en el resultado enseña el punto de cruce)
+    // la cámara solo sube si el balón se va por encima del marcador (o cruzó por encima de lo visible)
     let want = 0;
-    if (this.state === 'flight') want = HUD_H + 44 - this.rawY(this.ball.d, this.ball.h);
-    else if (this.state === 'result' && this.cross) want = HUD_H + 60 - this.rawY(this.cross.d, this.cross.h);
+    if (this.state === 'flight') want = HUD_H + 10 - this.rawY(this.ball.d, this.ball.h);
+    else if (this.state === 'result' && this.cross) want = HUD_H + 16 - this.rawY(this.cross.d, this.cross.h);
     this.camY += (clamp(want, 0, 160) - this.camY) * Math.min(1, dt * 5);
   }
 
   /** Altura en pantalla sin el movimiento de cámara. */
-  private rawY(d: number, h: number) { return HORIZON + (CAM_H - h) * (F / Math.max(0.5, d + CAM_BACK)); }
+  private rawY(d: number, h: number) { return HORIZON + (CAM_H - h) * (this.F / Math.max(0.5, d + CAM_BACK)); }
 
   private announce() {
     const m = this.m;
@@ -143,7 +150,7 @@ export class GoalKick implements Mode {
   // ---------------- proyección
   private proj(d: number, l: number, h: number) {
     const z = d + CAM_BACK;
-    const s = F / Math.max(0.5, z);
+    const s = this.F / Math.max(0.5, z);
     return { x: VIEW_W / 2 + l * s, y: HORIZON + Math.round(this.camY) + (CAM_H - h) * s, s };
   }
 
@@ -167,7 +174,7 @@ export class GoalKick implements Mode {
     ctx.fillRect(0, hz - 4, VIEW_W, 4);
     // Césped en perspectiva por franjas
     for (let y = hz; y < 270; y++) {
-      const z = (F * CAM_H) / Math.max(0.01, y - hz + 0.5) - CAM_BACK;
+      const z = (this.F * CAM_H) / Math.max(0.01, y - hz + 0.5) - CAM_BACK;
       const band = Math.floor((z + 1000) / 5) % 2;
       ctx.fillStyle = band ? COLORS.grassDark : COLORS.grassLight;
       ctx.fillRect(0, y, VIEW_W, 1);
@@ -181,7 +188,7 @@ export class GoalKick implements Mode {
     const pl = this.proj(this.dist, this.offset - POST_HALF, 0);
     const pr = this.proj(this.dist, this.offset + POST_HALF, 0);
     const bar = this.proj(this.dist, this.offset, CROSSBAR);
-    const top = this.proj(this.dist, this.offset, 12);
+    const top = this.proj(this.dist, this.offset, POSTS_TOP);
     const w = Math.max(1, Math.round(pl.s * 0.15));
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(Math.round(pl.x), Math.round(top.y), w, Math.round(pl.y - top.y));

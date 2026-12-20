@@ -55,6 +55,7 @@ export class PenaltyChoice implements Mode {
   }
 
   renderOverlay(ctx: CanvasRenderingContext2D) {
+    [-150, -48, 54].forEach((dx, i) => { if (this.buttons[i]) this.buttons[i].x = VIEW_W / 2 + dx; });
     panel(ctx, VIEW_W / 2 - 160, 190, 320, 62, '#FFD54F');
     text(ctx, 'GOLPE DE CASTIGO A FAVOR', VIEW_W / 2, 194, '#FFD54F', 'center');
     text(ctx, this.reason, VIEW_W / 2, 206, '#FFFFFF', 'center');
