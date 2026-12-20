@@ -36,8 +36,6 @@ export function SettingsScreen({ settings, onChange, onBack, onToast }: { settin
           <h3>Sonido y vibración</h3>
           <div className="row"><Opt k="sound" v={true} label="Sonido sí" /><Opt k="sound" v={false} label="No" /><Opt k="vibration" v={true} label="Vibración sí" /><Opt k="vibration" v={false} label="No" /></div>
           <div className="row"><Opt k="music" v={true} label="Música menús sí" /><Opt k="music" v={false} label="No" /></div>
-          <h3>Ayudas</h3>
-          <div className="row"><Opt k="showHints" v={true} label="Mostrar controles" /><Opt k="showHints" v={false} label="Ocultar" /></div>
         </div>
         <div className="panel col scroll" style={{ flex: '0 0 44%' }}>
           <h3>Partidas guardadas</h3>

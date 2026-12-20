@@ -173,8 +173,8 @@ const LESSONS: Lesson[] = [
     id: 'plays', title: 'JUGADAS', goal: 'GANA EL RUCK Y ELIGE LAS DOS JUGADAS', need: 1, plays: true,
     intro: [
       'Ahora, jugadas. El menú solo sale cuando ganáis el primer ruck de cada ataque: el balón espera en el ruck mientras elegís.',
-      'Arriba, la de la tripleta de delanteros, los gordos: ROJO, la punta carga o se la da al de fuera; NEGRO, se la da por detrás al 10.',
-      'Abajo, la de la línea: HEINEKEN (a la mano), CRUZ, SOMBRA, ESPALDA o ZAGUERO. Al tocar una veis qué hace. Si solo elegís la de los gordos, sale HEINEKEN.',
+      'Arriba, la de la tripleta de delanteros, los gordos: ROJO, la punta carga o se la da al de fuera; NEGRO, con el 10 detrás de la tripleta, la punta se la da por detrás a él y juega la línea.',
+      'Abajo, la de la línea: HEINEKEN (a la mano), CRUZ, SOMBRA o ZAGUERO. Al tocar una veis qué hace. Si solo elegís la de los gordos, sale HEINEKEN.',
       'Si no tocáis nada, salen las últimas. Y en vuestra melé o touch, antes de entrar, elegís solo la de la línea.',
     ],
     ok: '¡Jugada pedida! Si sale bien, es mía. Si sale mal, del 10.',

@@ -4,6 +4,7 @@ import { buildStadium, ceferinoFans, drawBarHut, drawBBQ, drawFan, updateSmoke, 
 import { FRAME, makeSprite, spriteKey, type SpriteSet } from './render/sprites';
 import { bubble, ellipse, text, textOutline } from './render/draw';
 import { mulberry32 } from './rng';
+import { displayName } from '../data/positions';
 import { sfx } from './audio';
 import { COACH_KIT, COACH_LOOK, POLLO_FAN } from './Match';
 
@@ -51,6 +52,10 @@ interface Actor {
   drink?: boolean;
   hold?: 'cup' | 'banner';
   team?: 'gq' | 'es';
+  /** Nombre del jugador (para los bocadillos). */
+  name?: string;
+  /** Nombre de pila, para que Pollo les hable. */
+  first?: string;
 }
 
 interface Line { who: string; text: string; ap?: Appearance; kit?: Kit; ring?: boolean }
@@ -109,6 +114,7 @@ export class Cine {
   private actor(p: Player | { appearance: Appearance; id: string }, kit: Kit, x: number, y: number, facing: 1 | -1 = 1): Actor {
     const sprite = makeSprite(spriteKey(p.id, kit, false), p.appearance, kit, false);
     const a: Actor = { sprite, x, y, tx: x, ty: y, speed: 6, facing, pose: 'stand', ph: this.rnd() * 6.28 };
+    if ('name' in p && p.name) { a.name = displayName(p).toUpperCase(); a.first = p.nickname && p.nickname !== '-' ? p.nickname : p.name.split(' ')[0]; }
     this.actors.push(a);
     return a;
   }
@@ -192,7 +198,10 @@ export class Cine {
     this.polloA.speed = 3.4;
     this.polloA.drink = true;
     const P = this.polloA, EM = this.emma;
-    const anyEs = this.actors.find((a) => a.team === 'es');
+    // internacionales de verdad (convocatoria de España): a quién le habla Pollo y quién le contesta
+    const esA = this.actors.filter((a) => a.team === 'es');
+    const es1 = esA[0], es2 = esA[2] ?? esA[1], es3 = esA[esA.length - 1];
+    const nm = (a: Actor | undefined) => (a?.name ?? 'CHAVAL');
     const anyGq = [...this.actors].reverse().find((a) => a.team === 'gq');
     const pl = (text: string): Say => ({ kind: 'say', who: P, name: 'POLLO', text });
     const result = d.won == null ? [] : d.won
@@ -201,18 +210,19 @@ export class Cine {
     this.steps = [
       { kind: 'wait', t: 1.2 },
       { kind: 'go', ...spots[0] },
-      pl('Mira, chaval: lo que habéis hecho hoy en el campo lo hacía yo con cuarenta años y dos cañas.'),
+      pl(`Mira, ${es1?.first ?? 'chaval'}: lo que habéis hecho hoy en el campo lo hacía yo con cuarenta años y dos cañas.`),
       pl('Mucho gimnasio, mucho gimnasio... Un buen delantero no corre: llega.'),
-      ...(anyEs ? [{ kind: 'say', who: anyEs, name: 'UN INTERNACIONAL', text: '(¿Este señor no se cansa nunca?)' } as Say] : []),
+      ...(es2 ? [{ kind: 'say', who: es2, name: nm(es2), text: '(¿Este señor no se cansa nunca?)' } as Say] : []),
       { kind: 'go', ...spots[1] },
       pl('¿Sabéis que van a poner ferrocarril hasta Yuncos? Lo llevan diciendo desde que yo era cadete.'),
       pl('A la melé, a la melé, a la melé... ¡Eso es lo que os falta a vosotros!'),
       ...result,
       { kind: 'say', who: EM, name: 'EMMA', text: 'Pollo, déjalos comer, que se les enfría el chorizo.' },
       { kind: 'go', ...spots[2] },
-      pl('¿Profesionales? Yo entreno con una pata de jamón y aquí me tenéis.'),
+      pl(`¿Profesionales? ${es3?.first ? es3.first + ', ' : ''}yo entreno con una pata de jamón y aquí me tenéis.`),
+      ...(es3 ? [{ kind: 'say', who: es3, name: nm(es3), text: 'Con todo el respeto, Pollo: se nota.' } as Say] : []),
       pl('Si me llegan a convocar a mí, ahora mismo estabais jugando el Mundial. Y al zaguero... bueno, eso ya lo sabéis.'),
-      ...(anyGq ? [{ kind: 'say', who: anyGq, name: 'UN GORILA', text: 'Ya está otra vez...' } as Say] : []),
+      ...(anyGq ? [{ kind: 'say', who: anyGq, name: anyGq.name ?? 'UN GORILA', text: 'Ya está otra vez...' } as Say] : []),
       pl('Bueno, ¿quién quiere otro choripán? ¡Y no me interrumpáis, que todavía no he terminado!'),
       { kind: 'wait', t: 1.4 },
     ];

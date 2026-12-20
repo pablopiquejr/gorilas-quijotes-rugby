@@ -12,6 +12,7 @@ import { DEFAULT_LINE, LINE_PLAYS, isPodPlay, playColor, playHelp, playLabel, ty
  */
 export class ArrangeMode implements Mode {
   name = 'ARRANGE';
+  menuOpen() { return true; }
   clockRunning = false;
   showField = true;
   m: Match;
@@ -33,7 +34,7 @@ export class ArrangeMode implements Mode {
     if (plays && !m.noPlays) {
       const gqj = m.cfg.userTeam.teamId === 'GQJ';
       if (isPodPlay(m.playCall)) m.playCall = DEFAULT_LINE;
-      const w = 80, gap = 5, x0 = Math.round(VIEW_W / 2 - (LINE_PLAYS.length * (w + gap) - gap) / 2);
+      const w = 86, gap = 6, x0 = Math.round(VIEW_W / 2 - (LINE_PLAYS.length * (w + gap) - gap) / 2);
       this.playBtns = LINE_PLAYS.map((call, i) => ({ call, b: { id: call, x: x0 + i * (w + gap), y: 112, w, h: 22, label: playLabel(call, gqj) } }));
     }
   }
@@ -94,7 +95,7 @@ export class ArrangeMode implements Mode {
     text(ctx, ready ? (blink ? 'TOCA PARA JUGAR' : '') : 'COLOCÁNDOSE...', VIEW_W / 2, y0 + 38, ready ? '#FFD54F' : '#9E9E9E', 'center');
     if (this.playBtns.length) {
       ctx.fillStyle = 'rgba(5,5,5,0.86)';
-      ctx.fillRect(this.playBtns[0].b.x - 6, 92, this.playBtns.length * 92 + 6, 58);
+      { const pb0 = this.playBtns[0].b, pbN = this.playBtns[this.playBtns.length - 1].b; ctx.fillRect(pb0.x - 6, 92, pbN.x + pbN.w - pb0.x + 12, 58); }
       text(ctx, 'JUGADA DE LA LÍNEA', VIEW_W / 2, 98, '#FFD54F', 'center');
       for (const pb of this.playBtns) {
         const on = this.m.playCall === pb.call;

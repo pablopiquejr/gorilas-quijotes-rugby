@@ -109,9 +109,6 @@ export function SeasonHub(props: {
                 <div className="small gold">⚠ {w.label}: último momento para cambiar las estadísticas de los jugadores (pestaña Plantilla). Tras el próximo partido se bloquean hasta {w.until}. El aspecto se cambia cuando quieras.</div>
               ) : null;
             })()}
-            {next && camp && (
-              <button className={(camp.peaceful ? 'green' : 'dark') + ' sm'} onClick={togglePeaceful}>Modo pacífico: {camp.peaceful ? 'SÍ' : 'NO'}</button>
-            )}
             {!next && camp && (
               <div className="col center" style={{ gap: 8 }}>
                 <CampaignEnd pack={pack} c={camp} me={me} onNewSeason={props.onNewSeason} onNewCampaign={props.onNewCampaign} onCinematic={props.onCinematic} />
@@ -172,6 +169,12 @@ export function SeasonHub(props: {
 
       {tab === 'table' && (
         <div className="panel scroll">
+          {camp && !camp.finale && (
+            <div className="row" style={{ alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <button className={(camp.peaceful ? 'green' : 'dark') + ' sm'} onClick={togglePeaceful}>Modo pacífico: {camp.peaceful ? 'SÍ' : 'NO'}</button>
+              <span className="small muted">Simulando se gana siempre y jugando es casi imposible perder.</span>
+            </div>
+          )}
           {cup && (save.phase2?.length ?? 0) > 0 && <KoBracket pack={pack} save={save} me={me.teamId} />}
           {keys.length > 1 && (
             <div className="row" style={{ flexWrap: 'wrap', gap: 4, marginBottom: 6 }}>

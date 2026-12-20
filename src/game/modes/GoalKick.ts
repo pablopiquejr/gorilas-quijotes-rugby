@@ -288,7 +288,6 @@ export class GoalKick implements Mode {
       } else {
         const bob = Math.round(Math.sin(this.t * 5) * 3);
         textOutline(ctx, 'DESLIZA HACIA ARRIBA', VIEW_W / 2, 96 + bob, '#FFFFFF');
-        text(ctx, 'DIRECCIÓN = ÁNGULO · LONGITUD/VELOCIDAD = POTENCIA', VIEW_W / 2, 116, '#FFD54F', 'center');
       }
     }
   }

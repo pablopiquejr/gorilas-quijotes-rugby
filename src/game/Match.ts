@@ -27,6 +27,8 @@ export interface Mode {
   renderUnder?(ctx: CanvasRenderingContext2D): void;
   renderOver?(ctx: CanvasRenderingContext2D): void;
   renderOverlay?(ctx: CanvasRenderingContext2D): void;
+  /** Hay un menú en pantalla: los bocadillos se dibujan encima para que se lean. */
+  menuOpen?(): boolean;
   renderScene?(ctx: CanvasRenderingContext2D): void;
   /** id: dedo (multitáctil). Los modos sin multiTouch solo reciben el movimiento del primer dedo. */
   pointerDown?(x: number, y: number, id?: number): void;
@@ -664,6 +666,7 @@ export class Match {
     this.weather.render(ctx);
     ctx.restore();
     this.mode.renderOverlay?.(ctx);
+    if (this.mode.menuOpen?.()) this.renderBubbles(ctx);
     if (!this.mode.renderScene) this.renderCarrierTag(ctx);
     this.renderConfetti(ctx);
     this.renderHud(ctx);
@@ -729,22 +732,8 @@ export class Match {
       const s = this.toScreen(f.x, f.y);
       textOutline(ctx, f.text, s.sx, s.sy - 26 - f.t * 14, f.color, '#000', 'center', false);
     }
-    for (const bb of this.bubbles) {
-      if (bb.who === 'coach') {
-        const s = this.toScreen(COACH_X, COACH_Y);
-        bubble(ctx, `${bb.name}: ${bb.text}`, clamp(s.sx, 30, VIEW_W - 30), clamp(s.sy - 22, 60, 262));
-      } else if (bb.who === 'fan') {
-        const s = this.toScreen(FAN_X, FAN_Y);
-        bubble(ctx, 'POLLO: ' + bb.text, clamp(s.sx, 30, VIEW_W - 30), clamp(s.sy - 14, 60, 262));
-      } else if (bb.who === 'bench') {
-        const s = this.toScreen(41, FIELD_W + 5);
-        const sx = clamp(s.sx, 30, VIEW_W - 30), sy = clamp(s.sy - 14, 60, 262);
-        bubble(ctx, 'POLLO: ' + bb.text, sx, sy);
-      } else {
-        const s = this.toScreen(bb.who.x, bb.who.y);
-        bubble(ctx, 'POLLO: ' + bb.text, clamp(s.sx, 30, VIEW_W - 30), clamp(s.sy - 18, 50, 262), bb.who === this.referee ? 210 : 140);
-      }
-    }
+    // los bocadillos de Pollo, con un menú en pantalla, van por encima (si no, el panel los emborrona)
+    if (!this.mode.menuOpen?.()) this.renderBubbles(ctx);
   }
 
   drawEnt(ctx: CanvasRenderingContext2D, e: Ent) {
@@ -884,7 +873,7 @@ export class Match {
     text(ctx, right, VIEW_W - 4, 5, '#7CFC6A', 'right');
     // Pausa: botón grande bajo el marcador
     const pb = PAUSE_BTN;
-    ctx.fillStyle = 'rgba(5,5,5,0.72)';
+    ctx.fillStyle = '#151518';
     ctx.fillRect(pb.x, pb.y, pb.w, pb.h);
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(pb.x, pb.y, pb.w, 1); ctx.fillRect(pb.x, pb.y + pb.h - 1, pb.w, 1);
@@ -941,6 +930,25 @@ export class Match {
   }
 
   /** Simula el tiempo restante (botón "Simular resto"). */
+  private renderBubbles(ctx: CanvasRenderingContext2D) {
+    for (const bb of this.bubbles) {
+      if (bb.who === 'coach') {
+        const s = this.toScreen(COACH_X, COACH_Y);
+        bubble(ctx, `${bb.name}: ${bb.text}`, clamp(s.sx, 30, VIEW_W - 30), clamp(s.sy - 22, 60, 262));
+      } else if (bb.who === 'fan') {
+        const s = this.toScreen(FAN_X, FAN_Y);
+        bubble(ctx, 'POLLO: ' + bb.text, clamp(s.sx, 30, VIEW_W - 30), clamp(s.sy - 14, 60, 262));
+      } else if (bb.who === 'bench') {
+        const s = this.toScreen(41, FIELD_W + 5);
+        const sx = clamp(s.sx, 30, VIEW_W - 30), sy = clamp(s.sy - 14, 60, 262);
+        bubble(ctx, 'POLLO: ' + bb.text, sx, sy);
+      } else {
+        const s = this.toScreen(bb.who.x, bb.who.y);
+        bubble(ctx, 'POLLO: ' + bb.text, clamp(s.sx, 30, VIEW_W - 30), clamp(s.sy - 18, 50, 262), bb.who === this.referee ? 210 : 140);
+      }
+    }
+  }
+
   simulateRest() {
     const remaining = Math.max(0, 4800 - this.clock) / 4800;
     const diff = this.userLevel - this.oppLevel;

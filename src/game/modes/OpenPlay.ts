@@ -29,7 +29,7 @@ const RUCK_T = 1.5;
 /** Tiempo para elegir las jugadas al ganar el primer ruck (luego salen las últimas elegidas). */
 const CHOOSE_T = 4.5;
 /** Panel de jugadas del primer ruck (arriba y centrado, lejos de los botones y del joystick). */
-const CH = { y: 30, w: 388, h: 82, get x() { return Math.round(VIEW_W / 2 - 194); } };
+const CH = { y: 30, w: 340, h: 82, get x() { return Math.round(VIEW_W / 2 - 170); } };
 /** Pase adelantado: si el receptor está más de esto por delante del pasador. */
 const FWD_TOL = 0.5;
 /** Joystick para mover al portador (abajo a la izquierda). */
@@ -77,7 +77,6 @@ export class OpenPlay implements Mode {
   // Lado derecho: pases y patada. El lado izquierdo es para el joystick.
   passL: Button = { id: 'passL', x: VIEW_W - 54, y: 208, w: 48, h: 18, label: '  IZQ', color: '#3949AB' };
   passR: Button = { id: 'passR', x: VIEW_W - 54, y: 230, w: 48, h: 18, label: '  DCHA', color: '#3949AB' };
-  hintT: number;
   lastBallX = 0;
   passChecked = new Set<Ent>();
   /** El 9 espera en la base del ruck hasta que el usuario actúa (o pase automático al apertura). */
@@ -88,7 +87,7 @@ export class OpenPlay implements Mode {
   play: { call: PlayCall; active: boolean; pair?: 10 | 12 } | null = null;
   /** Jugada de la línea que va detrás de la de la tripleta: arranca cuando el balón va al 10 (o en el ruck siguiente). */
   thenPlay: PlayCall | null = null;
-  /** Defensores que muerden el señuelo de la jugada en marcha (sombra: el 13; espalda: la tripleta; cruz: el portador). */
+  /** Defensores que muerden el señuelo de la jugada en marcha (sombra: el 13; cruz: el portador). */
   private bite: { play: object; decoy: Ent | null; set: Set<Ent> } | null = null;
   /** Rucks ganados ya en esta posesión: en el primero se eligen las dos jugadas. */
   rucks = 0;
@@ -129,7 +128,6 @@ export class OpenPlay implements Mode {
     if (opts.play) this.play = { call: opts.play, active: true, pair: kind === 'scrum' || kind === 'lineout' ? 12 : 10 };
     this.thenPlay = opts.then ?? null;
     this.rucks = opts.rucks ?? 0;
-    this.hintT = m.firstPossession && m.cfg.settings.showHints ? 7 : 0;
     m.firstPossession = false;
     m.stats.phases++;
     if ((kind === 'restart' || kind === 'tap') && !continuous) m.snapCamera();
@@ -171,7 +169,6 @@ export class OpenPlay implements Mode {
   // ------------------------------------------------------------------ update
   update(dt: number) {
     const m = this.m;
-    if (this.hintT > 0) this.hintT -= dt;
     if (this.sub === 'setup') this.updateSetup(dt);
     else if (this.sub === 'live') this.updateLive(dt);
     else if (this.sub === 'ruck') this.updateRuck(dt);
@@ -258,12 +255,11 @@ export class OpenPlay implements Mode {
     }
   }
 
-  /** ¿Recibe quien termina la jugada? (cruz: el que se cruza; sombra: el 12; espalda: el 10; zaguero: el 15; heineken: el ala). */
+  /** ¿Recibe quien termina la jugada? (cruz: el que se cruza; sombra: el 12; zaguero: el 15; heineken: el ala). */
   private playDone(p: { call: PlayCall; pair?: 10 | 12 }, e: Ent): boolean {
     const call = p.call;
     if (call === 'cruz') return e.pos === ((p.pair ?? 10) === 10 ? 12 : 13);
     if (call === 'sombra') return e.pos === 12;
-    if (call === 'espalda') return e.pos === 10;
     if (call === 'zaguero') return e.pos === 15;
     if (call === 'heineken') return e.pos === 11 || e.pos === 14;
     return false;
@@ -454,18 +450,6 @@ export class OpenPlay implements Mode {
       if (e.pos === 13) return { x: ref.x - 0.7, y: ref.y + s * 3.2 };
       if (e.pos === 12) return { x: ref.x - 2.8, y: ref.y + s * 6.8 };
     }
-    if (p.call === 'espalda' && ref.pos === 9) {
-      // una tripleta de señuelo ataca la línea y el 9 se la da al de atrás (el 10) para que juegue la línea
-      const pod = this.pods[0];
-      if (pod && pod.tip.canAct) {
-        const tipY = clamp(this.by + pod.tip.offY, 1, 69);
-        const lineX = this.atBase ? this.bx + pod.tip.offX : ref.x - 0.5;
-        if (e === pod.tip) return { x: lineX, y: tipY };
-        if (e === pod.inside) return { x: lineX - 0.9, y: tipY - pod.out * 1.4 };
-        if (e === pod.outside) return { x: lineX - 0.9, y: tipY + pod.out * 1.4 };
-        if (e.pos === 10) return { x: lineX - 3.6, y: tipY + pod.out * 0.8 };
-      }
-    }
     if (p.call === 'zaguero') {
       if (ref.pos === 10 && e.pos === 15) return { x: ref.x - 4.2, y: ref.y + s * 9.5 };
       if (ref.pos === 12 && e.pos === 15) return { x: ref.x - 1.6, y: ref.y + s * 3.8 }; // entre los centros
@@ -582,18 +566,17 @@ export class OpenPlay implements Mode {
   }
 
   /**
-   * Señuelo de la jugada: en la sombra, quien marca al 12 puede irse con el 13 que se lanza; en la espalda,
-   * quien marca al 10 se cierra sobre la tripleta; en la cruz, quien marca al que se cruza sigue al portador. Cuanto mejor es la defensa, menos muerde.
+   * Señuelo de la jugada: en la sombra, quien marca al 12 puede irse con el 13 que se lanza; en la cruz, quien marca al que se cruza sigue al portador. Cuanto mejor es la defensa, menos muerde.
    */
   private lureFor(d: Ent): Ent | null {
     const p = this.play;
-    if (!p?.active || (p.call !== 'cruz' && p.call !== 'sombra' && p.call !== 'espalda')) return null;
+    if (!p?.active || (p.call !== 'cruz' && p.call !== 'sombra')) return null;
     if (!this.bite || this.bite.play !== p) {
       const m = this.m;
       const get = (n: number) => m.user.find((e) => e.pos === n && e.canAct) ?? null;
       const pair = p.pair ?? 10;
-      const decoy = p.call === 'sombra' ? get(13) : p.call === 'cruz' ? get(pair) : (this.pods[0]?.tip ?? null);
-      const target = p.call === 'sombra' ? get(12) : p.call === 'cruz' ? get(pair === 10 ? 12 : 13) : get(10);
+      const decoy = p.call === 'sombra' ? get(13) : get(pair);
+      const target = p.call === 'sombra' ? get(12) : get(pair === 10 ? 12 : 13);
       const set = new Set<Ent>();
       if (decoy && target) {
         const chance = clamp(0.92 - this.L * 0.05, 0.4, 0.85);
@@ -676,6 +659,8 @@ export class OpenPlay implements Mode {
   }
 
   /** Botones del panel de jugadas del primer ruck. */
+  menuOpen() { return this.sub === 'ruck' && !!this.ruck?.choose; }
+
   private buildChoice() {
     if (this.choiceBtns.length) return;
     const w = 58, gap = 4, x0 = CH.x + 72;
@@ -844,7 +829,7 @@ export class OpenPlay implements Mode {
     this.loseCarrier();
     this.podAuto = null; this.autoPass = null;
     // tripleta -> línea: en cuanto el balón va al 10 arranca la jugada de la línea que iba encadenada
-    if (target.pos === 10 && this.thenPlay && this.thenPlay !== 'espalda') { this.play = { call: this.thenPlay, active: true, pair: 10 }; this.thenPlay = null; }
+    if (target.pos === 10 && this.thenPlay) { this.play = { call: this.thenPlay, active: true, pair: 10 }; this.thenPlay = null; }
     this.lastPasser = c;
     m.log.passes++;
     if (forward) m.log.forwardPasses++;
@@ -1215,9 +1200,9 @@ export class OpenPlay implements Mode {
     if (code === 'ArrowDown' || code === 'KeyS') { this.keys.down = down; if (down) this.release(); }
     if (!down) return;
     if (this.sub === 'ruck' && this.ruck?.choose) {
-      // teclado: 1-2 tripleta, 3-7 línea; espacio deja las últimas elegidas
+      // teclado: 1-2 tripleta, 3-6 línea; espacio deja las últimas elegidas
       const ch = this.ruck.choose;
-      const k = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7'].indexOf(code);
+      const k = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'].indexOf(code);
       if (k >= 0) { if (k < 2) ch.pod = POD_PLAYS[k]; else ch.line = LINE_PLAYS[k - 2]; sfx.click(); }
       if ((ch.pod && ch.line) || code === 'Space' || code === 'Enter') this.closeChoice();
       return;
@@ -1370,7 +1355,6 @@ export class OpenPlay implements Mode {
     ctx.fillStyle = '#1E7F43';
     ctx.beginPath(); ctx.arc(kx, ky, 6, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    if (!j && this.hintT > 0) text(ctx, 'MOVER', JOY.x, JOY.y + JOY.r + 3, '#FFFFFF', 'center');
   }
 
   /** Panel del primer ruck: tripleta y luego línea. */
@@ -1419,7 +1403,6 @@ export class OpenPlay implements Mode {
           for (let i = 0; i < 4; i++) ctx.fillRect(ax - i, Math.round(ay + (side < 0 ? -2 + i : 2 - i)), i * 2 + 1, 1);
         }
       }
-      if (this.kickAim) text(ctx, 'TOCA EL PUNTO DE DESTINO DE LA PATADA', VIEW_W / 2 + 30, 190, '#FFD54F', 'center');
     }
     if (this.sub === 'ruck' && this.ruck?.choose) this.drawChoice(ctx);
     else if (this.sub === 'ruck' && this.ruck) {
@@ -1437,31 +1420,6 @@ export class OpenPlay implements Mode {
       text(ctx, this.m.cfg.userTeam.teamId, x0 - 2, y0 + 1, '#FFFFFF', 'right');
       text(ctx, this.m.cfg.oppTeam.teamId, x0 + W + 3, y0 + 1, '#FFFFFF');
       bar(ctx, x0, y0 + 14, W, 3, 1 - r.t / RUCK_T, '#FFD54F');
-    }
-    if (this.atBase && this.sub === 'live' && this.carrier) {
-      const des = this.designated();
-      const lab = this.chainLabel();
-      const msg = des && lab
-        ? `FLECHAS: A ${shortName(des.p).toUpperCase()} · JUGADA ${lab}`
-        : 'FLECHAS: A LA TRIPLETA · TOCA AL 10 PARA DÁRSELA EN LA SOMBRA';
-      ctx.fillStyle = 'rgba(5,5,5,0.78)';
-      ctx.font = FONT;
-      const bw = Math.max(300, Math.ceil(ctx.measureText(msg).width) + 14);
-      ctx.fillRect(Math.round(VIEW_W / 2 - bw / 2), 52, bw, 16);
-      text(ctx, msg, VIEW_W / 2, 54, '#FFD54F', 'center');
-      bar(ctx, VIEW_W / 2 - 40, 64, 80, 2, 1 - this.baseT / 2.2, '#FFD54F');
-    }
-    if (this.hintT > 0 && this.sub === 'live') {
-      const a = Math.min(1, this.hintT);
-      ctx.globalAlpha = a;
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      const hx = Math.round(VIEW_W / 2 - 120);
-      ctx.fillRect(hx, 150, 300, 44);
-      text(ctx, 'JOYSTICK (IZQ.): MOVER AL PORTADOR', hx + 4, 153, '#FFFFFF');
-      text(ctx, 'DESLIZA RÁPIDO: FINTA · TOCA COMPAÑERO: PASE', hx + 4, 163, '#FFFFFF');
-      text(ctx, 'FLECHAS: PASE AL MEJOR COLOCADO DE ESE LADO', hx + 4, 173, '#FFFFFF');
-      text(ctx, 'ICONO ROJO: ESTÁ POR DELANTE (PASE ADELANTADO)', hx + 4, 183, '#FF8A80');
-      ctx.globalAlpha = 1;
     }
   }
 }

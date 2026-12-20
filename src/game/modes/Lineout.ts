@@ -20,6 +20,7 @@ export class LineoutMode implements Mode {
   side: 'top' | 'bottom';
   userThrow: boolean;
   state: 'choose' | 'jump' | 'flight' | 'done' = 'choose';
+  menuOpen() { return this.state === 'choose'; }
   zone: Zone = 1;
   oppZone: Zone = 1;
   meter = 0;

@@ -7,6 +7,7 @@ import { drawButton, hit, panel, text, type Button } from '../render/draw';
 /** Golpe de castigo a favor: a palos, a touch o jugar rápido. */
 export class PenaltyChoice implements Mode {
   name = 'PENALTY';
+  menuOpen() { return true; }
   clockRunning = false;
   showField = true;
   m: Match;

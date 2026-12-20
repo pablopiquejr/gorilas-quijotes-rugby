@@ -3,6 +3,8 @@ class Sfx {
   private ctx: AudioContext | null = null;
   enabled = true;
   vibration = true;
+  /** Al desbloquear el audio (primer toque): arranca la grada si el partido ya la había pedido. */
+  onUnlock: (() => void) | null = null;
 
   unlock() {
     if (!this.ctx) {
@@ -10,6 +12,7 @@ class Sfx {
       if (AC) this.ctx = new AC();
     }
     if (this.ctx?.state === 'suspended') this.ctx.resume();
+    if (this.ctx) this.onUnlock?.();
   }
 
   /** Contexto de audio compartido (para la música). */
@@ -83,12 +86,17 @@ class Crowd {
   private src: AudioBufferSourceNode | null = null;
   private gain: GainNode | null = null;
   private lfo: OscillatorNode | null = null;
-  private base = 0.03;
+  private base = 0.25;
+  /** Tamaño de grada pedido (si aún no había audio, arranca al desbloquearlo). */
+  private wanted: number | null = null;
 
   start(size = 0.6) {
+    this.wanted = size;
     const ctx = sfx.audioCtx();
     if (!ctx || this.src || !sfx.enabled) return;
-    this.base = 0.012 + size * 0.03;
+    if (ctx.state === 'suspended') ctx.resume();
+    // murmullo de fondo audible en el móvil (~-30 dB), por debajo de los efectos; el Ceferino, algo más flojo
+    this.base = 0.2 + size * 0.2;
     const len = Math.floor(ctx.sampleRate * 3);
     const buf = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
@@ -124,7 +132,11 @@ class Crowd {
     this.gain.gain.setTargetAtTime(this.base, t + 1.4 + k, 0.9);
   }
 
+  /** Si el partido pidió la grada antes de haber audio, que suene ya. */
+  resume() { if (this.wanted != null && !this.src) this.start(this.wanted); }
+
   stop() {
+    this.wanted = null;
     const ctx = sfx.audioCtx();
     if (!ctx || !this.src) return;
     const src = this.src, lfo = this.lfo, g = this.gain!;
@@ -137,3 +149,4 @@ class Crowd {
 }
 
 export const crowd = new Crowd();
+sfx.onUnlock = () => crowd.resume();
