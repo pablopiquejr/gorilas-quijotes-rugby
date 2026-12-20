@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "pacific-nations-cup",
+  "mode": "tournament",
+  "controlledTeamId": null,
+  "name": "Pacific Nations Cup",
+  "season": "2027",
+  "competition": "Pacific Nations Cup",
+  "description": "Fiyi, Samoa, Tonga, Japón, Canadá y Estados Unidos con sus jugadores reales. Dos grupos de tres; semifinales cruzadas (1º contra 2º), final y tercer puesto, como en la edición de 2025. El nivel de cada selección sale del ranking de World Rugby (30/11/2026).",
+  "format": {
+    "type": "cup",
+    "advance": 2,
+    "bronze": true,
+    "koTime": "18:00",
+    "ko": [
+      {
+        "stage": "SF",
+        "label": "Semifinales",
+        "date": "2027-09-11"
+      },
+      {
+        "stage": "F",
+        "label": "Final",
+        "date": "2027-09-18"
+      }
+    ],
+    "bronzeDate": "2027-09-18"
+  }
+}

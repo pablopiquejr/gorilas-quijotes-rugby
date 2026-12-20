@@ -12,6 +12,7 @@ export function Menu(props: {
   onContinue?: () => void;
   onCampaign: (fresh: boolean) => void;
   onTournament: () => void;
+  onQuick: () => void;
   onTutorial: () => void;
   onSettings: () => void;
   error: string | null;
@@ -69,10 +70,13 @@ export function Menu(props: {
         {props.onContinue && <button className="green" onClick={() => { sfx.unlock(); sfx.click(); props.onContinue!(); }}>▶ Continuar</button>}
         <button onClick={campaign}>Modo Campaña</button>
         <div className="row" style={{ gap: 9 }}>
-          <button className="dark grow" onClick={() => { sfx.unlock(); sfx.click(); props.onTournament(); }}>Torneo / Packs</button>
-          <button className="dark grow" onClick={() => { sfx.unlock(); sfx.click(); props.onTutorial(); }}>Tutorial</button>
+          <button className="gold grow" onClick={() => { sfx.unlock(); sfx.click(); props.onQuick(); }}>Partido rápido</button>
+          <button className="dark grow" onClick={() => { sfx.unlock(); sfx.click(); props.onTournament(); }}>Torneos</button>
         </div>
-        <button className="dark" onClick={() => { sfx.unlock(); sfx.click(); props.onSettings(); }}>Ajustes y guardado</button>
+        <div className="row" style={{ gap: 9 }}>
+          <button className="dark grow" onClick={() => { sfx.unlock(); sfx.click(); props.onTutorial(); }}>Tutorial</button>
+          <button className="dark grow" onClick={() => { sfx.unlock(); sfx.click(); props.onSettings(); }}>Ajustes</button>
+        </div>
         {install && !standalone && (
           <button className="gold" onClick={async () => { await install.prompt(); setInstall(null); }}>⬇ Instalar app</button>
         )}

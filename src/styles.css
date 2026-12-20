@@ -178,3 +178,18 @@ img { image-rendering: pixelated; image-rendering: crisp-edges; }
 .ov-split .coach-talk { overflow-y: auto; max-height: calc(100dvh - 60px); padding-right: 4px; }
 /* los botones de color mantienen el texto blanco (las clases de color de texto .gold/.red no deben pisarlo) */
 button.gold, button.red, button.green, button.dark { color: #fff; }
+
+/* Cuadro de eliminatorias (torneos de selecciones) */
+.ko-grid { display: flex; gap: 8px; overflow-x: auto; align-items: flex-start; padding-bottom: 4px; }
+.ko-col { min-width: 150px; gap: 4px; }
+.ko-match { border: 1px solid #3a3a3a; background: rgba(255, 255, 255, 0.03); padding: 2px 5px; }
+.ko-team { display: flex; align-items: center; gap: 4px; font-size: 12px; line-height: 18px; }
+.ko-team.win span, .ko-team.win b { color: var(--gold, #FFD54F); }
+.ko-team.me { background: rgba(255, 79, 163, 0.16); }
+
+/* Partido rápido */
+.quick-list { flex: 1 1 0; min-width: 0; gap: 4px; }
+.quick-list select { max-width: 60%; font-size: 11px; padding: 2px; }
+.quick-side { flex: 0 0 31%; gap: 6px; justify-content: center; }
+.quick-side select { font-size: 11px; padding: 3px; width: 100%; }
+.list-item.off { opacity: 0.35; cursor: default; }

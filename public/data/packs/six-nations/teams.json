@@ -2,10 +2,10 @@
   {
     "teamId": "ENG",
     "name": "Inglaterra",
+    "leagueName": "Inglaterra",
     "shortName": "Inglaterra",
     "city": "Londres",
     "stadium": "Twickenham",
-    "aiLevel": 9,
     "colors": {
       "primary": "#FFFFFF",
       "secondary": "#C8102E",
@@ -15,33 +15,18 @@
       "awayShorts": "#2B2F6B"
     },
     "isPlayerControlled": false,
-    "logo": null
-  },
-  {
-    "teamId": "SCO",
-    "name": "Escocia",
-    "shortName": "Escocia",
-    "city": "Edimburgo",
-    "stadium": "Murrayfield",
-    "aiLevel": 8,
-    "colors": {
-      "primary": "#0B2265",
-      "secondary": "#FFFFFF",
-      "shorts": "#FFFFFF",
-      "awayPrimary": "#FFFFFF",
-      "awaySecondary": "#0B2265",
-      "awayShorts": "#0B2265"
-    },
-    "isPlayerControlled": false,
-    "logo": null
+    "aiLevel": 9,
+    "logo": "flag-ENG.png",
+    "nation": true,
+    "levelRef": 8.904
   },
   {
     "teamId": "FRA",
     "name": "Francia",
+    "leagueName": "Francia",
     "shortName": "Francia",
     "city": "París",
     "stadium": "Stade de France",
-    "aiLevel": 10,
     "colors": {
       "primary": "#1C2E7A",
       "secondary": "#FFFFFF",
@@ -51,15 +36,18 @@
       "awayShorts": "#E1000F"
     },
     "isPlayerControlled": false,
-    "logo": null
+    "aiLevel": 9.4,
+    "logo": "flag-FRA.png",
+    "nation": true,
+    "levelRef": 9.012
   },
   {
     "teamId": "IRL",
     "name": "Irlanda",
+    "leagueName": "Irlanda",
     "shortName": "Irlanda",
     "city": "Dublín",
     "stadium": "Aviva Stadium",
-    "aiLevel": 10,
     "colors": {
       "primary": "#169B62",
       "secondary": "#FFFFFF",
@@ -69,15 +57,39 @@
       "awayShorts": "#169B62"
     },
     "isPlayerControlled": false,
-    "logo": null
+    "aiLevel": 9.4,
+    "logo": "flag-IRL.png",
+    "nation": true,
+    "levelRef": 9.024
+  },
+  {
+    "teamId": "SCO",
+    "name": "Escocia",
+    "leagueName": "Escocia",
+    "shortName": "Escocia",
+    "city": "Edimburgo",
+    "stadium": "Murrayfield",
+    "colors": {
+      "primary": "#0B2265",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#0B2265",
+      "awayShorts": "#0B2265"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.6,
+    "logo": "flag-SCO.png",
+    "nation": true,
+    "levelRef": 8.762
   },
   {
     "teamId": "WAL",
     "name": "Gales",
+    "leagueName": "Gales",
     "shortName": "Gales",
     "city": "Cardiff",
     "stadium": "Principality Stadium",
-    "aiLevel": 7,
     "colors": {
       "primary": "#C8102E",
       "secondary": "#FFFFFF",
@@ -87,15 +99,18 @@
       "awayShorts": "#111111"
     },
     "isPlayerControlled": false,
-    "logo": null
+    "aiLevel": 8.2,
+    "logo": "flag-WAL.png",
+    "nation": true,
+    "levelRef": 8.641
   },
   {
     "teamId": "ITA",
     "name": "Italia",
+    "leagueName": "Italia",
     "shortName": "Italia",
     "city": "Roma",
     "stadium": "Stadio Olimpico",
-    "aiLevel": 7.5,
     "colors": {
       "primary": "#0066B3",
       "secondary": "#FFFFFF",
@@ -105,6 +120,9 @@
       "awayShorts": "#0066B3"
     },
     "isPlayerControlled": false,
-    "logo": null
+    "aiLevel": 8,
+    "logo": "flag-ITA.png",
+    "nation": true,
+    "levelRef": 8.507
   }
 ]

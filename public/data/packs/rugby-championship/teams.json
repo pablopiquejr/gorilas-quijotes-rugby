@@ -1,0 +1,86 @@
+[
+  {
+    "teamId": "NZL",
+    "name": "Nueva Zelanda",
+    "leagueName": "Nueva Zelanda",
+    "shortName": "Nueva Zelanda",
+    "city": "Auckland",
+    "stadium": "Eden Park",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#FFFFFF",
+      "shorts": "#111111",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#111111",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.4,
+    "logo": "flag-NZL.png",
+    "nation": true,
+    "levelRef": 9.031
+  },
+  {
+    "teamId": "RSA",
+    "name": "Sudáfrica",
+    "leagueName": "Sudáfrica",
+    "shortName": "Sudáfrica",
+    "city": "Johannesburgo",
+    "stadium": "Ellis Park",
+    "colors": {
+      "primary": "#006A4E",
+      "secondary": "#FFB81C",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#006A4E",
+      "awayShorts": "#006A4E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.3,
+    "logo": "flag-RSA.png",
+    "nation": true,
+    "levelRef": 8.964
+  },
+  {
+    "teamId": "AUS",
+    "name": "Australia",
+    "leagueName": "Australia",
+    "shortName": "Australia",
+    "city": "Sídney",
+    "stadium": "Stadium Australia",
+    "colors": {
+      "primary": "#FFCD00",
+      "secondary": "#00843D",
+      "shorts": "#00843D",
+      "awayPrimary": "#00843D",
+      "awaySecondary": "#FFCD00",
+      "awayShorts": "#FFCD00"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.5,
+    "logo": "flag-AUS.png",
+    "nation": true,
+    "levelRef": 8.751
+  },
+  {
+    "teamId": "ARG",
+    "name": "Argentina",
+    "leagueName": "Argentina",
+    "shortName": "Argentina",
+    "city": "Buenos Aires",
+    "stadium": "Estadio José Amalfitani",
+    "colors": {
+      "primary": "#75AADB",
+      "secondary": "#FFFFFF",
+      "shorts": "#1B2A5E",
+      "awayPrimary": "#1B2A5E",
+      "awaySecondary": "#75AADB",
+      "awayShorts": "#1B2A5E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.5,
+    "logo": "flag-ARG.png",
+    "nation": true,
+    "levelRef": 8.71
+  }
+]

@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import type { CampaignGoal, CampaignState, Fixture, Pack, SeasonSave, Settings, Team } from '../../data/types';
+import type { CampaignGoal, CampaignState, Fixture, KoStage, Pack, SeasonSave, Settings, Team } from '../../data/types';
 import { DIVISIONS, GROWTH_PER_SEASON, campaignGrowth, finaleTitle, outcomeText, seasonLabel } from '../../season/campaign';
 import type { CineKind } from './Cinematic';
 import { kitOf } from '../../data/types';
 import { applyAfterMatch, matchdayXV } from '../../season/fatigue';
-import { statsWindow, tableKeys, myTableKey, type TableKey } from '../../season/season';
+import { KO_LABEL, cupFormat, cupOutcome, isKo, koWinnerId, madridFormat, statsWindow, tableKeys, myTableKey, type TableKey } from '../../season/season';
 import { allFixtures, fixturesWithResults, formatDate, nextFixture, recordAndAdvance, seasonFinished, simulateScore, skipByeRounds, standings, teamById, teamLabel, teamLevel, seedFor } from '../../season/season';
 import { Crest, KitSwatch } from '../common';
 import { displayName } from '../../data/positions';
@@ -33,7 +33,8 @@ export function SeasonHub(props: {
   const shown = useMemo(() => standings(pack, save, shownKey), [pack, save, shownKey]);
   const finished = seasonFinished(pack, save);
   const myPos = table.findIndex((r) => r.teamId === me.teamId) + 1;
-  const fm = pack.meta.format;
+  const fm = madridFormat(pack);
+  const cup = cupFormat(pack);
   const inAsc = myKey.stage === 'ASC';
   const camp = save.campaign;
   // Tutorial: se ofrece una vez, antes del primer partido de la temporada (luego queda en el menú)
@@ -53,7 +54,8 @@ export function SeasonHub(props: {
     const inj = applyAfterMatch(pack, s, xv).map(displayName);
     s.lastInjured = inj;
     props.onSave(s);
-    props.onToast(`Resultado: ${r.homeScore} - ${r.awayScore}` + (inj.length ? ` · Lesionados: ${inj.join(', ')}` : ''));
+    const fr = s.fixtures[f.id] ?? r; // en una eliminatoria, con la prórroga si hubo empate
+    props.onToast(`Resultado: ${fr.homeScore} - ${fr.awayScore}${fr.decider === 'extra' ? ' (tras prórroga)' : ''}` + (inj.length ? ` · Lesionados: ${inj.join(', ')}` : ''));
   };
 
   return (
@@ -63,7 +65,7 @@ export function SeasonHub(props: {
           <Crest team={me} />
           <div className="col" style={{ gap: 0 }}>
             <h2>{me.name}</h2>
-            <span className="small muted">{fm ? (pack.meta.competition || '').replace(/ - Grupo [A-Z]$/, '') : pack.meta.competition} · {pack.meta.season} · {fm ? myKey.label + ' · ' : ''}{myPos}º</span>
+            <span className="small muted">{fm ? (pack.meta.competition || '').replace(/ - Grupo [A-Z]$/, '') : pack.meta.competition} · {pack.meta.season} · {next && isKo(next) ? KO_LABEL[next.stage as KoStage] : <>{fm || cup ? myKey.label + ' · ' : ''}{myPos}º</>}</span>
           </div>
         </div>
         <button className="dark sm" onClick={props.onMenu}>Menú</button>
@@ -99,8 +101,16 @@ export function SeasonHub(props: {
             )}
             {next || camp ? null : (
               <div className="col center" style={{ gap: 8 }}>
-                <h2 className="gold">¡Temporada terminada!</h2>
-                {fm && save.phase2 ? (() => {
+                <h2 className="gold">{cup ? '¡Torneo terminado!' : '¡Temporada terminada!'}</h2>
+                {cup ? (() => {
+                  const o = cupOutcome(pack, save);
+                  return (
+                    <>
+                      <div>Campeón: <b className="pink">{teamLabel(teamById(pack, o.champion))}</b></div>
+                      <div className={o.won ? 'gold' : ''}>{me.shortName || me.name}: <b>{o.text}</b></div>
+                    </>
+                  );
+                })() : fm && save.phase2 ? (() => {
                   const asc = standings(pack, save, { stage: 'ASC', group: 'ASC', label: '' });
                   const up = asc.slice(0, fm.ascend).map((r) => teamById(pack, r.teamId)?.shortName).join(' y ');
                   const iUp = inAsc && myPos <= fm.ascend;
@@ -118,13 +128,14 @@ export function SeasonHub(props: {
                     <div>{me.shortName || me.name}: {myPos}º con {table[myPos - 1].PTS} puntos</div>
                   </>
                 )}
-                <button className="green" onClick={props.onNewSeason}>Nueva temporada</button>
+                <button className="green" onClick={props.onNewSeason}>{cup ? 'Jugarlo otra vez' : 'Nueva temporada'}</button>
               </div>
             )}
           </div>
           <div className="panel col scroll" style={{ flex: '0 0 34%' }}>
-            <h3>{fm ? myKey.label : 'Clasificación'}</h3>
-            <MiniTable pack={pack} rows={table.slice(0, 10)} me={me.teamId} cut={fm ? (myKey.stage === 'P1' ? fm.promoteTop : myKey.stage === 'ASC' ? fm.ascend : 0) : 0} />
+            <h3>{fm || cup ? myKey.label : 'Clasificación'}</h3>
+            <MiniTable pack={pack} rows={table.slice(0, 10)} me={me.teamId} cut={fm ? (myKey.stage === 'P1' ? fm.promoteTop : myKey.stage === 'ASC' ? fm.ascend : 0) : cup ? cup.advance : 0} />
+            {cup && (save.phase2?.length ?? 0) > 0 && <KoBracket pack={pack} save={save} me={me.teamId} compact />}
             {save.history.length > 0 && (() => {
               const h = save.history[save.history.length - 1];
               const top = Object.entries(h.stats.carries).sort((a, b) => b[1] - a[1])[0];
@@ -143,6 +154,7 @@ export function SeasonHub(props: {
 
       {tab === 'table' && (
         <div className="panel scroll">
+          {cup && (save.phase2?.length ?? 0) > 0 && <KoBracket pack={pack} save={save} me={me.teamId} />}
           {keys.length > 1 && (
             <div className="row" style={{ flexWrap: 'wrap', gap: 4, marginBottom: 6 }}>
               {keys.map((k, i) => (
@@ -155,7 +167,7 @@ export function SeasonHub(props: {
             <tbody>
               {shown.map((r, i) => {
                 const t = teamById(pack, r.teamId);
-                const cut = fm && ((shownKey.stage === 'P1' && i === fm.promoteTop) || (shownKey.stage === 'ASC' && i === fm.ascend));
+                const cut = fm ? (shownKey.stage === 'P1' && i === fm.promoteTop) || (shownKey.stage === 'ASC' && i === fm.ascend) : !!cup && i === cup.advance;
                 return (
                   <tr key={r.teamId} className={(r.teamId === me.teamId ? 'me' : '') + (cut ? ' cut' : '')}>
                     <td>{i + 1}</td><td className="l"><Crest team={t} small />{teamLabel(t)}</td><td>{r.J}</td><td>{r.G}</td><td>{r.E}</td><td>{r.P}</td>
@@ -170,6 +182,12 @@ export function SeasonHub(props: {
               Formato Madrid: 1ª fase a una vuelta en dos grupos. Los {fm.promoteTop} primeros de cada grupo pasan al Grupo Ascenso y el resto al Grupo Permanencia (2ª fase a una vuelta, puntos a cero). Suben los {fm.ascend} primeros del Grupo Ascenso{camp && DIVISIONS[camp.division].down ? ` y bajan los ${DIVISIONS[camp.division].down} últimos del Grupo Permanencia` : ''}. Los niveles de los rivales salen de las clasificaciones reales de diciembre.
             </div>
           )}
+          {cup && (
+            <div className="small muted" style={{ marginTop: 6 }}>
+              Pasan a las eliminatorias los {cup.advance} primeros de cada grupo{cup.bestThirds ? ` y los ${cup.bestThirds} mejores terceros` : ''}. El cuadro se arma por la clasificación de la fase de grupos, sin cruces del mismo grupo en la primera ronda. Eliminatorias a partido único: si hay empate, prórroga.
+            </div>
+          )}
+          {pack.meta.notes?.map((n, i) => <div key={i} className="small muted" style={{ marginTop: 4 }}>{n}</div>)}
           {camp && camp.division === 1 && (
             <div className="small muted" style={{ marginTop: 6 }}>
               1ª División: liga a doble vuelta. El campeón es lo máximo (a DH B y DH no subimos: somos un equipo social). Bajan los 2 últimos.
@@ -317,7 +335,7 @@ function NextMatch({ pack, f, me, onPlay, onSim }: { pack: Pack; f: Fixture; me:
   const meT = home ? h : a;
   return (
     <>
-      <div className="small gold">{f.special ? 'PARTIDO ESPECIAL' : `${stageLabel(f)}JORNADA ${f.round}`} · {formatDate(f.date, f.time)}</div>
+      <div className="small gold">{f.special ? 'PARTIDO ESPECIAL' : isKo(f) ? KO_LABEL[f.stage as KoStage].toUpperCase() : `${stageLabel(f)}JORNADA ${f.round}`} · {formatDate(f.date, f.time)}</div>
       <div className="row center" style={{ gap: 16 }}>
         <div className="col center"><Crest team={h} big /><b>{h.shortName || h.name}</b></div>
         <div className="huge pink">VS</div>
@@ -334,7 +352,47 @@ function NextMatch({ pack, f, me, onPlay, onSim }: { pack: Pack; f: Fixture; me:
 }
 
 function stageLabel(f: Fixture) {
+  if (f.stage === 'POOL') return `GRUPO ${f.group} · `;
   return f.stage === 'ASC' ? '2ª FASE · ASCENSO · ' : f.stage === 'PER' ? '2ª FASE · PERMANENCIA · ' : '';
+}
+
+const KO_ORDER: KoStage[] = ['R16', 'QF', 'SF', 'F', '3P'];
+/** Cuadro de eliminatorias: una columna por ronda; en dorado el que pasa. compact: solo la última ronda. */
+function KoBracket({ pack, save, me, compact = false }: { pack: Pack; save: SeasonSave; me: string; compact?: boolean }) {
+  const ko = save.phase2 ?? [];
+  let stages = KO_ORDER.filter((st) => ko.some((f) => f.stage === st));
+  if (compact) stages = stages.filter((st) => st !== '3P').slice(-1);
+  return (
+    <div className="col" style={{ gap: 4, margin: compact ? '6px 0 0' : '0 0 8px' }}>
+      <h3>{compact ? KO_LABEL[stages[0]] : 'Eliminatorias'}</h3>
+      <div className={compact ? 'col' : 'ko-grid'} style={compact ? { gap: 4 } : undefined}>
+        {stages.map((st) => (
+          <div key={st} className="col ko-col">
+            {!compact && <div className="small gold">{KO_LABEL[st]}</div>}
+            {ko.filter((f) => f.stage === st).map((f) => {
+              const r = save.fixtures[f.id];
+              const w = koWinnerId(f, r);
+              const side = (id: string, sc: number | undefined) => {
+                const t = teamById(pack, id);
+                return (
+                  <div className={'ko-team' + (w === id ? ' win' : '') + (id === me ? ' me' : '')}>
+                    <Crest team={t} small /><span className="grow">{t?.shortName || t?.name}</span><b>{sc ?? ''}</b>
+                  </div>
+                );
+              };
+              return (
+                <div key={f.id} className="ko-match">
+                  {side(f.homeTeamId, r?.homeScore)}
+                  {side(f.awayTeamId!, r?.awayScore)}
+                  {r?.decider === 'extra' && <div className="small muted">tras prórroga</div>}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function MiniTable({ pack, rows, me, cut = 0 }: { pack: Pack; rows: ReturnType<typeof standings>; me: string; cut?: number }) {
@@ -361,7 +419,10 @@ function Calendar({ pack, save, me }: { pack: Pack; save: SeasonSave; me: string
     <div className="col">
       {rounds.map((r) => (
         <div key={r}>
-          <h3>{fx.find((f) => f.round === r)!.special ? 'Partido especial' : `${stageLabel(fx.find((f) => f.round === r)!).replace(/ · $/, ' · ')}Jornada ${r}`}</h3>
+          {(() => {
+            const f0 = fx.find((f) => f.round === r)!;
+            return <h3>{f0.special ? 'Partido especial' : isKo(f0) ? KO_LABEL[f0.stage as KoStage] : `${stageLabel(f0)}Jornada ${r}`}</h3>;
+          })()}
           <table>
             <tbody>
               {fx.filter((f) => f.round === r).map((f) => {
@@ -371,7 +432,7 @@ function Calendar({ pack, save, me }: { pack: Pack; save: SeasonSave; me: string
                   <tr key={f.id} className={mine ? 'me' : ''}>
                     <td className="l small muted">{formatDate(f.date, f.time)}</td>
                     <td className="l"><Crest team={teamById(pack, f.homeTeamId)} small />{teamLabel(teamById(pack, f.homeTeamId))}</td>
-                    <td><b className="gold">{f.result ? `${f.result.homeScore} - ${f.result.awayScore}` : 'vs'}</b></td>
+                    <td><b className="gold">{f.result ? `${f.result.homeScore} - ${f.result.awayScore}${f.result.decider === 'extra' ? ' (pr.)' : ''}` : 'vs'}</b></td>
                     <td className="l"><Crest team={teamById(pack, f.awayTeamId)} small />{teamLabel(teamById(pack, f.awayTeamId))}</td>
                   </tr>
                 );

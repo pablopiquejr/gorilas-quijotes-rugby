@@ -72,12 +72,19 @@ export interface Team {
   fictional?: boolean;
   /** Invitado (la Selección Española del final de la campaña): no sale en clasificaciones ni en la lista de rivales. */
   guest?: boolean;
+  /** Selección nacional (plantilla real). */
+  nation?: boolean;
+  /** Selecciones: media de la plantilla tal cual viene; si se editan las estadísticas, el nivel se corrige con la diferencia. */
+  levelRef?: number;
 }
 
 export interface MatchResult {
   homeScore: number; awayScore: number;
   homeTries: number; awayTries: number;
   simulated?: boolean;
+  /** Eliminatoria empatada a los 80 minutos: quién gana la prórroga (sumada ya al marcador). */
+  winner?: 'home' | 'away';
+  decider?: 'extra';
 }
 
 export interface Fixture {
@@ -91,11 +98,35 @@ export interface Fixture {
   played: boolean;
   result: MatchResult | null;
   bye?: boolean;
-  /** Fase (liga madrileña): P1 = 1ª fase; ASC = grupo de ascenso; PER = grupo de permanencia. */
-  stage?: 'P1' | 'ASC' | 'PER';
+  /**
+   * Fase. Liga madrileña: P1 = 1ª fase; ASC = grupo de ascenso; PER = grupo de permanencia.
+   * Torneos de selecciones: POOL = fase de grupos; R16, QF, SF, F = eliminatorias; 3P = tercer puesto.
+   */
+  stage?: 'P1' | 'ASC' | 'PER' | 'POOL' | KoStage;
   group?: string;
   /** Partido especial (la Selección Española en Yuncos): no cuenta para la clasificación. */
   special?: boolean;
+}
+
+export type KoStage = 'R16' | 'QF' | 'SF' | 'F' | '3P';
+
+/** Formato de competición en dos fases (3ª Regional de Madrid). */
+export interface MadridFormat { type: 'madrid-3r'; promoteTop: number; ascend: number; phase2Start: string; phase2Days: number }
+/**
+ * Torneo de selecciones: grupos a una vuelta y eliminatorias. Pasan los `advance` primeros de cada grupo
+ * (y los `bestThirds` mejores terceros); el cuadro se arma por la clasificación de la fase de grupos.
+ */
+export interface CupFormat {
+  type: 'cup';
+  advance: number;
+  bestThirds?: number;
+  bronze?: boolean;
+  ko: { stage: Exclude<KoStage, '3P'>; label: string; date: string }[];
+  bronzeDate?: string;
+  koTime?: string;
+  /** Sedes neutrales (Mundial): si no hay, juega en casa el mejor clasificado. */
+  venues?: string[];
+  finalVenue?: string;
 }
 
 export interface PackMeta {
@@ -109,13 +140,14 @@ export interface PackMeta {
   description?: string;
   editable?: boolean;
   calibration?: { date: string; table: Array<Record<string, number | string>> };
-  /** Formato de competición en dos fases (3ª Regional de Madrid). */
-  format?: { type: 'madrid-3r'; promoteTop: number; ascend: number; phase2Start: string; phase2Days: number };
+  format?: MadridFormat | CupFormat;
+  /** Avisos sobre los datos (plantillas antiguas o sin verificar). */
+  notes?: string[];
   /** Mejora de los Gorilas en esta temporada de campaña: se suma a cada estadística (máx. 10). */
   growth?: number;
 }
 
-export interface PackIndexEntry { id: string; name: string; description: string; path: string; mode: string }
+export interface PackIndexEntry { id: string; name: string; description: string; path: string; mode: string; kind?: 'nations' }
 export interface PackIndex { version: string; schemaVersion: number; defaultPack: string; packs: PackIndexEntry[] }
 
 export interface Pack {

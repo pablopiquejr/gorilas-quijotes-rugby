@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "six-nations",
-  "name": "Torneo Internacional Seis Naciones",
-  "season": "2027",
-  "competition": "Seis Naciones",
   "mode": "tournament",
   "controlledTeamId": null,
-  "description": "Competición de selecciones nacionales europeas. Elige tu selección. Jugadores ficticios."
+  "name": "Seis Naciones",
+  "season": "2027",
+  "competition": "Seis Naciones",
+  "description": "Inglaterra, Francia, Irlanda, Escocia, Gales e Italia con sus jugadores reales. Liga a una vuelta. El nivel de cada selección sale del ranking de World Rugby (30/11/2026)."
 }

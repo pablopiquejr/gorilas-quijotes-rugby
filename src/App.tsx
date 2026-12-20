@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CampaignState, Fixture, Pack, SeasonSave, Settings } from './data/types';
 import { DataManager } from './data/DataManager';
 import { deleteAllSeasons, latestCampaignIndex, loadActive, loadSeason, loadSettings, newSeason, saveActive, saveSeason, saveSettings, setTutorialSeen, tutorialSeen } from './save/storage';
-import { seasonFinished, skipByeRounds } from './season/season';
+import { allFixtures, seasonFinished, skipByeRounds, teamById } from './season/season';
 import { CAMPAIGN_PACK, ME, composeCampaignPack, computeSeasonResult, goalReached, isCampaignSave, makeSpecialFixture, newCampaign, nextCampaignState, type CampaignBase } from './season/campaign';
 import { Cinematic, type CineKind } from './ui/screens/Cinematic';
 import { Menu } from './ui/screens/Menu';
@@ -12,12 +12,13 @@ import { PreMatch, type MatchSetup } from './ui/screens/PreMatch';
 import { MatchScreen } from './ui/screens/MatchScreen';
 import { SettingsScreen } from './ui/screens/SettingsScreen';
 import { TutorialScreen } from './ui/screens/Tutorial';
+import { QuickMatch, type QuickGame } from './ui/screens/QuickMatch';
 import { goFullscreen } from './ui/common';
 import { sfx } from './game/audio';
 import { music } from './game/music';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 
-export type Screen = 'MENU' | 'PACK_SELECT' | 'SEASON_HUB' | 'PRE_MATCH' | 'MATCH' | 'SETTINGS' | 'CINEMATIC' | 'TUTORIAL';
+export type Screen = 'MENU' | 'PACK_SELECT' | 'SEASON_HUB' | 'PRE_MATCH' | 'MATCH' | 'SETTINGS' | 'CINEMATIC' | 'TUTORIAL' | 'QUICK';
 
 /** Pantallas de partido: sin música de menú ni recarga por actualización. */
 const inGame = (s: Screen) => s === 'MATCH' || s === 'TUTORIAL';
@@ -52,6 +53,9 @@ export default function App() {
   const baseRef = useRef<CampaignBase | null>(null);
   const [tutPack, setTutPack] = useState<Pack | null>(null);
   const [tutBack, setTutBack] = useState<Screen>('MENU');
+  // Partido rápido: va aparte de la temporada y no se guarda
+  const [quick, setQuick] = useState<QuickGame | null>(null);
+  const [quickLast, setQuickLast] = useState<string | null>(null);
 
   // Nueva versión publicada: se aplica fuera de los partidos para no cortar el juego
   useEffect(() => {
@@ -106,7 +110,17 @@ export default function App() {
   const openSeason = useCallback(async (packId: string, seasonIndex: number, teamId?: string, fresh = false, campaign?: CampaignState) => {
     try {
       setError(null);
+      setQuick(null);
       let s = fresh ? null : loadSeason(packId, seasonIndex);
+      if (s && !isCampaignSave(s)) {
+        // temporada de una versión anterior de los datos (el Seis Naciones de jugadores ficticios): se empieza de nuevo
+        const bp = await DataManager.getPack(packId);
+        if (bp.teams.some((t) => t.nation)) {
+          const ids = new Set(allFixtures(bp, s).map((f) => f.id));
+          const team = bp.teams.some((t) => t.teamId === s!.controlledTeamId) ? s.controlledTeamId : undefined;
+          if (!team || Object.keys(s.fixtures).some((id) => !ids.has(id))) { teamId = teamId || team; s = null; }
+        }
+      }
       if (!s) {
         if (packId === CAMPAIGN_PACK && (!teamId || teamId === ME)) {
           s = newSeason(packId, seasonIndex, ME);
@@ -181,6 +195,18 @@ export default function App() {
     setScreen(save ? 'SEASON_HUB' : 'MENU');
   };
 
+  // el partido rápido usa su propio paquete y su temporada en memoria
+  const mPack = quick ? quick.pack : pack;
+  const mSave = quick ? quick.save : save;
+  const mFixture = quick ? quick.fixture : fixture;
+  const quickDone = (s: SeasonSave | null) => {
+    const q = quick!;
+    const r = s?.fixtures[q.fixture.id];
+    const h = teamById(q.pack, q.fixture.homeTeamId), a = teamById(q.pack, q.fixture.awayTeamId!);
+    setQuickLast(r ? `${h?.shortName || h?.name} ${r.homeScore} - ${r.awayScore} ${a?.shortName || a?.name}` : null);
+    setScreen('QUICK');
+  };
+
   return (
     <>
       <ErrorBoundary key={screen} onExit={() => setScreen('MENU')}>
@@ -192,6 +218,7 @@ export default function App() {
             else { const n = latestCampaignIndex(); openSeason(CAMPAIGN_PACK, n ?? 0, ME, n == null); }
           }}
           onTournament={() => setScreen('PACK_SELECT')}
+          onQuick={() => setScreen('QUICK')}
           onTutorial={() => openTutorial('MENU')}
           onSettings={() => setScreen('SETTINGS')}
           error={error}
@@ -222,18 +249,28 @@ export default function App() {
           onToast={setToast}
         />
       )}
-      {screen === 'PRE_MATCH' && pack && save && fixture && (
+      {screen === 'QUICK' && (
+        <QuickMatch
+          settings={settings} last={quickLast}
+          onBack={() => { setQuick(null); setScreen('MENU'); }}
+          onPlay={(g) => { goFullscreen(); setQuick(g); setScreen('PRE_MATCH'); }}
+        />
+      )}
+      {screen === 'PRE_MATCH' && mPack && mSave && mFixture && (
         <PreMatch
-          pack={pack} save={save} fixture={fixture} settings={settings}
-          onBack={() => setScreen('SEASON_HUB')}
+          pack={mPack} save={mSave} fixture={mFixture} settings={settings}
+          onBack={() => setScreen(quick ? 'QUICK' : 'SEASON_HUB')}
           onStart={(s) => { setSetup(s); setScreen('MATCH'); }}
         />
       )}
-      {screen === 'MATCH' && pack && save && fixture && setup && (
+      {screen === 'MATCH' && mPack && mSave && mFixture && setup && (
         <MatchScreen
-          pack={pack} save={save} fixture={fixture} setup={setup} settings={settings}
+          pack={mPack} save={mSave} fixture={mFixture} setup={setup} settings={settings} quick={!!quick}
           onSettings={setSettings}
-          onDone={(s) => { const go = s ? updateSave(s) : null; if (go) playCine(go); else setScreen('SEASON_HUB'); }}
+          onDone={(s) => {
+            if (quick) { quickDone(s); return; }
+            const go = s ? updateSave(s) : null; if (go) playCine(go); else setScreen('SEASON_HUB');
+          }}
         />
       )}
       {screen === 'TUTORIAL' && tutPack && (

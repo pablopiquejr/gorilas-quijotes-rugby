@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "id": "rugby-world-cup-2027",
+  "mode": "tournament",
+  "controlledTeamId": null,
+  "name": "Copa del Mundo de Rugby 2027",
+  "season": "2027",
+  "competition": "Copa del Mundo 2027",
+  "description": "El Mundial de Australia: 24 selecciones con sus jugadores reales en los grupos del sorteo. Pasan los 2 primeros de cada grupo y los 4 mejores terceros; octavos, cuartos, semifinales, tercer puesto y final en Sídney. Fechas orientativas. El nivel de cada selección sale del ranking de World Rugby (30/11/2026).",
+  "notes": [
+    "Los tres cuartos que faltaban en la lista se completan con la convocatoria de la Nations Cup 2026 (la misma que usa el partido contra España de la campaña)."
+  ],
+  "format": {
+    "type": "cup",
+    "advance": 2,
+    "bestThirds": 4,
+    "bronze": true,
+    "koTime": "20:00",
+    "venues": [
+      "Stadium Australia (Sídney)",
+      "Suncorp Stadium (Brisbane)",
+      "Perth Stadium",
+      "Melbourne Rectangular Stadium",
+      "Adelaide Oval",
+      "Sydney Football Stadium",
+      "Newcastle International Sports Centre",
+      "North Queensland Stadium (Townsville)"
+    ],
+    "finalVenue": "Stadium Australia (Sídney)",
+    "ko": [
+      {
+        "stage": "R16",
+        "label": "Octavos de final",
+        "date": "2027-10-22"
+      },
+      {
+        "stage": "QF",
+        "label": "Cuartos de final",
+        "date": "2027-10-29"
+      },
+      {
+        "stage": "SF",
+        "label": "Semifinales",
+        "date": "2027-11-05"
+      },
+      {
+        "stage": "F",
+        "label": "Final",
+        "date": "2027-11-13"
+      }
+    ],
+    "bronzeDate": "2027-11-12"
+  }
+}

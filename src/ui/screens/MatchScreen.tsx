@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Fixture, MatchResult, MatchStats, Pack, SeasonSave, Settings } from '../../data/types';
+import type { Fixture, KoStage, MatchResult, MatchStats, Pack, SeasonSave, Settings } from '../../data/types';
 import { kitOf } from '../../data/types';
 import { Match } from '../../game/Match';
 import { GameHost } from '../../game/GameHost';
 import type { MatchSetup } from './PreMatch';
-import { recordAndAdvance, skipByeRounds, teamById } from '../../season/season';
+import { KO_LABEL, cupFormat, isKo, koWinnerId, recordAndAdvance, resolveKoDraw, seedFor, skipByeRounds, teamById } from '../../season/season';
 import { applyAfterMatch } from '../../season/fatigue';
 import { displayName } from '../../data/positions';
 import { goFullscreen } from '../common';
@@ -13,9 +13,11 @@ import { coachTalk } from '../../game/coach';
 
 type Overlay = null | 'pause' | 'halftime' | 'fulltime';
 
-export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, onDone }: {
+export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, onDone, quick = false }: {
   pack: Pack; save: SeasonSave; fixture: Fixture; setup: MatchSetup; settings: Settings;
   onSettings: (s: Settings) => void; onDone: (s: SeasonSave | null) => void;
+  /** Partido rápido: amistoso suelto, sin tabla ni eliminatoria. */
+  quick?: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hostRef = useRef<GameHost | null>(null);
@@ -67,12 +69,15 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
 
   const resume = () => { if (m) { m.paused = false; setOverlay(null); goFullscreen(); sfx.click(); } };
 
+  /** Resultado a los 80 minutos, en el orden local-visitante del calendario. */
+  const rawResult = (mm: Match): MatchResult => home
+    ? { homeScore: mm.score[0], awayScore: mm.score[1], homeTries: mm.stats.tries[0], awayTries: mm.stats.tries[1] }
+    : { homeScore: mm.score[1], awayScore: mm.score[0], homeTries: mm.stats.tries[1], awayTries: mm.stats.tries[0] };
+
   const finishAndSave = () => {
     if (!m || savedRef.current) return null;
     savedRef.current = true;
-    const result: MatchResult = home
-      ? { homeScore: m.score[0], awayScore: m.score[1], homeTries: m.stats.tries[0], awayTries: m.stats.tries[1] }
-      : { homeScore: m.score[1], awayScore: m.score[0], homeTries: m.stats.tries[1], awayTries: m.stats.tries[0] };
+    const result = rawResult(m);
     const s: SeasonSave = { ...save, fixtures: { ...save.fixtures }, history: [...save.history] };
     recordAndAdvance(pack, s, fixture.id, result, settings);
     skipByeRounds(pack, s, settings);
@@ -140,14 +145,32 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
       )}
       {m && overlay === 'fulltime' && (() => {
         const tp = tablePoints(m.stats, m.score[0], m.score[1]);
-        const res = m.score[0] > m.score[1] ? '¡VICTORIA!' : m.score[0] === m.score[1] ? 'EMPATE' : 'DERROTA';
+        // eliminatoria: no hay empate; si lo hay a los 80', prórroga (la misma que guarda la temporada)
+        const ko = isKo(fixture) && !quick;
+        const kr = ko ? resolveKoDraw(pack, fixture, rawResult(m), settings, seedFor(save.createdAt, fixture.id, 'prorroga')) : null;
+        const won = kr ? koWinnerId(fixture, kr) === me.teamId : m.score[0] > m.score[1];
+        const res = won ? '¡VICTORIA!' : !kr && m.score[0] === m.score[1] ? 'EMPATE' : 'DERROTA';
+        const st = fixture.stage as KoStage;
+        const NEXT: Partial<Record<KoStage, KoStage>> = { R16: 'QF', QF: 'SF', SF: 'F' };
+        const koText = !kr ? '' : st === 'F' ? (won ? '¡CAMPEONES!' : 'Subcampeones')
+          : st === '3P' ? (won ? '¡Terceros! Bronce para casa' : 'Cuartos del torneo')
+          : won ? `¡A ${KO_LABEL[NEXT[st]!].toLowerCase()}!`
+          : st === 'SF' && cupFormat(pack)?.bronze ? 'Toca jugar por el tercer puesto'
+          : `Eliminados en ${KO_LABEL[st].toLowerCase()}`;
         return (
           <div className="overlay">
             <div className="panel pinkb ov-split">
               <div className="col">
-                <h2 className={m.score[0] >= m.score[1] ? 'lime' : 'red'}>{res}</h2>
+                <h2 className={won || (!kr && m.score[0] === m.score[1]) ? 'lime' : 'red'}>{res}</h2>
                 <div className="big gold">{me.teamId} {m.score[0]} - {m.score[1]} {opp.teamId}</div>
-                <div className="small">Puntos de clasificación: <b className="gold">{tp.p}</b>{tp.bo ? ' (bonus ofensivo)' : ''}{tp.bd ? ' (bonus defensivo)' : ''}</div>
+                {kr ? (
+                  <>
+                    {kr.decider === 'extra' && <div className="small">Empate a los 80'. Prórroga: golpe de castigo de <b className="gold">{won ? me.teamId : opp.teamId}</b> y pasa (+3).</div>}
+                    <div className={won ? 'gold' : 'small'}><b>{koText}</b></div>
+                  </>
+                ) : !quick && (
+                  <div className="small">Puntos de clasificación: <b className="gold">{tp.p}</b>{tp.bo ? ' (bonus ofensivo)' : ''}{tp.bd ? ' (bonus defensivo)' : ''}</div>
+                )}
                 <button className="green" onClick={() => { const s = finishAndSave(); onDone(s); }}>Continuar</button>
               </div>
               <Stats st={m.stats} me={me.teamId} opp={opp.teamId} />

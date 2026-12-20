@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "rugby-europe-championship",
+  "mode": "tournament",
+  "controlledTeamId": null,
+  "name": "Rugby Europe Championship",
+  "season": "2027",
+  "competition": "Rugby Europe Championship",
+  "description": "España y las otras siete mejores selecciones europeas fuera del Seis Naciones, con sus jugadores reales. Dos grupos de cuatro (los de 2026); semifinales cruzadas, final y tercer puesto. El nivel de cada selección sale del ranking de World Rugby (30/11/2026).",
+  "notes": [
+    "Los tres cuartos que faltaban en la lista se completan con la convocatoria de la Nations Cup 2026 (la misma que usa el partido contra España de la campaña).",
+    "Tres cuartos (centros, alas y zagueros) tomados de un resumen de la página, sin verificar letra a letra.",
+    "Plantilla antigua (Rugby Europe Trophy 2022-23): es la última publicada.",
+    "Plantilla de noviembre de 2024: es la última publicada."
+  ],
+  "format": {
+    "type": "cup",
+    "advance": 2,
+    "bronze": true,
+    "koTime": "16:00",
+    "ko": [
+      {
+        "stage": "SF",
+        "label": "Semifinales",
+        "date": "2027-03-06"
+      },
+      {
+        "stage": "F",
+        "label": "Final",
+        "date": "2027-03-14"
+      }
+    ],
+    "bronzeDate": "2027-03-13"
+  }
+}

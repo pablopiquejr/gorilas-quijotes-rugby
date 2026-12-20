@@ -1,0 +1,134 @@
+[
+  {
+    "id": "rc-r1-m1",
+    "round": 1,
+    "date": "2027-07-10",
+    "time": "17:05",
+    "homeTeamId": "NZL",
+    "awayTeamId": "ARG",
+    "venue": "Eden Park",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "rc-r1-m2",
+    "round": 1,
+    "date": "2027-07-10",
+    "time": "17:05",
+    "homeTeamId": "RSA",
+    "awayTeamId": "AUS",
+    "venue": "Ellis Park",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "rc-r2-m1",
+    "round": 2,
+    "date": "2027-07-17",
+    "time": "17:05",
+    "homeTeamId": "AUS",
+    "awayTeamId": "NZL",
+    "venue": "Stadium Australia",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "rc-r2-m2",
+    "round": 2,
+    "date": "2027-07-17",
+    "time": "17:05",
+    "homeTeamId": "RSA",
+    "awayTeamId": "ARG",
+    "venue": "Ellis Park",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "rc-r3-m1",
+    "round": 3,
+    "date": "2027-07-24",
+    "time": "17:05",
+    "homeTeamId": "NZL",
+    "awayTeamId": "RSA",
+    "venue": "Eden Park",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "rc-r3-m2",
+    "round": 3,
+    "date": "2027-07-24",
+    "time": "17:05",
+    "homeTeamId": "AUS",
+    "awayTeamId": "ARG",
+    "venue": "Stadium Australia",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "rc-r4-m1",
+    "round": 4,
+    "date": "2027-07-31",
+    "time": "17:05",
+    "homeTeamId": "ARG",
+    "awayTeamId": "NZL",
+    "venue": "Estadio José Amalfitani",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "rc-r4-m2",
+    "round": 4,
+    "date": "2027-07-31",
+    "time": "17:05",
+    "homeTeamId": "AUS",
+    "awayTeamId": "RSA",
+    "venue": "Stadium Australia",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "rc-r5-m1",
+    "round": 5,
+    "date": "2027-08-07",
+    "time": "17:05",
+    "homeTeamId": "NZL",
+    "awayTeamId": "AUS",
+    "venue": "Eden Park",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "rc-r5-m2",
+    "round": 5,
+    "date": "2027-08-07",
+    "time": "17:05",
+    "homeTeamId": "ARG",
+    "awayTeamId": "RSA",
+    "venue": "Estadio José Amalfitani",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "rc-r6-m1",
+    "round": 6,
+    "date": "2027-08-14",
+    "time": "17:05",
+    "homeTeamId": "RSA",
+    "awayTeamId": "NZL",
+    "venue": "Ellis Park",
+    "played": false,
+    "result": null
+  },
+  {
+    "id": "rc-r6-m2",
+    "round": 6,
+    "date": "2027-08-14",
+    "time": "17:05",
+    "homeTeamId": "ARG",
+    "awayTeamId": "AUS",
+    "venue": "Estadio José Amalfitani",
+    "played": false,
+    "result": null
+  }
+]

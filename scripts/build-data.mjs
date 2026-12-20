@@ -238,7 +238,7 @@ const PLAYABLE = {
 };
 
 // Subida de nivel de los rivales: la semilla usa el nivel original para conservar los nombres.
-const LEVEL_BUMP = { ALC: 1, CAU: 1.5, CIS: 2, SIL: 2, CAN: 2, VAL: 2, MAD: 2, OSO: 2.5, ENG: 1, SCO: 1, FRA: 1, IRL: 1, WAL: 2, ITA: 1.5 };
+const LEVEL_BUMP = { ALC: 1, CAU: 1.5, CIS: 2, SIL: 2, CAN: 2, VAL: 2, MAD: 2, OSO: 2.5 };
 function genRoster(team, lang, level) {
   const rnd = mulberry32(hashStr(team.teamId + ':' + level));
   level = Math.min(10, level + (LEVEL_BUMP[team.teamId] || 0));
@@ -389,6 +389,12 @@ function write(rel, data) {
   const p = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, JSON.stringify(data, null, 2) + '\n');
+}
+/** Un objeto por línea (plantillas grandes: pesan la mitad y se siguen pudiendo leer y comparar). */
+function writeCompact(rel, arr) {
+  const p = path.join(OUT, rel);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, '[\n' + arr.map((x) => JSON.stringify(x)).join(',\n') + '\n]\n');
 }
 
 // ===== Selección Española: el partido especial del final de la campaña (viene a Yuncos) =====
@@ -601,32 +607,245 @@ write('packs/madrid-1div/teams.json', div1Teams);
 write('packs/madrid-1div/roster.json', div1Roster);
 write('packs/madrid-1div/schedule.json', div1Fixtures);
 
-// ===== Pack: six-nations =====
-const SIX = [
-  { teamId: 'ENG', name: 'Inglaterra', shortName: 'Inglaterra', city: 'Londres', stadium: 'Twickenham', lang: 'en', aiLevel: 8,
-    colors: { primary: '#FFFFFF', secondary: '#C8102E', shorts: '#FFFFFF', awayPrimary: '#2B2F6B', awaySecondary: '#C8102E', awayShorts: '#2B2F6B' } },
-  { teamId: 'SCO', name: 'Escocia', shortName: 'Escocia', city: 'Edimburgo', stadium: 'Murrayfield', lang: 'sc', aiLevel: 7,
-    colors: { primary: '#0B2265', secondary: '#FFFFFF', shorts: '#FFFFFF', awayPrimary: '#FFFFFF', awaySecondary: '#0B2265', awayShorts: '#0B2265' } },
-  { teamId: 'FRA', name: 'Francia', shortName: 'Francia', city: 'París', stadium: 'Stade de France', lang: 'fr', aiLevel: 9,
-    colors: { primary: '#1C2E7A', secondary: '#FFFFFF', shorts: '#FFFFFF', awayPrimary: '#FFFFFF', awaySecondary: '#1C2E7A', awayShorts: '#E1000F' } },
-  { teamId: 'IRL', name: 'Irlanda', shortName: 'Irlanda', city: 'Dublín', stadium: 'Aviva Stadium', lang: 'ie', aiLevel: 9,
-    colors: { primary: '#169B62', secondary: '#FFFFFF', shorts: '#FFFFFF', awayPrimary: '#FFFFFF', awaySecondary: '#169B62', awayShorts: '#169B62' } },
-  { teamId: 'WAL', name: 'Gales', shortName: 'Gales', city: 'Cardiff', stadium: 'Principality Stadium', lang: 'wa', aiLevel: 5,
-    colors: { primary: '#C8102E', secondary: '#FFFFFF', shorts: '#FFFFFF', awayPrimary: '#111111', awaySecondary: '#C8102E', awayShorts: '#111111' } },
-  { teamId: 'ITA', name: 'Italia', shortName: 'Italia', city: 'Roma', stadium: 'Stadio Olimpico', lang: 'it', aiLevel: 6,
-    colors: { primary: '#0066B3', secondary: '#FFFFFF', shorts: '#FFFFFF', awayPrimary: '#FFFFFF', awaySecondary: '#0066B3', awayShorts: '#0066B3' } },
-].map((t) => ({ ...t, isPlayerControlled: false, logo: null }));
-const sixRoster = SIX.flatMap((t) => genRoster(t, t.lang, t.aiLevel));
-SIX.forEach(bumpLevel);
-const sixTeams = SIX.map(({ lang, ...t }) => t);
-write('packs/six-nations/pack.json', {
-  schemaVersion: SCHEMA_VERSION, id: 'six-nations', name: 'Torneo Internacional Seis Naciones', season: '2027',
-  competition: 'Seis Naciones', mode: 'tournament', controlledTeamId: null,
-  description: 'Competición de selecciones nacionales europeas. Elige tu selección. Jugadores ficticios.',
-});
-write('packs/six-nations/teams.json', sixTeams);
-write('packs/six-nations/roster.json', sixRoster);
-write('packs/six-nations/schedule.json', buildSchedule(roundRobin(SIX.map((t) => t.teamId), '2027-02-06', 7), sixTeams));
+// ===== Selecciones: plantillas reales y cinco competiciones internacionales =====
+// Plantillas: scripts/source/national_squads.json ([nombre, puesto] en el orden de Wikipedia; las
+// convocatorias de finales de 2026 salvo las que se indican en cada equipo).
+// Nivel de la IA: puntos del ranking masculino de World Rugby (30/11/2026; los de abajo, aproximados
+// por su puesto) en la escala del juego, de 5 a 9,8. Las estadísticas de los jugadores van en otra
+// escala, por encima siempre de los clubes amateur: media 7,3 (la más floja) .. 9,4 (las mejores).
+const SQUADS = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts', 'source', 'national_squads.json'), 'utf8'));
+const natLevel = (pts) => Math.round(clamp(5 + (pts - 52) * (4.8 / 42), 5, 9.8) * 10) / 10;
+const natAttrMean = (level) => 7.2 + (level - 5) * 0.5;
+/** Aspecto: tonos de piel y pelo más frecuentes en cada plantilla (al azar por jugador, no son retratos). */
+const LOOKS = {
+  eng: { skin: ['fair', 'fair', 'light', 'light', 'light-medium', 'tan', 'dark'], hair: ['dark-brown', 'brown', 'brown', 'light-brown', 'blond', 'red', 'black'] },
+  celt: { skin: ['fair', 'fair', 'light', 'light', 'light', 'light-medium'], hair: ['dark-brown', 'brown', 'light-brown', 'blond', 'red', 'red', 'black'] },
+  latin: { skin: ['light', 'light', 'light-medium', 'light-medium', 'medium', 'fair'], hair: ['black', 'black', 'dark-brown', 'dark-brown', 'brown', 'light-brown'] },
+  fra: { skin: ['fair', 'light', 'light', 'light-medium', 'medium', 'tan', 'dark'], hair: ['black', 'dark-brown', 'dark-brown', 'brown', 'light-brown', 'blond'] },
+  pac: { skin: ['tan', 'tan', 'medium', 'dark', 'dark'], hair: ['black', 'black', 'black', 'dark-brown'] },
+  anz: { skin: ['fair', 'light', 'light-medium', 'tan', 'tan', 'medium', 'dark'], hair: ['black', 'black', 'dark-brown', 'brown', 'blond'] },
+  rsa: { skin: ['fair', 'light', 'light', 'light-medium', 'tan', 'medium', 'dark', 'dark'], hair: ['black', 'dark-brown', 'brown', 'light-brown', 'blond'] },
+  jpn: { skin: ['light', 'light-medium', 'light-medium', 'light-medium', 'tan', 'medium'], hair: ['black', 'black', 'black', 'dark-brown'] },
+  hkg: { skin: ['fair', 'light', 'light-medium', 'light-medium', 'tan'], hair: ['black', 'black', 'dark-brown', 'brown', 'blond'] },
+  ame: { skin: ['fair', 'light', 'light', 'light-medium', 'tan', 'medium', 'dark'], hair: ['black', 'dark-brown', 'brown', 'light-brown', 'blond'] },
+  cen: { skin: ['fair', 'fair', 'light', 'light', 'light-medium', 'tan'], hair: ['dark-brown', 'brown', 'brown', 'light-brown', 'blond', 'blond'] },
+  zim: { skin: ['dark', 'dark', 'dark', 'medium', 'fair', 'light'], hair: ['black', 'black', 'black', 'brown'] },
+};
+const K = (primary, secondary, shorts, awayPrimary, awaySecondary, awayShorts) => ({ primary, secondary, shorts, awayPrimary, awaySecondary, awayShorts });
+// [id, nombre, ciudad, estadio, puntos del ranking, aspecto, colores]
+const NATIONS = [
+  ['FRA', 'Francia', 'París', 'Stade de France', 90.6, 'fra', K('#1C2E7A', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#1C2E7A', '#E1000F')],
+  ['IRL', 'Irlanda', 'Dublín', 'Aviva Stadium', 90.4, 'celt', K('#169B62', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#169B62', '#169B62')],
+  ['NZL', 'Nueva Zelanda', 'Auckland', 'Eden Park', 90.2, 'anz', K('#111111', '#FFFFFF', '#111111', '#FFFFFF', '#111111', '#111111')],
+  ['RSA', 'Sudáfrica', 'Johannesburgo', 'Ellis Park', 89.9, 'rsa', K('#006A4E', '#FFB81C', '#FFFFFF', '#FFFFFF', '#006A4E', '#006A4E')],
+  ['ENG', 'Inglaterra', 'Londres', 'Twickenham', 87.0, 'eng', K('#FFFFFF', '#C8102E', '#FFFFFF', '#2B2F6B', '#C8102E', '#2B2F6B')],
+  ['SCO', 'Escocia', 'Edimburgo', 'Murrayfield', 83.9, 'celt', K('#0B2265', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#0B2265', '#0B2265')],
+  ['ARG', 'Argentina', 'Buenos Aires', 'Estadio José Amalfitani', 83.0, 'latin', K('#75AADB', '#FFFFFF', '#1B2A5E', '#1B2A5E', '#75AADB', '#1B2A5E')],
+  ['AUS', 'Australia', 'Sídney', 'Stadium Australia', 82.5, 'anz', K('#FFCD00', '#00843D', '#00843D', '#00843D', '#FFCD00', '#FFCD00')],
+  ['FIJ', 'Fiyi', 'Suva', 'HFC Bank Stadium', 79.8, 'pac', K('#FFFFFF', '#111111', '#FFFFFF', '#111111', '#FFFFFF', '#111111')],
+  ['WAL', 'Gales', 'Cardiff', 'Principality Stadium', 79.6, 'celt', K('#C8102E', '#FFFFFF', '#FFFFFF', '#111111', '#C8102E', '#111111')],
+  ['ITA', 'Italia', 'Roma', 'Stadio Olimpico', 78.0, 'latin', K('#0066B3', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#0066B3', '#0066B3')],
+  ['GEO', 'Georgia', 'Tiflis', 'Estadio Mikheil Meskhi', 75.0, 'latin', K('#B00020', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#B00020', '#B00020')],
+  ['JPN', 'Japón', 'Tokio', 'Estadio Nacional de Japón', 74.0, 'jpn', K('#D7000F', '#FFFFFF', '#1B2A5E', '#1B2A5E', '#D7000F', '#1B2A5E')],
+  ['USA', 'Estados Unidos', 'Los Ángeles', 'Dignity Health Sports Park', 70.0, 'ame', K('#1B2A5E', '#C8102E', '#FFFFFF', '#FFFFFF', '#1B2A5E', '#1B2A5E')],
+  ['SAM', 'Samoa', 'Apia', 'Apia Park', 69.5, 'pac', K('#002B7F', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#002B7F', '#002B7F')],
+  ['POR', 'Portugal', 'Lisboa', 'Estádio Nacional do Jamor', 69.0, 'latin', K('#B5121B', '#006600', '#006600', '#FFFFFF', '#B5121B', '#006600')],
+  ['CHI', 'Chile', 'Santiago', 'Estadio Santa Laura', 68.0, 'latin', K('#D52B1E', '#FFFFFF', '#0039A6', '#FFFFFF', '#0039A6', '#0039A6')],
+  ['ESP', 'España', 'Madrid', 'Estadio Nacional Complutense', 67.5, 'latin', K('#C8102E', '#F1BF00', '#1B2A5E', '#FFFFFF', '#C8102E', '#1B2A5E')],
+  ['TGA', 'Tonga', 'Nukualofa', 'Teufaiva Sport Stadium', 67.0, 'pac', K('#C10000', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#C10000', '#C10000')],
+  ['URU', 'Uruguay', 'Montevideo', 'Estadio Charrúa', 66.0, 'latin', K('#75AADB', '#FFFFFF', '#111111', '#FFFFFF', '#75AADB', '#111111')],
+  ['BEL', 'Bélgica', 'Bruselas', 'Stade Roi Baudouin', 65.0, 'cen', K('#111111', '#FDDA24', '#111111', '#C8102E', '#111111', '#111111')],
+  ['CAN', 'Canadá', 'Langford', 'Starlight Stadium', 64.0, 'ame', K('#D80621', '#FFFFFF', '#111111', '#FFFFFF', '#D80621', '#111111')],
+  ['HKG', 'Hong Kong', 'Hong Kong', 'Kai Tak Stadium', 62.0, 'hkg', K('#DE2910', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#DE2910', '#DE2910')],
+  ['ZIM', 'Zimbabue', 'Harare', 'Harare Sports Club', 60.0, 'zim', K('#007A33', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#007A33', '#007A33')],
+  ['ROU', 'Rumanía', 'Bucarest', 'Arcul de Triumf', 58.0, 'latin', K('#FCD116', '#002B7F', '#002B7F', '#002B7F', '#FCD116', '#002B7F')],
+  ['SUI', 'Suiza', 'Ginebra', 'Stade de Genève', 57.0, 'cen', K('#D52B1E', '#FFFFFF', '#FFFFFF', '#FFFFFF', '#D52B1E', '#D52B1E')],
+  ['NED', 'Países Bajos', 'Ámsterdam', 'Nationaal Rugby Centrum', 57.0, 'cen', K('#FF6F00', '#FFFFFF', '#111111', '#FFFFFF', '#FF6F00', '#FFFFFF')],
+  ['GER', 'Alemania', 'Heidelberg', 'Fritz-Grunebaum-Sportpark', 55.0, 'cen', K('#FFFFFF', '#111111', '#111111', '#111111', '#DD0000', '#111111')],
+].map(([teamId, name, city, stadium, pts, look, colors]) => ({ teamId, name, city, stadium, pts, look, colors }));
+
+/** Puestos genéricos de Wikipedia -> grupo de estadísticas y dorsales de titular. */
+const GENERIC = {
+  'Prop': { g: 'FRONT', slots: [1, 3] }, 'Hooker': { g: 'FRONT', slots: [2] }, 'Lock': { g: 'LOCK', slots: [4, 5] },
+  'Back row': { g: 'LOOSE', slots: [6, 7, 8] }, 'Scrum-half': { g: 'HALF', slots: [9] }, 'Fly-half': { g: 'HALF', slots: [10] },
+  'Centre': { g: 'CENTRE', slots: [12, 13] }, 'Wing': { g: 'BACK3', slots: [11, 14] }, 'Fullback': { g: 'BACK3', slots: [15] },
+};
+const SYNONYM = { 'Loose forward': 'Back row', 'Half-back': 'Scrum-half', 'First five-eighth': 'Fly-half' };
+const BENCH_ORDER = ['Hooker', 'Prop', 'Prop', 'Lock', 'Back row', 'Scrum-half', 'Fly-half', 'Centre'];
+
+/** Plantilla real de una selección: los mejores de cada puesto llevan del 1 al 15; luego el banquillo. */
+function nationRoster(nat) {
+  const sq = SQUADS[nat.teamId];
+  if (!sq) throw new Error(`Falta la plantilla de ${nat.teamId}`);
+  const mean = natAttrMean(natLevel(nat.pts));
+  const look = LOOKS[nat.look];
+  const ps = sq.players.map(([name, generic]) => {
+    const kind = SYNONYM[generic] || generic;
+    const def = GENERIC[kind];
+    if (!def) throw new Error(`${nat.teamId}: puesto desconocido "${generic}"`);
+    const rnd = mulberry32(hashStr(nat.teamId + ':' + name));
+    const dev = {};
+    for (const a of ATTRS) dev[a] = (rnd() * 2 - 1) * 0.8;
+    if (rnd() < 0.35) dev[ATTRS[Math.floor(rnd() * ATTRS.length)]] += 1.2;
+    const attributes = shapeAttrsPro(def.g, dev, mean + (rnd() * 0.5 - 0.25));
+    const avg = ATTRS.reduce((t, a) => t + attributes[a], 0) / ATTRS.length;
+    return { name, kind, rnd, attributes, avg, n: 0, dorsal: 0 };
+  });
+  // sin zaguero en la convocatoria: el tercer ala juega de 15
+  if (!ps.some((p) => p.kind === 'Fullback')) {
+    const wings = ps.filter((p) => p.kind === 'Wing').sort((a, b) => b.avg - a.avg);
+    if (wings.length >= 3) wings[2].kind = 'Fullback';
+  }
+  const bench = [];
+  for (const kind of Object.keys(GENERIC)) {
+    const slots = GENERIC[kind].slots;
+    ps.filter((p) => p.kind === kind).sort((a, b) => b.avg - a.avg).forEach((p, i) => {
+      p.n = slots[i % slots.length];
+      if (i < slots.length) p.dorsal = slots[i]; else bench.push(p);
+    });
+  }
+  for (let n = 1; n <= 15; n++) if (!ps.some((p) => p.dorsal === n)) console.warn(`  ${nat.teamId}: no hay titular para el ${n}`);
+  let d = 16;
+  for (const k of BENCH_ORDER) { const i = bench.findIndex((p) => p.kind === k); if (i >= 0) { bench[i].dorsal = d++; bench.splice(i, 1); } }
+  for (const p of bench) p.dorsal = d++;
+  return ps.sort((a, b) => a.dorsal - b.dorsal).map((p, i) => {
+    const pick = (arr) => arr[Math.floor(p.rnd() * arr.length)];
+    const n = p.n, g = GROUP(n);
+    const height = g === 'LOCK' ? 'tall' : g === 'FRONT' ? pick(['short', 'medium']) : g === 'HALF' ? pick(['short', 'medium']) : pick(['medium', 'medium', 'tall']);
+    const build = g === 'FRONT' || g === 'LOCK' ? 'heavy' : g === 'LOOSE' ? pick(['heavy', 'slim']) : pick(['slim', 'slim', 'heavy']);
+    const style = pick(nat.look === 'pac' ? ['short', 'buzz', 'curly', 'curly', 'long', 'bald'] : ['short', 'short', 'fringe', 'buzz', 'curly', 'long', 'receding', 'bald']);
+    const hairColor = pick(look.hair);
+    return {
+      id: `${nat.teamId.toLowerCase()}-${String(i + 1).padStart(2, '0')}`,
+      teamId: nat.teamId, dorsal: p.dorsal, name: p.name, nickname: '',
+      position: POS[n], preferredPositions: [POS[n]], playablePositions: PLAYABLE[n].map((k) => POS[k]),
+      line: n <= 8 ? 'FORWARD' : 'BACK', attributes: p.attributes,
+      appearance: {
+        height, build, skinTone: pick(look.skin),
+        hair: { style, color: style === 'bald' ? 'none' : hairColor },
+        facialHair: { style: pick(['none', 'none', 'stubble', 'beard', 'light-beard', 'full-beard']), color: hairColor }, eyes: 'dark',
+      },
+      specialRole: '', bio: '', traits: [],
+    };
+  });
+}
+
+const NAT = Object.fromEntries(NATIONS.map((n) => [n.teamId, n]));
+const NAT_ROSTER = Object.fromEntries(NATIONS.map((n) => [n.teamId, nationRoster(n)]));
+/** Equipo de una selección. levelRef: media de su plantilla tal cual, para corregir el nivel si se editan las estadísticas. */
+function nationTeam(id) {
+  const n = NAT[id];
+  const roster = NAT_ROSTER[id];
+  const levelRef = Math.round((roster.reduce((t, p) => t + ATTRS.reduce((s, a) => s + p.attributes[a], 0) / ATTRS.length, 0) / roster.length) * 1000) / 1000;
+  return {
+    teamId: id, name: n.name, leagueName: n.name, shortName: n.name, city: n.city, stadium: n.stadium, colors: n.colors,
+    isPlayerControlled: false, aiLevel: natLevel(n.pts), logo: `flag-${id}.png`, nation: true, levelRef,
+  };
+}
+const squadNote = (ids) => ids.map((id) => SQUADS[id]).filter((s) => s.note).map((s) => s.note);
+const addDaysIso = (iso0, d) => new Date(new Date(iso0 + 'T12:00:00Z').getTime() + d * 86400000).toISOString().slice(0, 10);
+
+/**
+ * Fase de grupos a una vuelta: cada grupo con el método del círculo; con número impar descansa uno.
+ * dayOf(grupo) suma días a la fecha de la jornada (para repartir los partidos del fin de semana).
+ */
+function poolFixtures(pools, roundDates, venueOf, time = '16:00', dayOf = () => 0) {
+  const out = [];
+  let k = 0;
+  for (const [g, ids] of Object.entries(pools)) {
+    roundRobin(ids, '2000-01-01', 7).forEach((ms, r) => {
+      const playing = new Set();
+      ms.forEach((m, j) => {
+        playing.add(m.home); playing.add(m.away);
+        out.push({ id: `${g.toLowerCase()}-r${r + 1}-m${j + 1}`, round: r + 1, date: addDaysIso(roundDates[r], dayOf(g, j)), time, homeTeamId: m.home, awayTeamId: m.away, venue: venueOf(m.home, k++), played: false, result: null, stage: 'POOL', group: g });
+      });
+      for (const id of ids) if (!playing.has(id)) out.push({ id: `${g.toLowerCase()}-r${r + 1}-bye-${id}`, round: r + 1, date: roundDates[r], time: null, homeTeamId: id, awayTeamId: null, venue: null, played: false, result: null, bye: true, stage: 'POOL', group: g });
+    });
+  }
+  return out;
+}
+/** Liga (a una o dos vueltas) con fechas dadas. */
+function leagueFixtures(ids, dates, double, time = '16:00') {
+  const first = roundRobin(ids, '2000-01-01', 7).map((ms) => ms.map((m) => [m.home, m.away]));
+  const legs = double ? [...first, ...first.map((ms) => ms.map(([h, a]) => [a, h]))] : first;
+  const out = [];
+  legs.forEach((ms, i) => ms.forEach(([home, away], j) => out.push({
+    id: `r${i + 1}-m${j + 1}`, round: i + 1, date: dates[i], time, homeTeamId: home, awayTeamId: away, venue: NAT[home].stadium, played: false, result: null,
+  })));
+  return out;
+}
+function writeNationPack(id, ids, meta, schedule) {
+  const teams = ids.map(nationTeam);
+  const roster = ids.flatMap((t) => NAT_ROSTER[t]);
+  write(`packs/${id}/pack.json`, { schemaVersion: SCHEMA_VERSION, id, mode: 'tournament', controlledTeamId: null, ...meta });
+  write(`packs/${id}/teams.json`, teams);
+  writeCompact(`packs/${id}/roster.json`, roster);
+  // ids propios de cada torneo (sn-r1-m1, rwc-a-r1-m1…): una temporada guardada con el Seis Naciones antiguo no se mezcla
+  const pre = id.split('-').filter((w) => !/^\d+$/.test(w)).map((w) => w[0]).join('');
+  write(`packs/${id}/schedule.json`, schedule.map((f) => ({ ...f, id: `${pre}-${f.id}` })));
+  return roster.length;
+}
+const RANK_NOTE = 'El nivel de cada selección sale del ranking de World Rugby (30/11/2026).';
+
+// --- Seis Naciones 2027 (calendario orientativo: cinco jornadas, con descansos como el real)
+const SIX_IDS = ['ENG', 'FRA', 'IRL', 'SCO', 'WAL', 'ITA'];
+const sixCount = writeNationPack('six-nations', SIX_IDS, {
+  name: 'Seis Naciones', season: '2027', competition: 'Seis Naciones',
+  description: `Inglaterra, Francia, Irlanda, Escocia, Gales e Italia con sus jugadores reales. Liga a una vuelta. ${RANK_NOTE}`,
+}, leagueFixtures(SIX_IDS, ['2027-02-06', '2027-02-13', '2027-02-27', '2027-03-06', '2027-03-13'], false, '15:15'));
+
+// --- The Rugby Championship 2027 (doble vuelta)
+const RC_IDS = ['NZL', 'RSA', 'AUS', 'ARG'];
+const rcCount = writeNationPack('rugby-championship', RC_IDS, {
+  name: 'The Rugby Championship', season: '2027', competition: 'The Rugby Championship',
+  description: `Nueva Zelanda, Sudáfrica, Australia y Argentina con sus jugadores reales. Liga a doble vuelta (6 jornadas). ${RANK_NOTE}`,
+}, leagueFixtures(RC_IDS, ['2027-07-10', '2027-07-17', '2027-07-24', '2027-07-31', '2027-08-07', '2027-08-14'], true, '17:05'));
+
+// --- Pacific Nations Cup (formato de 2025: dos grupos de tres, semifinales cruzadas y final)
+const PNC_POOLS = { A: ['FIJ', 'SAM', 'TGA'], B: ['JPN', 'CAN', 'USA'] };
+const pncIds = [...PNC_POOLS.A, ...PNC_POOLS.B];
+const pncCount = writeNationPack('pacific-nations-cup', pncIds, {
+  name: 'Pacific Nations Cup', season: '2027', competition: 'Pacific Nations Cup',
+  description: `Fiyi, Samoa, Tonga, Japón, Canadá y Estados Unidos con sus jugadores reales. Dos grupos de tres; semifinales cruzadas (1º contra 2º), final y tercer puesto, como en la edición de 2025. ${RANK_NOTE}`,
+  format: { type: 'cup', advance: 2, bronze: true, koTime: '18:00', ko: [
+    { stage: 'SF', label: 'Semifinales', date: '2027-09-11' },
+    { stage: 'F', label: 'Final', date: '2027-09-18' },
+  ], bronzeDate: '2027-09-18' },
+}, poolFixtures(PNC_POOLS, ['2027-08-21', '2027-08-28', '2027-09-04'], (h) => NAT[h].stadium, '17:00'));
+
+// --- Rugby Europe Championship (grupos de la edición 2026; semifinales cruzadas, final y tercer puesto)
+const REC_POOLS = { A: ['GEO', 'ESP', 'NED', 'SUI'], B: ['POR', 'ROU', 'BEL', 'GER'] };
+const recIds = [...REC_POOLS.A, ...REC_POOLS.B];
+const recCount = writeNationPack('rugby-europe-championship', recIds, {
+  name: 'Rugby Europe Championship', season: '2027', competition: 'Rugby Europe Championship',
+  description: `España y las otras siete mejores selecciones europeas fuera del Seis Naciones, con sus jugadores reales. Dos grupos de cuatro (los de 2026); semifinales cruzadas, final y tercer puesto. ${RANK_NOTE}`,
+  notes: squadNote(recIds),
+  format: { type: 'cup', advance: 2, bronze: true, koTime: '16:00', ko: [
+    { stage: 'SF', label: 'Semifinales', date: '2027-03-06' },
+    { stage: 'F', label: 'Final', date: '2027-03-14' },
+  ], bronzeDate: '2027-03-13' },
+}, poolFixtures(REC_POOLS, ['2027-02-06', '2027-02-13', '2027-02-20'], (h) => NAT[h].stadium, '16:00'));
+
+// --- Mundial 2027 (Australia, 1/10 - 13/11): 6 grupos de 4; pasan los 2 primeros y los 4 mejores terceros
+const RWC_POOLS = {
+  A: ['AUS', 'NZL', 'CHI', 'HKG'], B: ['RSA', 'ITA', 'GEO', 'ROU'], C: ['ARG', 'FIJ', 'ESP', 'CAN'],
+  D: ['IRL', 'SCO', 'URU', 'POR'], E: ['FRA', 'JPN', 'USA', 'SAM'], F: ['ENG', 'WAL', 'TGA', 'ZIM'],
+};
+const RWC_VENUES = ['Stadium Australia (Sídney)', 'Suncorp Stadium (Brisbane)', 'Perth Stadium', 'Melbourne Rectangular Stadium', 'Adelaide Oval',
+  'Sydney Football Stadium', 'Newcastle International Sports Centre', 'North Queensland Stadium (Townsville)'];
+const rwcIds = Object.values(RWC_POOLS).flat();
+const RWC_DAY = { A: 0, B: 1, C: 1, D: 2, E: 0, F: 2 };
+const rwcCount = writeNationPack('rugby-world-cup-2027', rwcIds, {
+  name: 'Copa del Mundo de Rugby 2027', season: '2027', competition: 'Copa del Mundo 2027',
+  description: `El Mundial de Australia: 24 selecciones con sus jugadores reales en los grupos del sorteo. Pasan los 2 primeros de cada grupo y los 4 mejores terceros; octavos, cuartos, semifinales, tercer puesto y final en Sídney. Fechas orientativas. ${RANK_NOTE}`,
+  notes: squadNote(rwcIds),
+  format: { type: 'cup', advance: 2, bestThirds: 4, bronze: true, koTime: '20:00', venues: RWC_VENUES, finalVenue: RWC_VENUES[0], ko: [
+    { stage: 'R16', label: 'Octavos de final', date: '2027-10-22' },
+    { stage: 'QF', label: 'Cuartos de final', date: '2027-10-29' },
+    { stage: 'SF', label: 'Semifinales', date: '2027-11-05' },
+    { stage: 'F', label: 'Final', date: '2027-11-13' },
+  ], bronzeDate: '2027-11-12' },
+}, poolFixtures(RWC_POOLS, ['2027-10-01', '2027-10-08', '2027-10-15'], (h, k) => RWC_VENUES[k % RWC_VENUES.length], '18:00', (g) => RWC_DAY[g]));
 
 // ===== Pack: custom (plantilla editable) =====
 const CUSTOM = [
@@ -654,7 +873,11 @@ write('index.json', {
     { id: 'madrid-gorilas', name: 'Liga Regional - Gorilas Quijotes', description: 'Modo Campaña: Gorilas Quijotes desde 3ª Regional hasta 1ª División.', path: 'packs/madrid-gorilas', mode: 'campaign' },
     { id: 'madrid-1div', name: 'Liga Regional - 1ª División', description: 'Los 9 clubes de 1ª División de Madrid, con sus escudos. Liga a doble vuelta. Elige tu equipo.', path: 'packs/madrid-1div', mode: 'tournament' },
     { id: 'madrid-2div', name: 'Liga Regional - 2ª División', description: 'Los 24 clubes de 2ª División de Madrid (Grupos A y B), con sus escudos. Elige tu equipo.', path: 'packs/madrid-2div', mode: 'tournament' },
-    { id: 'six-nations', name: 'Torneo Internacional Seis Naciones', description: 'Competición de selecciones nacionales europeas.', path: 'packs/six-nations', mode: 'tournament' },
+    { id: 'rugby-world-cup-2027', name: 'Copa del Mundo 2027', description: 'Selecciones: el Mundial de Australia con sus 24 equipos y jugadores reales. Grupos, octavos, cuartos, semis y final.', path: 'packs/rugby-world-cup-2027', mode: 'tournament', kind: 'nations' },
+    { id: 'six-nations', name: 'Seis Naciones', description: 'Selecciones: Inglaterra, Francia, Irlanda, Escocia, Gales e Italia con sus jugadores reales.', path: 'packs/six-nations', mode: 'tournament', kind: 'nations' },
+    { id: 'rugby-championship', name: 'The Rugby Championship', description: 'Selecciones: Nueva Zelanda, Sudáfrica, Australia y Argentina a doble vuelta, con sus jugadores reales.', path: 'packs/rugby-championship', mode: 'tournament', kind: 'nations' },
+    { id: 'rugby-europe-championship', name: 'Rugby Europe Championship', description: 'Selecciones: España, Georgia, Portugal, Rumanía y las demás de Europa, con sus jugadores reales. Grupos, semis y final.', path: 'packs/rugby-europe-championship', mode: 'tournament', kind: 'nations' },
+    { id: 'pacific-nations-cup', name: 'Pacific Nations Cup', description: 'Selecciones: Fiyi, Samoa, Tonga, Japón, Canadá y Estados Unidos, con sus jugadores reales. Grupos, semis y final.', path: 'packs/pacific-nations-cup', mode: 'tournament', kind: 'nations' },
     { id: 'custom', name: 'Liga Personalizada', description: 'Liga editable por el usuario (Editor de Equipos).', path: 'packs/custom', mode: 'tournament' },
   ],
 });
@@ -672,4 +895,4 @@ write('schemas/roster-schema.json', { $schema: 'https://json-schema.org/draft/20
 write('schemas/schedule-schema.json', { $schema: 'https://json-schema.org/draft/2020-12/schema', title: 'Schedule', type: 'array', items: { type: 'object',
   required: ['id', 'round', 'homeTeamId'], properties: { round: { type: 'integer' }, date: { type: 'string' }, homeTeamId: { type: 'string' }, awayTeamId: { type: ['string', 'null'] }, played: { type: 'boolean' } } } });
 
-console.log(`Datos generados: GQJ ${gqj.length} jugadores, liga ${leagueRoster.length}, 2ª ${div2Roster.length}, 1ª ${div1Roster.length}, España ${espRoster.length}, 6N ${sixRoster.length}.`);
+console.log(`Datos generados: GQJ ${gqj.length} jugadores, liga ${leagueRoster.length}, 2ª ${div2Roster.length}, 1ª ${div1Roster.length}, España ${espRoster.length}; selecciones: Mundial ${rwcCount}, 6N ${sixCount}, RC ${rcCount}, REC ${recCount}, PNC ${pncCount}.`);

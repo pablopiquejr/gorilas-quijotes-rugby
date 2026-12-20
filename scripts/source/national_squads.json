@@ -1,0 +1,4178 @@
+{
+ "ARG": {
+  "name": "Argentina",
+  "source": "2026 Nations Championship Northern Hemisphere Series, named 30 October 2026",
+  "players": [
+   [
+    "Julián Montoya",
+    "Hooker"
+   ],
+   [
+    "Leonel Oviedo",
+    "Hooker"
+   ],
+   [
+    "Rodrigo Martínez",
+    "Prop"
+   ],
+   [
+    "Francisco Moreno",
+    "Prop"
+   ],
+   [
+    "Tomas Rapetti",
+    "Prop"
+   ],
+   [
+    "Joel Sclavi",
+    "Prop"
+   ],
+   [
+    "Mayco Vivas",
+    "Prop"
+   ],
+   [
+    "Boris Wenger",
+    "Prop"
+   ],
+   [
+    "Efraín Elías",
+    "Lock"
+   ],
+   [
+    "Tomás Lavanini",
+    "Lock"
+   ],
+   [
+    "Guido Petti",
+    "Lock"
+   ],
+   [
+    "Pedro Rubiolo",
+    "Lock"
+   ],
+   [
+    "Juan Martín González",
+    "Back row"
+   ],
+   [
+    "Facundo Isa",
+    "Back row"
+   ],
+   [
+    "Marcos Kremer",
+    "Back row"
+   ],
+   [
+    "Pablo Matera",
+    "Back row"
+   ],
+   [
+    "Joaquín Moro",
+    "Back row"
+   ],
+   [
+    "Juan Martín Scelzo",
+    "Back row"
+   ],
+   [
+    "Simón Benítez Cruz",
+    "Scrum-half"
+   ],
+   [
+    "Gonzalo García",
+    "Scrum-half"
+   ],
+   [
+    "Agustín Moyano",
+    "Scrum-half"
+   ],
+   [
+    "Tomás Albornoz",
+    "Fly-half"
+   ],
+   [
+    "Gerónimo Prisciantelli",
+    "Fly-half"
+   ],
+   [
+    "Santiago Chocobares",
+    "Centre"
+   ],
+   [
+    "Lucio Cinti",
+    "Centre"
+   ],
+   [
+    "Justo Piccardo",
+    "Centre"
+   ],
+   [
+    "Faustino Sánchez Valarolo",
+    "Centre"
+   ],
+   [
+    "Mateo Carreras",
+    "Wing"
+   ],
+   [
+    "Bautista Delguy",
+    "Wing"
+   ],
+   [
+    "Rodrigo Isgró",
+    "Wing"
+   ],
+   [
+    "Ignacio Mendy",
+    "Wing"
+   ],
+   [
+    "Juan Cruz Mallía",
+    "Fullback"
+   ],
+   [
+    "Mateo Soler",
+    "Fullback"
+   ]
+  ]
+ },
+ "AUS": {
+  "name": "Australia",
+  "source": "2026 Nations Championship Northern Hemisphere Series, named 23 October",
+  "players": [
+   [
+    "Josh Nasser",
+    "Hooker"
+   ],
+   [
+    "Brandon Paenga-Amosa",
+    "Hooker"
+   ],
+   [
+    "Billy Pollard",
+    "Hooker"
+   ],
+   [
+    "Allan Alaalatoa",
+    "Prop"
+   ],
+   [
+    "Angus Bell",
+    "Prop"
+   ],
+   [
+    "Massimo de Lutiis",
+    "Prop"
+   ],
+   [
+    "Isaac Aedo Kailea",
+    "Prop"
+   ],
+   [
+    "Tom Lambert",
+    "Prop"
+   ],
+   [
+    "Taniela Tupou",
+    "Prop"
+   ],
+   [
+    "Miles Amatosero",
+    "Lock"
+   ],
+   [
+    "Josh Canham",
+    "Lock"
+   ],
+   [
+    "Lukhan Salakaia-Loto",
+    "Lock"
+   ],
+   [
+    "Lachlan Shaw",
+    "Lock"
+   ],
+   [
+    "Jeremy Williams",
+    "Lock"
+   ],
+   [
+    "Tom Hooper",
+    "Back row"
+   ],
+   [
+    "Fraser McReight",
+    "Back row"
+   ],
+   [
+    "Carlo Tizzano",
+    "Back row"
+   ],
+   [
+    "Rob Valetini",
+    "Back row"
+   ],
+   [
+    "Harry Wilson",
+    "Back row"
+   ],
+   [
+    "Ryan Lonergan",
+    "Scrum-half"
+   ],
+   [
+    "Tate McDermott",
+    "Scrum-half"
+   ],
+   [
+    "Teddy Wilson",
+    "Scrum-half"
+   ],
+   [
+    "Ben Donaldson",
+    "Fly-half"
+   ],
+   [
+    "Carter Gordon",
+    "Fly-half"
+   ],
+   [
+    "Declan Meredith",
+    "Fly-half"
+   ],
+   [
+    "Isaac Henry",
+    "Centre"
+   ],
+   [
+    "Len Ikitau",
+    "Centre"
+   ],
+   [
+    "Hunter Paisami",
+    "Centre"
+   ],
+   [
+    "Joseph-Aukuso Sua'ali'i",
+    "Centre"
+   ],
+   [
+    "Filipo Daugunu",
+    "Wing"
+   ],
+   [
+    "Max Jorgensen",
+    "Wing"
+   ],
+   [
+    "Harry Potter",
+    "Wing"
+   ],
+   [
+    "Tom Wright",
+    "Fullback"
+   ]
+  ]
+ },
+ "BEL": {
+  "name": "Belgium",
+  "source": "2027 Rugby World Cup Final Qualification Tournament",
+  "players": [
+   [
+    "Alexandre Raynier",
+    "Hooker"
+   ],
+   [
+    "Vincent Tauzia",
+    "Hooker"
+   ],
+   [
+    "Charlesty Berguet",
+    "Prop"
+   ],
+   [
+    "Jean-Baptiste de Clercq",
+    "Prop"
+   ],
+   [
+    "Maxime Jadot",
+    "Prop"
+   ],
+   [
+    "Basile van Parys",
+    "Prop"
+   ],
+   [
+    "Seppe Verelst",
+    "Prop"
+   ],
+   [
+    "Bruno Vliegen",
+    "Prop"
+   ],
+   [
+    "Gillian Benoy",
+    "Lock"
+   ],
+   [
+    "Maurice Fromont",
+    "Lock"
+   ],
+   [
+    "Maximilien Hendrickx",
+    "Lock"
+   ],
+   [
+    "Jérémie Brasseur",
+    "Back row"
+   ],
+   [
+    "Toon Deceuninck",
+    "Back row"
+   ],
+   [
+    "Jean-Maurice Decubber",
+    "Back row"
+   ],
+   [
+    "Felipe Geraghty",
+    "Back row"
+   ],
+   [
+    "Lucas Rassinfosse",
+    "Back row"
+   ],
+   [
+    "William Van Bost",
+    "Back row"
+   ],
+   [
+    "Julien Berger",
+    "Scrum-half"
+   ],
+   [
+    "Isaac Montoisy",
+    "Scrum-half"
+   ],
+   [
+    "Timothé Rifon",
+    "Scrum-half"
+   ],
+   [
+    "Hugo De Francq",
+    "Fly-half"
+   ],
+   [
+    "Matias Remue",
+    "Fly-half"
+   ],
+   [
+    "Florian Remue",
+    "Centre"
+   ],
+   [
+    "Jens Torfs",
+    "Centre"
+   ],
+   [
+    "Maxime Vacquier",
+    "Centre"
+   ],
+   [
+    "Robin Wedlake",
+    "Centre"
+   ],
+   [
+    "Dazzy Cornez",
+    "Wing"
+   ],
+   [
+    "Lucas Michiels",
+    "Wing"
+   ],
+   [
+    "Ervin Muric",
+    "Wing"
+   ],
+   [
+    "Thomas Wallraf",
+    "Wing"
+   ],
+   [
+    "Siméon Soenen",
+    "Fullback"
+   ]
+  ]
+ },
+ "CAN": {
+  "name": "Canada",
+  "source": "2026 World Rugby Nations Cup European-African-Asian Series",
+  "players": [
+   [
+    "Austin Creighton",
+    "Hooker"
+   ],
+   [
+    "Foster DeWitt",
+    "Hooker"
+   ],
+   [
+    "Dewald Kotze",
+    "Hooker"
+   ],
+   [
+    "Andrew Quattrin",
+    "Hooker"
+   ],
+   [
+    "Cole Keith",
+    "Prop"
+   ],
+   [
+    "Cali Martinez",
+    "Prop"
+   ],
+   [
+    "Tyler Matchem",
+    "Prop"
+   ],
+   [
+    "Sam Miller",
+    "Prop"
+   ],
+   [
+    "Kyle Steeves",
+    "Prop"
+   ],
+   [
+    "Bryce Worden",
+    "Prop"
+   ],
+   [
+    "Matt Beukeboom",
+    "Lock"
+   ],
+   [
+    "Daragh Doyle",
+    "Lock"
+   ],
+   [
+    "Izzak Kelly",
+    "Lock"
+   ],
+   [
+    "Evan Olmstead",
+    "Lock"
+   ],
+   [
+    "Barnaby Waddell",
+    "Lock"
+   ],
+   [
+    "Tyler Ardron",
+    "Back row"
+   ],
+   [
+    "Mason Flesch",
+    "Back row"
+   ],
+   [
+    "Ethan Fryer",
+    "Back row"
+   ],
+   [
+    "Matt Oworu",
+    "Back row"
+   ],
+   [
+    "Siôn Parry",
+    "Back row"
+   ],
+   [
+    "Lucas Rumball",
+    "Back row"
+   ],
+   [
+    "Jason Higgins",
+    "Scrum-half"
+   ],
+   [
+    "Jesse Kilgour",
+    "Scrum-half"
+   ],
+   [
+    "Stephen Webb",
+    "Scrum-half"
+   ],
+   [
+    "Spencer Jones",
+    "Fly-half"
+   ],
+   [
+    "Jack Gore",
+    "Fly-half"
+   ],
+   [
+    "Jacob Ince",
+    "Centre"
+   ],
+   [
+    "Ben LeSage",
+    "Centre"
+   ],
+   [
+    "Josh McIndoe",
+    "Centre"
+   ],
+   [
+    "Isaac Olson",
+    "Centre"
+   ],
+   [
+    "Josh Thiel",
+    "Centre"
+   ],
+   [
+    "Liam James",
+    "Wing"
+   ],
+   [
+    "Nic Benn",
+    "Wing"
+   ],
+   [
+    "Demetri Patterson",
+    "Wing"
+   ],
+   [
+    "Kyle Tremblay",
+    "Wing"
+   ],
+   [
+    "Takoda McMullin",
+    "Fullback"
+   ],
+   [
+    "Mitch Voralek",
+    "Fullback"
+   ]
+  ]
+ },
+ "CHI": {
+  "name": "Chile",
+  "source": "2026 World Rugby Nations Cup European-African-Asian Series",
+  "players": [
+   [
+    "Norman Aguayo",
+    "Hooker"
+   ],
+   [
+    "Augusto Böhme",
+    "Hooker"
+   ],
+   [
+    "Diego Escobar",
+    "Hooker"
+   ],
+   [
+    "Matías Dittus",
+    "Prop"
+   ],
+   [
+    "Iñaki Gurruchaga",
+    "Prop"
+   ],
+   [
+    "Vittorio Lastra",
+    "Prop"
+   ],
+   [
+    "Benjamín Moreno",
+    "Prop"
+   ],
+   [
+    "Javier Eissmann",
+    "Lock"
+   ],
+   [
+    "Pharel Munoz",
+    "Lock"
+   ],
+   [
+    "Santiago Pedrero",
+    "Lock"
+   ],
+   [
+    "Bruno Sáez",
+    "Lock"
+   ],
+   [
+    "Alfonso Escobar",
+    "Back row"
+   ],
+   [
+    "Raimundo Martínez",
+    "Back row"
+   ],
+   [
+    "Joaquín Milesi",
+    "Back row"
+   ],
+   [
+    "Clemente Saavedra",
+    "Back row"
+   ],
+   [
+    "Ernesto Tchimino",
+    "Back row"
+   ],
+   [
+    "Ignaco Valdes",
+    "Back row"
+   ],
+   [
+    "Lucas Berti",
+    "Scrum-half"
+   ],
+   [
+    "Marcelo Torrealba",
+    "Scrum-half"
+   ],
+   [
+    "Benjamín Videla",
+    "Scrum-half"
+   ],
+   [
+    "Rodrigo Fernández",
+    "Fly-half"
+   ],
+   [
+    "Felipe Mendez",
+    "Fly-half"
+   ],
+   [
+    "Juan Cruz Reyes",
+    "Fly-half"
+   ],
+   [
+    "Matías Garafulic",
+    "Centre"
+   ],
+   [
+    "Nicolás Saab",
+    "Centre"
+   ],
+   [
+    "Domingo Saavedra",
+    "Centre"
+   ],
+   [
+    "Santiago Videla",
+    "Centre"
+   ],
+   [
+    "Marco Alvano",
+    "Wing"
+   ],
+   [
+    "Clemente Armstrong",
+    "Wing"
+   ],
+   [
+    "Manuel Bustamante",
+    "Wing"
+   ],
+   [
+    "Iñaki Ayarza",
+    "Fullback"
+   ]
+  ]
+ },
+ "ENG": {
+  "name": "England",
+  "source": "2026 Nations Championship Northern Hemisphere Series",
+  "players": [
+   [
+    "Jamie George",
+    "Hooker"
+   ],
+   [
+    "Luke Cowan-Dickie",
+    "Hooker"
+   ],
+   [
+    "Theo Dan",
+    "Hooker"
+   ],
+   [
+    "Ellis Genge",
+    "Prop"
+   ],
+   [
+    "Will Stuart",
+    "Prop"
+   ],
+   [
+    "Joe Heyes",
+    "Prop"
+   ],
+   [
+    "Fin Baxter",
+    "Prop"
+   ],
+   [
+    "Asher Opoku-Fordjour",
+    "Prop"
+   ],
+   [
+    "Emmanuel Iyogun",
+    "Prop"
+   ],
+   [
+    "Maro Itoje",
+    "Lock"
+   ],
+   [
+    "Ollie Chessum",
+    "Lock"
+   ],
+   [
+    "George Martin",
+    "Lock"
+   ],
+   [
+    "Alex Coles",
+    "Lock"
+   ],
+   [
+    "Arthur Clark",
+    "Lock"
+   ],
+   [
+    "Tom Curry",
+    "Back row"
+   ],
+   [
+    "Ben Earl",
+    "Back row"
+   ],
+   [
+    "Ben Curry",
+    "Back row"
+   ],
+   [
+    "Henry Pollock",
+    "Back row"
+   ],
+   [
+    "Tom Pearson",
+    "Back row"
+   ],
+   [
+    "Greg Fisilau",
+    "Back row"
+   ],
+   [
+    "Jack van Poortvliet",
+    "Scrum-half"
+   ],
+   [
+    "Ben Spencer",
+    "Scrum-half"
+   ],
+   [
+    "Harry Randall",
+    "Scrum-half"
+   ],
+   [
+    "George Ford",
+    "Fly-half"
+   ],
+   [
+    "Marcus Smith",
+    "Fly-half"
+   ],
+   [
+    "Fin Smith",
+    "Fly-half"
+   ],
+   [
+    "Henry Slade",
+    "Centre"
+   ],
+   [
+    "Joe Marchant",
+    "Centre"
+   ],
+   [
+    "Fraser Dingwall",
+    "Centre"
+   ],
+   [
+    "Seb Atkinson",
+    "Centre"
+   ],
+   [
+    "Will Joseph",
+    "Centre"
+   ],
+   [
+    "Tommy Freeman",
+    "Wing"
+   ],
+   [
+    "Immanuel Feyi-Waboso",
+    "Wing"
+   ],
+   [
+    "Cadan Murley",
+    "Wing"
+   ],
+   [
+    "Freddie Steward",
+    "Fullback"
+   ],
+   [
+    "George Furbank",
+    "Fullback"
+   ]
+  ]
+ },
+ "ESP": {
+  "name": "Spain",
+  "source": "2026 World Rugby Nations Cup European-African-Asian Series",
+  "players": [
+   [
+    "Álvaro García",
+    "Hooker"
+   ],
+   [
+    "Diego González",
+    "Hooker"
+   ],
+   [
+    "Santiago Ovejero",
+    "Hooker"
+   ],
+   [
+    "Aristot Benz-Salomon",
+    "Prop"
+   ],
+   [
+    "Jono Benz-Salomon",
+    "Prop"
+   ],
+   [
+    "Raúl Calzón",
+    "Prop"
+   ],
+   [
+    "Thierry Futeu",
+    "Prop"
+   ],
+   [
+    "Joel Merkler",
+    "Prop"
+   ],
+   [
+    "Hugo Pirlet",
+    "Prop"
+   ],
+   [
+    "Guido Reyes",
+    "Prop"
+   ],
+   [
+    "Lucas Santamaría",
+    "Prop"
+   ],
+   [
+    "Luca Tabarot",
+    "Prop"
+   ],
+   [
+    "Jon Zabala",
+    "Prop"
+   ],
+   [
+    "Matthew Foulds",
+    "Lock"
+   ],
+   [
+    "Pablo Guirao",
+    "Lock"
+   ],
+   [
+    "Gauthier Maravat",
+    "Lock"
+   ],
+   [
+    "Ignacio Piñeiro",
+    "Lock"
+   ],
+   [
+    "Antonio Suárez",
+    "Lock"
+   ],
+   [
+    "Imanol Urraza",
+    "Lock"
+   ],
+   [
+    "Manex Ariceta",
+    "Back row"
+   ],
+   [
+    "Vicente Boronat",
+    "Back row"
+   ],
+   [
+    "Ekain Imaz",
+    "Back row"
+   ],
+   [
+    "Raphael Nieto",
+    "Back row"
+   ],
+   [
+    "Mario Pichardie",
+    "Back row"
+   ],
+   [
+    "Valentino Rizzo",
+    "Back row"
+   ],
+   [
+    "Álex Saleta",
+    "Back row"
+   ],
+   [
+    "Matheo Triki",
+    "Back row"
+   ],
+   [
+    "Gabriel Vélez",
+    "Back row"
+   ],
+   [
+    "Kerman Aurrekoetxea",
+    "Scrum-half"
+   ],
+   [
+    "Estanislao Bay",
+    "Scrum-half"
+   ],
+   [
+    "Nico Infer",
+    "Scrum-half"
+   ],
+   [
+    "Pablo Pérez",
+    "Scrum-half"
+   ],
+   [
+    "Bautista Güemes",
+    "Fly-half"
+   ],
+   [
+    "Gonzalo López-Bontempo",
+    "Fly-half"
+   ],
+   [
+    "Lucien Richardis",
+    "Fly-half"
+   ],
+   [
+    "Yago Fernández",
+    "Centre"
+   ],
+   [
+    "Álvar Gimeno",
+    "Centre"
+   ],
+   [
+    "Iñaki Mateu",
+    "Centre"
+   ],
+   [
+    "Martiniano Cian",
+    "Wing"
+   ],
+   [
+    "Gauthier Minguillon",
+    "Wing"
+   ],
+   [
+    "Alejandro Laforga",
+    "Wing"
+   ],
+   [
+    "JW Bell",
+    "Fullback"
+   ]
+  ],
+  "note": "Los tres cuartos que faltaban en la lista se completan con la convocatoria de la Nations Cup 2026 (la misma que usa el partido contra España de la campaña)."
+ },
+ "FIJ": {
+  "name": "Fiji",
+  "source": "2026 Nations Championship Northern Hemisphere Series",
+  "players": [
+   [
+    "Tevita Ikanivere",
+    "Hooker"
+   ],
+   [
+    "Peniami Narisia",
+    "Hooker"
+   ],
+   [
+    "Zuriel Togiatama",
+    "Hooker"
+   ],
+   [
+    "Eroni Mawi",
+    "Prop"
+   ],
+   [
+    "Vilikesa Narisia",
+    "Prop"
+   ],
+   [
+    "Marika Parker",
+    "Prop"
+   ],
+   [
+    "Peni Ravai",
+    "Prop"
+   ],
+   [
+    "Inoke Ravuiwasa",
+    "Prop"
+   ],
+   [
+    "Luke Tagi",
+    "Prop"
+   ],
+   [
+    "Isoa Nasilasila",
+    "Lock"
+   ],
+   [
+    "Pita Gus Sowakula",
+    "Lock"
+   ],
+   [
+    "Setareki Turagacoke",
+    "Lock"
+   ],
+   [
+    "Mesake Vocevoce",
+    "Lock"
+   ],
+   [
+    "Elia Canakaivata",
+    "Back row"
+   ],
+   [
+    "Nathan Hughes",
+    "Back row"
+   ],
+   [
+    "Kitione Salawa",
+    "Back row"
+   ],
+   [
+    "Lekima Tagitagivalu",
+    "Back row"
+   ],
+   [
+    "Joseva Tamani",
+    "Back row"
+   ],
+   [
+    "Peceli Yato",
+    "Back row"
+   ],
+   [
+    "Frank Lomani",
+    "Scrum-half"
+   ],
+   [
+    "Simione Kuruvoli",
+    "Scrum-half"
+   ],
+   [
+    "Terio Tamani",
+    "Scrum-half"
+   ],
+   [
+    "Vilimoni Botitu",
+    "Fly-half"
+   ],
+   [
+    "Caleb Muntz",
+    "Fly-half"
+   ],
+   [
+    "Ben Volavola",
+    "Fly-half"
+   ],
+   [
+    "Setareki Bituniyata",
+    "Centre"
+   ],
+   [
+    "Vinaya Habosi",
+    "Centre"
+   ],
+   [
+    "Sireli Maqala",
+    "Centre"
+   ],
+   [
+    "Iosefo Masi",
+    "Centre"
+   ],
+   [
+    "Josua Tuisova",
+    "Centre"
+   ],
+   [
+    "Ponepati Loganimasi",
+    "Wing"
+   ],
+   [
+    "Salesi Rayasi",
+    "Wing"
+   ],
+   [
+    "Selestino Ravutaumada",
+    "Wing"
+   ],
+   [
+    "Jiuta Wainiqolo",
+    "Wing"
+   ],
+   [
+    "Isikeli Rabitu",
+    "Fullback"
+   ]
+  ]
+ },
+ "FRA": {
+  "name": "France",
+  "source": "2026 Nations Championship Northern Hemisphere Series",
+  "players": [
+   [
+    "Guillaume Cramont",
+    "Hooker"
+   ],
+   [
+    "Maxime Lamothe",
+    "Hooker"
+   ],
+   [
+    "Peato Mauvaka",
+    "Hooker"
+   ],
+   [
+    "Sipili Falatea",
+    "Prop"
+   ],
+   [
+    "Jean-Baptiste Gros",
+    "Prop"
+   ],
+   [
+    "Thomas Laclayat",
+    "Prop"
+   ],
+   [
+    "Régis Montagne",
+    "Prop"
+   ],
+   [
+    "Rodrigue Neti",
+    "Prop"
+   ],
+   [
+    "Jefferson Poirot",
+    "Prop"
+   ],
+   [
+    "Tevita Tatafu",
+    "Prop"
+   ],
+   [
+    "Reda Wardi",
+    "Prop"
+   ],
+   [
+    "Hugo Auradou",
+    "Lock"
+   ],
+   [
+    "Joshua Brennan",
+    "Lock"
+   ],
+   [
+    "Tyler Duguid",
+    "Lock"
+   ],
+   [
+    "Mickaël Guillard",
+    "Lock"
+   ],
+   [
+    "Tom Staniforth",
+    "Lock"
+   ],
+   [
+    "Florian Verhaeghe",
+    "Lock"
+   ],
+   [
+    "Cameron Woki",
+    "Lock"
+   ],
+   [
+    "Grégory Alldritt",
+    "Back row"
+   ],
+   [
+    "Paul Boudehent",
+    "Back row"
+   ],
+   [
+    "Esteban Capilla",
+    "Back row"
+   ],
+   [
+    "François Cros",
+    "Back row"
+   ],
+   [
+    "Alexandre Fischer",
+    "Back row"
+   ],
+   [
+    "Oscar Jégou",
+    "Back row"
+   ],
+   [
+    "Anthony Jelonch",
+    "Back row"
+   ],
+   [
+    "Charles Ollivon",
+    "Back row"
+   ],
+   [
+    "Antoine Dupont",
+    "Scrum-half"
+   ],
+   [
+    "Nolann Le Garrec",
+    "Scrum-half"
+   ],
+   [
+    "Maxime Lucu",
+    "Scrum-half"
+   ],
+   [
+    "Axel Desperes",
+    "Fly-half"
+   ],
+   [
+    "Louis Le Brun",
+    "Fly-half"
+   ],
+   [
+    "Romain Ntamack",
+    "Fly-half"
+   ],
+   [
+    "Nicolas Depoortère",
+    "Centre"
+   ],
+   [
+    "Émilien Gailleton",
+    "Centre"
+   ],
+   [
+    "Kalvin Gourgues",
+    "Centre"
+   ],
+   [
+    "Yoram Moefana",
+    "Centre"
+   ],
+   [
+    "Tani Vili",
+    "Centre"
+   ],
+   [
+    "Jeremy Ward",
+    "Centre"
+   ],
+   [
+    "Théo Attissogbe",
+    "Wing"
+   ],
+   [
+    "Louis Bielle-Biarrey",
+    "Wing"
+   ],
+   [
+    "Mathis Ferté",
+    "Wing"
+   ],
+   [
+    "Théo Forner",
+    "Wing"
+   ],
+   [
+    "Aaron Grandidier-Nkanang",
+    "Wing"
+   ],
+   [
+    "Damian Penaud",
+    "Wing"
+   ],
+   [
+    "Léo Barré",
+    "Fullback"
+   ]
+  ]
+ },
+ "GEO": {
+  "name": "Georgia",
+  "source": "2026 World Rugby Nations Cup European-African-Asian Series",
+  "players": [
+   [
+    "Luka Goginava",
+    "Hooker"
+   ],
+   [
+    "Vakhtang Jincharadze",
+    "Hooker"
+   ],
+   [
+    "Vano Karkadze",
+    "Hooker"
+   ],
+   [
+    "Sergo Abramishvili",
+    "Prop"
+   ],
+   [
+    "Nika Abuladze",
+    "Prop"
+   ],
+   [
+    "Giorgi Akhaladze",
+    "Prop"
+   ],
+   [
+    "Kakhaber Darbaidze",
+    "Prop"
+   ],
+   [
+    "Beka Gigashvili",
+    "Prop"
+   ],
+   [
+    "Giorgi Melikidze",
+    "Prop"
+   ],
+   [
+    "Lasha Phkhakadze",
+    "Prop"
+   ],
+   [
+    "Bachuki Tchumbadze",
+    "Prop"
+   ],
+   [
+    "Mikheil Babunashvili",
+    "Lock"
+   ],
+   [
+    "Lado Chachanidze",
+    "Lock"
+   ],
+   [
+    "Giorgi Javakhia",
+    "Lock"
+   ],
+   [
+    "Gagi Margvelashvili",
+    "Lock"
+   ],
+   [
+    "Kote Mikautadze",
+    "Lock"
+   ],
+   [
+    "Luka Ivanishvili",
+    "Back row"
+   ],
+   [
+    "Tornike Jalagonia",
+    "Back row"
+   ],
+   [
+    "Beka Gorgadze",
+    "Back row"
+   ],
+   [
+    "Beka Saghinadze",
+    "Back row"
+   ],
+   [
+    "Mikheil Shioshvili",
+    "Back row"
+   ],
+   [
+    "Beka Shvangiradze",
+    "Back row"
+   ],
+   [
+    "Ilia Spanderashvili",
+    "Back row"
+   ],
+   [
+    "Gela Aprasidze",
+    "Scrum-half"
+   ],
+   [
+    "Temur Dzodzuashvili",
+    "Scrum-half"
+   ],
+   [
+    "Vasil Lobzhanidze",
+    "Scrum-half"
+   ],
+   [
+    "Luka Matkava",
+    "Fly-half"
+   ],
+   [
+    "Dachi Papunashvili",
+    "Fly-half"
+   ],
+   [
+    "Davit Barbakadze",
+    "Centre"
+   ],
+   [
+    "Tornike Kakhoidze",
+    "Centre"
+   ],
+   [
+    "Giorgi Khaindrava",
+    "Centre"
+   ],
+   [
+    "Giorgi Shvelidze",
+    "Centre"
+   ],
+   [
+    "Luka Tabatadze",
+    "Centre"
+   ],
+   [
+    "Otar Metreveli",
+    "Wing"
+   ],
+   [
+    "Luka Khorbaladze",
+    "Wing"
+   ],
+   [
+    "Akaki Tabutsadze",
+    "Wing"
+   ]
+  ]
+ },
+ "GER": {
+  "name": "Germany",
+  "source": "UK Armed Forces test, November 2024, and preparation for the UAE test",
+  "players": [
+   [
+    "Rewi Pomare",
+    "Hooker"
+   ],
+   [
+    "Andrew Reintges",
+    "Hooker"
+   ],
+   [
+    "Marcus Bachofer",
+    "Prop"
+   ],
+   [
+    "Christophe Edene",
+    "Prop"
+   ],
+   [
+    "Jörn Schröder",
+    "Prop"
+   ],
+   [
+    "Daniel Wolf",
+    "Prop"
+   ],
+   [
+    "Luis Ball",
+    "Lock"
+   ],
+   [
+    "Robert Lehmann",
+    "Lock"
+   ],
+   [
+    "Hassan Rayan",
+    "Lock"
+   ],
+   [
+    "Giovanni Habel-Küffner",
+    "Back row"
+   ],
+   [
+    "Shawn Ingle",
+    "Back row"
+   ],
+   [
+    "Justin Renc",
+    "Back row"
+   ],
+   [
+    "Oliver Stein",
+    "Back row"
+   ],
+   [
+    "Nicolas Hoyer",
+    "Scrum-half"
+   ],
+   [
+    "Niklas Bechtel",
+    "Fly-half"
+   ],
+   [
+    "Bader Pretorius",
+    "Fly-half"
+   ],
+   [
+    "Robin Plümpe",
+    "Centre"
+   ],
+   [
+    "Leo Wolf",
+    "Centre"
+   ],
+   [
+    "Nikolai Klewinghaus",
+    "Wing"
+   ],
+   [
+    "Felix Lammers",
+    "Wing"
+   ],
+   [
+    "Alexander Brosowski",
+    "Fullback"
+   ],
+   [
+    "Jan Piosik",
+    "Fullback"
+   ]
+  ],
+  "note": "Plantilla de noviembre de 2024: es la última publicada."
+ },
+ "HKG": {
+  "name": "Hong Kong",
+  "source": "2026 World Rugby Nations Cup European-African-Asian Series",
+  "players": [
+   [
+    "Harry Baron",
+    "Hooker"
+   ],
+   [
+    "Jude Harding",
+    "Hooker"
+   ],
+   [
+    "Harrison King",
+    "Hooker"
+   ],
+   [
+    "Alexander Post",
+    "Hooker"
+   ],
+   [
+    "Calum Scott",
+    "Hooker"
+   ],
+   [
+    "Keelan Chapman",
+    "Prop"
+   ],
+   [
+    "Rory Cinnamond",
+    "Prop"
+   ],
+   [
+    "Zac Cinnamond",
+    "Prop"
+   ],
+   [
+    "Thomas Concu",
+    "Prop"
+   ],
+   [
+    "Sunia Fameitau",
+    "Prop"
+   ],
+   [
+    "Callum McFeat Smith",
+    "Prop"
+   ],
+   [
+    "Faizal Solomona-Penesa",
+    "Prop"
+   ],
+   [
+    "Lachlan Doheny",
+    "Lock"
+   ],
+   [
+    "Callum McCullough",
+    "Lock"
+   ],
+   [
+    "Max Murphy",
+    "Lock"
+   ],
+   [
+    "James Rivers",
+    "Lock"
+   ],
+   [
+    "Kyle Sullivan",
+    "Lock"
+   ],
+   [
+    "Jack Bartlett",
+    "Back row"
+   ],
+   [
+    "Dana Fourie",
+    "Back row"
+   ],
+   [
+    "Joshua Hrstich",
+    "Back row"
+   ],
+   [
+    "Joseph Knight",
+    "Back row"
+   ],
+   [
+    "Pierce MacKinlay-West",
+    "Back row"
+   ],
+   [
+    "Tyler McNutt",
+    "Back row"
+   ],
+   [
+    "James Sawyer",
+    "Back row"
+   ],
+   [
+    "Sam Tsoi",
+    "Back row"
+   ],
+   [
+    "Jack Combes",
+    "Scrum-half"
+   ],
+   [
+    "Chui Wai Lap Eric",
+    "Scrum-half"
+   ],
+   [
+    "Brendon Nell",
+    "Scrum-half"
+   ],
+   [
+    "Matteo Avitabile",
+    "Fly-half"
+   ],
+   [
+    "Joe Barker",
+    "Fly-half"
+   ],
+   [
+    "Nathan de Thierry",
+    "Fly-half"
+   ],
+   [
+    "Jake Abbott",
+    "Centre"
+   ],
+   [
+    "Ben Axten-Burrett",
+    "Centre"
+   ],
+   [
+    "Isaac Campbell-Wu",
+    "Centre"
+   ],
+   [
+    "Thomas Hill",
+    "Centre"
+   ],
+   [
+    "Maxwell Threlkeld",
+    "Centre"
+   ],
+   [
+    "Oliver Pyle",
+    "Centre"
+   ],
+   [
+    "Guy Spanton",
+    "Centre"
+   ],
+   [
+    "Elliott Quinton",
+    "Centre"
+   ],
+   [
+    "Marcus Ramage",
+    "Centre"
+   ],
+   [
+    "Murray Brechin",
+    "Wing"
+   ],
+   [
+    "Charlie Higson-Smith",
+    "Wing"
+   ],
+   [
+    "Harry Sayers",
+    "Wing"
+   ],
+   [
+    "Sebastian Brien",
+    "Wing"
+   ],
+   [
+    "Paul Altier",
+    "Fullback"
+   ],
+   [
+    "Penetana Carter-Smith",
+    "Fullback"
+   ],
+   [
+    "Dylan McCann",
+    "Fullback"
+   ],
+   [
+    "Matt Worley",
+    "Fullback"
+   ]
+  ]
+ },
+ "IRL": {
+  "name": "Ireland",
+  "source": "2026 Nations Championship Northern Hemisphere Series",
+  "players": [
+   [
+    "Rónan Kelleher",
+    "Hooker"
+   ],
+   [
+    "Gus McCarthy",
+    "Hooker"
+   ],
+   [
+    "Dan Sheehan",
+    "Hooker"
+   ],
+   [
+    "Tom Stewart",
+    "Hooker"
+   ],
+   [
+    "Billy Bohan",
+    "Prop"
+   ],
+   [
+    "Tom Clarkson",
+    "Prop"
+   ],
+   [
+    "Tadhg Furlong",
+    "Prop"
+   ],
+   [
+    "Sam Illo",
+    "Prop"
+   ],
+   [
+    "Tom O'Toole",
+    "Prop"
+   ],
+   [
+    "Andrew Porter",
+    "Prop"
+   ],
+   [
+    "Tadhg Beirne",
+    "Lock"
+   ],
+   [
+    "Joe McCarthy",
+    "Lock"
+   ],
+   [
+    "Darragh Murray",
+    "Lock"
+   ],
+   [
+    "James Ryan",
+    "Lock"
+   ],
+   [
+    "Ryan Baird",
+    "Back row"
+   ],
+   [
+    "David McCann",
+    "Back row"
+   ],
+   [
+    "James McNabney",
+    "Back row"
+   ],
+   [
+    "Cian Prendergast",
+    "Back row"
+   ],
+   [
+    "Nick Timoney",
+    "Back row"
+   ],
+   [
+    "Josh van der Flier",
+    "Back row"
+   ],
+   [
+    "Craig Casey",
+    "Scrum-half"
+   ],
+   [
+    "Nathan Doak",
+    "Scrum-half"
+   ],
+   [
+    "Jamison Gibson-Park",
+    "Scrum-half"
+   ],
+   [
+    "Jamie Benson",
+    "Fly-half"
+   ],
+   [
+    "Ciarán Frawley",
+    "Fly-half"
+   ],
+   [
+    "Sam Prendergast",
+    "Fly-half"
+   ],
+   [
+    "Bundee Aki",
+    "Centre"
+   ],
+   [
+    "Robbie Henshaw",
+    "Centre"
+   ],
+   [
+    "Stuart McCloskey",
+    "Centre"
+   ],
+   [
+    "Garry Ringrose",
+    "Centre"
+   ],
+   [
+    "Robert Baloucoune",
+    "Wing"
+   ],
+   [
+    "Mack Hansen",
+    "Wing"
+   ],
+   [
+    "Jimmy O'Brien",
+    "Wing"
+   ],
+   [
+    "Tommy O'Brien",
+    "Wing"
+   ],
+   [
+    "Jacob Stockdale",
+    "Wing"
+   ],
+   [
+    "Hugo Keenan",
+    "Fullback"
+   ],
+   [
+    "Jamie Osborne",
+    "Fullback"
+   ]
+  ]
+ },
+ "ITA": {
+  "name": "Italy",
+  "source": "2026 Nations Championship Northern Hemisphere Series",
+  "players": [
+   [
+    "Tommaso Di Bartolomeo",
+    "Hooker"
+   ],
+   [
+    "Gianmarco Lucchesi",
+    "Hooker"
+   ],
+   [
+    "Giacomo Nicotera",
+    "Hooker"
+   ],
+   [
+    "Simone Ferrari",
+    "Prop"
+   ],
+   [
+    "Danilo Fischetti",
+    "Prop"
+   ],
+   [
+    "Muhamed Hasa",
+    "Prop"
+   ],
+   [
+    "Ion Neculai",
+    "Prop"
+   ],
+   [
+    "Ivan Nemer",
+    "Prop"
+   ],
+   [
+    "Marco Riccioni",
+    "Prop"
+   ],
+   [
+    "Niccolò Cannone",
+    "Lock"
+   ],
+   [
+    "Mattia Midena",
+    "Lock"
+   ],
+   [
+    "Enoch Opoku-Gyamfi",
+    "Lock"
+   ],
+   [
+    "Federico Ruzza",
+    "Lock"
+   ],
+   [
+    "Lorenzo Cannone",
+    "Back row"
+   ],
+   [
+    "Samuele Locatelli",
+    "Back row"
+   ],
+   [
+    "Alessandro Ortombina",
+    "Back row"
+   ],
+   [
+    "Ross Vintcent",
+    "Back row"
+   ],
+   [
+    "Manuel Zuliani",
+    "Back row"
+   ],
+   [
+    "Alessandro Fusco",
+    "Scrum-half"
+   ],
+   [
+    "Alessandro Garbisi",
+    "Scrum-half"
+   ],
+   [
+    "Stephen Varney",
+    "Scrum-half"
+   ],
+   [
+    "Tommaso Allan",
+    "Fly-half"
+   ],
+   [
+    "Paolo Garbisi",
+    "Fly-half"
+   ],
+   [
+    "Leonardo Marin",
+    "Centre"
+   ],
+   [
+    "Damiano Mazza",
+    "Centre"
+   ],
+   [
+    "Federico Mori",
+    "Centre"
+   ],
+   [
+    "Paolo Odogwu",
+    "Centre"
+   ],
+   [
+    "Mirko Belloni",
+    "Wing"
+   ],
+   [
+    "Monty Ioane",
+    "Wing"
+   ],
+   [
+    "Louis Lynagh",
+    "Wing"
+   ],
+   [
+    "Federico Zanandrea",
+    "Wing"
+   ],
+   [
+    "Ange Capuozzo",
+    "Fullback"
+   ],
+   [
+    "Matt Gallagher",
+    "Fullback"
+   ],
+   [
+    "Giovanni Montemauri",
+    "Fullback"
+   ]
+  ]
+ },
+ "JPN": {
+  "name": "Japan",
+  "source": "2026 Nations Championship Northern Hemisphere Series",
+  "players": [
+   [
+    "Mamoru Harada",
+    "Hooker"
+   ],
+   [
+    "Kenji Sato",
+    "Hooker"
+   ],
+   [
+    "Opeti Helu",
+    "Prop"
+   ],
+   [
+    "Kanato Hirano",
+    "Prop"
+   ],
+   [
+    "Ryosuke Iwaihara",
+    "Prop"
+   ],
+   [
+    "Yota Kamimori",
+    "Prop"
+   ],
+   [
+    "Sena Kimura",
+    "Prop"
+   ],
+   [
+    "Sojiro Otsuka",
+    "Prop"
+   ],
+   [
+    "Shuhei Takeuchi",
+    "Prop"
+   ],
+   [
+    "Keijiro Tamefusa",
+    "Prop"
+   ],
+   [
+    "Ruan Botha",
+    "Lock"
+   ],
+   [
+    "Jack Cornelsen",
+    "Lock"
+   ],
+   [
+    "Warner Dearns",
+    "Lock"
+   ],
+   [
+    "Harry Hockings",
+    "Lock"
+   ],
+   [
+    "Michael Stolberg",
+    "Lock"
+   ],
+   [
+    "Tiennan Costley",
+    "Back row"
+   ],
+   [
+    "Ben Gunter",
+    "Back row"
+   ],
+   [
+    "Esei Ha'angana",
+    "Back row"
+   ],
+   [
+    "Miu Austin Moriyama",
+    "Back row"
+   ],
+   [
+    "Kanji Shimokawa",
+    "Back row"
+   ],
+   [
+    "Shinobu Fujiwara",
+    "Scrum-half"
+   ],
+   [
+    "Kenta Fukuda",
+    "Scrum-half"
+   ],
+   [
+    "Naoto Saitō",
+    "Scrum-half"
+   ],
+   [
+    "Riku Kitahara",
+    "Fly-half"
+   ],
+   [
+    "Shinya Komura",
+    "Fly-half"
+   ],
+   [
+    "Yuki Ikeda",
+    "Centre"
+   ],
+   [
+    "Charlie Lawrence",
+    "Centre"
+   ],
+   [
+    "Chisu Lee",
+    "Centre"
+   ],
+   [
+    "Dylan Riley",
+    "Centre"
+   ],
+   [
+    "Samisoni Tua",
+    "Centre"
+   ],
+   [
+    "Inoke Burua",
+    "Wing"
+   ],
+   [
+    "Kippei Ishida",
+    "Wing"
+   ],
+   [
+    "Koga Nezuka",
+    "Wing"
+   ],
+   [
+    "Riku Tokito",
+    "Wing"
+   ],
+   [
+    "Kazuma Ueda",
+    "Wing"
+   ],
+   [
+    "Takuro Matsunaga",
+    "Fullback"
+   ]
+  ]
+ },
+ "NED": {
+  "name": "Netherlands",
+  "source": "2025 Rugby Europe Championship, called up 22 January 2025",
+  "players": [
+   [
+    "Ross Bennie-Coulson",
+    "Hooker"
+   ],
+   [
+    "Mark Darlington",
+    "Hooker"
+   ],
+   [
+    "Lars Linnenbank",
+    "Hooker"
+   ],
+   [
+    "Mike Mbaud",
+    "Hooker"
+   ],
+   [
+    "David Anderson",
+    "Prop"
+   ],
+   [
+    "Lodi Buijs",
+    "Prop"
+   ],
+   [
+    "Andrew Darlington",
+    "Prop"
+   ],
+   [
+    "Kieran Hogg",
+    "Prop"
+   ],
+   [
+    "Hugo Langelaan",
+    "Prop"
+   ],
+   [
+    "Robin Moenen",
+    "Prop"
+   ],
+   [
+    "Mink Scharink",
+    "Prop"
+   ],
+   [
+    "Jake Stamenković",
+    "Prop"
+   ],
+   [
+    "Koen Bloemen",
+    "Lock"
+   ],
+   [
+    "Jim Boelrijk",
+    "Lock"
+   ],
+   [
+    "Louis Bruinsma",
+    "Lock"
+   ],
+   [
+    "Dennis van Dijken",
+    "Lock"
+   ],
+   [
+    "Marijn Huis",
+    "Lock"
+   ],
+   [
+    "Christopher van Leeuwen",
+    "Lock"
+   ],
+   [
+    "Jade Plane",
+    "Lock"
+   ],
+   [
+    "Dirk Danen",
+    "Back row"
+   ],
+   [
+    "Wolf van Dijk",
+    "Back row"
+   ],
+   [
+    "Guy van den Dries",
+    "Back row"
+   ],
+   [
+    "Dave Koelman",
+    "Back row"
+   ],
+   [
+    "Kevin Krieger",
+    "Back row"
+   ],
+   [
+    "Blake Nightingale",
+    "Back row"
+   ],
+   [
+    "Christopher Raymond",
+    "Back row"
+   ],
+   [
+    "Liam Stone",
+    "Back row"
+   ],
+   [
+    "Niels van de Ven",
+    "Back row"
+   ],
+   [
+    "Maxou Zerdoun",
+    "Back row"
+   ],
+   [
+    "Mark Coebergh",
+    "Scrum-half"
+   ],
+   [
+    "Caleb Korteweg",
+    "Scrum-half"
+   ],
+   [
+    "Hugo Schöller",
+    "Scrum-half"
+   ],
+   [
+    "Marc Mistou",
+    "Fly-half"
+   ],
+   [
+    "Mees van Oord",
+    "Fly-half"
+   ],
+   [
+    "Reinhardt Fortuin",
+    "Fly-half"
+   ],
+   [
+    "Willie du Plessis",
+    "Fly-half"
+   ],
+   [
+    "Storm Carroll",
+    "Centre"
+   ],
+   [
+    "Jules Godfroy",
+    "Centre"
+   ],
+   [
+    "Tyren Kroos",
+    "Centre"
+   ],
+   [
+    "Daily Limmen",
+    "Centre"
+   ],
+   [
+    "Oliva Sialau",
+    "Centre"
+   ],
+   [
+    "David Weersma",
+    "Centre"
+   ],
+   [
+    "Daan van der Avoird",
+    "Wing"
+   ],
+   [
+    "Jort Doornenbal",
+    "Wing"
+   ],
+   [
+    "Jordy Hop",
+    "Wing"
+   ],
+   [
+    "Reinier Pieters",
+    "Wing"
+   ],
+   [
+    "Bart Wierenga",
+    "Wing"
+   ],
+   [
+    "Te Hauora Campbell",
+    "Fullback"
+   ],
+   [
+    "Peter Lydon",
+    "Fullback"
+   ]
+  ],
+  "note": "Tres cuartos (centros, alas y zagueros) tomados de un resumen de la página, sin verificar letra a letra."
+ },
+ "NZL": {
+  "name": "New Zealand",
+  "source": "2026 Nations Championship Northern Hemisphere Series, named 26 October 2026",
+  "players": [
+   [
+    "Codie Taylor",
+    "Hooker"
+   ],
+   [
+    "Samisoni Taukei'aho",
+    "Hooker"
+   ],
+   [
+    "Asafo Aumua",
+    "Hooker"
+   ],
+   [
+    "George Bell",
+    "Hooker"
+   ],
+   [
+    "Ethan de Groot",
+    "Prop"
+   ],
+   [
+    "George Bower",
+    "Prop"
+   ],
+   [
+    "Xavier Numia",
+    "Prop"
+   ],
+   [
+    "Fletcher Newell",
+    "Prop"
+   ],
+   [
+    "Pasilio Tosi",
+    "Prop"
+   ],
+   [
+    "Saula Ma'u",
+    "Prop"
+   ],
+   [
+    "Scott Barrett",
+    "Lock"
+   ],
+   [
+    "Josh Lord",
+    "Lock"
+   ],
+   [
+    "Fabian Holland",
+    "Lock"
+   ],
+   [
+    "Sam Darry",
+    "Lock"
+   ],
+   [
+    "Tupou Vaa'i",
+    "Lock"
+   ],
+   [
+    "Anton Segner",
+    "Loose forward"
+   ],
+   [
+    "Leicester Fainga'anuku",
+    "Loose forward"
+   ],
+   [
+    "Ethan Blackadder",
+    "Loose forward"
+   ],
+   [
+    "Christian Lio-Willie",
+    "Loose forward"
+   ],
+   [
+    "Peter Lakai",
+    "Loose forward"
+   ],
+   [
+    "Wallace Sititi",
+    "Loose forward"
+   ],
+   [
+    "Cam Roigard",
+    "Half-back"
+   ],
+   [
+    "Kyle Preston",
+    "Half-back"
+   ],
+   [
+    "Cortez Ratima",
+    "Half-back"
+   ],
+   [
+    "Richie Mo'unga",
+    "First five-eighth"
+   ],
+   [
+    "Damian McKenzie",
+    "First five-eighth"
+   ],
+   [
+    "Josh Jacomb",
+    "First five-eighth"
+   ],
+   [
+    "Jordie Barrett",
+    "Centre"
+   ],
+   [
+    "Billy Proctor",
+    "Centre"
+   ],
+   [
+    "Timoci Tavatavanawai",
+    "Centre"
+   ],
+   [
+    "Anton Lienert-Brown",
+    "Centre"
+   ],
+   [
+    "Rieko Ioane",
+    "Wing"
+   ],
+   [
+    "Chay Fihaki",
+    "Wing"
+   ],
+   [
+    "Fehi Fineanganofo",
+    "Wing"
+   ],
+   [
+    "Josh Moorby",
+    "Fullback"
+   ],
+   [
+    "Beauden Barrett",
+    "Fullback"
+   ]
+  ]
+ },
+ "POR": {
+  "name": "Portugal",
+  "source": "2026 World Rugby Nations Cup European-African-Asian Series",
+  "players": [
+   [
+    "Luka Begic",
+    "Hooker"
+   ],
+   [
+    "Jason Cornelius",
+    "Hooker"
+   ],
+   [
+    "Pedro Santiago Lopes",
+    "Hooker"
+   ],
+   [
+    "Nuno Mascarenhas",
+    "Hooker"
+   ],
+   [
+    "Abel da Cunha",
+    "Prop"
+   ],
+   [
+    "Alex dos Santos",
+    "Prop"
+   ],
+   [
+    "Diogo Ferreira",
+    "Prop"
+   ],
+   [
+    "António Prim",
+    "Prop"
+   ],
+   [
+    "Cody Thomas",
+    "Prop"
+   ],
+   [
+    "Giorgi Turabelidze",
+    "Prop"
+   ],
+   [
+    "Pedro Vicente",
+    "Prop"
+   ],
+   [
+    "Martim Bello",
+    "Lock"
+   ],
+   [
+    "António Rebelo de Andrade",
+    "Lock"
+   ],
+   [
+    "Pedro Ferreira",
+    "Lock"
+   ],
+   [
+    "José Madeira",
+    "Lock"
+   ],
+   [
+    "Duarte Nunes",
+    "Lock"
+   ],
+   [
+    "Duarte Torgal",
+    "Lock"
+   ],
+   [
+    "Francisco Almeida",
+    "Back row"
+   ],
+   [
+    "André da Cunha",
+    "Back row"
+   ],
+   [
+    "João Granate",
+    "Back row"
+   ],
+   [
+    "Nicolas Martins",
+    "Back row"
+   ],
+   [
+    "José Monteiro",
+    "Back row"
+   ],
+   [
+    "David Wallis",
+    "Back row"
+   ],
+   [
+    "Tomás Amado",
+    "Scrum-half"
+   ],
+   [
+    "Hugo Camacho",
+    "Scrum-half"
+   ],
+   [
+    "Samuel Marques",
+    "Scrum-half"
+   ],
+   [
+    "Hugo Aubry",
+    "Fly-half"
+   ],
+   [
+    "Domingos Cabral",
+    "Fly-half"
+   ],
+   [
+    "Tomás Appleton",
+    "Centre"
+   ],
+   [
+    "Jordan Bacon",
+    "Centre"
+   ],
+   [
+    "Vasco Durão",
+    "Centre"
+   ],
+   [
+    "Rodrigo Marta",
+    "Centre"
+   ],
+   [
+    "Simão Bento",
+    "Wing"
+   ],
+   [
+    "Lucas Martins",
+    "Wing"
+   ],
+   [
+    "Manuel Cardoso Pinto",
+    "Wing"
+   ],
+   [
+    "Vincent Pinto",
+    "Wing"
+   ],
+   [
+    "Raffaele Storti",
+    "Wing"
+   ]
+  ]
+ },
+ "ROU": {
+  "name": "Romania",
+  "source": "2026 World Rugby Nations Cup European-African-Asian Series",
+  "players": [
+   [
+    "Tudor Butnariu",
+    "Hooker"
+   ],
+   [
+    "Adrian Țală",
+    "Hooker"
+   ],
+   [
+    "Gheorghe Gajion",
+    "Prop"
+   ],
+   [
+    "Iulian Harțig",
+    "Prop"
+   ],
+   [
+    "Cosmin Manole",
+    "Prop"
+   ],
+   [
+    "Eduard Matei",
+    "Prop"
+   ],
+   [
+    "Alexandru Savin",
+    "Prop"
+   ],
+   [
+    "James Scott",
+    "Prop"
+   ],
+   [
+    "Joji Sikote",
+    "Prop"
+   ],
+   [
+    "Jean-Pierre Smith",
+    "Prop"
+   ],
+   [
+    "Ștefan Iancu",
+    "Lock"
+   ],
+   [
+    "Andrei Mahu",
+    "Lock"
+   ],
+   [
+    "Adrian Moțoc",
+    "Lock"
+   ],
+   [
+    "Matthew Tweddle",
+    "Lock"
+   ],
+   [
+    "Logan Weidner",
+    "Lock"
+   ],
+   [
+    "Bogdan Andreică",
+    "Back row"
+   ],
+   [
+    "Iacopo Bianchi",
+    "Back row"
+   ],
+   [
+    "Cristi Boboc",
+    "Back row"
+   ],
+   [
+    "Alexander Dinu",
+    "Back row"
+   ],
+   [
+    "Adrian Mitu",
+    "Back row"
+   ],
+   [
+    "Keanan Murray",
+    "Back row"
+   ],
+   [
+    "Mihai Popescu",
+    "Back row"
+   ],
+   [
+    "Etienne Terblanche",
+    "Back row"
+   ],
+   [
+    "Alin Conache",
+    "Scrum-half"
+   ],
+   [
+    "Toma Mîrzac",
+    "Scrum-half"
+   ],
+   [
+    "Rares Mîrzac",
+    "Scrum-half"
+   ],
+   [
+    "Gabriel Rupanu",
+    "Scrum-half"
+   ],
+   [
+    "Ștefan Cojocariu",
+    "Fly-half"
+   ],
+   [
+    "Daniel Plai",
+    "Fly-half"
+   ],
+   [
+    "Alexandru Bucur",
+    "Centre"
+   ],
+   [
+    "Taylor Gontineac",
+    "Centre"
+   ],
+   [
+    "Mihai Graure",
+    "Centre"
+   ],
+   [
+    "Serge Le Mezec",
+    "Centre"
+   ],
+   [
+    "Nicolas Onuțu",
+    "Centre"
+   ],
+   [
+    "Atila Septar",
+    "Centre"
+   ],
+   [
+    "Fonovai Tangimana",
+    "Centre"
+   ],
+   [
+    "Damian Bonaparte",
+    "Wing"
+   ],
+   [
+    "Tevita Manumua",
+    "Wing"
+   ],
+   [
+    "Ovidiu Neagu",
+    "Wing"
+   ],
+   [
+    "Iliesa Tiqe",
+    "Wing"
+   ],
+   [
+    "Eduard Jumătate",
+    "Fullback"
+   ],
+   [
+    "Marius Simionescu",
+    "Fullback"
+   ]
+  ]
+ },
+ "RSA": {
+  "name": "South Africa",
+  "source": "2026 Nations Championship Northern Hemisphere Series, named 28 October 2026",
+  "players": [
+   [
+    "Malcolm Marx",
+    "Hooker"
+   ],
+   [
+    "Jan-Hendrik Wessels",
+    "Hooker"
+   ],
+   [
+    "Thomas du Toit",
+    "Prop"
+   ],
+   [
+    "Wilco Louw",
+    "Prop"
+   ],
+   [
+    "Ntuthuko Mchunu",
+    "Prop"
+   ],
+   [
+    "Ox Nché",
+    "Prop"
+   ],
+   [
+    "Zachary Porthen",
+    "Prop"
+   ],
+   [
+    "Gerhard Steenekamp",
+    "Prop"
+   ],
+   [
+    "Lood de Jager",
+    "Lock"
+   ],
+   [
+    "Salmaan Moerat",
+    "Lock"
+   ],
+   [
+    "Ruan Nortjé",
+    "Lock"
+   ],
+   [
+    "Riley Norton",
+    "Lock"
+   ],
+   [
+    "Franco Mostert",
+    "Lock"
+   ],
+   [
+    "Pieter-Steph du Toit",
+    "Back row"
+   ],
+   [
+    "Siya Kolisi",
+    "Back row"
+   ],
+   [
+    "Paul de Villiers",
+    "Back row"
+   ],
+   [
+    "Cameron Hanekom",
+    "Back row"
+   ],
+   [
+    "Manu Tshituka",
+    "Back row"
+   ],
+   [
+    "Marco van Staden",
+    "Back row"
+   ],
+   [
+    "Jasper Wiese",
+    "Back row"
+   ],
+   [
+    "Cobus Reinach",
+    "Scrum-half"
+   ],
+   [
+    "Morné van den Berg",
+    "Scrum-half"
+   ],
+   [
+    "Grant Williams",
+    "Scrum-half"
+   ],
+   [
+    "Yaqeen Ahmed",
+    "Fly-half"
+   ],
+   [
+    "Sacha Feinberg-Mngomezulu",
+    "Fly-half"
+   ],
+   [
+    "Luan Giliomee",
+    "Fly-half"
+   ],
+   [
+    "Manie Libbok",
+    "Fly-half"
+   ],
+   [
+    "Damian de Allende",
+    "Centre"
+   ],
+   [
+    "Jesse Kriel",
+    "Centre"
+   ],
+   [
+    "Markus Muller",
+    "Centre"
+   ],
+   [
+    "Canan Moodie",
+    "Centre"
+   ],
+   [
+    "Kurt-Lee Arendse",
+    "Wing"
+   ],
+   [
+    "Sebastian de Klerk",
+    "Wing"
+   ],
+   [
+    "Ethan Hooker",
+    "Wing"
+   ],
+   [
+    "Edwill van der Merwe",
+    "Wing"
+   ],
+   [
+    "Aphelele Fassi",
+    "Fullback"
+   ],
+   [
+    "Damian Willemse",
+    "Fullback"
+   ]
+  ]
+ },
+ "SAM": {
+  "name": "Samoa",
+  "source": "2026 World Rugby Nations Cup European-African-Asian Series",
+  "players": [
+   [
+    "Richie Asiata",
+    "Hooker"
+   ],
+   [
+    "Sama Malolo",
+    "Hooker"
+   ],
+   [
+    "Mills Sanerivi",
+    "Hooker"
+   ],
+   [
+    "Michael Alaalatoa",
+    "Prop"
+   ],
+   [
+    "Marco Fepulea'i",
+    "Prop"
+   ],
+   [
+    "Aki Seiuli",
+    "Prop"
+   ],
+   [
+    "Scott Sio",
+    "Prop"
+   ],
+   [
+    "Tietie Tuimauga",
+    "Prop"
+   ],
+   [
+    "Chris Gabriel",
+    "Lock"
+   ],
+   [
+    "Theo McFarland",
+    "Lock"
+   ],
+   [
+    "Ben Nee-Nee",
+    "Lock"
+   ],
+   [
+    "Sam Slade",
+    "Lock"
+   ],
+   [
+    "Miracle Faiʻilagi",
+    "Back row"
+   ],
+   [
+    "Akira Ioane",
+    "Back row"
+   ],
+   [
+    "Niko Jones",
+    "Back row"
+   ],
+   [
+    "Alamanda Motuga",
+    "Back row"
+   ],
+   [
+    "Abraham Papali'i",
+    "Back row"
+   ],
+   [
+    "Joel Lam",
+    "Scrum-half"
+   ],
+   [
+    "Efeso Tavita",
+    "Scrum-half"
+   ],
+   [
+    "Connor Tupai",
+    "Scrum-half"
+   ],
+   [
+    "Josh Ioane",
+    "Fly-half"
+   ],
+   [
+    "Jacob Umaga",
+    "Fly-half"
+   ],
+   [
+    "Lalomilo Lalomilo",
+    "Centre"
+   ],
+   [
+    "Irae Simone",
+    "Centre"
+   ],
+   [
+    "Duncan Paia'aua",
+    "Centre"
+   ],
+   [
+    "Peter Umaga-Jensen",
+    "Centre"
+   ],
+   [
+    "Latrell Smiler-Ah Kiong",
+    "Wing"
+   ],
+   [
+    "AJ Lam",
+    "Wing"
+   ],
+   [
+    "Etene Nanai-Seturo",
+    "Wing"
+   ],
+   [
+    "Shaun Stevenson",
+    "Fullback"
+   ]
+  ]
+ },
+ "SCO": {
+  "name": "Scotland",
+  "source": "2026 Nations Championship Northern Hemisphere Series",
+  "players": [
+   [
+    "Ewan Ashman",
+    "Hooker"
+   ],
+   [
+    "Gregor Hiddleston",
+    "Hooker"
+   ],
+   [
+    "Seb Stephen",
+    "Hooker"
+   ],
+   [
+    "Zander Fagerson",
+    "Prop"
+   ],
+   [
+    "Will Hurd",
+    "Prop"
+   ],
+   [
+    "Nathan McBeth",
+    "Prop"
+   ],
+   [
+    "Elliot Millar-Mills",
+    "Prop"
+   ],
+   [
+    "Pierre Schoeman",
+    "Prop"
+   ],
+   [
+    "Rory Sutherland",
+    "Prop"
+   ],
+   [
+    "Gregor Brown",
+    "Lock"
+   ],
+   [
+    "Scott Cummings",
+    "Lock"
+   ],
+   [
+    "Jonny Gray",
+    "Lock"
+   ],
+   [
+    "Max Williamson",
+    "Lock"
+   ],
+   [
+    "Josh Bayliss",
+    "Back row"
+   ],
+   [
+    "Rory Darge",
+    "Back row"
+   ],
+   [
+    "Jack Dempsey",
+    "Back row"
+   ],
+   [
+    "Matt Fagerson",
+    "Back row"
+   ],
+   [
+    "Ollie Leatherbarrow",
+    "Back row"
+   ],
+   [
+    "Liam McConnell",
+    "Back row"
+   ],
+   [
+    "Jamie Ritchie",
+    "Back row"
+   ],
+   [
+    "Jamie Dobie",
+    "Scrum-half"
+   ],
+   [
+    "George Horne",
+    "Scrum-half"
+   ],
+   [
+    "Ben White",
+    "Scrum-half"
+   ],
+   [
+    "Fergus Burke",
+    "Fly-half"
+   ],
+   [
+    "Finn Russell",
+    "Fly-half"
+   ],
+   [
+    "Rory Hutchinson",
+    "Centre"
+   ],
+   [
+    "Huw Jones",
+    "Centre"
+   ],
+   [
+    "Tom Jordan",
+    "Centre"
+   ],
+   [
+    "Stafford McDowall",
+    "Centre"
+   ],
+   [
+    "Sione Tuipulotu",
+    "Centre"
+   ],
+   [
+    "Darcy Graham",
+    "Wing"
+   ],
+   [
+    "Kyle Rowe",
+    "Wing"
+   ],
+   [
+    "Kyle Steyn",
+    "Wing"
+   ],
+   [
+    "Duhan van der Merwe",
+    "Wing"
+   ],
+   [
+    "Ollie Smith",
+    "Fullback"
+   ],
+   [
+    "Blair Kinghorn",
+    "Fullback"
+   ]
+  ]
+ },
+ "SUI": {
+  "name": "Switzerland",
+  "source": "2022–23 Rugby Europe Trophy",
+  "players": [
+   [
+    "Reuben Bachofner-Brown",
+    "Prop"
+   ],
+   [
+    "Maximiliano Ducommun",
+    "Prop"
+   ],
+   [
+    "Cameron Holestein",
+    "Prop"
+   ],
+   [
+    "Vincent Vial",
+    "Prop"
+   ],
+   [
+    "Alexandre Grillon",
+    "Prop"
+   ],
+   [
+    "Dominic Gorman",
+    "Prop"
+   ],
+   [
+    "Nathan Pelsy",
+    "Hooker"
+   ],
+   [
+    "Maxime Luçon",
+    "Hooker"
+   ],
+   [
+    "Manu Ronza",
+    "Hooker"
+   ],
+   [
+    "Andri Koeferli",
+    "Hooker"
+   ],
+   [
+    "Christian Rohrig",
+    "Lock"
+   ],
+   [
+    "Ben Bodinham",
+    "Lock"
+   ],
+   [
+    "Romin Vivarie",
+    "Lock"
+   ],
+   [
+    "Antoine Salino",
+    "Back row"
+   ],
+   [
+    "Tim Vögtli",
+    "Back row"
+   ],
+   [
+    "George Hallam",
+    "Back row"
+   ],
+   [
+    "Cyril Lin",
+    "Back row"
+   ],
+   [
+    "Nicolas Lugeon",
+    "Back row"
+   ],
+   [
+    "Ahmed Kane",
+    "Back row"
+   ],
+   [
+    "William Meyer",
+    "Scrum-half"
+   ],
+   [
+    "Simon Perrod",
+    "Scrum-half"
+   ],
+   [
+    "Donovan O'Grady",
+    "Scrum-half"
+   ],
+   [
+    "Jules Porcher",
+    "Fly-half"
+   ],
+   [
+    "Jess Roberson",
+    "Centre"
+   ],
+   [
+    "Tommaso Volta",
+    "Centre"
+   ],
+   [
+    "Gaëtan Moser",
+    "Centre"
+   ],
+   [
+    "Lucas Heinrich",
+    "Wing"
+   ],
+   [
+    "Hugo Malyon",
+    "Wing"
+   ],
+   [
+    "Hugh Kisielewski",
+    "Wing"
+   ],
+   [
+    "Jolan Vincent",
+    "Fullback"
+   ]
+  ],
+  "note": "Plantilla antigua (Rugby Europe Trophy 2022-23): es la última publicada."
+ },
+ "TGA": {
+  "name": "Tonga",
+  "source": "2026 World Rugby Nations Cup European-African-Asian Series",
+  "players": [
+   [
+    "Sekope Lopeti-Moli",
+    "Hooker"
+   ],
+   [
+    "Efi Ma'afu",
+    "Hooker"
+   ],
+   [
+    "Siua Maile",
+    "Hooker"
+   ],
+   [
+    "Siegfried Fisiʻihoi",
+    "Prop"
+   ],
+   [
+    "Phil Kite",
+    "Prop"
+   ],
+   [
+    "Paula Latu",
+    "Prop"
+   ],
+   [
+    "Ben Tameifuna",
+    "Prop"
+   ],
+   [
+    "Toma'akino Taufa",
+    "Prop"
+   ],
+   [
+    "Siate Tokolahi",
+    "Prop"
+   ],
+   [
+    "Adam Coleman",
+    "Lock"
+   ],
+   [
+    "Leva Fifita",
+    "Lock"
+   ],
+   [
+    "Justin Mataele",
+    "Lock"
+   ],
+   [
+    "Veikoso Poloniati",
+    "Lock"
+   ],
+   [
+    "Lotu Inisi",
+    "Back row"
+   ],
+   [
+    "Semisi Paea",
+    "Back row"
+   ],
+   [
+    "Otunuku Pauta",
+    "Back row"
+   ],
+   [
+    "Sam Tuitupou",
+    "Back row"
+   ],
+   [
+    "Sione Vailanu",
+    "Back row"
+   ],
+   [
+    "Siaosi Nginingini",
+    "Scrum-half"
+   ],
+   [
+    "Manu Paea",
+    "Scrum-half"
+   ],
+   [
+    "Sonatane Takulua",
+    "Scrum-half"
+   ],
+   [
+    "Patrick Pellegrini",
+    "Fly-half"
+   ],
+   [
+    "Manu Vunipola",
+    "Fly-half"
+   ],
+   [
+    "Malakai Fekitoa",
+    "Centre"
+   ],
+   [
+    "Ngani Laumape",
+    "Centre"
+   ],
+   [
+    "Fetuli Paea",
+    "Centre"
+   ],
+   [
+    "Fine Inisi",
+    "Wing"
+   ],
+   [
+    "John Tapueluelu",
+    "Wing"
+   ],
+   [
+    "Sione Tui",
+    "Wing"
+   ],
+   [
+    "Anzelo Tuitavuki",
+    "Wing"
+   ],
+   [
+    "Taniela Filimone",
+    "Fullback"
+   ]
+  ]
+ },
+ "URU": {
+  "name": "Uruguay",
+  "source": "2026 World Rugby Nations Cup European-African-Asian Series",
+  "players": [
+   [
+    "Germán Kessler",
+    "Hooker"
+   ],
+   [
+    "Germán Kigel",
+    "Hooker"
+   ],
+   [
+    "Sebastián Pérez",
+    "Hooker"
+   ],
+   [
+    "Ignacio Péculo",
+    "Prop"
+   ],
+   [
+    "Mateo Perillo",
+    "Prop"
+   ],
+   [
+    "Reinaldo Piussi",
+    "Prop"
+   ],
+   [
+    "Mateo Sanguinetti",
+    "Prop"
+   ],
+   [
+    "Felipe Aliaga",
+    "Lock"
+   ],
+   [
+    "Ignacio Dotti",
+    "Lock"
+   ],
+   [
+    "Manuel Leindekar",
+    "Lock"
+   ],
+   [
+    "Manuel Rosmarino",
+    "Lock"
+   ],
+   [
+    "Manuel Ardao",
+    "Back row"
+   ],
+   [
+    "Lucas Bianchi",
+    "Back row"
+   ],
+   [
+    "Manuel Diana",
+    "Back row"
+   ],
+   [
+    "Faustino Etchegorry",
+    "Back row"
+   ],
+   [
+    "Pedro Marsico",
+    "Back row"
+   ],
+   [
+    "Mateo Sosa",
+    "Back row"
+   ],
+   [
+    "Pedro Suárez",
+    "Back row"
+   ],
+   [
+    "Ignacio Rodríguez Bosch",
+    "Scrum-half"
+   ],
+   [
+    "Pedro Hoblog",
+    "Scrum-half"
+   ],
+   [
+    "Ícaro Amarillo",
+    "Fly-half"
+   ],
+   [
+    "Jean Cotarmanac'h",
+    "Fly-half"
+   ],
+   [
+    "Justo Ferrario",
+    "Fly-half"
+   ],
+   [
+    "Juan Manuel Alonso",
+    "Centre"
+   ],
+   [
+    "Felipe Arcos Pérez",
+    "Centre"
+   ],
+   [
+    "Joaquín Súarez",
+    "Centre"
+   ],
+   [
+    "Alfonso Perillo",
+    "Centre"
+   ],
+   [
+    "Alfonso Vidal",
+    "Centre"
+   ],
+   [
+    "Ignacio Álvarez Akiki",
+    "Wing"
+   ],
+   [
+    "Ignacio Facciolo",
+    "Wing"
+   ],
+   [
+    "Juan Gonzalez",
+    "Fullback"
+   ],
+   [
+    "Manuel Parodi",
+    "Fullback"
+   ]
+  ]
+ },
+ "USA": {
+  "name": "United States",
+  "source": "2026 World Rugby Nations Cup European-African-Asian Series",
+  "players": [
+   [
+    "Kaleb Geiger",
+    "Hooker"
+   ],
+   [
+    "Shilo Klein",
+    "Hooker"
+   ],
+   [
+    "Sean McNulty",
+    "Hooker"
+   ],
+   [
+    "Kapeli Pifeleti",
+    "Hooker"
+   ],
+   [
+    "Charlie Abel",
+    "Prop"
+   ],
+   [
+    "Jack Iscaro",
+    "Prop"
+   ],
+   [
+    "Ezekiel Lindenmuth",
+    "Prop"
+   ],
+   [
+    "Tonga Kofe",
+    "Prop"
+   ],
+   [
+    "Justus Tavai",
+    "Prop"
+   ],
+   [
+    "Payton Telea-Ilalio",
+    "Prop"
+   ],
+   [
+    "Jason Damm",
+    "Lock"
+   ],
+   [
+    "Nathan Den Hoedt",
+    "Lock"
+   ],
+   [
+    "Rhyno Herbst",
+    "Lock"
+   ],
+   [
+    "Sam Golla",
+    "Lock"
+   ],
+   [
+    "Makeen Alikhan",
+    "Back row"
+   ],
+   [
+    "Benjamín Bonasso",
+    "Back row"
+   ],
+   [
+    "Jamason Faʻanana-Schultz",
+    "Back row"
+   ],
+   [
+    "Nafi Ma'afu",
+    "Back row"
+   ],
+   [
+    "Marno Redelinghuys",
+    "Back row"
+   ],
+   [
+    "Paddy Ryan",
+    "Back row"
+   ],
+   [
+    "Michael Baska",
+    "Scrum-half"
+   ],
+   [
+    "Spencer Huntley",
+    "Scrum-half"
+   ],
+   [
+    "Oscar Lennon",
+    "Scrum-half"
+   ],
+   [
+    "Christopher Hilsenbeck",
+    "Fly-half"
+   ],
+   [
+    "Tom Pittman",
+    "Fly-half"
+   ],
+   [
+    "Dominic Besag",
+    "Centre"
+   ],
+   [
+    "Tavite Lopeti",
+    "Centre"
+   ],
+   [
+    "Cassh Maluia",
+    "Centre"
+   ],
+   [
+    "Noah Brown",
+    "Wing"
+   ],
+   [
+    "Perry Mayo",
+    "Wing"
+   ],
+   [
+    "Rufus McLean",
+    "Wing"
+   ],
+   [
+    "Connor Mooneyham",
+    "Wing"
+   ],
+   [
+    "John Rizzo",
+    "Wing"
+   ],
+   [
+    "Mitch Wilson",
+    "Fullback"
+   ]
+  ]
+ },
+ "WAL": {
+  "name": "Wales",
+  "source": "2026 Nations Championship Northern Hemisphere Series",
+  "players": [
+   [
+    "Liam Belcher",
+    "Hooker"
+   ],
+   [
+    "Ryan Elias",
+    "Hooker"
+   ],
+   [
+    "Dewi Lake",
+    "Hooker"
+   ],
+   [
+    "Rhys Barratt",
+    "Prop"
+   ],
+   [
+    "Rhys Carré",
+    "Prop"
+   ],
+   [
+    "Tomas Francis",
+    "Prop"
+   ],
+   [
+    "Archie Griffin",
+    "Prop"
+   ],
+   [
+    "Dillon Lewis",
+    "Prop"
+   ],
+   [
+    "Nicky Smith",
+    "Prop"
+   ],
+   [
+    "Gareth Thomas",
+    "Prop"
+   ],
+   [
+    "Adam Beard",
+    "Lock"
+   ],
+   [
+    "Ben Carter",
+    "Lock"
+   ],
+   [
+    "Seb Davies",
+    "Lock"
+   ],
+   [
+    "Dafydd Jenkins",
+    "Lock"
+   ],
+   [
+    "Teddy Williams",
+    "Lock"
+   ],
+   [
+    "Taine Basham",
+    "Back row"
+   ],
+   [
+    "James Botham",
+    "Back row"
+   ],
+   [
+    "Kane James",
+    "Back row"
+   ],
+   [
+    "Alex Mann",
+    "Back row"
+   ],
+   [
+    "Jac Morgan",
+    "Back row"
+   ],
+   [
+    "Taine Plumtree",
+    "Back row"
+   ],
+   [
+    "Aaron Wainwright",
+    "Back row"
+   ],
+   [
+    "Che Hope",
+    "Scrum-half"
+   ],
+   [
+    "Reuben Morgan-Williams",
+    "Scrum-half"
+   ],
+   [
+    "Tomos Williams",
+    "Scrum-half"
+   ],
+   [
+    "Sam Costelow",
+    "Fly-half"
+   ],
+   [
+    "Dan Edwards",
+    "Fly-half"
+   ],
+   [
+    "Joe Hawkins",
+    "Centre"
+   ],
+   [
+    "Louie Hennessey",
+    "Centre"
+   ],
+   [
+    "Eddie James",
+    "Centre"
+   ],
+   [
+    "Max Llewellyn",
+    "Centre"
+   ],
+   [
+    "Aneurin Owen",
+    "Centre"
+   ],
+   [
+    "Josh Adams",
+    "Wing"
+   ],
+   [
+    "Gabriel Hamer-Webb",
+    "Wing"
+   ],
+   [
+    "Ellis Mee",
+    "Wing"
+   ],
+   [
+    "Macs Page",
+    "Wing"
+   ],
+   [
+    "Louis Rees-Zammit",
+    "Wing"
+   ],
+   [
+    "Tom Rogers",
+    "Fullback"
+   ],
+   [
+    "Blair Murray",
+    "Fullback"
+   ]
+  ]
+ },
+ "ZIM": {
+  "name": "Zimbabwe",
+  "source": "2026 World Rugby Nations Cup European-African-Asian Series",
+  "players": [
+   [
+    "Bryan Chiang",
+    "Hooker"
+   ],
+   [
+    "Liam Larkan",
+    "Hooker"
+   ],
+   [
+    "Matthew Mandioma",
+    "Hooker"
+   ],
+   [
+    "Tyran Fagan",
+    "Prop"
+   ],
+   [
+    "Bornwell Gwinji",
+    "Prop"
+   ],
+   [
+    "Cleopas Kundiona",
+    "Prop"
+   ],
+   [
+    "Farai Mudariki",
+    "Prop"
+   ],
+   [
+    "Victor Mupunga",
+    "Prop"
+   ],
+   [
+    "Tjide Visser",
+    "Prop"
+   ],
+   [
+    "Daniel Cooke",
+    "Lock"
+   ],
+   [
+    "Dale Lemon",
+    "Lock"
+   ],
+   [
+    "Godfrey Muzanargwo",
+    "Lock"
+   ],
+   [
+    "Gary Porter",
+    "Lock"
+   ],
+   [
+    "Aiden Burnett",
+    "Back row"
+   ],
+   [
+    "Vuyani Dhlomo",
+    "Back row"
+   ],
+   [
+    "Tadiwanashe Gwashu",
+    "Back row"
+   ],
+   [
+    "Tinotenda Mavesere",
+    "Back row"
+   ],
+   [
+    "Dylan Utete",
+    "Back row"
+   ],
+   [
+    "Tyrone Gombe",
+    "Scrum-half"
+   ],
+   [
+    "Hilton Mudariki",
+    "Scrum-half"
+   ],
+   [
+    "Bruce Houston",
+    "Fly-half"
+   ],
+   [
+    "Ian Prior",
+    "Fly-half"
+   ],
+   [
+    "Jason Robertson",
+    "Fly-half"
+   ],
+   [
+    "Ethan Fisher",
+    "Centre"
+   ],
+   [
+    "Dion Khumalo",
+    "Centre"
+   ],
+   [
+    "Kudzai Mashawi",
+    "Centre"
+   ],
+   [
+    "Brandon Mudzekenyedzi",
+    "Centre"
+   ],
+   [
+    "Trevor Gurwe",
+    "Wing"
+   ],
+   [
+    "Matthew McNab",
+    "Wing"
+   ],
+   [
+    "Brendon Mudzwiti",
+    "Wing"
+   ],
+   [
+    "Edward Sigauke",
+    "Wing"
+   ],
+   [
+    "Tapiwa Mafura",
+    "Fullback"
+   ]
+  ]
+ }
+}

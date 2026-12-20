@@ -25,12 +25,17 @@ export function PackSelect({ onBack, onOpen }: { onBack: () => void; onOpen: (pa
       </div>
       <div className="row grow" style={{ alignItems: 'stretch', minHeight: 0 }}>
         <div className="panel col scroll" style={{ flex: '0 0 40%' }}>
-          {index?.packs.filter((p) => p.mode !== 'campaign').map((p) => (
-            <div key={p.id} className={'list-item' + (sel === p.id ? ' sel' : '')} onClick={() => { sfx.click(); setSel(p.id); setPack(null); }}>
-              <div className="col" style={{ gap: 2 }}>
-                <b>{p.name}</b>
-                <span className="small muted">{p.description}</span>
-              </div>
+          {[['Clubes', false], ['Selecciones', true]].map(([title, nat]) => (
+            <div key={title as string} className="col" style={{ gap: 0 }}>
+              <div className="small gold" style={{ margin: '4px 0 2px' }}>{title}</div>
+              {index?.packs.filter((p) => p.mode !== 'campaign' && (p.kind === 'nations') === nat).map((p) => (
+                <div key={p.id} className={'list-item' + (sel === p.id ? ' sel' : '')} onClick={() => { sfx.click(); setSel(p.id); setPack(null); }}>
+                  <div className="col" style={{ gap: 2 }}>
+                    <b>{p.name}</b>
+                    <span className="small muted">{p.description}</span>
+                  </div>
+                </div>
+              ))}
             </div>
           ))}
           {err && <div className="red small">{err}</div>}
@@ -41,6 +46,7 @@ export function PackSelect({ onBack, onOpen }: { onBack: () => void; onOpen: (pa
             <>
               <h3>{pack.meta.competition} · {pack.meta.season}</h3>
               <div className="small muted">{pack.meta.description}</div>
+              {pack.meta.notes?.map((n, i) => <div key={i} className="small muted">· {n}</div>)}
               {existing && (
                 <div className="row">
                   <button className="green grow" onClick={() => onOpen(pack.meta.id, 0, undefined, false)}>Continuar temporada ({pack.teams.find((t) => t.teamId === existing.controlledTeamId)?.name})</button>

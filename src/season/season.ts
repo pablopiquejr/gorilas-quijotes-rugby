@@ -1,4 +1,4 @@
-import type { Fixture, MatchResult, Pack, Player, SeasonSave, Settings, StandingRow, Team } from '../data/types';
+import type { CupFormat, Fixture, KoStage, MadridFormat, MatchResult, Pack, Player, SeasonSave, Settings, StandingRow, Team } from '../data/types';
 import { autoLineup, playerAverage } from '../data/positions';
 import { mulberry32, hashStr } from '../game/rng';
 
@@ -7,6 +7,13 @@ export const DIFF_OFFSET: Record<Settings['difficulty'], number> = { facil: -1.5
 /** Nivel de un equipo en escala 1..10. Los equipos controlados por el usuario se calculan por su plantilla. */
 export function teamLevel(pack: Pack, teamId: string, settings?: Settings): number {
   const t = pack.teams.find((x) => x.teamId === teamId);
+  if (t && t.aiLevel != null && t.levelRef != null) {
+    // Selección: su nivel del ranking, corregido si se han editado las estadísticas de la plantilla
+    const players = pack.roster.filter((p) => p.teamId === teamId);
+    const avg = players.length ? players.reduce((s, p) => s + playerAverage(p), 0) / players.length : t.levelRef;
+    const off = settings && !isControlled(pack, teamId) ? DIFF_OFFSET[settings.difficulty] : 0;
+    return Math.max(1, Math.min(10, t.aiLevel + 2 * (avg - t.levelRef) + off));
+  }
   if (t && t.aiLevel != null && !isControlled(pack, teamId)) {
     return Math.max(1, Math.min(10, t.aiLevel + (settings ? DIFF_OFFSET[settings.difficulty] : 0)));
   }
@@ -87,7 +94,13 @@ export function simulateScore(levelHome: number, levelAway: number, seed: number
   return { homeScore: h.pts, awayScore: a.pts, homeTries: h.tries, awayTries: a.tries, simulated: true };
 }
 
-/** Calendario completo: el del pack, la 2ª fase (si ya se ha generado) y el partido especial de la campaña. */
+export const madridFormat = (pack: Pack): MadridFormat | null => (pack.meta.format?.type === 'madrid-3r' ? pack.meta.format : null);
+export const cupFormat = (pack: Pack): CupFormat | null => (pack.meta.format?.type === 'cup' ? pack.meta.format : null);
+const KO_STAGES: KoStage[] = ['R16', 'QF', 'SF', 'F', '3P'];
+export const isKo = (f: Fixture | null | undefined): boolean => !!f?.stage && (KO_STAGES as string[]).includes(f.stage);
+export const KO_LABEL: Record<KoStage, string> = { R16: 'Octavos de final', QF: 'Cuartos de final', SF: 'Semifinales', F: 'Final', '3P': 'Tercer puesto' };
+
+/** Calendario completo: el del pack, la 2ª fase o las eliminatorias (si ya se han generado) y el partido especial de la campaña. */
 export function allFixtures(pack: Pack, save: SeasonSave): Fixture[] {
   const sp = save.campaign?.special;
   if (!save.phase2 && !sp) return pack.schedule;
@@ -104,9 +117,13 @@ export function fixturesWithResults(pack: Pack, save: SeasonSave): Fixture[] {
 /** Clasificación: 4 victoria, 2 empate, +1 bonus ofensivo (4+ ensayos), +1 bonus defensivo (perder por 7 o menos). */
 export interface TableKey { stage?: Fixture['stage']; group?: string; label: string }
 
-/** Tablas disponibles: en la liga madrileña, 1ª fase A y B y (si existe) los grupos de la 2ª fase. */
+/** Tablas disponibles: en la liga madrileña, 1ª fase A y B y (si existe) los grupos de la 2ª fase; en los torneos, los grupos. */
 export function tableKeys(pack: Pack, save: SeasonSave): TableKey[] {
-  if (!pack.meta.format) return [{ label: pack.meta.competition || 'Clasificación' }];
+  if (cupFormat(pack)) {
+    const groups = [...new Set(pack.schedule.filter((f) => f.stage === 'POOL' && f.group).map((f) => f.group!))].sort();
+    return groups.map((g) => ({ stage: 'POOL' as const, group: g, label: `Grupo ${g}` }));
+  }
+  if (!madridFormat(pack)) return [{ label: pack.meta.competition || 'Clasificación' }];
   const keys: TableKey[] = [{ stage: 'P1', group: 'A', label: '1ª fase · Grupo A' }, { stage: 'P1', group: 'B', label: '1ª fase · Grupo B' }];
   if (save.phase2) keys.unshift({ stage: 'ASC', group: 'ASC', label: 'Grupo Ascenso' }, { stage: 'PER', group: 'PER', label: 'Grupo Permanencia' });
   return keys;
@@ -121,7 +138,7 @@ export function myTableKey(pack: Pack, save: SeasonSave): TableKey {
 
 export function standings(pack: Pack, save: SeasonSave, key?: TableKey): StandingRow[] {
   const k = key ?? myTableKey(pack, save);
-  const fx = fixturesWithResults(pack, save).filter((f) => !f.special && (!k.stage || f.stage === k.stage) && (!k.group || f.group === k.group));
+  const fx = fixturesWithResults(pack, save).filter((f) => !f.special && !isKo(f) && (!k.stage || f.stage === k.stage) && (!k.group || f.group === k.group));
   const ids = new Set<string>();
   if (k.stage) for (const f of fx) { ids.add(f.homeTeamId); if (f.awayTeamId) ids.add(f.awayTeamId); }
   else for (const t of pack.teams) if (!t.guest) ids.add(t.teamId);
@@ -135,8 +152,10 @@ export function standings(pack: Pack, save: SeasonSave, key?: TableKey): Standin
     apply(h, r.homeScore, r.awayScore, r.homeTries, r.awayTries);
     apply(a, r.awayScore, r.homeScore, r.awayTries, r.homeTries);
   }
-  return [...rows.values()].sort((x, y) => y.PTS - x.PTS || (y.TF - y.TC) - (x.TF - x.TC) || y.TF - x.TF);
+  return [...rows.values()].sort(rowOrder);
 }
+/** Orden de clasificación: puntos, diferencia de tantos, tantos a favor y ensayos. */
+const rowOrder = (x: StandingRow, y: StandingRow) => y.PTS - x.PTS || (y.TF - y.TC) - (x.TF - x.TC) || y.TF - x.TF || y.EF - x.EF;
 function apply(row: StandingRow, pf: number, pa: number, tf: number, ta: number) {
   row.J++; row.TF += pf; row.TC += pa; row.EF += tf; row.EC += ta;
   if (pf > pa) { row.G++; row.PTS += 4; } else if (pf === pa) { row.E++; row.PTS += 2; } else { row.P++; if (pa - pf <= 7) { row.BD++; row.PTS += 1; } }
@@ -158,10 +177,135 @@ export function currentRound(pack: Pack, save: SeasonSave): number {
 
 /** Registra el resultado de un partido del usuario y simula el resto de partidos de esa jornada (y descansos previos). */
 export function recordAndAdvance(pack: Pack, save: SeasonSave, fixtureId: string, result: MatchResult, settings: Settings) {
-  save.fixtures[fixtureId] = result;
   const fx = allFixtures(pack, save).find((f) => f.id === fixtureId)!;
+  save.fixtures[fixtureId] = resolveKoDraw(pack, fx, result, settings, seedFor(save.createdAt, fixtureId, 'prorroga'));
   simulateRoundsUpTo(pack, save, fx.round, settings);
+  advanceStages(pack, save);
+}
+
+/**
+ * Eliminatoria empatada a los 80 minutos: se juega la prórroga (simulada). La gana con más probabilidad
+ * el de más nivel y suma un golpe de castigo (3 puntos). Determinista según la semilla.
+ */
+export function resolveKoDraw(pack: Pack, f: Fixture, r: MatchResult, settings: Settings | undefined, seed: number): MatchResult {
+  if (!isKo(f) || !f.awayTeamId || r.homeScore !== r.awayScore) return r;
+  const lh = teamLevel(pack, f.homeTeamId, settings), la = teamLevel(pack, f.awayTeamId, settings);
+  const pHome = Math.max(0.2, Math.min(0.8, 0.5 + (lh - la) * 0.08));
+  const home = mulberry32(seed)() < pHome;
+  return { ...r, homeScore: r.homeScore + (home ? 3 : 0), awayScore: r.awayScore + (home ? 0 : 3), winner: home ? 'home' : 'away', decider: 'extra' };
+}
+
+/** Ganador y perdedor de una eliminatoria ya jugada. */
+export function koWinnerId(f: Fixture, r: MatchResult | null | undefined): string | null {
+  if (!r || !f.awayTeamId) return null;
+  if (r.homeScore !== r.awayScore) return r.homeScore > r.awayScore ? f.homeTeamId : f.awayTeamId;
+  return r.winner === 'away' ? f.awayTeamId : f.homeTeamId;
+}
+export function koLoserId(f: Fixture, r: MatchResult | null | undefined): string | null {
+  const w = koWinnerId(f, r);
+  return w == null ? null : w === f.homeTeamId ? f.awayTeamId : f.homeTeamId;
+}
+
+/** Siguiente fase cuando se acaba la anterior: 2ª fase madrileña o ronda siguiente del torneo. */
+export function advanceStages(pack: Pack, save: SeasonSave) {
   maybeStartPhase2(pack, save);
+  for (let i = 0; i < 8; i++) if (!maybeAdvanceCup(pack, save)) break;
+}
+
+/** Orden de los cabezas de serie en un cuadro de n (1 contra n, y el 1 y el 2 solo se cruzan en la final). */
+function bracketOrder(n: number): number[] {
+  let o = [1, 2];
+  while (o.length < n) { const m = o.length * 2 + 1; o = o.flatMap((s) => [s, m - s]); }
+  return o;
+}
+
+/** Clasificados de la fase de grupos, ordenados como cabezas de serie: primeros, segundos y mejores terceros. */
+export function cupSeeds(pack: Pack, save: SeasonSave, fm: CupFormat): { id: string; pool: string; pos: number }[] {
+  const tables = tableKeys(pack, save).map((k) => ({ g: k.group!, rows: standings(pack, save, k) }));
+  const tier = (pos: number) => tables.map((t) => ({ row: t.rows[pos], g: t.g })).filter((x) => !!x.row).sort((a, b) => rowOrder(a.row, b.row));
+  const out: { id: string; pool: string; pos: number }[] = [];
+  for (let pos = 0; pos < fm.advance; pos++) out.push(...tier(pos).map((x) => ({ id: x.row.teamId, pool: x.g, pos: pos + 1 })));
+  if (fm.bestThirds) out.push(...tier(fm.advance).slice(0, fm.bestThirds).map((x) => ({ id: x.row.teamId, pool: x.g, pos: fm.advance + 1 })));
+  return out;
+}
+
+function koFixture(pack: Pack, fm: CupFormat, stage: KoStage, date0: string, i: number, n: number, home: string, away: string, round: number): Fixture {
+  const late = stage === 'SF' || stage === 'F' || stage === '3P';
+  const venue = fm.venues?.length
+    ? (late && fm.finalVenue ? fm.finalVenue : fm.venues[(i * 3 + round) % fm.venues.length])
+    : (pack.teams.find((t) => t.teamId === home)?.stadium ?? null);
+  // los partidos de una ronda se reparten en varios días
+  const span = n >= 8 ? 4 : n >= 2 ? 2 : 1;
+  const d = new Date(new Date(date0 + 'T12:00:00Z').getTime() + Math.floor((i * span) / n) * 86400000).toISOString().slice(0, 10);
+  return { id: `ko-${stage.toLowerCase()}-${i + 1}`, round, date: d, time: fm.koTime ?? '16:00', homeTeamId: home, awayTeamId: away, venue, played: false, result: null, stage };
+}
+const koNum = (f: Fixture) => Number(f.id.split('-').pop());
+
+/**
+ * Torneo: al acabar la fase de grupos se arma el cuadro (sin cruces del mismo grupo en la primera ronda);
+ * al acabar cada ronda, la siguiente con los ganadores (y el tercer puesto con los que pierden las semis).
+ * Devuelve true si ha generado algo.
+ */
+export function maybeAdvanceCup(pack: Pack, save: SeasonSave): boolean {
+  const fm = cupFormat(pack);
+  if (!fm) return false;
+  const pool = pack.schedule.filter((f) => f.stage === 'POOL' && !f.bye && f.awayTeamId);
+  if (!pool.length || pool.some((f) => !save.fixtures[f.id])) return false;
+  const ko = save.phase2 ?? [];
+  let round = Math.max(...[...pack.schedule, ...ko].map((f) => f.round)) + 1;
+  if (!ko.length) {
+    const seeds = cupSeeds(pack, save, fm);
+    const n = 2 ** Math.floor(Math.log2(Math.max(2, seeds.length)));
+    const order = bracketOrder(n);
+    const pairs: [typeof seeds[number], typeof seeds[number]][] = [];
+    for (let i = 0; i < n / 2; i++) pairs.push([seeds[order[2 * i] - 1], seeds[order[2 * i + 1] - 1]]);
+    // sin cruces del mismo grupo: se cambia el rival por el de otro partido (el más cercano que valga)
+    for (let i = 0; i < pairs.length; i++) {
+      if (pairs[i][0].pool !== pairs[i][1].pool) continue;
+      const js = pairs.map((_, j) => j).filter((j) => j !== i).sort((a, b) => Math.abs(a - i) - Math.abs(b - i));
+      for (const j of js) {
+        const a = pairs[i][1], b = pairs[j][1];
+        if (pairs[i][0].pool !== b.pool && pairs[j][0].pool !== a.pool) { pairs[i][1] = b; pairs[j][1] = a; break; }
+      }
+    }
+    const first = fm.ko.find((k) => 2 ** (fm.ko.length - fm.ko.indexOf(k)) === n) ?? fm.ko[0];
+    save.phase2 = pairs.map(([h, a], i) => koFixture(pack, fm, first.stage, first.date, i, pairs.length, h.id, a.id, round));
+    return true;
+  }
+  // última ronda generada (sin contar el tercer puesto)
+  const main = ko.filter((f) => f.stage !== '3P');
+  const lastStage = main[main.length - 1].stage as Exclude<KoStage, '3P'>;
+  const idx = fm.ko.findIndex((k) => k.stage === lastStage);
+  if (idx < 0 || idx >= fm.ko.length - 1) return false;
+  const cur = main.filter((f) => f.stage === lastStage).sort((a, b) => koNum(a) - koNum(b));
+  if (cur.some((f) => !save.fixtures[f.id])) return false;
+  const winners = cur.map((f) => koWinnerId(f, save.fixtures[f.id])!);
+  const losers = cur.map((f) => koLoserId(f, save.fixtures[f.id])!);
+  const next = fm.ko[idx + 1];
+  const out: Fixture[] = [];
+  if (next.stage === 'F' && fm.bronze && losers.length === 2) out.push(koFixture(pack, fm, '3P', fm.bronzeDate ?? next.date, 0, 1, losers[0], losers[1], round++));
+  for (let i = 0; i < winners.length / 2; i++) out.push(koFixture(pack, fm, next.stage, next.date, i, winners.length / 2, winners[2 * i], winners[2 * i + 1], round));
+  save.phase2 = [...ko, ...out];
+  return true;
+}
+
+/** Cómo ha acabado el torneo: campeón y lo que ha hecho el equipo del usuario. */
+export function cupOutcome(pack: Pack, save: SeasonSave): { champion: string | null; text: string; won: boolean } {
+  const ko = save.phase2 ?? [];
+  const fin = ko.find((f) => f.stage === 'F');
+  const champion = fin ? koWinnerId(fin, save.fixtures[fin.id]) : null;
+  const me = save.controlledTeamId;
+  const mine = ko.filter((f) => (f.homeTeamId === me || f.awayTeamId === me) && save.fixtures[f.id]).sort((a, b) => a.round - b.round);
+  if (!mine.length) {
+    const k = myTableKey(pack, save);
+    const pos = standings(pack, save, k).findIndex((r) => r.teamId === me) + 1;
+    return { champion, text: `Fuera en la fase de grupos (${pos}º del ${k.label})`, won: false };
+  }
+  const last = mine[mine.length - 1];
+  const won = koWinnerId(last, save.fixtures[last.id]) === me;
+  if (last.stage === 'F') return { champion, text: won ? '¡CAMPEONES!' : 'Subcampeones', won };
+  if (last.stage === '3P') return { champion, text: won ? 'Terceros' : 'Cuartos', won: false };
+  return { champion, text: `Eliminados en ${KO_LABEL[last.stage as KoStage].toLowerCase()}`, won: false };
 }
 
 /**
@@ -169,7 +313,7 @@ export function recordAndAdvance(pack: Pack, save: SeasonSave, fixtureId: string
  * pasan al Grupo Ascenso y el resto al Grupo Permanencia. Puntos a cero, una vuelta.
  */
 export function maybeStartPhase2(pack: Pack, save: SeasonSave) {
-  const fm = pack.meta.format;
+  const fm = madridFormat(pack);
   if (!fm || save.phase2) return;
   const p1 = pack.schedule.filter((f) => f.stage === 'P1' && !f.bye && f.awayTeamId);
   if (!p1.length || p1.some((f) => !save.fixtures[f.id])) return;
@@ -205,20 +349,33 @@ export function simulateRoundsUpTo(pack: Pack, save: SeasonSave, round: number, 
     if (f.round > round || f.bye || !f.awayTeamId || save.fixtures[f.id]) continue;
     if (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId) continue;
     const seed = hashStr(save.createdAt + f.id);
-    save.fixtures[f.id] = simulateScore(teamLevel(pack, f.homeTeamId, settings), teamLevel(pack, f.awayTeamId, settings), seed);
+    const r = simulateScore(teamLevel(pack, f.homeTeamId, settings), teamLevel(pack, f.awayTeamId, settings), seed);
+    save.fixtures[f.id] = resolveKoDraw(pack, f, r, settings, seed ^ 0x5bd1e995);
   }
-  maybeStartPhase2(pack, save);
+  advanceStages(pack, save);
 }
 
-/** Si al usuario le toca descansar en la siguiente jornada, avanza simulándola. */
+/**
+ * Avanza simulando todo lo que va antes del próximo partido del usuario (descansos, la otra mitad del grupo...).
+ * Si el usuario ya no tiene partidos (eliminado o temporada acabada), simula hasta el final: en los torneos,
+ * ronda a ronda hasta la final.
+ */
 export function skipByeRounds(pack: Pack, save: SeasonSave, settings: Settings) {
-  maybeStartPhase2(pack, save);
-  const maxRound = Math.max(...allFixtures(pack, save).map((f) => f.round));
-  for (let r = 1; r <= maxRound; r++) {
-    const mine = allFixtures(pack, save).find((f) => f.round === r && !f.bye && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId));
-    const pending = mine && !save.fixtures[mine.id];
-    if (pending) return;
-    simulateRoundsUpTo(pack, save, r, settings);
+  const mineF = (f: Fixture) => !f.bye && !!f.awayTeamId && (f.homeTeamId === save.controlledTeamId || f.awayTeamId === save.controlledTeamId);
+  for (let guard = 0; guard < 40; guard++) {
+    advanceStages(pack, save);
+    const all = allFixtures(pack, save);
+    const maxRound = Math.max(...all.map((f) => f.round));
+    let progressed = false;
+    for (let r = 1; r <= maxRound; r++) {
+      const mine = all.find((f) => f.round === r && mineF(f));
+      if (mine && !save.fixtures[mine.id]) return;
+      if (all.some((f) => f.round === r && !f.bye && f.awayTeamId && !save.fixtures[f.id] && !mineF(f))) {
+        simulateRoundsUpTo(pack, save, r, settings);
+        progressed = true;
+      }
+    }
+    if (!progressed) return;
   }
 }
 

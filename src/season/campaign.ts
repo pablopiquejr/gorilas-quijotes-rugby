@@ -1,4 +1,4 @@
-import type { AttrKey, CampaignState, Division, Fixture, Pack, PackMeta, Player, SeasonOutcome, SeasonSave, Team } from '../data/types';
+import type { AttrKey, CampaignState, Division, Fixture, MadridFormat, Pack, PackMeta, Player, SeasonOutcome, SeasonSave, Team } from '../data/types';
 import { DEFAULT_SETTINGS, SCHEMA_VERSION } from '../data/types';
 import { hashStr, mulberry32 } from '../game/rng';
 import { allFixtures, simulateRoundsUpTo, standings, type TableKey } from './season';
@@ -161,7 +161,6 @@ const seasonSeed = (save: SeasonSave, extra = '') => hashStr(`${save.createdAt}|
 // ---------------------------------------------------------------------------
 // Paquete de la temporada
 
-/** Monta el paquete de la temporada de campaña: los equipos de la división de los Gorilas, sus plantillas y el calendario. */
 /** Lo que mejoran los Gorilas por cada temporada de campaña ya jugada, en cada estadística. */
 export const GROWTH_PER_SEASON = 0.5;
 /** Mejora acumulada de los Gorilas: +0,5 por temporada (tras 3 temporadas, +1,5). */
@@ -175,6 +174,7 @@ export function grownPlayer(p: Player, g: number): Player {
   return { ...p, attributes, baseAttributes: p.attributes };
 }
 
+/** Monta el paquete de la temporada de campaña: los equipos de la división de los Gorilas, sus plantillas y el calendario. */
 export function composeCampaignPack(base: CampaignBase, save: SeasonSave): Pack {
   const c = save.campaign!;
   const d = DIVISIONS[c.division];
@@ -204,7 +204,7 @@ export function composeCampaignPack(base: CampaignBase, save: SeasonSave): Pack 
     season: real ? base[3].meta.season : seasonLabel(c.year),
     competition: d.competition,
     description: base[3].meta.description,
-    format: d.format ? { ...d.format, phase2Start: real ? base[3].meta.format!.phase2Start : phase2StartFor(schedule, d.weekday, c.year), phase2Days: 7 } : undefined,
+    format: d.format ? { ...d.format, phase2Start: real ? (base[3].meta.format as MadridFormat).phase2Start : phase2StartFor(schedule, d.weekday, c.year), phase2Days: 7 } : undefined,
     growth,
   };
   return { meta, teams: all, roster, schedule };

@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import type { Fixture, KitChoice, Lineup, Pack, Player, SeasonSave, Settings } from '../../data/types';
+import type { Fixture, KitChoice, KoStage, Lineup, Pack, Player, SeasonSave, Settings } from '../../data/types';
 import { kitOf } from '../../data/types';
 import { POSITIONS, POS_SHORT, autoLineup, displayName, playerAverage, positionFit, positionSuitability, bestKicker } from '../../data/positions';
 import { loadLineup, saveLineup } from '../../save/storage';
-import { teamById, teamLevel, seedFor } from '../../season/season';
+import { KO_LABEL, isKo, teamById, teamLevel, seedFor } from '../../season/season';
 import { Crest, KitSwatch, Portrait, colorDistance, goFullscreen } from '../common';
 import { sfx } from '../../game/audio';
 import { WEATHER_FX, weatherFor, type WeatherKind } from '../../game/weather';
@@ -119,7 +119,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
     <div className="screen">
       <div className="row between">
         <div className="row"><Crest team={me} /><b className="pink">{me.teamId}</b><span className="muted">vs</span><b>{opp.teamId}</b><Crest team={opp} />
-          <span className="small muted">J{fixture.round} · {fixture.venue}</span></div>
+          <span className="small muted">{fixture.special ? 'Partido especial' : pack.meta.id === 'quick' ? 'Partido rápido' : isKo(fixture) ? KO_LABEL[fixture.stage as KoStage] : `${fixture.stage === 'POOL' ? `Grupo ${fixture.group} · ` : ''}J${fixture.round}`} · {fixture.venue}</span></div>
         <div className="row"><button className="dark sm" onClick={onBack}>Volver</button></div>
       </div>
       {step === 'lineup' && (

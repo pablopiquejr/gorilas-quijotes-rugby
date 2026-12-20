@@ -1,0 +1,170 @@
+[
+  {
+    "teamId": "GEO",
+    "name": "Georgia",
+    "leagueName": "Georgia",
+    "shortName": "Georgia",
+    "city": "Tiflis",
+    "stadium": "Estadio Mikheil Meskhi",
+    "colors": {
+      "primary": "#B00020",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#B00020",
+      "awayShorts": "#B00020"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.6,
+    "logo": "flag-GEO.png",
+    "nation": true,
+    "levelRef": 8.407
+  },
+  {
+    "teamId": "ESP",
+    "name": "España",
+    "leagueName": "España",
+    "shortName": "España",
+    "city": "Madrid",
+    "stadium": "Estadio Nacional Complutense",
+    "colors": {
+      "primary": "#C8102E",
+      "secondary": "#F1BF00",
+      "shorts": "#1B2A5E",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#C8102E",
+      "awayShorts": "#1B2A5E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6.8,
+    "logo": "flag-ESP.png",
+    "nation": true,
+    "levelRef": 8.079
+  },
+  {
+    "teamId": "NED",
+    "name": "Países Bajos",
+    "leagueName": "Países Bajos",
+    "shortName": "Países Bajos",
+    "city": "Ámsterdam",
+    "stadium": "Nationaal Rugby Centrum",
+    "colors": {
+      "primary": "#FF6F00",
+      "secondary": "#FFFFFF",
+      "shorts": "#111111",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#FF6F00",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 5.6,
+    "logo": "flag-NED.png",
+    "nation": true,
+    "levelRef": 7.478
+  },
+  {
+    "teamId": "SUI",
+    "name": "Suiza",
+    "leagueName": "Suiza",
+    "shortName": "Suiza",
+    "city": "Ginebra",
+    "stadium": "Stade de Genève",
+    "colors": {
+      "primary": "#D52B1E",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#D52B1E",
+      "awayShorts": "#D52B1E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 5.6,
+    "logo": "flag-SUI.png",
+    "nation": true,
+    "levelRef": 7.526
+  },
+  {
+    "teamId": "POR",
+    "name": "Portugal",
+    "leagueName": "Portugal",
+    "shortName": "Portugal",
+    "city": "Lisboa",
+    "stadium": "Estádio Nacional do Jamor",
+    "colors": {
+      "primary": "#B5121B",
+      "secondary": "#006600",
+      "shorts": "#006600",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#B5121B",
+      "awayShorts": "#006600"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6.9,
+    "logo": "flag-POR.png",
+    "nation": true,
+    "levelRef": 8.09
+  },
+  {
+    "teamId": "ROU",
+    "name": "Rumanía",
+    "leagueName": "Rumanía",
+    "shortName": "Rumanía",
+    "city": "Bucarest",
+    "stadium": "Arcul de Triumf",
+    "colors": {
+      "primary": "#FCD116",
+      "secondary": "#002B7F",
+      "shorts": "#002B7F",
+      "awayPrimary": "#002B7F",
+      "awaySecondary": "#FCD116",
+      "awayShorts": "#002B7F"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 5.7,
+    "logo": "flag-ROU.png",
+    "nation": true,
+    "levelRef": 7.534
+  },
+  {
+    "teamId": "BEL",
+    "name": "Bélgica",
+    "leagueName": "Bélgica",
+    "shortName": "Bélgica",
+    "city": "Bruselas",
+    "stadium": "Stade Roi Baudouin",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#FDDA24",
+      "shorts": "#111111",
+      "awayPrimary": "#C8102E",
+      "awaySecondary": "#111111",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6.5,
+    "logo": "flag-BEL.png",
+    "nation": true,
+    "levelRef": 7.921
+  },
+  {
+    "teamId": "GER",
+    "name": "Alemania",
+    "leagueName": "Alemania",
+    "shortName": "Alemania",
+    "city": "Heidelberg",
+    "stadium": "Fritz-Grunebaum-Sportpark",
+    "colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#111111",
+      "shorts": "#111111",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#DD0000",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 5.3,
+    "logo": "flag-GER.png",
+    "nation": true,
+    "levelRef": 7.364
+  }
+]
