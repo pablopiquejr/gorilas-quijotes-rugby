@@ -202,20 +202,23 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
     };
     mkPod(podALat, -2.2, [4, 5, 8, 6], [2, 1, 3, 8], [6, 7, 8, 5]);
     mkPod(podBLat, -2.4, [5, 8, 4, 7], [8, 3, 1, 2], [7, 6, 2, 3]);
-    guards.forEach((g, i) => { if (g) targets.set(g, { x: bx - 0.5 * dir, y: clamp(by + (i ? 0.9 : -0.9), 1, 69) }); });
+    // guardas a los lados del ruck (de pie, sin entrar: en el ruck solo hay uno de cada equipo)
+    guards.forEach((g, i) => { if (g) targets.set(g, { x: bx - 1.5 * dir, y: clamp(by + (i ? 1.9 : -1.9), 1, 69) }); });
     // delanteros que no pueden (en el suelo): que se reincorporen detrás del ruck
     for (const e of fwd) if (!targets.has(e)) targets.set(e, { x: bx - 2.6 * dir, y: clamp(by + (e.pos % 2 ? 2 : -2), 1, 69) });
     const podA = pods[0];
     const aY = podA ? targets.get(podA.tip)!.y : by + podALat * s;
     Object.assign(rel, {
       9: [-1.1, 0],
-      // el apertura, en la sombra de la primera tripleta
-      10: [-6.0, aY - by + 0.8 * s],
-      12: [-4.0, lat12 * s],
-      13: [-4.8, lat13 * s],
-      [openWing]: [-5.4, latW * s],
-      15: [-9.5, ((lat12 + lat13) / 2) * s],
-      [blindWing]: blindW >= 9 ? [-5, -Math.min(blindW * 0.85, 24) * s] : [-9, openW * 0.8 * s],
+      // el apertura, en la sombra de la primera tripleta; la línea sale escalonada hacia atrás:
+      // cada uno un poco más profundo que el de dentro (nadie por delante de quien le pasa) y
+      // sin pasarse, para que pasarla no haga recular mucho. Al correr se van poniendo más planos.
+      10: [-5.2, aY - by + 0.8 * s],
+      12: [-6.0, lat12 * s],
+      13: [-6.8, lat13 * s],
+      [openWing]: [-7.4, latW * s],
+      15: [-11, ((lat12 + lat13) / 2) * s],
+      [blindWing]: blindW >= 9 ? [-6.5, -Math.min(blindW * 0.85, 24) * s] : [-10, openW * 0.8 * s],
     });
     for (const e of att) {
       if (targets.has(e)) continue;
@@ -224,7 +227,8 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
     }
   }
   for (const [e, t] of targets) targets.set(e, { x: clamp(t.x, -9.5, 109.5), y: clamp(t.y, 1, 69) });
-  const bound = kind === 'ruck' ? att.filter((e) => (e.pos === 1 || e.pos === 3) && e.canAct) : [];
+  // nadie se queda agarrado al ruck además del que entra (los guardas están de pie a los lados)
+  const bound: Ent[] = [];
 
   // Defensa
   const gap = kind === 'scrum' ? 5 : kind === 'tap' ? 9 : kind === 'lineout' ? 8 : kind === 'restart' ? 10 : 1.6;

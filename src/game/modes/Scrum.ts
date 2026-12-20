@@ -55,8 +55,9 @@ export class ScrumMode implements Mode {
       const openWing = s * dir > 0 ? 14 : 11, blindWing = openWing === 14 ? 11 : 14;
       const backs: Record<number, [number, number]> = {
         9: [-1.2, 2.2 * (this.userFeed === (dir === 1) ? 1 : -1)],
-        10: [-6.5, Math.max(6, openW * 0.2) * s], 12: [-7.5, openW * 0.42 * s], 13: [-8.5, openW * 0.64 * s],
-        [openWing]: [-9, openW * 0.94 * s], [blindWing]: [-8, -Math.max(3, Math.min(blindW * 0.8, 22)) * s], 15: [-15, openW * 0.5 * s],
+        // escalonados hacia atrás, a la misma profundidad que tendrán al salir el balón (nadie recula)
+        10: [-7.9, Math.max(6, openW * 0.2) * s], 12: [-8.7, openW * 0.42 * s], 13: [-9.5, openW * 0.64 * s],
+        [openWing]: [-10.1, openW * 0.94 * s], [blindWing]: [-9.2, -Math.max(3, Math.min(blindW * 0.8, 22)) * s], 15: [-14, openW * 0.5 * s],
       };
       for (const e of ents) {
         const r = backs[e.pos];
@@ -144,7 +145,7 @@ export class ScrumMode implements Mode {
       // el juego sigue: el 9 recoge en la base y se juega la jugada pedida
       sfx.good();
       m.float(this.userFeed ? 'MELÉ GANADA' : '¡MELÉ ROBADA!', this.x, this.y, '#7CFC6A');
-      m.userBall(this.baseX(1) + 0.3, this.y, 'scrum', false, { continuous: true, play: this.userFeed ? m.playCall : 'rojo' });
+      m.userBall(this.baseX(1) + 0.3, this.y, 'scrum', false, { continuous: true, play: this.userFeed ? m.playCall : undefined });
     } else {
       m.stats.scrumsLost++;
       if (this.userFeed) m.stats.turnoversLost++;

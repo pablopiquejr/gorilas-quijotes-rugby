@@ -1,24 +1,33 @@
 import type { Match, Mode, UserBallOpts } from '../Match';
 import { Ent, formation, type Formation, type Pod, type SetKind } from '../entities';
-import { CROSSBAR, G, POST_HALF, PX_Y, VIEW_W } from '../constants';
+import { CROSSBAR, FONT, G, POST_HALF, PX_Y, VIEW_W } from '../constants';
 import { clamp } from '../rng';
 import { crowd, sfx } from '../audio';
 import { bar, dotted, drawButton, ellipse, hit, text, textOutline, type Button } from '../render/draw';
 import { shortName } from '../../data/positions';
-import { playLabel, type PlayCall } from '../plays';
+import { LINE_PLAYS, POD_PLAYS, isPodPlay, playColor, playHelp, playLabel, type PlayCall } from '../plays';
 
 type Sub = 'setup' | 'live' | 'ruck' | 'dead';
 
 interface Ruck {
   t: number; x: number; y: number;
   attFirst: number | null; defFirst: number | null;
-  boost: number; attRun: Ent[]; defRun: Ent[]; tackled: Ent;
+  boost: number; attRun: Ent[]; defRun: Ent[]; tackled: Ent; tackler: Ent;
   /** Pulso del ruck: 1 = nuestro, 0 = suyo. Se gana tocando rápido mientras el jugador está en el suelo. */
   power: number; taps: number; flash: number;
+  /** Forma de la fase siguiente: mientras dura el ruck cada uno va a su sitio, detrás del balón. */
+  form: Formation;
+  /** Primer ruck de la posesión: se eligen dos jugadas encadenadas (el ruck espera mientras tanto). */
+  choose: { pod: PlayCall | null; line: PlayCall | null; t: number } | null;
+  picked: { pod: PlayCall; line: PlayCall } | null;
 }
 
 /** Duración del ruck (tiempo de juego): corto, para que el juego no se pare. */
 const RUCK_T = 1.5;
+/** Tiempo para elegir las jugadas del primer ruck (luego salen las últimas elegidas). */
+const CHOOSE_T = 4.5;
+/** Panel de jugadas del primer ruck (arriba, lejos de los botones y del joystick). */
+const CH = { x: 90, y: 30, w: 300, h: 82 };
 /** Pase adelantado: si el receptor está más de esto por delante del pasador. */
 const FWD_TOL = 0.5;
 /** Joystick para mover al portador (abajo a la izquierda). */
@@ -72,8 +81,13 @@ export class OpenPlay implements Mode {
   /** El 9 espera en la base del ruck hasta que el usuario actúa (o pase automático al apertura). */
   atBase = false;
   baseT = 0;
-  /** Jugada pedida en la fase estática (vale para la primera fase). */
+  /** Jugada en marcha: la de la línea pedida en la melé o touch, o la de la tripleta pedida en el primer ruck. */
   play: { call: PlayCall; active: boolean } | null = null;
+  /** Jugada de la línea que va detrás de la de la tripleta: arranca cuando el balón va al 10 (o en el ruck siguiente). */
+  thenPlay: PlayCall | null = null;
+  /** Rucks ganados ya en esta posesión: en el primero se eligen las dos jugadas. */
+  rucks = 0;
+  choiceBtns: { b: Button; call: PlayCall; row: 0 | 1 }[] = [];
   /** Punta de la tripleta que acaba de recibir del 9: decide en un momento (rojo, negro o chocar). */
   podAuto: { tip: Ent; pod: Pod; t: number } | null = null;
   /** Pase automático (el saltador de la touch se la da al 9). */
@@ -107,7 +121,9 @@ export class OpenPlay implements Mode {
       const t = this.form.targets.get(e);
       if (t) { e.tx = t.x; e.ty = t.y; }
     }
-    if (opts.play && (kind === 'scrum' || kind === 'lineout')) this.play = { call: opts.play, active: true };
+    if (opts.play) this.play = { call: opts.play, active: true };
+    this.thenPlay = opts.then ?? null;
+    this.rucks = opts.rucks ?? 0;
     this.hintT = m.firstPossession && m.cfg.settings.showHints ? 7 : 0;
     m.firstPossession = false;
     m.stats.phases++;
@@ -115,7 +131,8 @@ export class OpenPlay implements Mode {
     if (continuous) this.goLive();
   }
 
-  get clockRunning() { return this.sub !== 'dead'; }
+  /** El reloj se para mientras se eligen las jugadas del primer ruck. */
+  get clockRunning() { return this.sub !== 'dead' && !this.ruck?.choose; }
   get L() { return this.m.oppLevel; }
   private get gqj() { return this.m.cfg.userTeam.teamId === 'GQJ'; }
 
@@ -133,8 +150,17 @@ export class OpenPlay implements Mode {
     else if (Math.abs(x - 22) < 3) zone = '22 PROPIA';
     else if (x >= 95) zone = '¡A 5M!';
     else zone = `A ${Math.max(0, Math.round(100 - x))}M`;
-    const head = this.play?.active ? `JUGADA ${playLabel(this.play.call, this.gqj)}` : `FASE ${this.m.phase}`;
+    const lab = this.chainLabel();
+    const head = lab ? `JUGADA ${lab}` : `FASE ${this.m.phase}`;
     return `${head} | ${zone}`;
+  }
+
+  /** Jugadas en marcha: "NEGRO > CRUZ" (tripleta y luego línea) o solo una. */
+  private chainLabel(): string | null {
+    const calls: PlayCall[] = [];
+    if (this.play?.active) calls.push(this.play.call);
+    if (this.thenPlay) calls.push(this.thenPlay);
+    return calls.length ? calls.map((c) => playLabel(c, this.gqj)).join(' > ') : null;
   }
 
   // ------------------------------------------------------------------ update
@@ -196,7 +222,8 @@ export class OpenPlay implements Mode {
     if (d9) d9.mark = nine;
     // touch: el saltador baja el balón y se lo da al 9
     if (given && this.kind === 'lineout' && nine !== given && nine.canAct) this.autoPass = { to: nine, t: 0.3, toBase: true };
-    if (this.play) m.float(`JUGADA: ${playLabel(this.play.call, this.gqj)}`, c.x - 3, c.y + 7, '#FFD54F');
+    const lab = this.chainLabel();
+    if (lab) m.float(`JUGADA: ${lab}`, c.x - 3, c.y + 7, '#FFD54F');
     sfx.beat();
   }
 
@@ -338,9 +365,16 @@ export class OpenPlay implements Mode {
       if (!p || (e !== p.tip && e !== p.inside && e !== p.outside)) { e.steer(0, 0, dt, 10); return; }
     }
     const sp = this.supportSpot(e, ref);
-    if (this.atBase && e.x > this.bx + 0.6 && e.pos !== 9) {
-      // fuera de juego en el ruck: vuelve andando detrás del balón
-      e.moveTo(this.bx - 1.2, sp.y, e.maxSpeed * 0.45, dt);
+    if (this.atBase) {
+      // balón en la base: cada uno a su sitio de la fase, también hacia atrás (nadie en fuera de juego);
+      // quien sigue por delante del balón vuelve a toda prisa
+      const off = e.x > this.bx - 0.5;
+      e.moveTo(sp.x, sp.y, e.maxSpeed * (off ? 0.95 : e.x > sp.x + 0.3 ? 0.8 : 0.96), dt, off ? 24 : 14);
+      return;
+    }
+    // por delante del balón con el portador casi parado: se vuelve a poner detrás (si no, el pase iría adelantado)
+    if (e.x > ref.x - 0.2 && ref.vx < 2.5) {
+      e.moveTo(sp.x, sp.y, e.maxSpeed * 0.75, dt);
       return;
     }
     const ahead = e.x - sp.x;
@@ -374,7 +408,9 @@ export class OpenPlay implements Mode {
     let depth: number;
     if (e.pos === 15) depth = 7.5;
     else if (e.pos <= 9) depth = 2.4 + Math.min(2.2, lat * 0.08);
-    else depth = clamp(1.6 + lat * 0.1, 1.6, 4.2); // tres cuartos: planos, un poco más atrás cuanto más fuera
+    // tres cuartos: salen escalonados desde el ruck y, al acompañar el pase, se ponen más planos
+    // (siempre por detrás del portador; un poco más atrás cuanto más fuera)
+    else depth = clamp(1.1 + lat * 0.07, 1.1, 3.2);
     return { x: ref.x - depth, y: slotY };
   }
 
@@ -409,7 +445,7 @@ export class OpenPlay implements Mode {
     const p = this.play;
     if (!c || !p?.active) return null;
     const get = (n: number) => this.m.user.find((e) => e.pos === n && e.canAct && e.state !== 'bound') || null;
-    if (c.pos === 9) return p.call === 'rojo' || p.call === 'negro' ? (this.pods[0]?.tip ?? null) : get(10);
+    if (c.pos === 9) return isPodPlay(p.call) ? (this.pods[0]?.tip ?? null) : get(10);
     if (c.pos === 10) return p.call === 'cruz' || p.call === 'zaguero' ? get(12) : p.call === 'sombra' ? (get(13) || get(15)) : null;
     if (c.pos === 12 && p.call === 'zaguero') return get(15);
     return null;
@@ -419,8 +455,8 @@ export class OpenPlay implements Mode {
   private podCall(tip: Ent, pod: Pod) {
     const m = this.m;
     const p = this.play;
-    const call: PlayCall = p?.active && (p.call === 'negro' || p.call === 'rojo') ? p.call : 'rojo';
-    if (p?.active && (p.call === 'negro' || p.call === 'rojo')) p.active = false;
+    const call: PlayCall = p?.active && isPodPlay(p.call) ? p.call : 'rojo';
+    if (p?.active && isPodPlay(p.call)) p.active = false;
     const danger = m.opp.some((d) => d.canAct && d.dist(tip.x, tip.y) < 2.3 && d.x > tip.x - 0.6);
     if (danger) { m.float('¡SE CHOCA!', tip.x, tip.y, '#FFD54F'); return; }
     let to: Ent | null = null;
@@ -557,6 +593,7 @@ export class OpenPlay implements Mode {
     const m = this.m;
     const x = tackled.x, y = tackled.y;
     this.sub = 'ruck';
+    // la jugada en marcha se acaba aquí (la de la línea que iba detrás de un rojo sale de este ruck)
     this.play = null; this.podAuto = null; this.autoPass = null; this.drag = null; this.steerY = null;
     m.ball.holder = tackled; m.ball.state = 'held';
     // el placador se queda en el suelo, en el ruck
@@ -564,13 +601,61 @@ export class OpenPlay implements Mode {
     // al ruck solo entra uno de cada equipo (además del placador y el placado)
     const attRun = m.user.filter((e) => e !== tackled && e.canAct && e.pos !== 9).sort((a, b) => a.dist(x, y) - b.dist(x, y)).slice(0, 1);
     const defRun = m.opp.filter((e) => e !== tackler && e.canAct).sort((a, b) => a.dist(x, y) - b.dist(x, y)).slice(0, 1);
-    this.ruck = { t: 0, x, y, attFirst: null, defFirst: null, boost: 0, attRun, defRun, tackled, power: 0.55, taps: 0, flash: 0 };
+    // los demás se colocan ya para la fase siguiente (la misma forma que tendrán al salir el balón)
+    const form = formation(m.user, m.opp, x, y, 1, 'ruck', m.lastSide);
+    // primer ruck de la posesión: se eligen dos jugadas encadenadas (tripleta y luego línea)
+    const first = this.rucks === 0;
+    if (first) this.thenPlay = null;
+    this.ruck = {
+      t: 0, x, y, attFirst: null, defFirst: null, boost: 0, attRun, defRun, tackled, tackler, power: 0.55, taps: 0, flash: 0,
+      form, choose: first ? { pod: null, line: null, t: 0 } : null, picked: null,
+    };
+    if (first) this.buildChoice();
+  }
+
+  /** Botones del panel de jugadas del primer ruck. */
+  private buildChoice() {
+    if (this.choiceBtns.length) return;
+    const w = 64, gap = 6, x0 = CH.x + 86;
+    POD_PLAYS.forEach((call, i) => this.choiceBtns.push({ call, row: 0, b: { id: call, x: x0 + i * (w + gap), y: CH.y + 17, w, h: 18, label: playLabel(call, this.gqj) } }));
+    LINE_PLAYS.forEach((call, i) => this.choiceBtns.push({ call, row: 1, b: { id: call, x: x0 + i * (w + gap), y: CH.y + 43, w, h: 18, label: playLabel(call, this.gqj) } }));
+  }
+
+  /** Cierra la elección del primer ruck (lo que falte, las últimas elegidas) y el ruck sigue. */
+  private closeChoice() {
+    const r = this.ruck;
+    const ch = r?.choose;
+    if (!r || !ch) return;
+    const m = this.m;
+    const pod = ch.pod ?? m.podCall, line = ch.line ?? m.lineCall;
+    m.podCall = pod; m.lineCall = line;
+    r.picked = { pod, line };
+    r.choose = null;
+    m.float(`${playLabel(pod, this.gqj)} > ${playLabel(line, this.gqj)}`, r.x - 2, r.y + 4, '#FFD54F');
+    sfx.click();
+  }
+
+  private choiceTap(x: number, y: number) {
+    const ch = this.ruck?.choose;
+    if (!ch) return;
+    for (const cb of this.choiceBtns) {
+      if (!hit(cb.b, x, y, 3)) continue;
+      if (cb.row === 0) ch.pod = cb.call; else ch.line = cb.call;
+      sfx.click();
+      if (ch.pod && ch.line) this.closeChoice();
+      return;
+    }
   }
 
   private updateRuck(dt: number) {
     const m = this.m;
     const r = this.ruck!;
-    r.t += dt;
+    if (r.choose) {
+      // eligiendo jugadas: el ruck espera (los del suelo siguen en el suelo) y los demás se van colocando
+      r.choose.t += dt;
+      for (const e of [r.tackled, r.tackler]) if (e.state === 'down') e.timer += dt;
+      if (r.choose.t >= CHOOSE_T) this.closeChoice();
+    } else r.t += dt;
     r.boost = Math.max(0, r.boost - dt * 0.5);
     const mul = 0.84 + this.L * 0.026;
     r.attRun.forEach((e) => {
@@ -585,16 +670,24 @@ export class OpenPlay implements Mode {
     });
     // el medio melé va a la base del ruck para sacar en cuanto se gane
     const nine = m.user.find((e) => e.pos === 9 && e.canAct && e !== r.tackled);
-    if (nine) nine.moveTo(r.x - 1.3, r.y, nine.maxSpeed * 1.3, dt);
-    // el resto no se recoloca: se frena donde está (si está en fuera de juego, vuelve andando)
+    if (nine) nine.moveTo(r.x - 1.3, r.y, nine.maxSpeed * 1.3, dt, 24);
+    // el resto no entra al ruck: se coloca para la fase siguiente, detrás del balón. El que se ha quedado
+    // por delante (fuera de juego) frena en seco y vuelve a toda prisa; los demás van a su sitio a buen ritmo.
     for (const e of m.user) {
       if (e === nine || !e.canAct || r.attRun.includes(e) || e === r.tackled) continue;
-      if (e.x > r.x + 0.5) e.moveTo(r.x - 0.8, e.y, e.maxSpeed * 0.35, dt); else e.steer(0, 0, dt, 6);
+      const t = r.form.targets.get(e);
+      if (!t) { e.steer(0, 0, dt, 6); continue; }
+      const off = e.x > r.x - 0.5;
+      e.moveTo(t.x, t.y, e.maxSpeed * (off ? 0.95 : e.x > t.x + 0.4 ? 0.8 : 0.9), dt, off ? 24 : 14);
     }
+    // la defensa se alinea delante del ruck
     for (const e of m.opp) {
       if (!e.canAct || r.defRun.includes(e)) continue;
-      if (e.x < r.x - 0.5) e.moveTo(r.x + 0.8, e.y, e.maxSpeed * 0.35, dt); else e.steer(0, 0, dt, 6);
+      const t = r.form.targets.get(e);
+      if (!t) { e.steer(0, 0, dt, 6); continue; }
+      e.moveTo(t.x, t.y, e.maxSpeed * mul * 0.8, dt);
     }
+    if (r.choose) return;
 
     // Pulso (el ruck dura la mitad que antes, así que todo va al doble)
     r.flash = Math.max(0, r.flash - dt * 4);
@@ -633,7 +726,11 @@ export class OpenPlay implements Mode {
     } else {
       m.phase++;
       m.log.rucksWon++;
-      m.userBall(r.x, r.y, 'ruck', false);
+      // primer ruck: sale con la jugada de la tripleta y la de la línea detrás; tras un rojo, sale la de la línea
+      const next: UserBallOpts = { rucks: this.rucks + 1 };
+      if (r.picked) { next.play = r.picked.pod; next.then = r.picked.line; }
+      else if (this.thenPlay) next.play = this.thenPlay;
+      m.userBall(r.x, r.y, 'ruck', false, next);
     }
   }
 
@@ -664,6 +761,8 @@ export class OpenPlay implements Mode {
     this.release();
     this.loseCarrier();
     this.podAuto = null; this.autoPass = null;
+    // tripleta -> línea: en cuanto el balón va al 10 arranca la jugada de la línea que iba encadenada
+    if (target.pos === 10 && this.thenPlay) { this.play = { call: this.thenPlay, active: true }; this.thenPlay = null; }
     this.lastPasser = c;
     m.log.passes++;
     if (forward) m.log.forwardPasses++;
@@ -967,7 +1066,10 @@ export class OpenPlay implements Mode {
       }
       return;
     }
-    if (this.sub === 'ruck' && this.ruck) { this.ruckTap(); return; }
+    if (this.sub === 'ruck' && this.ruck) {
+      if (this.ruck.choose) this.choiceTap(x, y); else this.ruckTap();
+      return;
+    }
     if (this.sub !== 'live') return;
     if (this.kickAim) {
       if (x < 112) return; // el lado del joystick no apunta (sería patear hacia atrás)
@@ -1014,6 +1116,14 @@ export class OpenPlay implements Mode {
     if (code === 'ArrowUp' || code === 'KeyW') { this.keys.up = down; if (down) this.release(); }
     if (code === 'ArrowDown' || code === 'KeyS') { this.keys.down = down; if (down) this.release(); }
     if (!down) return;
+    if (this.sub === 'ruck' && this.ruck?.choose) {
+      // teclado: 1-2 tripleta, 3-5 línea; espacio deja las últimas elegidas
+      const ch = this.ruck.choose;
+      const k = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].indexOf(code);
+      if (k >= 0) { if (k < 2) ch.pod = POD_PLAYS[k]; else ch.line = LINE_PLAYS[k - 2]; sfx.click(); }
+      if ((ch.pod && ch.line) || code === 'Space' || code === 'Enter') this.closeChoice();
+      return;
+    }
     if (this.sub === 'ruck' && this.ruck && (code === 'Space' || code === 'Enter')) { this.ruckTap(); return; }
     if (this.sub !== 'live') return;
     const c = this.carrier;
@@ -1154,6 +1264,29 @@ export class OpenPlay implements Mode {
     if (!j && this.hintT > 0) text(ctx, 'MOVER', JOY.x, JOY.y + JOY.r + 3, '#FFFFFF', 'center');
   }
 
+  /** Panel del primer ruck: tripleta y luego línea. */
+  private drawChoice(ctx: CanvasRenderingContext2D) {
+    const ch = this.ruck!.choose!;
+    const { x, y, w, h } = CH;
+    ctx.fillStyle = 'rgba(5,5,5,0.88)';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#FFD54F';
+    ctx.fillRect(x, y, w, 2);
+    ctx.fillRect(x, y + h - 2, w, 2);
+    text(ctx, 'PRIMER RUCK: ELIGE LAS DOS JUGADAS', x + w / 2, y + 5, '#FFD54F', 'center');
+    text(ctx, '1. TRIPLETA', x + 8, y + 22, '#FFFFFF');
+    text(ctx, '2. LÍNEA', x + 8, y + 48, '#FFFFFF');
+    for (const cb of this.choiceBtns) {
+      const on = (cb.row === 0 ? ch.pod : ch.line) === cb.call;
+      cb.b.color = on ? playColor(cb.call) : '#3A3A44';
+      drawButton(ctx, cb.b, on);
+      if (on) { ctx.fillStyle = '#FFD54F'; ctx.fillRect(cb.b.x, cb.b.y + cb.b.h + 2, cb.b.w, 1); }
+    }
+    const last = ch.line ?? ch.pod;
+    text(ctx, last ? playHelp(last) : `SI NO TOCAS: ${playLabel(this.m.podCall, this.gqj)} > ${playLabel(this.m.lineCall, this.gqj)}`, x + w / 2, y + h - 14, '#BBBBBB', 'center');
+    bar(ctx, x + 8, y + h - 5, w - 16, 1, 1 - ch.t / CHOOSE_T, '#FFD54F');
+  }
+
   renderOverlay(ctx: CanvasRenderingContext2D) {
     const m = this.m;
     if (this.sub === 'live' && (this.holding || this.joy)) this.drawJoystick(ctx);
@@ -1174,7 +1307,8 @@ export class OpenPlay implements Mode {
       }
       if (this.kickAim) text(ctx, 'TOCA EL PUNTO DE DESTINO DE LA PATADA', VIEW_W / 2 + 30, 190, '#FFD54F', 'center');
     }
-    if (this.sub === 'ruck' && this.ruck) {
+    if (this.sub === 'ruck' && this.ruck?.choose) this.drawChoice(ctx);
+    else if (this.sub === 'ruck' && this.ruck) {
       const r = this.ruck;
       const W = 200, x0 = Math.round(VIEW_W / 2 - W / 2), y0 = 222;
       ctx.fillStyle = 'rgba(5,5,5,0.85)';
@@ -1192,11 +1326,14 @@ export class OpenPlay implements Mode {
     }
     if (this.atBase && this.sub === 'live' && this.carrier) {
       const des = this.designated();
-      const msg = des
-        ? `FLECHAS: A ${shortName(des.p).toUpperCase()} (${playLabel(this.play!.call, this.gqj)}) · O TOCA A OTRO COMPAÑERO`
+      const lab = this.chainLabel();
+      const msg = des && lab
+        ? `FLECHAS: A ${shortName(des.p).toUpperCase()} · JUGADA ${lab}`
         : 'FLECHAS: A LA TRIPLETA · TOCA AL 10 PARA DÁRSELA EN LA SOMBRA';
       ctx.fillStyle = 'rgba(5,5,5,0.78)';
-      ctx.fillRect(VIEW_W / 2 - 150, 52, 300, 16);
+      ctx.font = FONT;
+      const bw = Math.max(300, Math.ceil(ctx.measureText(msg).width) + 14);
+      ctx.fillRect(Math.round(VIEW_W / 2 - bw / 2), 52, bw, 16);
       text(ctx, msg, VIEW_W / 2, 54, '#FFD54F', 'center');
       bar(ctx, VIEW_W / 2 - 40, 64, 80, 2, 1 - this.baseT / 2.2, '#FFD54F');
     }

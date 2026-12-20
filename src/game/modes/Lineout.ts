@@ -156,7 +156,7 @@ export class LineoutMode implements Mode {
       // el juego sigue: el saltador la baja y se la da al 9
       sfx.good();
       m.float(this.userThrow ? `TOUCH GANADA · ${name}` : `¡TOUCH ROBADA! · ${name}`, this.x, y, '#7CFC6A');
-      m.userBall(this.x, y, 'lineout', false, { continuous: true, carrier: this.jumperU || undefined, play: this.userThrow ? m.playCall : 'rojo' });
+      m.userBall(this.x, y, 'lineout', false, { continuous: true, carrier: this.jumperU || undefined, play: this.userThrow ? m.playCall : undefined });
     } else {
       m.stats.lineoutsLost++;
       if (this.userThrow) { m.stats.turnoversLost++; m.say('¡Ese saque lo hago yo con los ojos cerrados!'); }

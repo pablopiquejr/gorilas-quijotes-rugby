@@ -62,8 +62,12 @@ export type MatchEvent =
   | { type: 'fulltime' }
   | { type: 'pause' };
 
-/** Opciones para dar el balón al usuario sin pausa (juego continuo). */
-export interface UserBallOpts { continuous?: boolean; carrier?: Ent; play?: PlayCall }
+/**
+ * Opciones para dar el balón al usuario sin pausa (juego continuo).
+ * play: jugada con la que sale esta fase; then: jugada de la línea que va detrás (tripleta y luego línea);
+ * rucks: rucks ganados ya en esta posesión (en el primero se eligen las dos jugadas).
+ */
+export interface UserBallOpts { continuous?: boolean; carrier?: Ent; play?: PlayCall; then?: PlayCall; rucks?: number }
 export interface OppBallOpts { continuous?: boolean; y?: number; carrier?: Ent }
 
 /** Botón de pausa: grande y algo más abajo que el marcador (lejos del borde y de las notificaciones). */
@@ -221,8 +225,11 @@ export class Match {
   kicker: Ent;
   firstPossession = true;
   flash = 0;
-  /** Jugada pedida para la próxima fase estática propia. */
-  playCall: PlayCall = 'rojo';
+  /** Jugada de la línea pedida para la próxima melé o touch propia (se recuerda la última). */
+  playCall: PlayCall = 'cruz';
+  /** Últimas jugadas elegidas en el primer ruck (salen por defecto si no se toca nada). */
+  podCall: PlayCall = 'rojo';
+  lineCall: PlayCall = 'cruz';
   /** Dedo principal (para los modos de un solo dedo). */
   private primaryId: number | null = null;
   /** Tamaño de la grada para el ambiente sonoro (0..1). */
@@ -397,7 +404,6 @@ export class Match {
   scrum(x: number, y: number, userFeed: boolean) {
     if (this.stoppage()) return;
     this.timeScale = 1;
-    this.playCall = 'rojo';
     const who = userFeed ? this.cfg.userTeam.teamId : this.cfg.oppTeam.teamId;
     this.enter(() => new ScrumMode(this, clamp(x, 5, 95), clamp(y, 15, 55), userFeed), 'MELÉ', userFeed ? 'Introducimos: elige la jugada' : `Introduce ${who} · los delanteros se agrupan`, '#FFD54F', userFeed);
   }
@@ -406,7 +412,6 @@ export class Match {
     if (this.stoppage()) return;
     this.timeScale = 1;
     this.flagUp = 2.5;
-    this.playCall = 'rojo';
     const who = userThrow ? this.cfg.userTeam.teamId : this.cfg.oppTeam.teamId;
     this.enter(() => new LineoutMode(this, clamp(x, 5, 95), side, userThrow), 'TOUCH', userThrow ? 'Sacamos: elige la jugada' : `Saca ${who} · se forma la fila`, '#FFD54F', userThrow);
   }
