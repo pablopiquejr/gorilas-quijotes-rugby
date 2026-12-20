@@ -2,7 +2,8 @@ import type { Match, Mode } from '../Match';
 import type { Ent } from '../entities';
 import { VIEW_W } from '../constants';
 import { sfx } from '../audio';
-import { text, textOutline } from '../render/draw';
+import { drawButton, hit, text, textOutline, type Button } from '../render/draw';
+import { PLAY_ORDER, playHelp, playLabel, type PlayCall } from '../plays';
 
 /**
  * Pausa de colocación antes de una jugada (cambio de posesión, melé, touch, saque...).
@@ -23,10 +24,17 @@ export class ArrangeMode implements Mode {
   settledT = 0;
   readyT = -1;
   hurry = 1;
+  /** Botones de jugada (solo en melé y touch propias). */
+  playBtns: { b: Button; call: PlayCall }[] = [];
 
-  constructor(m: Match, next: Mode, dest: Map<Ent, { x: number; y: number }>, title: string, sub: string, color: string) {
+  constructor(m: Match, next: Mode, dest: Map<Ent, { x: number; y: number }>, title: string, sub: string, color: string, plays = false) {
     this.m = m; this.next = next; this.dest = dest;
     this.title = title; this.sub = sub; this.color = color;
+    if (plays) {
+      const gqj = m.cfg.userTeam.teamId === 'GQJ';
+      const w = 78, gap = 5, x0 = Math.round(VIEW_W / 2 - (PLAY_ORDER.length * (w + gap) - gap) / 2);
+      this.playBtns = PLAY_ORDER.map((call, i) => ({ call, b: { id: call, x: x0 + i * (w + gap), y: 112, w, h: 22, label: playLabel(call, gqj) } }));
+    }
   }
 
   focus() { return this.next.focus ? this.next.focus() : { x: this.m.ball.x, y: this.m.ball.y, lead: 0 }; }
@@ -58,7 +66,10 @@ export class ArrangeMode implements Mode {
     this.m.mode = this.next;
   }
 
-  pointerDown() {
+  pointerDown(x: number, y: number) {
+    for (const pb of this.playBtns) {
+      if (hit(pb.b, x, y, 2)) { this.m.playCall = pb.call; sfx.click(); return; }
+    }
     if (this.readyT >= 0) { sfx.click(); this.go(); }
     else this.hurry = 2.5; // acelera la colocación (sin teletransportes)
   }
@@ -76,5 +87,17 @@ export class ArrangeMode implements Mode {
     const ready = this.readyT >= 0;
     const blink = Math.floor(this.m.t * 2.5) % 2 === 0;
     text(ctx, ready ? (blink ? 'TOCA PARA JUGAR' : '') : 'COLOCÁNDOSE...', VIEW_W / 2, y0 + 38, ready ? '#FFD54F' : '#9E9E9E', 'center');
+    if (this.playBtns.length) {
+      ctx.fillStyle = 'rgba(5,5,5,0.86)';
+      ctx.fillRect(this.playBtns[0].b.x - 6, 92, this.playBtns.length * 83 + 7, 58);
+      text(ctx, 'JUGADA', VIEW_W / 2, 98, '#FFD54F', 'center');
+      for (const pb of this.playBtns) {
+        const on = this.m.playCall === pb.call;
+        pb.b.color = on ? (pb.call === 'rojo' ? '#C62828' : pb.call === 'negro' ? '#111111' : '#FF4FA3') : '#3A3A44';
+        drawButton(ctx, pb.b, on);
+        if (on) { ctx.fillStyle = '#FFD54F'; ctx.fillRect(pb.b.x, pb.b.y + pb.b.h + 2, pb.b.w, 2); }
+      }
+      text(ctx, playHelp(this.m.playCall), VIEW_W / 2, 140, '#FFFFFF', 'center');
+    }
   }
 }

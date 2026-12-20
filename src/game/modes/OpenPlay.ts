@@ -1,10 +1,11 @@
-import type { Match, Mode } from '../Match';
-import { Ent, formation, type Formation, type SetKind } from '../entities';
-import { CROSSBAR, G, HUD_H, POST_HALF, PX_Y, VIEW_W } from '../constants';
+import type { Match, Mode, UserBallOpts } from '../Match';
+import { Ent, formation, type Formation, type Pod, type SetKind } from '../entities';
+import { CROSSBAR, G, POST_HALF, PX_Y, VIEW_W } from '../constants';
 import { clamp } from '../rng';
-import { sfx } from '../audio';
+import { crowd, sfx } from '../audio';
 import { bar, dotted, drawButton, ellipse, hit, text, textOutline, type Button } from '../render/draw';
 import { shortName } from '../../data/positions';
+import { playLabel, type PlayCall } from '../plays';
 
 type Sub = 'setup' | 'live' | 'ruck' | 'dead';
 
@@ -16,28 +17,38 @@ interface Ruck {
   power: number; taps: number; flash: number;
 }
 
-/** Duración del ruck (tiempo de juego). */
-const RUCK_T = 3.0;
+/** Duración del ruck (tiempo de juego): corto, para que el juego no se pare. */
+const RUCK_T = 1.5;
+/** Pase adelantado: si el receptor está más de esto por delante del pasador. */
+const FWD_TOL = 0.5;
+/** Joystick para mover al portador (abajo a la izquierda). */
+const JOY = { x: 60, y: 204, r: 26 };
 
 /** PHASE_PLAY: posesión del usuario en juego abierto. */
 export class OpenPlay implements Mode {
   name = 'PHASE_PLAY';
   showField = true;
+  multiTouch = true;
   m: Match;
   sub: Sub = 'setup';
   kind: SetKind;
   bx: number; by: number;
   form: Formation;
+  /** Tripletas de delanteros de esta fase. */
+  pods: Pod[] = [];
   setupT = 0;
   carrier: Ent | null = null;
+  lastPasser: Ent | null = null;
   jogT = 0;
   slowT = 0;
   evadeT = 0; dodgeT = 0; dodgeDir = 0; dodgeCd = 0;
   steerY: number | null = null;
-  drag: { x: number; y: number; ty0: number; t: number; moved: number; flicked: boolean; target: Ent | null } | null = null;
+  drag: { id: number; x: number; y: number; ty0: number; t: number; moved: number; flicked: boolean; target: Ent | null } | null = null;
+  joy: { id: number; nx: number; ny: number } | null = null;
   keys = { up: false, down: false };
   kickAim = false;
   aiming = false;
+  aimId: number | null = null;
   aim: { x: number; y: number } | null = null;
   chasers: Ent[] = [];
   chaseT = 0;
@@ -47,12 +58,12 @@ export class OpenPlay implements Mode {
   deadT = 0;
   deadCb: (() => void) | null = null;
   kickLand: { x: number; y: number } | null = null;
-  kickX = 0;
+  kickX = 0; kickY = 0;
   looseT = 0;
   gatherT = 0;
   kickBtn: Button = { id: 'kick', x: VIEW_W - 108, y: 208, w: 48, h: 40, label: 'PATADA' };
   // izquierda del portador = hacia arriba en pantalla (ataca hacia la derecha)
-  // Lado derecho: pases y patada. El lado izquierdo queda libre para moverse.
+  // Lado derecho: pases y patada. El lado izquierdo es para el joystick.
   passL: Button = { id: 'passL', x: VIEW_W - 54, y: 208, w: 48, h: 18, label: '  IZQ', color: '#3949AB' };
   passR: Button = { id: 'passR', x: VIEW_W - 54, y: 230, w: 48, h: 18, label: '  DCHA', color: '#3949AB' };
   hintT: number;
@@ -61,14 +72,22 @@ export class OpenPlay implements Mode {
   /** El 9 espera en la base del ruck hasta que el usuario actúa (o pase automático al apertura). */
   atBase = false;
   baseT = 0;
+  /** Jugada pedida en la fase estática (vale para la primera fase). */
+  play: { call: PlayCall; active: boolean } | null = null;
+  /** Punta de la tripleta que acaba de recibir del 9: decide en un momento (rojo, negro o chocar). */
+  podAuto: { tip: Ent; pod: Pod; t: number } | null = null;
+  /** Pase automático (el saltador de la touch se la da al 9). */
+  autoPass: { to: Ent; t: number; toBase: boolean } | null = null;
+  opts: UserBallOpts;
 
   /**
-   * @param continuous tras ganar un ruck: el juego no se para ni se recoloca a nadie; el 9 (que ya
-   *   ha ido a la base durante el ruck) recoge y se sigue jugando desde donde está cada uno.
+   * @param continuous el juego no se para ni se recoloca a nadie (tras ruck, melé, touch o recogida):
+   *   se sigue jugando desde donde está cada uno.
    */
-  constructor(m: Match, bx: number, by: number, kind: SetKind, continuous = false) {
+  constructor(m: Match, bx: number, by: number, kind: SetKind, continuous = false, opts: UserBallOpts = {}) {
     this.m = m;
     this.kind = kind;
+    this.opts = opts;
     this.bx = clamp(bx, 1, 97);
     this.by = kind === 'lineout' ? by : clamp(by, 6, 64);
     const keep = kind === 'ruck' ? m.lastSide : undefined;
@@ -76,23 +95,29 @@ export class OpenPlay implements Mode {
     m.lastSide = this.form.side;
     const L = m.oppLevel;
     this.reactT = clamp(0.75 - L * 0.045, 0.25, 0.7) + (kind === 'tap' ? 0.4 : 0);
+    if (continuous && kind === 'restart') this.reactT = 0.1;
+    // si se viene con el joystick pulsado (ruck tras ruck), se mantiene
+    const prev = m.mode;
+    if (continuous && prev instanceof OpenPlay && prev.joy) this.joy = { ...prev.joy };
     const b = m.ball;
-    b.holder = null; b.state = 'dead'; b.x = this.bx - 0.3; b.y = this.by; b.z = 0; b.vx = b.vy = b.vz = 0;
+    b.holder = null; b.state = 'dead'; b.x = this.bx - 0.3; b.y = this.by; b.z = 0; b.vx = b.vy = b.vz = 0; b.pass = null;
     for (const e of m.all) {
       if (e.state === 'cheer') e.state = 'run';
       e.offsideHold = 0;
       const t = this.form.targets.get(e);
       if (t) { e.tx = t.x; e.ty = t.y; }
     }
+    if (opts.play && (kind === 'scrum' || kind === 'lineout')) this.play = { call: opts.play, active: true };
     this.hintT = m.firstPossession && m.cfg.settings.showHints ? 7 : 0;
     m.firstPossession = false;
     m.stats.phases++;
-    if (kind === 'restart' || kind === 'tap') m.snapCamera();
+    if ((kind === 'restart' || kind === 'tap') && !continuous) m.snapCamera();
     if (continuous) this.goLive();
   }
 
   get clockRunning() { return this.sub !== 'dead'; }
   get L() { return this.m.oppLevel; }
+  private get gqj() { return this.m.cfg.userTeam.teamId === 'GQJ'; }
 
   focus() {
     const b = this.m.ball;
@@ -108,7 +133,8 @@ export class OpenPlay implements Mode {
     else if (Math.abs(x - 22) < 3) zone = '22 PROPIA';
     else if (x >= 95) zone = '¡A 5M!';
     else zone = `A ${Math.max(0, Math.round(100 - x))}M`;
-    return `FASE ${this.m.phase} | ${zone}`;
+    const head = this.play?.active ? `JUGADA ${playLabel(this.play.call, this.gqj)}` : `FASE ${this.m.phase}`;
+    return `${head} | ${zone}`;
   }
 
   // ------------------------------------------------------------------ update
@@ -145,24 +171,32 @@ export class OpenPlay implements Mode {
     const m = this.m;
     this.sub = 'live';
     const nine = m.user.find((e) => e.pos === 9)!;
+    const given = this.opts.carrier && this.opts.carrier.canAct ? this.opts.carrier : null;
     // Si el 9 no está en su sitio (lejos), recoge el jugador más cercano al balón
-    let c = nine;
-    if (nine.dist(this.bx, this.by) > 4 || !nine.canAct) {
+    let c = given || nine;
+    if (!given && (nine.dist(this.bx, this.by) > 4 || !nine.canAct)) {
       c = m.user.filter((e) => e.canAct).sort((a, b) => a.dist(this.bx, this.by) - b.dist(this.bx, this.by))[0] || nine;
     }
     this.setCarrier(c);
     this.jogT = 0;
-    this.atBase = this.kind !== 'restart';
+    this.atBase = !given && this.kind !== 'restart';
     this.baseT = 0;
+    // Forma de ataque: tras melé, touch o recogida, los delanteros salen hacia las tripletas
+    const shape = this.kind === 'ruck' || this.kind === 'tap' ? this.form : formation(m.user, m.opp, this.bx, this.by, 1, 'tap', this.form.side);
+    this.pods = shape.pods;
     for (const e of m.user) {
-      const t = this.form.targets.get(e)!;
-      e.offX = Math.min(-1.2, t.x - this.bx);
+      const t = shape.targets.get(e);
+      if (!t) continue;
+      e.offX = t.x - this.bx;
       e.offY = t.y - this.by;
-      if (this.form.bound.includes(e)) { e.state = 'bound'; e.timer = 0.9; e.offX = -3; }
+      if (this.form.bound.includes(e) && e !== c && e.dist(this.bx, this.by) < 3.5) { e.state = 'bound'; e.timer = 0.9; e.offX = -3; }
     }
     for (const d of m.opp) d.mark = this.form.marks.get(d) || null;
     const d9 = m.opp.find((d) => d.pos === 9);
     if (d9) d9.mark = nine;
+    // touch: el saltador baja el balón y se lo da al 9
+    if (given && this.kind === 'lineout' && nine !== given && nine.canAct) this.autoPass = { to: nine, t: 0.3, toBase: true };
+    if (this.play) m.float(`JUGADA: ${playLabel(this.play.call, this.gqj)}`, c.x - 3, c.y + 7, '#FFD54F');
     sfx.beat();
   }
 
@@ -175,11 +209,21 @@ export class OpenPlay implements Mode {
 
   private setCarrier(e: Ent) {
     const b = this.m.ball;
+    const prev = this.lastPasser;
     this.carrier = e;
     b.holder = e; b.state = 'held';
     this.carryStart = e.x;
     if (e.team === 0) this.m.log.carries++;
     this.passChecked.clear();
+    // tripleta: si la punta recibe del 9, decide en un momento (rojo, negro o chocar)
+    const pod = this.pods.find((p) => p.tip === e);
+    if (pod && prev && prev.pos === 9) this.podAuto = { tip: e, pod, t: 0.35 };
+    // fin de la jugada de línea cuando recibe quien la termina
+    const p = this.play;
+    if (p?.active && ((p.call === 'cruz' && e.pos === 12) || (p.call === 'sombra' && (e.pos === 13 || e.pos === 15)) || (p.call === 'zaguero' && e.pos === 15))) {
+      p.active = false;
+      this.m.float(`¡${playLabel(p.call, this.gqj)}!`, e.x, e.y, '#FFD54F');
+    }
   }
 
   private loseCarrier() {
@@ -190,6 +234,8 @@ export class OpenPlay implements Mode {
     this.carrier = null;
   }
 
+  private isForward(from: Ent, to: Ent) { return to.x > from.x + FWD_TOL; }
+
   private updateLive(dt: number) {
     const m = this.m;
     // quien no lleva el balón recupera el aliento
@@ -197,45 +243,73 @@ export class OpenPlay implements Mode {
     const b = m.ball;
     this.dodgeCd -= dt; this.evadeT -= dt; this.slowT -= dt;
     if (this.jogT > 0) this.jogT -= dt;
+
+    // --- decisiones automáticas: saltador -> 9 y punta de la tripleta
+    if (this.autoPass && this.carrier && b.holder === this.carrier) {
+      this.autoPass.t -= dt;
+      if (this.autoPass.t <= 0) { const ap = this.autoPass; this.autoPass = null; if (ap.to.canAct) this.pass(ap.to, ap.toBase); }
+    }
+    if (this.podAuto) {
+      const pa = this.podAuto;
+      if (b.holder !== pa.tip || this.carrier !== pa.tip || !pa.tip.canAct) this.podAuto = null;
+      else if ((pa.t -= dt) <= 0) { this.podAuto = null; this.podCall(pa.tip, pa.pod); }
+    }
+
     const c = this.carrier;
+    const holding = !!c && b.holder === c && c.canAct;
 
     // --- portador
-    if (c && b.holder === c && c.canAct && this.atBase) {
-      c.steer(0, 0, dt, 20);
+    if (holding && this.autoPass) {
+      c!.steer(0, 0, dt, 20);
+    } else if (holding && this.atBase) {
+      c!.steer(0, 0, dt, 20);
       this.baseT += dt;
       if (this.baseT > 2.2) {
-        const ten = m.user.find((e) => e.pos === 10 && e.canAct) || this.bestOption(this.by <= 35 ? 1 : -1);
+        // si el usuario no hace nada, el 9 la saca: al de la jugada pedida o, si no, al apertura
+        const okT = (e: Ent | null | undefined) => !!e && e !== c && e.canAct && e.state !== 'bound' && !this.isForward(c!, e);
+        const des = this.designated();
+        const ten = okT(des) ? des : m.user.find((e) => e.pos === 10 && okT(e)) || this.bestOption(this.by <= 35 ? 1 : -1);
         if (ten) this.pass(ten);
         else this.release();
       }
-    } else if (c && b.holder === c && c.canAct) {
+    } else if (holding) {
+      const cc = c!;
       // carrera larga: se va frenando según su Resistencia
-      c.runM += Math.hypot(c.vx, c.vy) * dt;
-      const tired = c.runMul;
-      const speed = c.maxSpeed * tired * (this.jogT > 0 ? 0.62 : 1) * (this.slowT > 0 ? 0.6 : 1);
-      let vy = 0;
-      if (this.dodgeT > 0) { this.dodgeT -= dt; vy = this.dodgeDir * c.maxSpeed * tired * 1.25; }
-      else if (this.steerY !== null) vy = clamp((this.steerY - c.y) * 3.5, -0.8 * speed, 0.8 * speed);
-      else if (this.keys.up) vy = -0.8 * speed;
-      else if (this.keys.down) vy = 0.8 * speed;
-      const vx = Math.sqrt(Math.max(speed * speed * 0.3, speed * speed - vy * vy));
-      c.steer(vx, vy, dt, 18);
-      if (c.x >= 100) { this.scoreTry(c); return; }
-      if (c.y < 0 || c.y > 70) { this.touchOut(c.x, c.y < 35 ? 'top' : 'bottom', false); return; }
+      cc.runM += Math.hypot(cc.vx, cc.vy) * dt;
+      const tired = cc.runMul;
+      const speed = cc.maxSpeed * tired * (this.jogT > 0 ? 0.62 : 1) * (this.slowT > 0 ? 0.6 : 1);
+      let vy = 0, vx: number;
+      const j = this.joy;
+      const jOn = !!j && (Math.abs(j.nx) > 0.15 || Math.abs(j.ny) > 0.15);
+      if (this.dodgeT > 0) {
+        this.dodgeT -= dt; vy = this.dodgeDir * cc.maxSpeed * tired * 1.25;
+        vx = Math.sqrt(Math.max(speed * speed * 0.3, speed * speed - vy * vy));
+      } else if (jOn) {
+        // joystick: arriba/abajo cambia de carril; hacia atrás frena (y hasta recula un poco)
+        vy = j!.ny * speed * 0.9;
+        const fwd = j!.nx >= -0.2 ? 1 : clamp(1 + (j!.nx + 0.2) * 1.6, -0.3, 1);
+        vx = Math.sqrt(Math.max(0, speed * speed - vy * vy)) * fwd;
+      } else {
+        if (this.steerY !== null) vy = clamp((this.steerY - cc.y) * 3.5, -0.8 * speed, 0.8 * speed);
+        else if (this.keys.up) vy = -0.8 * speed;
+        else if (this.keys.down) vy = 0.8 * speed;
+        vx = Math.sqrt(Math.max(speed * speed * 0.3, speed * speed - vy * vy));
+      }
+      if (cc.x < 1 && vx < 0) vx = 0;
+      cc.steer(vx, vy, dt, 18);
+      if (cc.x >= 100) { this.scoreTry(cc); return; }
+      if (cc.y < 0 || cc.y > 70) { this.touchOut(cc.x, cc.y < 35 ? 'top' : 'bottom', false); return; }
     }
 
-    // --- apoyos
-    const ref = c || null;
+    // --- apoyos: acompañan al portador sin recular
+    const receiver = b.state === 'pass' && b.pass ? b.pass.to : null;
+    const ref = holding ? c! : receiver;
     for (const e of m.user) {
-      if (e === c || !e.canAct) continue;
+      if ((e === c && holding) || !e.canAct || e.state === 'bound') continue;
       if (b.state === 'air' || b.state === 'loose') { this.chaseKick(e, dt); continue; }
+      if (e === receiver) { e.steer(Math.max(e.vx, e.maxSpeed * 0.6), e.vy * 0.85, dt, 10); continue; }
       if (!ref) { e.moveTo(e.x + 1, e.y, e.maxSpeed * 0.5, dt); continue; }
-      let tx = ref.x + e.offX;
-      if (e.x > ref.x - 0.6) tx = ref.x - 1.6;
-      const ty = clamp(this.by + e.offY + (ref.y - this.by) * 0.4, 1, 69);
-      const behind = tx - e.x;
-      const sp = behind > 3 ? Math.max(e.maxSpeed * 0.96, ref.maxSpeed * 1.04) : e.maxSpeed * 0.96;
-      e.moveTo(tx, ty, sp, dt);
+      this.support(e, ref, dt);
     }
 
     // --- defensa
@@ -247,13 +321,118 @@ export class OpenPlay implements Mode {
 
     // --- placajes
     // con el balón aún en la base del ruck no se puede placar al 9 (fuera de juego)
-    if (this.carrier && b.holder === this.carrier && this.sub === 'live' && !this.atBase) {
+    if (this.carrier && b.holder === this.carrier && this.sub === 'live' && !this.atBase && !this.autoPass) {
       const cc = this.carrier;
       for (const d of m.opp) {
         if (!d.canAct) continue;
         if (d.dist(cc.x, cc.y) < 0.9) { this.resolveTackle(d, cc); break; }
       }
     }
+  }
+
+  /** Movimiento de un apoyo: va a su sitio; si va por delante, sigue recto más despacio (no recula). */
+  private support(e: Ent, ref: Ent, dt: number) {
+    // melé o touch: el paquete sigue agarrado/alineado hasta que el 9 saca; solo la primera tripleta se despega
+    if (this.atBase && (this.kind === 'scrum' || this.kind === 'lineout') && e.pos <= 8) {
+      const p = this.pods[0];
+      if (!p || (e !== p.tip && e !== p.inside && e !== p.outside)) { e.steer(0, 0, dt, 10); return; }
+    }
+    const sp = this.supportSpot(e, ref);
+    if (this.atBase && e.x > this.bx + 0.6 && e.pos !== 9) {
+      // fuera de juego en el ruck: vuelve andando detrás del balón
+      e.moveTo(this.bx - 1.2, sp.y, e.maxSpeed * 0.45, dt);
+      return;
+    }
+    const ahead = e.x - sp.x;
+    if (ahead > 0) {
+      // va por delante de su sitio: sigue recto, más despacio cuanto más adelantado, pero nunca recula
+      const k = clamp(1 - ahead / 2, 0.45, 1);
+      const vx = clamp(Math.max(0, ref.vx) * k, 0, e.maxSpeed);
+      const vy = clamp((sp.y - e.y) * 1.6, -e.maxSpeed * 0.6, e.maxSpeed * 0.6);
+      e.steer(vx, vy, dt, 9);
+      return;
+    }
+    const spd = -ahead > 3 ? Math.max(e.maxSpeed * 0.96, ref.maxSpeed * 1.04) : e.maxSpeed * 0.96;
+    e.moveTo(sp.x, sp.y, spd, dt);
+  }
+
+  /** Sitio de cada compañero respecto al portador: línea plana y escalonada, tripletas y jugada pedida. */
+  private supportSpot(e: Ent, ref: Ent): { x: number; y: number } {
+    const ps = this.playSpot(e, ref);
+    if (ps) return { x: ps.x, y: clamp(ps.y, 1, 69) };
+    // con el 9 esperando en la base: la forma de la fase alrededor del ruck
+    if (this.atBase) return { x: this.bx + e.offX, y: clamp(this.by + e.offY, 1, 69) };
+    // la tripleta apoya a su punta (y a quien reciba de ella) a los hombros
+    const pod = this.pods.find((p) => p.tip === e || p.inside === e || p.outside === e);
+    if (pod && (ref === pod.tip || ref === pod.inside || ref === pod.outside)) {
+      let side = e === pod.inside ? -pod.out : e === pod.outside ? pod.out : 0;
+      if (ref !== pod.tip) side = Math.sign(e.y - ref.y) || -pod.out;
+      return { x: ref.x - 1.1, y: clamp(ref.y + side * 1.6, 1, 69) };
+    }
+    const slotY = clamp(this.by + e.offY + (ref.y - this.by) * 0.4, 1, 69);
+    const lat = Math.abs(slotY - ref.y);
+    let depth: number;
+    if (e.pos === 15) depth = 7.5;
+    else if (e.pos <= 9) depth = 2.4 + Math.min(2.2, lat * 0.08);
+    else depth = clamp(1.6 + lat * 0.1, 1.6, 4.2); // tres cuartos: planos, un poco más atrás cuanto más fuera
+    return { x: ref.x - depth, y: slotY };
+  }
+
+  /** Líneas de carrera de la jugada pedida. */
+  private playSpot(e: Ent, ref: Ent): { x: number; y: number } | null {
+    const p = this.play;
+    if (!p?.active) return null;
+    const s = this.form.side;
+    if (p.call === 'cruz' && ref.pos === 10) {
+      if (e.pos === 12) return { x: ref.x - 1.3, y: ref.y - s * 1.5 }; // cruza por dentro del 10
+      if (e.pos === 13) return { x: ref.x - 2.6, y: ref.y + s * 8 };
+    }
+    if (p.call === 'sombra' && ref.pos === 10) {
+      if (e.pos === 12) return { x: ref.x - 0.6, y: ref.y + s * 5.5 }; // pantalla, plano
+      if (e.pos === 13) return { x: ref.x - 3.4, y: ref.y + s * 4.4 }; // por detrás del 12
+    }
+    if (p.call === 'zaguero') {
+      if (ref.pos === 10 && e.pos === 15) return { x: ref.x - 4.2, y: ref.y + s * 9.5 };
+      if (ref.pos === 12 && e.pos === 15) return { x: ref.x - 1.6, y: ref.y + s * 3.8 }; // entre los centros
+      if (ref.pos === 12 && e.pos === 13) return { x: ref.x - 2.8, y: ref.y + s * 9 };
+    }
+    if (p.call === 'negro' && e.pos === 10) {
+      const tip = this.pods[0]?.tip;
+      if (tip && ref === tip) return { x: ref.x - 2.8, y: ref.y + s * 0.9 }; // en la sombra de la punta
+    }
+    return null;
+  }
+
+  /** A quién le toca recibir según la jugada pedida. */
+  private designated(): Ent | null {
+    const c = this.carrier;
+    const p = this.play;
+    if (!c || !p?.active) return null;
+    const get = (n: number) => this.m.user.find((e) => e.pos === n && e.canAct && e.state !== 'bound') || null;
+    if (c.pos === 9) return p.call === 'rojo' || p.call === 'negro' ? (this.pods[0]?.tip ?? null) : get(10);
+    if (c.pos === 10) return p.call === 'cruz' || p.call === 'zaguero' ? get(12) : p.call === 'sombra' ? (get(13) || get(15)) : null;
+    if (c.pos === 12 && p.call === 'zaguero') return get(15);
+    return null;
+  }
+
+  /** La punta de la tripleta: rojo (al de fuera), negro (por detrás al 10) o, si la puede perder, se choca. */
+  private podCall(tip: Ent, pod: Pod) {
+    const m = this.m;
+    const p = this.play;
+    const call: PlayCall = p?.active && (p.call === 'negro' || p.call === 'rojo') ? p.call : 'rojo';
+    if (p?.active && (p.call === 'negro' || p.call === 'rojo')) p.active = false;
+    const danger = m.opp.some((d) => d.canAct && d.dist(tip.x, tip.y) < 2.3 && d.x > tip.x - 0.6);
+    if (danger) { m.float('¡SE CHOCA!', tip.x, tip.y, '#FFD54F'); return; }
+    let to: Ent | null = null;
+    if (call === 'negro') {
+      const ten = m.user.find((e) => e.pos === 10 && e.canAct);
+      if (ten && !this.isForward(tip, ten) && ten.dist(tip.x, tip.y) < 14) to = ten;
+    }
+    if (!to) to = [pod.outside, pod.inside].find((e) => !!e && e.canAct && !this.isForward(tip, e) && e.dist(tip.x, tip.y) < 8) || null;
+    if (!to) { m.float('¡SE CHOCA!', tip.x, tip.y, '#FFD54F'); return; }
+    const used: PlayCall = to.pos === 10 ? 'negro' : 'rojo';
+    m.float(playLabel(used, this.gqj), tip.x, tip.y, used === 'negro' ? '#DDDDDD' : '#FF5252');
+    this.pass(to);
   }
 
   private updateDefense(dt: number) {
@@ -304,7 +483,14 @@ export class OpenPlay implements Mode {
         const t = clamp(d.dist(target.x, target.y) / sp, 0, 0.7);
         d.moveTo(target.x + target.vx * t, target.y + target.vy * t, sp, dt);
       } else if (d.pos === 15) {
-        d.moveTo(Math.min(108, Math.max(target.x + 12, d.x - 4)), target.y * 0.6 + 35 * 0.4, sp * 0.85, dt);
+        // zaguero: si rompen la línea (o el balón ya está cerca) sale a placar con ángulo de cierre
+        const beaten = !m.opp.some((o) => o !== d && o.canAct && o.x > target.x + 0.3 && Math.abs(o.y - target.y) < 10);
+        if (beaten || d.x - target.x < 16) {
+          const t = clamp(d.dist(target.x, target.y) / (sp * 1.05), 0, 1.0);
+          d.moveTo(target.x + target.vx * t, target.y + target.vy * t, sp * 1.05, dt);
+        } else {
+          d.moveTo(Math.min(108, Math.max(target.x + 13, d.x - 3)), target.y * 0.65 + 35 * 0.35, sp * 0.85, dt);
+        }
       } else if (d.mark && d.mark.canAct) {
         const mk = d.mark;
         const near = d.dist(target.x, target.y) < 10;
@@ -362,6 +548,7 @@ export class OpenPlay implements Mode {
       m.float('¡PLACAJE ROTO!', c.x, c.y, '#7CFC6A');
       m.log.brokenTackles++;
       sfx.dodge();
+      crowd.roar(0.5);
     }
   }
 
@@ -370,9 +557,13 @@ export class OpenPlay implements Mode {
     const m = this.m;
     const x = tackled.x, y = tackled.y;
     this.sub = 'ruck';
+    this.play = null; this.podAuto = null; this.autoPass = null; this.drag = null; this.steerY = null;
     m.ball.holder = tackled; m.ball.state = 'held';
-    const attRun = m.user.filter((e) => e !== tackled && e.canAct).sort((a, b) => a.dist(x, y) - b.dist(x, y)).slice(0, 2);
-    const defRun = m.opp.filter((e) => e !== tackler && e.canAct).sort((a, b) => a.dist(x, y) - b.dist(x, y)).slice(0, this.L >= 7 ? 2 : 1);
+    // el placador se queda en el suelo, en el ruck
+    tackler.timer = Math.max(tackler.timer, RUCK_T + 0.4);
+    // al ruck solo entra uno de cada equipo (además del placador y el placado)
+    const attRun = m.user.filter((e) => e !== tackled && e.canAct && e.pos !== 9).sort((a, b) => a.dist(x, y) - b.dist(x, y)).slice(0, 1);
+    const defRun = m.opp.filter((e) => e !== tackler && e.canAct).sort((a, b) => a.dist(x, y) - b.dist(x, y)).slice(0, 1);
     this.ruck = { t: 0, x, y, attFirst: null, defFirst: null, boost: 0, attRun, defRun, tackled, power: 0.55, taps: 0, flash: 0 };
   }
 
@@ -382,30 +573,37 @@ export class OpenPlay implements Mode {
     r.t += dt;
     r.boost = Math.max(0, r.boost - dt * 0.5);
     const mul = 0.84 + this.L * 0.026;
-    r.attRun.forEach((e, i) => {
+    r.attRun.forEach((e) => {
       if (!e.canAct) return;
-      e.moveTo(r.x - 0.7, r.y + (i ? 0.7 : -0.7), e.maxSpeed * (1 + r.boost), dt);
+      e.moveTo(r.x - 0.7, r.y, e.maxSpeed * (1 + r.boost), dt);
       if (r.attFirst === null && e.dist(r.x - 0.7, r.y) < 1.4) r.attFirst = r.t;
     });
-    r.defRun.forEach((e, i) => {
-      if (!e.canAct || r.t < 0.35) return; // la defensa debe reorganizarse y entrar por la puerta
-      e.moveTo(r.x + 0.7, r.y + (i ? 0.7 : -0.7), e.maxSpeed * mul * 0.85, dt);
+    r.defRun.forEach((e) => {
+      if (!e.canAct || r.t < 0.2) return; // la defensa debe entrar por la puerta
+      e.moveTo(r.x + 0.7, r.y, e.maxSpeed * mul * 0.85, dt);
       if (r.defFirst === null && e.dist(r.x + 0.7, r.y) < 1.4) r.defFirst = r.t;
     });
     // el medio melé va a la base del ruck para sacar en cuanto se gane
-    const nine = m.user.find((e) => e.pos === 9 && e.canAct && e !== r.tackled && !r.attRun.includes(e));
+    const nine = m.user.find((e) => e.pos === 9 && e.canAct && e !== r.tackled);
     if (nine) nine.moveTo(r.x - 1.3, r.y, nine.maxSpeed * 1.3, dt);
-    for (const e of m.user) if (e !== nine && e.canAct && !r.attRun.includes(e) && e !== r.tackled) e.moveTo(Math.min(e.x, r.x - 2), e.y, e.maxSpeed * 0.5, dt);
-    for (const e of m.opp) if (e.canAct && !r.defRun.includes(e)) e.moveTo(Math.max(e.x, r.x + 2), e.y, e.maxSpeed * 0.5, dt);
+    // el resto no se recoloca: se frena donde está (si está en fuera de juego, vuelve andando)
+    for (const e of m.user) {
+      if (e === nine || !e.canAct || r.attRun.includes(e) || e === r.tackled) continue;
+      if (e.x > r.x + 0.5) e.moveTo(r.x - 0.8, e.y, e.maxSpeed * 0.35, dt); else e.steer(0, 0, dt, 6);
+    }
+    for (const e of m.opp) {
+      if (!e.canAct || r.defRun.includes(e)) continue;
+      if (e.x < r.x - 0.5) e.moveTo(r.x + 0.8, e.y, e.maxSpeed * 0.35, dt); else e.steer(0, 0, dt, 6);
+    }
 
-    // Pulso: la defensa empuja según su nivel cuando llega; nuestros apoyos ayudan al llegar
+    // Pulso (el ruck dura la mitad que antes, así que todo va al doble)
     r.flash = Math.max(0, r.flash - dt * 4);
     const L = this.L;
     const defIn = r.defFirst !== null ? 1 : 0.35;
     const attIn = r.attFirst !== null ? 1 : 0;
     const jackal = r.defRun[0];
     const jk = jackal ? ((jackal.attr.tackling + jackal.attr.strength) / 2 - r.tackled.attr.strength) * 0.01 : 0;
-    r.power = clamp(r.power - (0.05 + L * 0.016 + jk) * defIn * dt + 0.045 * attIn * dt, 0, 1);
+    r.power = clamp(r.power - (0.05 + L * 0.016 + jk) * 2 * defIn * dt + 0.09 * attIn * dt, 0, 1);
     if (r.t < RUCK_T) return;
 
     // Resolución del ruck
@@ -445,17 +643,18 @@ export class OpenPlay implements Mode {
     this.deadCb = cb;
     this.m.timeScale = 1;
     this.kickAim = false;
+    this.podAuto = null; this.autoPass = null;
   }
 
   // ------------------------------------------------------------------ pase
-  pass(target: Ent) {
+  pass(target: Ent, toBase = false) {
     const m = this.m;
     const c = this.carrier;
     const b = m.ball;
     if (!c || b.holder !== c || b.state !== 'held' || target === c || !target.canAct || this.sub !== 'live') return;
     const dist = c.dist(target.x, target.y);
     if (dist > 30) { m.float('MUY LEJOS', c.x, c.y, '#FFD54F'); return; }
-    const forward = target.x > c.x + 0.25; // regla deltaX <= 0
+    const forward = this.isForward(c, target);
     if (forward && m.cfg.settings.forwardPassRule === 'block') {
       m.float('¡ADELANTADO!', c.x, c.y, '#FF5252');
       m.log.forwardPasses++;
@@ -464,12 +663,13 @@ export class OpenPlay implements Mode {
     }
     this.release();
     this.loseCarrier();
+    this.podAuto = null; this.autoPass = null;
+    this.lastPasser = c;
     m.log.passes++;
     if (forward) m.log.forwardPasses++;
-    c.offX = -2; c.offY = c.y - this.by;
     b.state = 'pass';
     b.holder = null;
-    b.pass = { from: c, to: target, t: 0, dur: clamp(dist / 17, 0.14, 0.9), sx: b.x, sy: b.y, forward };
+    b.pass = { from: c, to: target, t: 0, dur: clamp(dist / 17, 0.14, 0.9), sx: b.x, sy: b.y, forward, toBase };
     this.passChecked.clear();
     this.jogT = 0;
     this.steerY = null;
@@ -506,24 +706,27 @@ export class OpenPlay implements Mode {
     if (pf.forward) {
       sfx.whistle();
       b.state = 'loose'; b.vx = 2; b.vy = 0; b.vz = 0; b.z = 0.3;
-      this.endPlay(0.6, () => m.banner('¡PASE ADELANTADO!', 'Melé para el rival', 1.4, '#FF7043', () => m.scrum(b.x, b.y, false)));
+      m.float('¡ADELANTADO!', r.x, r.y, '#FF5252');
+      this.endPlay(0.6, () => m.banner('¡PASE ADELANTADO!', `${shortName(r.p)} estaba por delante del pasador · melé rival`, 1.6, '#FF7043', () => m.scrum(b.x, b.y, false)));
       return;
     }
     const pressure = m.opp.some((d) => d.canAct && d.dist(r.x, r.y) < 2.2);
     const dist = Math.hypot(pf.sx - r.x, pf.sy - r.y);
     const pDrop = (0.01 + (dist / 28) * 0.06 * (((11 - pf.from.attr.passing) + (11 - r.attr.catching)) / 6) + (pressure ? 0.05 : 0)) * m.wfx.drop;
     if (!r.canAct || m.rng.chance(pDrop)) {
-      // Avant
+      // Avant: se le cae al receptor
       sfx.whistle();
       b.state = 'loose'; b.holder = null; b.vx = 3; b.vy = m.rng.range(-1, 1); b.vz = 1.5; b.z = 0.8;
       m.float('¡AVANT!', r.x, r.y, '#FF5252');
       m.log.passDrops++;
-      { const n = shortName(r.p); m.log.dropsBy[n] = (m.log.dropsBy[n] || 0) + 1; }
+      const n = shortName(r.p);
+      m.log.dropsBy[n] = (m.log.dropsBy[n] || 0) + 1;
       m.say('¡Pero agárrala, hombre!');
-      this.endPlay(0.8, () => m.scrum(b.x, b.y, false));
+      this.endPlay(0.8, () => m.banner('AVANT', `Se le cae a ${n} · melé rival`, 1.3, '#FF7043', () => m.scrum(b.x, b.y, false)));
       return;
     }
     this.setCarrier(r);
+    if (pf.toBase) { this.atBase = true; this.baseT = 0; }
   }
 
   // ------------------------------------------------------------------ patada
@@ -547,12 +750,13 @@ export class OpenPlay implements Mode {
     const T = grubber ? 0.45 + dist / 32 : 1.0 + d2 / 26;
     this.release();
     this.loseCarrier();
+    this.play = null; this.podAuto = null;
     b.state = 'air'; b.holder = null;
     b.x = c.x + 0.4; b.y = c.y; b.z = 0.5;
     b.vx = (Math.cos(ang) * d2) / T; b.vy = (Math.sin(ang) * d2) / T; b.vz = (G * T) / 2 - 0.5 / T;
     b.bounces = 0; b.kickedBy = c; b.crossedPosts = false; b.airTime = 0;
     this.kickLand = { x: c.x + Math.cos(ang) * d2, y: c.y + Math.sin(ang) * d2 };
-    this.kickX = c.x;
+    this.kickX = c.x; this.kickY = c.y;
     this.lastBallX = b.x;
     this.looseT = 0;
     for (const e of m.user) if (e !== c && e.x > c.x) e.offsideHold = 2.5;
@@ -623,7 +827,7 @@ export class OpenPlay implements Mode {
     }
     if (b.x > 110) {
       sfx.whistle();
-      this.endPlay(0.5, () => m.banner('BALÓN MUERTO', 'Saque de 22 rival', 1.2, '#FFFFFF', () => m.oppBall(78, 'dropout', true)));
+      this.endPlay(0.5, () => m.banner('BALÓN MUERTO', 'Saque de 22 rival', 1.2, '#FFFFFF', () => m.dropOut(1)));
       return;
     }
     if (b.x < -10) { this.endPlay(0.5, () => m.scrum(5, b.y, false)); return; }
@@ -633,7 +837,10 @@ export class OpenPlay implements Mode {
     if (this.gatherT > 0) return;
     this.gatherT = 0.1;
     if (b.z > 2.6) return;
-    const cands = m.all.filter((e) => e.canAct && (e.team === 1 || e.offsideHold <= 0) && Math.hypot(e.x - b.x, e.y - b.y) < 1.15)
+    // nadie la coge al salir del pie (ni el pateador ni el compañero de al lado)
+    if (b.bounces === 0 && (b.airTime < 0.45 || Math.hypot(b.x - this.kickX, b.y - this.kickY) < 4.5)) return;
+    // los nuestros, en el aire, solo cuando ya baja
+    const cands = m.all.filter((e) => e.canAct && (e.team === 1 || (e.offsideHold <= 0 && (b.bounces > 0 || b.vz < 0))) && Math.hypot(e.x - b.x, e.y - b.y) < 1.15)
       .sort((a, c) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(c.x - b.x, c.y - b.y));
     const e = cands[0];
     if (!e && this.looseT > 7) {
@@ -651,18 +858,17 @@ export class OpenPlay implements Mode {
         this.setCarrier(e);
         this.kickLand = null;
         this.bx = e.x; this.by = e.y;
-        const sorted = m.user.filter((o) => o !== e).sort((a, c) => a.dist(e.x, e.y) - c.dist(e.x, e.y));
-        sorted.forEach((o, i) => { o.offX = -(2.5 + (i % 5) * 1.4); o.offY = clamp(o.y - e.y, -30, 30); o.offsideHold = 0; });
+        for (const o of m.user) { if (o !== e) { o.offY = clamp(o.y - e.y, -30, 30); o.offsideHold = 0; } }
         m.float('¡RECOGIDA!', e.x, e.y, '#7CFC6A');
         sfx.good();
       } else {
         b.state = 'held'; b.holder = e;
         if (b.x >= 100) {
           sfx.whistle();
-          this.endPlay(0.6, () => m.banner('BALÓN POSADO', 'Saque de 22 rival', 1.2, '#FFFFFF', () => m.oppBall(78, 'dropout', true)));
+          this.endPlay(0.6, () => m.banner('BALÓN POSADO', 'Saque de 22 rival', 1.2, '#FFFFFF', () => m.dropOut(1)));
         } else {
           m.stats.turnoversLost++;
-          this.endPlay(0.4, () => m.oppBall(b.x, 'kickcatch'));
+          this.endPlay(0.4, () => m.oppBall(b.x, 'kickcatch', false, { continuous: true, y: e.y, carrier: e }));
         }
       }
     } else if (air && rng.chance(0.45)) {
@@ -720,10 +926,31 @@ export class OpenPlay implements Mode {
     return best;
   }
 
-  pointerDown(x: number, y: number) {
-    if (this.sub === 'live' && !this.kickAim && this.carrier && this.m.ball.holder === this.carrier) {
+  private inJoy(x: number, y: number) { return Math.hypot(x - JOY.x, y - JOY.y) < JOY.r + 22; }
+
+  private setJoy(x: number, y: number) {
+    const j = this.joy;
+    if (!j) return;
+    let dx = (x - JOY.x) / JOY.r, dy = (y - JOY.y) / JOY.r;
+    const l = Math.hypot(dx, dy);
+    if (l > 1) { dx /= l; dy /= l; }
+    j.nx = dx; j.ny = dy;
+    if (Math.hypot(dx, dy) > 0.3) this.release();
+  }
+
+  private get holding() { return this.sub === 'live' && !!this.carrier && this.m.ball.holder === this.carrier; }
+
+  pointerDown(x: number, y: number, id = 0) {
+    const m = this.m;
+    // joystick (también con la patada armada: ese lado de la pantalla no apunta)
+    if (this.sub === 'live' && this.inJoy(x, y)) {
+      if (!this.joy) { this.joy = { id, nx: 0, ny: 0 }; this.setJoy(x, y); }
+      return;
+    }
+    if (this.holding && !this.kickAim) {
       for (const [btn, side] of [[this.passL, -1], [this.passR, 1]] as const) {
         if (hit(btn, x, y)) {
+          this.podAuto = null;
           const t = this.bestOption(side);
           if (t) this.pass(t); else sfx.bad();
           return;
@@ -731,25 +958,32 @@ export class OpenPlay implements Mode {
       }
     }
     if (hit(this.kickBtn, x, y)) {
-      if (this.sub === 'live' && this.carrier && this.m.ball.holder === this.carrier) {
+      if (this.holding) {
         this.kickAim = !this.kickAim;
-        this.m.timeScale = this.kickAim ? 0.5 : 1;
+        m.timeScale = this.kickAim ? 0.5 : 1;
         this.aim = null;
+        this.podAuto = null;
         sfx.click();
       }
       return;
     }
     if (this.sub === 'ruck' && this.ruck) { this.ruckTap(); return; }
     if (this.sub !== 'live') return;
-    if (this.kickAim) { this.aiming = true; this.aim = this.m.toWorld(x, y); return; }
+    if (this.kickAim) {
+      if (x < 112) return; // el lado del joystick no apunta (sería patear hacia atrás)
+      this.aiming = true; this.aimId = id; this.aim = m.toWorld(x, y); return;
+    }
+    if (this.drag) return; // ya hay un dedo arrastrando
+    this.podAuto = null;
     const target = this.pickTeammate(x, y);
-    this.drag = { x, y, ty0: this.carrier ? this.carrier.y : 35, t: performance.now(), moved: 0, flicked: false, target };
+    this.drag = { id, x, y, ty0: this.carrier ? this.carrier.y : 35, t: performance.now(), moved: 0, flicked: false, target };
   }
 
-  pointerMove(x: number, y: number) {
-    if (this.kickAim && this.aiming) { this.aim = this.m.toWorld(x, y); return; }
+  pointerMove(x: number, y: number, id = 0) {
+    if (this.joy && id === this.joy.id) { this.setJoy(x, y); return; }
+    if (this.kickAim && this.aiming && id === this.aimId) { this.aim = this.m.toWorld(x, y); return; }
     const d = this.drag;
-    if (!d) return;
+    if (!d || d.id !== id) return;
     const dy = y - d.y;
     d.moved = Math.max(d.moved, Math.hypot(x - d.x, dy));
     if (d.moved > 9) d.target = null;
@@ -759,18 +993,21 @@ export class OpenPlay implements Mode {
     if (Math.abs(dy) > 3) { this.steerY = clamp(d.ty0 + (dy / PX_Y) * 1.4, -2, 72); this.release(); }
   }
 
-  pointerUp(x: number, y: number) {
-    if (this.kickAim && this.aiming && this.aim) {
+  pointerUp(_x: number, _y: number, id = 0) {
+    if (this.joy && id === this.joy.id) { this.joy = null; return; }
+    if (this.kickAim && this.aiming && id === this.aimId) {
+      this.aimId = null;
       const c = this.carrier;
-      if (c && this.aim.x > c.x - 2) this.executeKick(this.aim.x, this.aim.y);
-      else { this.aiming = false; }
+      if (c && this.aim && this.aim.x > c.x - 2) this.executeKick(this.aim.x, this.aim.y);
+      else this.aiming = false;
       return;
     }
     const d = this.drag;
+    if (!d || d.id !== id) return;
     this.drag = null;
     this.steerY = null;
-    if (d && d.target && d.moved < 10) this.pass(d.target);
-    else if (d && d.moved < 10 && this.atBase) this.release(); // tocar el campo: el 9 arranca
+    if (d.target && d.moved < 10) this.pass(d.target);
+    else if (d.moved < 10 && this.atBase) this.release(); // tocar el campo: el 9 arranca
   }
 
   key(code: string, down: boolean) {
@@ -782,8 +1019,8 @@ export class OpenPlay implements Mode {
     const c = this.carrier;
     if (code === 'Space' && this.atBase) { this.release(); return; }
     if (code === 'Space') this.dodge(this.keys.up ? -1 : this.keys.down ? 1 : c && c.y > 35 ? -1 : 1);
-    if (code === 'ArrowLeft' || code === 'KeyA') { const t = this.bestOption(-1); if (t) this.pass(t); }
-    if (code === 'ArrowRight' || code === 'KeyD') { const t = this.bestOption(1); if (t) this.pass(t); }
+    if (code === 'ArrowLeft' || code === 'KeyA') { this.podAuto = null; const t = this.bestOption(-1); if (t) this.pass(t); }
+    if (code === 'ArrowRight' || code === 'KeyD') { this.podAuto = null; const t = this.bestOption(1); if (t) this.pass(t); }
     if (code === 'KeyK') {
       if (!c) return;
       if (!this.kickAim) { this.kickAim = true; this.m.timeScale = 0.5; this.aim = { x: c.x + 30, y: c.y }; }
@@ -795,26 +1032,37 @@ export class OpenPlay implements Mode {
   private ruckTap() {
     const r = this.ruck!;
     r.taps++;
-    r.power = Math.min(1, r.power + 0.045);
+    r.power = Math.min(1, r.power + 0.08);
     r.boost = Math.min(0.7, r.boost + 0.08);
     r.flash = 1;
     sfx.beat();
   }
 
-  /** Mejor opción de pase legal en un lado (-1 = izquierda del portador, y menor). */
+  /**
+   * Pase rápido a un lado (-1 = izquierda del portador, y menor): primero el que toca según la jugada;
+   * si el 9 sale de la base, a la punta de la tripleta; si no, el mejor colocado (no el más cercano
+   * en anchura: penaliza a quien está muy atrás, como el zaguero, y a quien tiene un rival encima).
+   */
   bestOption(side: -1 | 1): Ent | null {
     const c = this.carrier;
     if (!c) return null;
-    // primer compañero a ese lado: el más próximo en anchura, por detrás del balón y a distancia de pase
-    let best: Ent | null = null, bd = 1e9;
-    for (const e of this.m.user) {
-      if (e === c || !e.canAct) continue;
+    const m = this.m;
+    const ok = (e: Ent | null | undefined): e is Ent => !!e && e !== c && e.canAct && e.state !== 'bound' && !this.isForward(c, e) && e.dist(c.x, c.y) <= 26;
+    const des = this.designated();
+    if (ok(des) && ((des.y - c.y) * side > 0.5 || Math.abs(des.y - c.y) < 3)) return des;
+    if (c.pos === 9) {
+      const pod = this.pods.find((p) => ok(p.tip) && (p.tip.y - c.y) * side > 1 && p.tip.dist(c.x, c.y) < 18);
+      if (pod) return pod.tip;
+    }
+    let best: Ent | null = null, bs = 1e9;
+    for (const e of m.user) {
+      if (!ok(e)) continue;
       const dy = (e.y - c.y) * side;
-      if (dy < 1.5 || e.x > c.x + 0.25) continue;
-      const d = Math.hypot(e.x - c.x, e.y - c.y);
-      if (d > 26) continue;
-      const score = dy + Math.max(0, c.x - e.x) * 0.5;
-      if (score < bd) { bd = score; best = e; }
+      if (dy < 1.5) continue;
+      const depth = c.x - e.x;
+      const press = m.opp.filter((d) => d.canAct && d.dist(e.x, e.y) < 3).length;
+      const score = dy + Math.max(0, depth - 3) * 2.2 + press * 5 + (e.pos === 15 && depth > 6 ? 6 : 0);
+      if (score < bs) { bs = score; best = e; }
     }
     return best;
   }
@@ -833,13 +1081,15 @@ export class OpenPlay implements Mode {
       dotted(ctx, s.sx + 3, s.sy, ahead.sx, ahead.sy, '#7CFC6A', 3, m.t * 10);
       ctx.fillStyle = '#7CFC6A';
       ctx.fillRect(Math.round(ahead.sx) - 1, Math.round(ahead.sy) - 1, 3, 3);
-      // Líneas guía de pase (opciones legales a cada lado)
+      // Líneas guía de pase (opciones de las flechas a cada lado; en dorado, el de la jugada)
+      const des = this.designated();
       if (!this.kickAim) for (const side of [-1, 1] as const) {
         const t = this.bestOption(side);
         if (!t) continue;
         const ts = this.screenOf(t);
-        dotted(ctx, s.sx, s.sy - 8, ts.sx, ts.sy - 8, 'rgba(255,255,255,0.75)', 4);
-        ellipse(ctx, ts.sx, ts.sy, 4, 1, 'rgba(255,255,255,0.5)');
+        const gold = t === des;
+        dotted(ctx, s.sx, s.sy - 8, ts.sx, ts.sy - 8, gold ? '#FFD54F' : 'rgba(255,255,255,0.75)', 4);
+        ellipse(ctx, ts.sx, ts.sy, 4, 1, gold ? 'rgba(255,213,79,0.8)' : 'rgba(255,255,255,0.5)');
       }
     }
   }
@@ -847,6 +1097,21 @@ export class OpenPlay implements Mode {
   renderOver(ctx: CanvasRenderingContext2D) {
     const m = this.m;
     const c = this.carrier;
+    // aviso de pase adelantado: los compañeros a tiro de pase que están por delante del portador llevan un icono rojo
+    if (c && m.ball.holder === c && this.sub === 'live' && !this.kickAim) {
+      const ahead = m.user
+        .filter((e) => e !== c && e.canAct && e.state !== 'bound' && this.isForward(c, e) && e.dist(c.x, c.y) <= 15
+          && !(this.atBase && e.dist(this.bx, this.by) < 4))
+        .sort((a, b) => a.dist(c.x, c.y) - b.dist(c.x, c.y))
+        .slice(0, 4);
+      for (const e of ahead) {
+        const s = m.toScreen(e.x, e.y);
+        const ix = Math.round(s.sx), iy = Math.round(s.sy - e.sprite.h - 10);
+        ctx.fillStyle = '#000'; ctx.fillRect(ix - 4, iy - 1, 9, 9);
+        ctx.fillStyle = '#E53935'; ctx.fillRect(ix - 3, iy, 7, 7);
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(ix, iy + 1, 1, 3); ctx.fillRect(ix, iy + 5, 1, 1);
+      }
+    }
     if (this.kickAim && c) {
       const a = this.aim;
       if (a) {
@@ -857,27 +1122,42 @@ export class OpenPlay implements Mode {
         if (d > maxD) { dx *= maxD / d; dy *= maxD / d; }
         const tx = c.x + dx, ty = c.y + dy;
         const T = 1.0 + Math.hypot(dx, dy) / 26;
-        let px = 0, py = 0;
         for (let i = 0; i <= 20; i++) {
           const t = (i / 20) * T;
           const x = c.x + (dx * t) / T, y = c.y + (dy * t) / T;
           const z = 0.5 + ((G * T) / 2) * t - 0.5 * G * t * t;
           const s = m.toScreen(x, y, Math.max(0, z));
           if (i > 0 && i % 2 === 0) { ctx.fillStyle = '#FFD54F'; ctx.fillRect(Math.round(s.sx), Math.round(s.sy), 2, 2); }
-          px = s.sx; py = s.sy;
         }
         const ts = m.toScreen(tx, ty);
         ctx.strokeStyle = '#FFD54F';
         ctx.lineWidth = 1;
         ctx.strokeRect(Math.round(ts.sx) - 4.5, Math.round(ts.sy) - 2.5, 9, 5);
-        void px; void py;
       }
     }
   }
 
+  private drawJoystick(ctx: CanvasRenderingContext2D) {
+    const j = this.joy;
+    ctx.save();
+    ctx.globalAlpha = j ? 0.95 : 0.5;
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    ctx.beginPath(); ctx.arc(JOY.x, JOY.y, JOY.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(JOY.x + 0.5, JOY.y + 0.5, JOY.r, 0, Math.PI * 2); ctx.stroke();
+    const kx = JOY.x + (j ? j.nx * JOY.r : 0), ky = JOY.y + (j ? j.ny * JOY.r : 0);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath(); ctx.arc(kx, ky, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1E7F43';
+    ctx.beginPath(); ctx.arc(kx, ky, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    if (!j && this.hintT > 0) text(ctx, 'MOVER', JOY.x, JOY.y + JOY.r + 3, '#FFFFFF', 'center');
+  }
+
   renderOverlay(ctx: CanvasRenderingContext2D) {
     const m = this.m;
-    if (this.sub === 'live' && this.carrier && m.ball.holder === this.carrier) {
+    if (this.sub === 'live' && (this.holding || this.joy)) this.drawJoystick(ctx);
+    if (this.holding) {
       this.kickBtn.label = this.kickAim ? 'CANCELAR' : 'PATADA';
       this.kickBtn.color = this.kickAim ? '#555' : '#1E7F43';
       drawButton(ctx, this.kickBtn);
@@ -892,7 +1172,7 @@ export class OpenPlay implements Mode {
           for (let i = 0; i < 4; i++) ctx.fillRect(ax - i, Math.round(ay + (side < 0 ? -2 + i : 2 - i)), i * 2 + 1, 1);
         }
       }
-      if (this.kickAim) text(ctx, 'TOCA EL PUNTO DE DESTINO DE LA PATADA', VIEW_W / 2, 236, '#FFD54F', 'center');
+      if (this.kickAim) text(ctx, 'TOCA EL PUNTO DE DESTINO DE LA PATADA', VIEW_W / 2 + 30, 190, '#FFD54F', 'center');
     }
     if (this.sub === 'ruck' && this.ruck) {
       const r = this.ruck;
@@ -910,21 +1190,26 @@ export class OpenPlay implements Mode {
       text(ctx, this.m.cfg.oppTeam.teamId, x0 + W + 3, y0 + 1, '#FFFFFF');
       bar(ctx, x0, y0 + 14, W, 3, 1 - r.t / RUCK_T, '#FFD54F');
     }
-    if (this.atBase && this.sub === 'live') {
-      text(ctx, 'TOCA A UN COMPAÑERO PARA PASAR O ARRASTRA PARA SALIR', VIEW_W / 2, 30, '#FFD54F', 'center');
-      bar(ctx, VIEW_W / 2 - 40, 42, 80, 2, 1 - this.baseT / 2.2, '#FFD54F');
+    if (this.atBase && this.sub === 'live' && this.carrier) {
+      const des = this.designated();
+      const msg = des
+        ? `FLECHAS: A ${shortName(des.p).toUpperCase()} (${playLabel(this.play!.call, this.gqj)}) · O TOCA A OTRO COMPAÑERO`
+        : 'FLECHAS: A LA TRIPLETA · TOCA AL 10 PARA DÁRSELA EN LA SOMBRA';
+      ctx.fillStyle = 'rgba(5,5,5,0.78)';
+      ctx.fillRect(VIEW_W / 2 - 150, 52, 300, 16);
+      text(ctx, msg, VIEW_W / 2, 54, '#FFD54F', 'center');
+      bar(ctx, VIEW_W / 2 - 40, 64, 80, 2, 1 - this.baseT / 2.2, '#FFD54F');
     }
     if (this.hintT > 0 && this.sub === 'live') {
       const a = Math.min(1, this.hintT);
       ctx.globalAlpha = a;
       ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.fillRect(8, 204, 300, 44);
-      text(ctx, 'ARRASTRA ARRIBA/ABAJO: CORRER EN DIAGONAL', 12, 207, '#FFFFFF');
-      text(ctx, 'DESLIZA RÁPIDO: FINTA · TOCA COMPAÑERO: PASE', 12, 217, '#FFFFFF');
-      text(ctx, 'BOTONES IZQ/DCHA: PASE AL PRIMERO DE ESE LADO', 12, 227, '#FFFFFF');
-      text(ctx, 'BOTÓN PATADA + TOCA EL DESTINO', 12, 237, '#FFFFFF');
+      ctx.fillRect(120, 150, 300, 44);
+      text(ctx, 'JOYSTICK (IZQ.): MOVER AL PORTADOR', 124, 153, '#FFFFFF');
+      text(ctx, 'DESLIZA RÁPIDO: FINTA · TOCA COMPAÑERO: PASE', 124, 163, '#FFFFFF');
+      text(ctx, 'FLECHAS: PASE AL MEJOR COLOCADO DE ESE LADO', 124, 173, '#FFFFFF');
+      text(ctx, 'ICONO ROJO: ESTÁ POR DELANTE (PASE ADELANTADO)', 124, 183, '#FF8A80');
       ctx.globalAlpha = 1;
     }
-    void HUD_H;
   }
 }

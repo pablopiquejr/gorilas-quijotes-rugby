@@ -66,24 +66,20 @@ export function withFatigue(p: Player, save: SeasonSave | null | undefined): Pla
 export const available = (p: Player, save: SeasonSave | null | undefined) => conditionOf(save, p.id).out <= 0;
 
 /**
- * Alineación automática que respeta la fatiga: sin lesionados, y evitando (si hay alternativa)
- * a quien se lesionaría o seguiría agotado.
+ * Alineación automática que respeta la fatiga: sin lesionados; por afinidad con el puesto y media,
+ * con preferencia por los frescos y evitando (si hay alternativa) a quien se lesionaría o seguiría agotado.
  */
 export function autoLineupFit(players: Player[], save: SeasonSave | null | undefined): Lineup {
-  // 1º intento: solo los que no están al límite (cansados o agotados descansan)
-  const rested = players.filter((p) => available(p, save) && !['tired', 'exhausted'].includes(fitInfo(p, save).state));
-  const first = autoLineup(rested);
-  if (first.starters.every((id) => !!id)) return first;
-  const pool = players.filter((p) => available(p, save)).map((p) => {
-    const fi = fitInfo(p, save);
-    // para elegir, quien está al límite cuenta como mucho peor
-    const k = fi.state === 'exhausted' ? 0.45 : fi.state === 'tired' ? (isIron(p) ? 0.8 : 0.5) : 1;
-    if (k === 1) return p;
-    const attributes = { ...p.attributes };
-    for (const a of ATTR_KEYS) attributes[a] = attributes[a] * k;
-    return { ...p, attributes };
-  });
-  return autoLineup(pool);
+  const pool = players.filter((p) => available(p, save));
+  const fresh = (p: Player) => {
+    const st = fitInfo(p, save).state;
+    if (st === 'fresh') return 1.6;
+    if (st === 'ok') return 0.6;
+    if (st === 'tired') return isIron(p) ? -2 : -6;
+    if (st === 'exhausted') return -8;
+    return 0;
+  };
+  return autoLineup(pool, fresh);
 }
 
 /** Alineación de la jornada para simular: la guardada si es válida y sin lesionados; si no, la automática. */

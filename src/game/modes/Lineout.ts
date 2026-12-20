@@ -86,6 +86,8 @@ export class LineoutMode implements Mode {
       if (e.pos > 8 && e.canAct) e.moveTo(e.tx, e.ty, e.maxSpeed, dt);
       e.integrate(dt);
     }
+    // si nadie elige zona, se saca (o se disputa) en medio: el juego no se queda parado
+    if (this.state === 'choose' && this.t > 6) this.choose(1);
     if (this.state === 'jump') {
       const speed = 1.1 + m.oppLevel * 0.06;
       this.meter += this.meterDir * dt * speed;
@@ -151,11 +153,16 @@ export class LineoutMode implements Mode {
     const name = this.jumperU ? displayName(this.jumperU.p) : '';
     if (this.win) {
       m.stats.lineoutsWon++;
-      m.banner(this.userThrow ? 'TOUCH GANADA' : '¡TOUCH ROBADA!', name, 1.0, '#7CFC6A', () => m.userBall(this.x, y, 'lineout', false));
+      // el juego sigue: el saltador la baja y se la da al 9
+      sfx.good();
+      m.float(this.userThrow ? `TOUCH GANADA · ${name}` : `¡TOUCH ROBADA! · ${name}`, this.x, y, '#7CFC6A');
+      m.userBall(this.x, y, 'lineout', false, { continuous: true, carrier: this.jumperU || undefined, play: this.userThrow ? m.playCall : 'rojo' });
     } else {
       m.stats.lineoutsLost++;
       if (this.userThrow) { m.stats.turnoversLost++; m.say('¡Ese saque lo hago yo con los ojos cerrados!'); }
-      m.banner(this.userThrow ? 'TOUCH PERDIDA' : `TOUCH ${m.cfg.oppTeam.teamId}`, undefined, 1.0, '#FF7043', () => m.oppBall(this.x, 'lineout'));
+      sfx.bad();
+      m.float(this.userThrow ? 'TOUCH PERDIDA' : `TOUCH ${m.cfg.oppTeam.teamId}`, this.x, y, '#FF7043');
+      m.oppBall(this.x, 'lineout', false, { continuous: true, y, carrier: this.jumperO || undefined });
     }
   }
 

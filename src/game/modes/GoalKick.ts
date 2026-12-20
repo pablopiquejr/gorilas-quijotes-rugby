@@ -30,6 +30,13 @@ export class GoalKick implements Mode {
   success = false;
   resultT = 0;
   spot: { x: number; y: number };
+  /** La cámara sube con el balón para no perderlo por encima del marcador. */
+  camY = 0;
+  /** Estela del balón en vuelo. */
+  trail: { d: number; l: number; h: number }[] = [];
+  trailT = 0;
+  /** Dónde cruzó (o cayó) el balón: se marca en verde si entra y en rojo si no. */
+  cross: { d: number; l: number; h: number; ok: boolean; short: boolean } | null = null;
 
   constructor(m: Match, x: number, y: number, type: 'conversion' | 'penalty') {
     this.m = m;
@@ -52,18 +59,32 @@ export class GoalKick implements Mode {
   update(dt: number) {
     this.t += dt;
     if (this.state === 'flight') {
-      this.vel.h -= G * dt;
-      this.vel.l += this.wind * 0.35 * dt * (1 - this.kicker.attr.kicking / 16);
-      const pd = this.ball.d;
-      this.ball.d += this.vel.d * dt;
-      this.ball.l += this.vel.l * dt;
-      this.ball.h += this.vel.h * dt;
+      const fdt = dt * 0.8; // vuelo algo más lento, para seguir el balón con la vista
+      this.vel.h -= G * fdt;
+      this.vel.l += this.wind * 0.35 * fdt * (1 - this.kicker.attr.kicking / 16);
+      const pd = this.ball.d, pl = this.ball.l, ph = this.ball.h;
+      this.ball.d += this.vel.d * fdt;
+      this.ball.l += this.vel.l * fdt;
+      this.ball.h += this.vel.h * fdt;
+      this.trailT -= dt;
+      if (this.trailT <= 0) {
+        this.trailT = 0.03;
+        this.trail.push({ ...this.ball });
+        if (this.trail.length > 45) this.trail.shift();
+      }
       if (pd < this.dist && this.ball.d >= this.dist) {
-        const inside = Math.abs(this.ball.l - this.offset) < POST_HALF - 0.1;
-        this.success = inside && this.ball.h > CROSSBAR;
+        // punto exacto en el que cruza la línea de palos
+        const k = (this.dist - pd) / Math.max(1e-6, this.ball.d - pd);
+        const cl = pl + (this.ball.l - pl) * k, ch = ph + (this.ball.h - ph) * k;
+        const inside = Math.abs(cl - this.offset) < POST_HALF - 0.1;
+        this.success = inside && ch > CROSSBAR;
+        this.cross = { d: this.dist, l: cl, h: ch, ok: this.success, short: false };
       }
       if (this.ball.h <= 0 || this.ball.d > this.dist + 15) {
-        if (this.ball.d < this.dist) this.success = false;
+        if (this.ball.d < this.dist) {
+          this.success = false;
+          this.cross = { d: this.ball.d, l: this.ball.l, h: 0, ok: false, short: true };
+        }
         this.state = 'result';
         this.resultT = 0;
         this.announce();
@@ -71,7 +92,15 @@ export class GoalKick implements Mode {
     } else if (this.state === 'result') {
       this.resultT += dt;
     }
+    // la cámara sube si el balón se va por arriba (y en el resultado enseña el punto de cruce)
+    let want = 0;
+    if (this.state === 'flight') want = HUD_H + 44 - this.rawY(this.ball.d, this.ball.h);
+    else if (this.state === 'result' && this.cross) want = HUD_H + 60 - this.rawY(this.cross.d, this.cross.h);
+    this.camY += (clamp(want, 0, 160) - this.camY) * Math.min(1, dt * 5);
   }
+
+  /** Altura en pantalla sin el movimiento de cámara. */
+  private rawY(d: number, h: number) { return HORIZON + (CAM_H - h) * (F / Math.max(0.5, d + CAM_BACK)); }
 
   private announce() {
     const m = this.m;
@@ -83,7 +112,7 @@ export class GoalKick implements Mode {
     } else { sfx.groan(); m.say('Eso entraba hasta con la zurda...'); }
     const title = this.success ? (this.type === 'conversion' ? '¡TRANSFORMADO!' : '¡GOLPE DENTRO!') : '¡FALLADO!';
     m.banner(title, `${m.cfg.userTeam.teamId} ${m.score[0]} - ${m.score[1]} ${m.cfg.oppTeam.teamId}`, 1.8, this.success ? '#7CFC6A' : '#FF7043', () => {
-      if (this.type === 'penalty' && !this.success) m.oppBall(78, 'dropout', true);
+      if (this.type === 'penalty' && !this.success) m.dropOut(1);
       else m.restart(1);
     });
   }
@@ -115,27 +144,30 @@ export class GoalKick implements Mode {
   private proj(d: number, l: number, h: number) {
     const z = d + CAM_BACK;
     const s = F / Math.max(0.5, z);
-    return { x: VIEW_W / 2 + l * s, y: HORIZON + (CAM_H - h) * s, s };
+    return { x: VIEW_W / 2 + l * s, y: HORIZON + Math.round(this.camY) + (CAM_H - h) * s, s };
   }
 
   renderScene(ctx: CanvasRenderingContext2D) {
     const m = this.m;
-    // Cielo
+    const hz = HORIZON + Math.round(this.camY);
+    // Cielo (más cielo cuanto más sube la cámara)
+    ctx.fillStyle = '#5EA8E8';
+    ctx.fillRect(0, HUD_H, VIEW_W, Math.max(0, hz - 72 - HUD_H));
     const sky = ['#5EA8E8', '#6EB4EC', '#80C0EF', '#93CBF2', '#A7D6F5'];
-    sky.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, HUD_H + i * 10, VIEW_W, 10); });
+    sky.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(0, hz - 72 + i * 10, VIEW_W, 10); });
     // Grada al fondo
     ctx.fillStyle = '#3B3F4A';
-    ctx.fillRect(0, HORIZON - 22, VIEW_W, 22);
+    ctx.fillRect(0, hz - 22, VIEW_W, 22);
     for (let x = 0; x < VIEW_W; x += 3) for (let r = 0; r < 4; r++) {
       const cols = m.theme.crowdColors;
       ctx.fillStyle = cols[(x * 7 + r * 13) % cols.length];
-      ctx.fillRect(x, HORIZON - 20 + r * 5 + (this.success && this.state === 'result' && (x + r) % 2 ? -1 : 0), 2, 2);
+      ctx.fillRect(x, hz - 20 + r * 5 + (this.success && this.state === 'result' && (x + r) % 2 ? -1 : 0), 2, 2);
     }
     ctx.fillStyle = COLORS.pink;
-    ctx.fillRect(0, HORIZON - 4, VIEW_W, 4);
+    ctx.fillRect(0, hz - 4, VIEW_W, 4);
     // Césped en perspectiva por franjas
-    for (let y = HORIZON; y < 270; y++) {
-      const z = (F * CAM_H) / Math.max(0.01, y - HORIZON + 0.5) - CAM_BACK;
+    for (let y = hz; y < 270; y++) {
+      const z = (F * CAM_H) / Math.max(0.01, y - hz + 0.5) - CAM_BACK;
       const band = Math.floor((z + 1000) / 5) % 2;
       ctx.fillStyle = band ? COLORS.grassDark : COLORS.grassLight;
       ctx.fillRect(0, y, VIEW_W, 1);
@@ -164,7 +196,7 @@ export class GoalKick implements Mode {
     const kk = this.kicker;
     const img = kk.sprite.right[this.state === 'aim' ? FRAME.BACK : FRAME.RUN1];
     const sc = 4;
-    const kx = VIEW_W / 2 - 26 - (this.state !== 'aim' ? 8 : 0), ky = 262;
+    const kx = VIEW_W / 2 - 26 - (this.state !== 'aim' ? 8 : 0), ky = 262 + Math.round(this.camY);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, Math.round(kx - (kk.sprite.w * sc) / 2), Math.round(ky - kk.sprite.h * sc), kk.sprite.w * sc, kk.sprite.h * sc);
     const tee = this.proj(0, 0, 0);
@@ -185,23 +217,44 @@ export class GoalKick implements Mode {
     // Balón
     const bp = this.proj(this.ball.d, this.ball.l, this.ball.h);
     const gs = this.proj(this.ball.d, this.ball.l, 0);
-    const r = Math.max(2, bp.s * 0.18);
+    const r = Math.max(2.4, bp.s * 0.2);
     const onTee = this.state === 'aim' || (this.ball.d < 0.3 && this.ball.h < 0.4);
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.fillRect(Math.round(gs.x - r), Math.round(gs.y), Math.round(r * 2), Math.max(1, Math.round(r / 2)));
+    // estela del vuelo
+    this.trail.forEach((p, i) => {
+      const q = this.proj(p.d, p.l, p.h);
+      const a = (i + 1) / this.trail.length;
+      ctx.fillStyle = `rgba(255,213,79,${(0.2 + a * 0.65).toFixed(2)})`;
+      ctx.fillRect(Math.round(q.x) - 1, Math.round(q.y - Math.max(2.4, q.s * 0.2)) - 1, 2, 2);
+    });
     if (onTee) {
       // de pie sobre el tee, ligeramente inclinado hacia los palos
       const rl = Math.max(4, r * 1.55), rs = Math.max(3, r);
       rugbyBall(ctx, tx, ty - 9 - rl + 1, rl, rs, 0.12);
     } else {
       // en vuelo: gira sobre sí mismo
-      rugbyBall(ctx, bp.x, bp.y - r, Math.max(2.5, r * 1.5), Math.max(1.6, r), this.t * 9);
+      rugbyBall(ctx, bp.x, bp.y - r, Math.max(3.6, r * 1.5), Math.max(2.4, r), this.t * 9);
+    }
+    // por dónde ha pasado: verde dentro, rojo fuera
+    if (this.cross) {
+      const c = this.cross;
+      const q = this.proj(c.d, c.l, c.h);
+      const qx = Math.round(q.x), qy = Math.round(q.y);
+      const col = c.ok ? '#7CFC6A' : '#FF5252';
+      ctx.lineWidth = 3; ctx.strokeStyle = '#000';
+      ctx.beginPath(); ctx.arc(qx + 0.5, qy + 0.5, 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1; ctx.strokeStyle = col;
+      ctx.beginPath(); ctx.arc(qx + 0.5, qy + 0.5, 6, 0, Math.PI * 2); ctx.stroke();
+      const inside = Math.abs(c.l - this.offset) < POST_HALF - 0.1;
+      const why = c.ok ? 'DENTRO' : c.short ? 'CORTA' : !inside ? (c.l < this.offset ? 'FUERA POR LA IZDA.' : 'FUERA POR LA DCHA.') : 'BAJA';
+      textOutline(ctx, why, qx, qy - 18, col, '#000', 'center', false);
     }
 
-    // Viento
+    // Viento (a la derecha del botón de pausa)
     const wkmh = Math.round(Math.abs(this.wind) * 3.6);
-    text(ctx, `VIENTO ${wkmh} KM/H`, 8, HUD_H + 6, '#FFFFFF');
-    const ax = 16, ay = HUD_H + 20, len = Math.round(this.wind * 6);
+    text(ctx, `VIENTO ${wkmh} KM/H`, 40, HUD_H + 6, '#FFFFFF');
+    const ax = 48, ay = HUD_H + 20, len = Math.round(this.wind * 6);
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(Math.min(ax, ax + len) + 20, ay, Math.abs(len) + 1, 2);
     ctx.fillRect(ax + 20 + len + (len > 0 ? 0 : -2), ay - 2, 3, 6);

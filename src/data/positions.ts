@@ -64,32 +64,76 @@ export function positionSuitability(p: Player, posIdx: number): number {
   return fit * 1000 + sameZone * 300 + sameLine * 150 + k * 10 + playerAverage(p);
 }
 
-function score(p: Player, posIdx: number): number {
+/** Afinidad con el puesto: favorito > jugable > misma zona > misma línea; la otra línea, muy penalizada. */
+function affinity(p: Player, posIdx: number): number {
   const fit = positionFit(p, posIdx);
-  const keys = KEY_ATTRS[posIdx];
-  const k = keys.reduce((s, a) => s + p.attributes[a], 0) / keys.length;
-  return fit * 100 + k * 3 + playerAverage(p);
+  if (fit === 3) return 3.2;
+  if (fit === 2) return 2.0;
+  const zones = [...p.preferredPositions, ...p.playablePositions].map(zoneOf);
+  if (zones.includes(ZONE[posIdx])) return 0.6;
+  return (posIdx <= 7) === (p.line === 'FORWARD') ? 0 : -4;
 }
 
-/** Generador automático de alineación: prioriza posiciones favoritas, luego jugables. */
-export function autoLineup(players: Player[]): Lineup {
-  const starters: (string | null)[] = new Array(15).fill(null);
-  const used = new Set<string>();
-  for (const tier of [3, 2, 0]) {
-    // Ordena posiciones por escasez de candidatos del tier
-    const order = [...Array(15).keys()]
-      .filter((i) => starters[i] === null)
-      .map((i) => ({ i, n: players.filter((p) => !used.has(p.id) && positionFit(p, i) >= tier).length }))
-      .sort((a, b) => a.n - b.n);
-    for (const { i } of order) {
-      if (starters[i] !== null) continue;
-      const cand = players
-        .filter((p) => !used.has(p.id) && positionFit(p, i) >= tier)
-        .sort((a, b) => score(b, i) - score(a, i))[0];
-      if (cand) { starters[i] = cand.id; used.add(cand.id); }
-    }
+/** Valor de un jugador en un puesto: afinidad + media + sus estadísticas clave para ese puesto. */
+export function slotScore(p: Player, posIdx: number): number {
+  const keys = KEY_ATTRS[posIdx];
+  const k = keys.reduce((s, a) => s + p.attributes[a], 0) / keys.length;
+  return affinity(p, posIdx) + playerAverage(p) + k * 0.35;
+}
+
+/**
+ * Asignación óptima (algoritmo húngaro, filas = puestos, columnas = jugadores, filas <= columnas):
+ * minimiza el coste total. Devuelve, para cada fila, la columna asignada (índices desde 0).
+ */
+function hungarian(cost: number[][]): number[] {
+  const n = cost.length, m = cost[0].length;
+  const INF = 1e18;
+  const u = new Array(n + 1).fill(0), v = new Array(m + 1).fill(0);
+  const p = new Array(m + 1).fill(0), way = new Array(m + 1).fill(0);
+  for (let i = 1; i <= n; i++) {
+    p[0] = i;
+    let j0 = 0;
+    const minv = new Array(m + 1).fill(INF);
+    const used = new Array(m + 1).fill(false);
+    do {
+      used[j0] = true;
+      const i0 = p[j0];
+      let delta = INF, j1 = 0;
+      for (let j = 1; j <= m; j++) {
+        if (used[j]) continue;
+        const cur = cost[i0 - 1][j - 1] - u[i0] - v[j];
+        if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
+        if (minv[j] < delta) { delta = minv[j]; j1 = j; }
+      }
+      for (let j = 0; j <= m; j++) {
+        if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta;
+      }
+      j0 = j1;
+    } while (p[j0] !== 0);
+    do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
   }
-  const rest = players.filter((p) => !used.has(p.id)).sort((a, b) => playerAverage(b) - playerAverage(a));
+  const ans = new Array(n).fill(-1);
+  for (let j = 1; j <= m; j++) if (p[j]) ans[p[j] - 1] = j - 1;
+  return ans;
+}
+
+/**
+ * Alineación automática: el mejor XV posible repartiendo los puestos a la vez (no uno a uno),
+ * por afinidad con el puesto, media y estadísticas clave. `bonus` suma o resta a cada jugador
+ * (p. ej. la frescura en la temporada).
+ */
+export function autoLineup(players: Player[], bonus: (p: Player) => number = () => 0): Lineup {
+  const starters: (string | null)[] = new Array(15).fill(null);
+  if (players.length) {
+    const cols = Math.max(players.length, 15);
+    const b = players.map(bonus);
+    const cost = [...Array(15).keys()].map((i) =>
+      [...Array(cols).keys()].map((j) => (j < players.length ? -(slotScore(players[j], i) + b[j]) : 1000)));
+    hungarian(cost).forEach((j, i) => { if (j >= 0 && j < players.length) starters[i] = players[j].id; });
+  }
+  const used = new Set(starters.filter(Boolean) as string[]);
+  const val = new Map(players.map((p) => [p.id, playerAverage(p) + bonus(p)]));
+  const rest = players.filter((p) => !used.has(p.id)).sort((a, b) => val.get(b.id)! - val.get(a.id)!);
   // Banquillo: 3 primera línea + 2 delanteros + 3 tres cuartos si es posible
   const bench: string[] = [];
   const take = (pred: (p: Player) => boolean, n: number) => {

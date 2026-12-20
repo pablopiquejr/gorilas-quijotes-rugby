@@ -1645,7 +1645,7 @@
     },
     "appearance": {
       "height": "medium",
-      "build": "heavy",
+      "build": "slim",
       "skinTone": "light",
       "hair": {
         "style": "short",

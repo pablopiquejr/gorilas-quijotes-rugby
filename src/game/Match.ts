@@ -3,7 +3,7 @@ import { displayName, shortName } from '../data/positions';
 import { COLORS, FIELD_W, FONT, HUD_H, PLAY_H, PX_Z, VIEW_H, VIEW_W, WORLD_H, WORLD_W, wx, wy, toMeters } from './constants';
 import { Ball, Ent, type SetKind } from './entities';
 import { Rng, clamp, lerp } from './rng';
-import { sfx } from './audio';
+import { crowd, sfx } from './audio';
 import { buildStadium, ceferinoFans, drawBarHut, drawBBQ, drawFan, drawPosts, type Fan, drawScoreboard, drawSmoke, updateSmoke, type Smoke, type StadiumTheme } from './render/field';
 import { bubble, ellipse, rugbyBall, text, textOutline } from './render/draw';
 import { makeSprite, spriteKey } from './render/sprites';
@@ -15,6 +15,8 @@ import { ScrumMode } from './modes/Scrum';
 import { LineoutMode } from './modes/Lineout';
 import { GoalKick } from './modes/GoalKick';
 import { PenaltyChoice } from './modes/PenaltyChoice';
+import { KickOff } from './modes/KickOff';
+import type { PlayCall } from './plays';
 
 export interface Mode {
   name: string;
@@ -26,9 +28,11 @@ export interface Mode {
   renderOver?(ctx: CanvasRenderingContext2D): void;
   renderOverlay?(ctx: CanvasRenderingContext2D): void;
   renderScene?(ctx: CanvasRenderingContext2D): void;
-  pointerDown?(x: number, y: number): void;
-  pointerMove?(x: number, y: number): void;
-  pointerUp?(x: number, y: number): void;
+  /** id: dedo (multitáctil). Los modos sin multiTouch solo reciben el movimiento del primer dedo. */
+  pointerDown?(x: number, y: number, id?: number): void;
+  pointerMove?(x: number, y: number, id?: number): void;
+  pointerUp?(x: number, y: number, id?: number): void;
+  multiTouch?: boolean;
   key?(code: string, down: boolean): void;
   hudRight?(): string;
 }
@@ -58,10 +62,17 @@ export type MatchEvent =
   | { type: 'fulltime' }
   | { type: 'pause' };
 
+/** Opciones para dar el balón al usuario sin pausa (juego continuo). */
+export interface UserBallOpts { continuous?: boolean; carrier?: Ent; play?: PlayCall }
+export interface OppBallOpts { continuous?: boolean; y?: number; carrier?: Ent }
+
+/** Botón de pausa: grande y algo más abajo que el marcador (lejos del borde y de las notificaciones). */
+export const PAUSE_BTN = { x: 4, y: HUD_H + 5, w: 28, h: 24 };
+
 interface Banner { text: string; sub?: string; t: number; dur: number; color: string; cb?: () => void }
 interface Floater { text: string; x: number; y: number; t: number; color: string }
 interface Confetti { x: number; y: number; vx: number; vy: number; c: string; life: number }
-interface Bubble { text: string; t: number; who: Ent | 'bench' | 'coach'; name?: string }
+interface Bubble { text: string; t: number; who: Ent | 'bench' | 'coach' | 'fan'; name?: string }
 
 /** Míster del club: Emma, argentino, pelo negro y sin barba. De pie junto a nuestro banquillo. */
 const COACH_X = 34.2, COACH_Y = FIELD_W + 2.6;
@@ -108,6 +119,39 @@ const POLLO_JABS: Record<string, string[]> = {
   Marco: ['Marco se quita la camiseta y lleva un jersey debajo... ¡ah no, que es su pelo!', '¡Marco, con ese pelo no te hace falta térmica!'],
 };
 const POLLO_KICK = ['Esa la fallas...', 'Uy, esa no entra ni de broma', 'Yo la metía con los ojos cerrados', 'Venga, a fallarla como siempre'];
+
+/**
+ * Pollo en la banda, de aficionado, cuando no juegas con los Gorilas (selecciones y demás clubes):
+ * a los profesionales también les dice que él lo haría mejor.
+ */
+const POLLO_FAN: Player = {
+  id: 'pollo-fan', teamId: 'GQJ', dorsal: 2, name: 'Pollo', nickname: 'Pollo', position: 'Talonador',
+  preferredPositions: ['Talonador'], playablePositions: [], line: 'FORWARD',
+  attributes: { speed: 3, scrum: 8, lineout: 8, strength: 8, passing: 7, tackling: 8, stamina: 8, kicking: 5, catching: 8 },
+  appearance: { height: 'short', build: 'heavy', skinTone: 'light', hair: { style: 'bald', color: 'none' }, facialHair: { style: 'goatee', color: 'gray' }, eyes: 'dark' },
+  traits: ['complainer'],
+};
+const FAN_KIT: Kit = { shirt: '#FF4FA3', detail: '#FFFFFF', shorts: '#2B3A55', socks: '#2B2B33' };
+const FAN_X = 22, FAN_Y = FIELD_W + 3.2;
+const POLLO_FAN_LINES = [
+  '¡Eso lo hago yo mejor, y con tres cervezas encima!', '¡Tanto profesional y ninguno empuja como en Yuncos!',
+  '¡Que me saquen a mí, que yo sí que placo!', '¡Si me dejan jugar a mí, ganamos de cuarenta!',
+  '¡Profesionales, dicen! ¡Yo entreno con una pata de jamón!', '¡Yo he jugado en el Ceferino Toribio, chavales, eso sí es rugby!',
+  '¡Tanto gimnasio para esto!', '¡A la melé, a la melé, a la melé!', '¡Y al zaguero que le den por culo!',
+  '¡Por dentro, que ahí está la chicha!', '¡Esa pelota al pack, hombre!', 'Dicen que van a poner ferrocarril hasta Yuncos...',
+  '¡Con lo que cobráis y no sabéis ni hacer un ruck!', '¡En los Gorilas esto lo arreglamos en dos fases!',
+];
+/** Pullas a un jugador del campo ({n} = su nombre). A los tres cuartos, con más ganas. */
+const POLLO_FAN_JABS = [
+  '¡{n}, eso lo hago yo mejor y peso el doble!', '¡{n}, en los Gorilas no pasabas del banquillo!',
+  '¡{n}, te cambio el sueldo por mi bocadillo de panceta!', '¡{n}, te he visto en la tele y en Yuncos no juegas ni de aguador!',
+  '¡{n}, ese placaje lo hace mi abuela!', '¡Venga, {n}, que eso en el Ceferino lo hace hasta Kiko!',
+];
+const POLLO_FAN_BACK_JABS = [
+  '¡{n}, tanto correr y no te has manchado la camiseta!', '¡{n}, eres tres cuartos: o sea, que no te das ni una hostia!',
+  '¡{n}, menos peinado y más ruck!',
+];
+const POLLO_FAN_KICK = ['¡Esa la meto yo con la zurda!', 'Uy, profesional... ¡esa no entra!', '¡Para patear así salgo yo!', '¡Yo la metía con los ojos cerrados!'];
 
 /** Velocidad de la simulación respecto al tiempo real (más bajo = más tranquilo). */
 export const GAME_SPEED = 0.72;
@@ -166,6 +210,8 @@ export class Match {
   polloOnBench = false;
   /** Pollo callado: expulsado (roja por pesado) o se ha ido a casa. */
   polloGone = false;
+  /** Pollo de aficionado en la banda (cuando no juegas con los Gorilas). */
+  polloFan: { sprite: ReturnType<typeof makeSprite>; shown: boolean } | null = null;
   benchUser: { p: Player; sprite: ReturnType<typeof makeSprite> }[] = [];
   benchOpp: { p: Player; sprite: ReturnType<typeof makeSprite> }[] = [];
   linier: Ent | null = null;
@@ -175,6 +221,12 @@ export class Match {
   kicker: Ent;
   firstPossession = true;
   flash = 0;
+  /** Jugada pedida para la próxima fase estática propia. */
+  playCall: PlayCall = 'rojo';
+  /** Dedo principal (para los modos de un solo dedo). */
+  private primaryId: number | null = null;
+  /** Tamaño de la grada para el ambiente sonoro (0..1). */
+  crowdSize = 0.6;
 
   constructor(cfg: MatchConfig) {
     this.cfg = cfg;
@@ -210,6 +262,7 @@ export class Match {
     };
     this.stadium = buildStadium(this.theme);
     this.standFans = isCeferino ? ceferinoFans(this.theme, 77, 80) : [];
+    this.crowdSize = isCeferino ? 0.25 : 0.6;
 
     // Banquillos, Pollo y Pak (linier)
     const all = cfg.allUserRoster;
@@ -221,6 +274,11 @@ export class Match {
     this.benchUser = cfg.userBench.map((p) => ({ p, sprite: makeSprite(spriteKey(p.id, cfg.userKit, false), p.appearance, cfg.userKit, false) }));
     if (this.pollo && !this.polloEnt && !cfg.userBench.find((p) => p.id === this.pollo!.id)) {
       this.benchUser.push({ p: this.pollo, sprite: makeSprite(spriteKey(this.pollo.id, cfg.userKit, false), this.pollo.appearance, cfg.userKit, false) });
+    }
+    // sin Pollo en la plantilla (selecciones, otros clubes): viene igual, de aficionado, a la banda
+    if (!this.pollo) {
+      this.pollo = POLLO_FAN;
+      this.polloFan = { sprite: makeSprite('pollo-fan', POLLO_FAN.appearance, FAN_KIT, false), shown: true };
     }
     if (cfg.userTeam.teamId === 'GQJ') {
       this.coach = { sprite: makeSprite('coach-emma', COACH_LOOK, COACH_KIT, false), cheer: 0 };
@@ -250,6 +308,7 @@ export class Match {
   /** Comienzo de partido tras el sorteo. receiver: equipo que recibe el saque inicial. */
   start(receiver: 0 | 1) {
     this.firstReceiver = receiver;
+    crowd.start(this.crowdSize);
     sfx.whistle(true);
     this.restart(receiver, '¡COMIENZA EL PARTIDO!');
   }
@@ -277,22 +336,31 @@ export class Match {
     return true;
   }
 
+  /** Saque de centro de verdad: patada desde el medio campo, un equipo recibe y se sigue jugando. */
   restart(receiver: 0 | 1, title = 'SAQUE DE CENTRO') {
     if (this.stoppage()) return;
     this.phase = 1;
     const u = this.cfg.userTeam.teamId, o = this.cfg.oppTeam.teamId;
-    if (receiver === 0) {
-      this.enter(() => new OpenPlay(this, 22 + this.rng.range(-3, 6), 35 + this.rng.range(-18, 18), 'restart'), title, `Saca ${o} · recibe ${u}: ¡atacamos nosotros!`, '#7CFC6A');
-    } else {
-      this.enter(() => new OppDrive(this, 78 - this.rng.range(-3, 6), 'restart'), title, `Saca ${u} · recibe ${o}: toca defender`, '#FF7043');
-    }
+    const kicker: 0 | 1 = receiver === 0 ? 1 : 0;
+    this.enter(() => new KickOff(this, kicker, 50, 'kickoff'), title,
+      kicker === 0 ? `Saca ${u}: toca donde quieres patear` : `Saca ${o} · recibe ${u}`, kicker === 0 ? '#FF7043' : '#7CFC6A');
+  }
+
+  /** Saque de 22 (tras balón muerto o golpe fallado). team: quién saca. */
+  dropOut(team: 0 | 1) {
+    if (this.stoppage()) return;
+    this.timeScale = 1;
+    this.phase = 1;
+    const u = this.cfg.userTeam.teamId, o = this.cfg.oppTeam.teamId;
+    this.enter(() => new KickOff(this, team, team === 0 ? 22 : 78, 'dropout'), 'SAQUE DE 22',
+      team === 0 ? `Saca ${u} desde su 22: toca donde quieres patear` : `Saca ${o} desde su 22`, '#FFFFFF');
   }
 
   /**
    * Entra en una jugada nueva con pausa de colocación: crea el modo, toma las posiciones
    * a las que quiere a cada jugador, los devuelve a donde estaban y los hace caminar hasta allí.
    */
-  enter(make: () => Mode, title: string, sub: string, color = '#FFFFFF') {
+  enter(make: () => Mode, title: string, sub: string, color = '#FFFFFF', plays = false) {
     const prev = new Map(this.all.map((e) => [e, { x: e.x, y: e.y }] as const));
     const next = make();
     const dest = new Map<Ent, { x: number; y: number }>();
@@ -303,41 +371,44 @@ export class Match {
       e.x = p.x; e.y = p.y;
     }
     this.timeScale = 1;
-    this.mode = new ArrangeMode(this, next, dest, title, sub, color);
+    this.mode = new ArrangeMode(this, next, dest, title, sub, color, plays);
   }
 
   /** Posesión del usuario. dead=true si viene de balón muerto (comprueba fin de parte). */
-  userBall(x: number, y: number, kind: SetKind, dead: boolean) {
+  userBall(x: number, y: number, kind: SetKind, dead: boolean, opts: UserBallOpts = {}) {
     if (dead && this.stoppage()) return;
     this.timeScale = 1;
     const u = this.cfg.userTeam.teamId;
-    // Continuidad de nuestro propio ataque (ruck tras ruck): sin pausa
-    if (kind === 'ruck' && this.mode.name === 'PHASE_PLAY') { this.mode = new OpenPlay(this, x, y, kind, true); return; }
+    // Juego continuo: ruck tras ruck, melé y touch ganadas, recogida del saque... sin pausa ni recolocación
+    if (opts.continuous || (kind === 'ruck' && this.mode.name === 'PHASE_PLAY')) { this.mode = new OpenPlay(this, x, y, kind, true, opts); return; }
     const sub = kind === 'tap' ? 'Golpe rápido: ¡a por ellos!' : kind === 'restart' ? `Balón para ${u}: ¡atacamos!` : `${u} recupera el balón: ¡atacamos!`;
-    this.enter(() => new OpenPlay(this, x, y, kind), '¡ATACAMOS!', sub, '#7CFC6A');
+    this.enter(() => new OpenPlay(this, x, y, kind, false, opts), '¡ATACAMOS!', sub, '#7CFC6A');
   }
 
-  oppBall(x: number, reason: string, dead = false) {
+  oppBall(x: number, reason: string, dead = false, opts: OppBallOpts = {}) {
     if (dead && this.stoppage()) return;
     this.timeScale = 1;
     this.phase = 1;
     const o = this.cfg.oppTeam.teamId;
-    this.enter(() => new OppDrive(this, x, reason), 'DEFENDEMOS', `Ataca ${o}: toca en el anillo para hacer el placaje`, '#FF7043');
+    if (opts.continuous) { this.mode = new OppDrive(this, x, reason, opts); return; }
+    this.enter(() => new OppDrive(this, x, reason, opts), 'DEFENDEMOS', `Ataca ${o}: toca en el anillo para hacer el placaje`, '#FF7043');
   }
 
   scrum(x: number, y: number, userFeed: boolean) {
     if (this.stoppage()) return;
     this.timeScale = 1;
+    this.playCall = 'rojo';
     const who = userFeed ? this.cfg.userTeam.teamId : this.cfg.oppTeam.teamId;
-    this.enter(() => new ScrumMode(this, clamp(x, 5, 95), clamp(y, 15, 55), userFeed), 'MELÉ', `Introduce ${who} · los delanteros se agrupan`, '#FFD54F');
+    this.enter(() => new ScrumMode(this, clamp(x, 5, 95), clamp(y, 15, 55), userFeed), 'MELÉ', userFeed ? 'Introducimos: elige la jugada' : `Introduce ${who} · los delanteros se agrupan`, '#FFD54F', userFeed);
   }
 
   lineout(x: number, side: 'top' | 'bottom', userThrow: boolean) {
     if (this.stoppage()) return;
     this.timeScale = 1;
     this.flagUp = 2.5;
+    this.playCall = 'rojo';
     const who = userThrow ? this.cfg.userTeam.teamId : this.cfg.oppTeam.teamId;
-    this.enter(() => new LineoutMode(this, clamp(x, 5, 95), side, userThrow), 'TOUCH', `Saca ${who} · se forma la fila`, '#FFD54F');
+    this.enter(() => new LineoutMode(this, clamp(x, 5, 95), side, userThrow), 'TOUCH', userThrow ? 'Sacamos: elige la jugada' : `Saca ${who} · se forma la fila`, '#FFD54F', userThrow);
   }
 
   goalKick(x: number, y: number, type: 'conversion' | 'penalty') {
@@ -390,19 +461,28 @@ export class Match {
   }
   say(line?: string) {
     if (!this.pollo || this.polloGone) return;
-    const who: Ent | 'bench' = this.polloEnt || 'bench';
+    const who: Ent | 'bench' | 'fan' = this.polloEnt || (this.polloFan ? 'fan' : 'bench');
     this.bubbles = [...this.bubbles.filter((b) => b.who === 'coach'), { text: line || this.polloLine(), t: 3.2, who }];
     this.bubbleT = this.rng.range(10, 18);
   }
 
   /** Frase al azar: la mitad de las veces se mete con alguien que está en el campo. */
   private polloLine(): string {
+    if (this.polloFan) {
+      const on = this.user.filter((e) => e.state !== 'out');
+      if (on.length && this.rng.chance(0.55)) {
+        const e = this.rng.pick(on);
+        const pool = e.pos >= 9 && this.rng.chance(0.6) ? POLLO_FAN_BACK_JABS : POLLO_FAN_JABS;
+        return this.rng.pick(pool).replace('{n}', shortName(e.p));
+      }
+      return this.rng.pick(POLLO_FAN_LINES);
+    }
     const key = (p: Player) => (p.nickname && p.nickname !== '-' ? p.nickname : p.name.split(' ')[0]).trim();
     const targets = this.user.filter((e) => e.state !== 'out' && e !== this.polloEnt && POLLO_JABS[key(e.p)]);
     if (targets.length && this.rng.chance(0.5)) return this.rng.pick(POLLO_JABS[key(this.rng.pick(targets).p)]);
     return this.rng.pick(POLLO_LINES);
   }
-  polloKick() { this.say(this.rng.pick(POLLO_KICK)); }
+  polloKick() { this.say(this.rng.pick(this.polloFan ? POLLO_FAN_KICK : POLLO_KICK)); }
 
   /** Botón de pausa: «Que Pollo cierre la boca». En el campo: roja por pesado. En el banquillo: se va a casa. */
   shutPollo(): string {
@@ -418,9 +498,13 @@ export class Match {
       });
       return 'roja';
     }
-    this.bubbles = [{ text: '¡Pues me voy a casa! ¡Ahí os quedáis, desagradecidos!', t: 3, who: 'bench' }];
+    const fan = this.polloFan;
+    this.bubbles = [{ text: fan ? '¡Pues me voy al bar! ¡Ahí os quedáis, profesionales!' : '¡Pues me voy a casa! ¡Ahí os quedáis, desagradecidos!', t: 3, who: fan ? 'fan' : 'bench' }];
     this.polloGone = true;
-    setTimeout(() => { this.benchUser = this.benchUser.filter((b) => b.p.id !== this.pollo!.id); }, 2600);
+    setTimeout(() => {
+      if (fan) fan.shown = false;
+      else this.benchUser = this.benchUser.filter((b) => b.p.id !== this.pollo!.id);
+    }, 2600);
     return 'casa';
   }
 
@@ -563,6 +647,7 @@ export class Match {
       for (const f of BBQ_FANS) list.push({ d: f.y, draw: () => { const s = this.toScreen(f.x, f.y); drawFan(ctx, s.sx, s.sy, f, this.t); } });
     }
     list.push({ d: FIELD_W + 6, draw: () => this.drawBenches(ctx) });
+    if (this.polloFan?.shown) list.push({ d: FAN_Y, draw: () => this.drawPolloFan(ctx) });
     if (this.coach) list.push({ d: COACH_Y, draw: () => this.drawCoach(ctx) });
     list.sort((a, b) => a.d - b.d);
     for (const it of list) it.draw();
@@ -578,6 +663,9 @@ export class Match {
       if (bb.who === 'coach') {
         const s = this.toScreen(COACH_X, COACH_Y);
         bubble(ctx, `${bb.name}: ${bb.text}`, clamp(s.sx, 30, VIEW_W - 30), clamp(s.sy - 22, 60, 262));
+      } else if (bb.who === 'fan') {
+        const s = this.toScreen(FAN_X, FAN_Y);
+        bubble(ctx, 'POLLO: ' + bb.text, clamp(s.sx, 30, VIEW_W - 30), clamp(s.sy - 14, 60, 262));
       } else if (bb.who === 'bench') {
         const s = this.toScreen(41, FIELD_W + 5);
         const sx = clamp(s.sx, 30, VIEW_W - 30), sy = clamp(s.sy - 14, 60, 262);
@@ -638,6 +726,20 @@ export class Match {
     const img = frames[c.cheer > 0 && Math.floor(this.t * 6) % 2 === 0 ? 5 : 0];
     ellipse(ctx, s.sx, s.sy, 4, 1, 'rgba(0,0,0,0.3)');
     ctx.drawImage(img, Math.round(s.sx - c.sprite.w / 2), Math.round(s.sy - c.sprite.h + 1));
+  }
+
+  /** Pollo de aficionado: en la banda, con la camiseta rosa del club; da saltos cuando marcamos. */
+  drawPolloFan(ctx: CanvasRenderingContext2D) {
+    const f = this.polloFan!;
+    const s = this.toScreen(FAN_X, FAN_Y);
+    const right = this.ball.x >= FAN_X;
+    const frames = right ? f.sprite.right : f.sprite.left;
+    const talking = this.bubbles.some((b) => b.who === 'fan');
+    const cheer = this.confetti.length > 0;
+    const img = frames[(cheer || talking) && Math.floor(this.t * 5) % 2 === 0 ? 5 : 0];
+    const hop = cheer && Math.floor(this.t * 6) % 2 === 0 ? 1 : 0;
+    ellipse(ctx, s.sx, s.sy, 4, 1, 'rgba(0,0,0,0.3)');
+    ctx.drawImage(img, Math.round(s.sx - f.sprite.w / 2), Math.round(s.sy - f.sprite.h + 1 - hop));
   }
 
   drawBenches(ctx: CanvasRenderingContext2D) {
@@ -707,12 +809,22 @@ export class Match {
     ctx.fillStyle = this.cfg.oppKit.detail; ctx.fillRect(sx, 8, 4, 2);
     const mins = Math.floor(this.clock / 60), secs = Math.floor(this.clock % 60);
     text(ctx, `${this.half === 1 ? '1ª PARTE' : '2ª PARTE'} ${pad(mins)}:${pad(secs)}`, 192, 5, this.halfOver ? '#FF7043' : '#FFD54F', 'center');
-    drawWeatherIcon(ctx, this.weather.kind, 248, 5, this.t);
-    // Pausa
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(262, 5, 2, 8); ctx.fillRect(266, 5, 2, 8);
+    drawWeatherIcon(ctx, this.weather.kind, 252, 5, this.t);
     const right = this.mode.hudRight ? this.mode.hudRight() : `FASE ${this.phase}`;
     text(ctx, right, VIEW_W - 4, 5, '#7CFC6A', 'right');
+    // Pausa: botón grande bajo el marcador
+    const pb = PAUSE_BTN;
+    ctx.fillStyle = 'rgba(5,5,5,0.72)';
+    ctx.fillRect(pb.x, pb.y, pb.w, pb.h);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(pb.x, pb.y, pb.w, 1); ctx.fillRect(pb.x, pb.y + pb.h - 1, pb.w, 1);
+    ctx.fillRect(pb.x, pb.y, 1, pb.h); ctx.fillRect(pb.x + pb.w - 1, pb.y, 1, pb.h);
+    ctx.fillRect(pb.x + 9, pb.y + 6, 3, pb.h - 12); ctx.fillRect(pb.x + pb.w - 12, pb.y + 6, 3, pb.h - 12);
+  }
+
+  private hitPause(x: number, y: number) {
+    const pb = PAUSE_BTN;
+    return (x >= pb.x - 6 && x <= pb.x + pb.w + 8 && y >= pb.y - 8 && y <= pb.y + pb.h + 8) || (y < HUD_H && x > 240 && x < 290);
   }
 
   renderBanner(ctx: CanvasRenderingContext2D) {
@@ -735,13 +847,22 @@ export class Match {
   get blocking() { return this.banners.length > 0; }
 
   // ------------------------------------------------------------------ input
-  pointerDown(x: number, y: number) {
-    if (y < HUD_H && x > 250 && x < 280) { this.paused = true; this.onEvent({ type: 'pause' }); return; }
+  pointerDown(x: number, y: number, id = 0) {
+    if (this.hitPause(x, y)) { this.paused = true; this.onEvent({ type: 'pause' }); return; }
+    if (this.primaryId === null) this.primaryId = id;
     if (this.blocking) { const b = this.banners[0]; if (b.t > 0.5 && b.t < b.dur - 0.2) b.t = b.dur - 0.2; return; }
-    this.mode.pointerDown?.(x, y);
+    this.mode.pointerDown?.(x, y, id);
   }
-  pointerMove(x: number, y: number) { if (!this.blocking) this.mode.pointerMove?.(x, y); }
-  pointerUp(x: number, y: number) { if (!this.blocking) this.mode.pointerUp?.(x, y); }
+  pointerMove(x: number, y: number, id = 0) {
+    if (this.blocking) return;
+    if (this.mode.multiTouch || id === this.primaryId) this.mode.pointerMove?.(x, y, id);
+  }
+  pointerUp(x: number, y: number, id = 0) {
+    const prim = id === this.primaryId;
+    if (prim) this.primaryId = null;
+    if (this.blocking) return;
+    if (this.mode.multiTouch || prim) this.mode.pointerUp?.(x, y, id);
+  }
   key(code: string, down: boolean) {
     if (down && (code === 'Escape' || code === 'KeyP')) { this.paused = true; this.onEvent({ type: 'pause' }); return; }
     if (!this.blocking) this.mode.key?.(code, down);

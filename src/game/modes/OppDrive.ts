@@ -1,4 +1,4 @@
-import type { Match, Mode } from '../Match';
+import type { Match, Mode, OppBallOpts } from '../Match';
 import { Ent, formation } from '../entities';
 import { VIEW_W } from '../constants';
 import { clamp } from '../rng';
@@ -6,7 +6,7 @@ import { sfx } from '../audio';
 import { drawButton, hit, panel, text, textOutline, type Button } from '../render/draw';
 import { displayName, shortName } from '../../data/positions';
 
-interface Qte { r: number; t: number; tackler: Ent; window: number; source: 'break' | 'routine'; done: boolean; result?: 'perfect' | 'good' | 'miss' }
+interface Qte { r: number; t: number; tackler: Ent; window: number; source: 'break' | 'routine' | 'cover'; done: boolean; result?: 'perfect' | 'good' | 'miss' }
 
 /**
  * Ataque rival: se simula por fases (estilo Retro Bowl) con animación sobre el campo
@@ -29,11 +29,15 @@ export class OppDrive implements Mode {
   ended = false;
   fastBtn: Button = { id: 'fast', x: VIEW_W - 58, y: 230, w: 50, h: 22, label: '>> x3', color: '#37474F' };
   tla: string;
+  /** Defensor que hace el placaje al final de cada carrera (nadie cae placado por la nada). */
+  runTackler: Ent | null = null;
+  /** Primer portador cuando se viene de una recogida (sin pase mágico al 9). */
+  firstRunner: Ent | null = null;
 
-  constructor(m: Match, x: number, reason: string) {
+  constructor(m: Match, x: number, reason: string, opts: OppBallOpts = {}) {
     this.m = m;
     this.x = clamp(x, 3, 97);
-    this.y = clamp(35 + m.rng.range(-20, 20), 8, 62);
+    this.y = opts.y !== undefined ? clamp(opts.y, 4, 66) : clamp(35 + m.rng.range(-20, 20), 8, 62);
     this.tla = m.cfg.oppTeam.teamId;
     const intro: Record<string, string> = {
       restart: `${this.tla} recibe el saque`, turnover: `${this.tla} recupera el balón`, intercept: `¡${this.tla} intercepta y contraataca!`,
@@ -44,9 +48,11 @@ export class OppDrive implements Mode {
     if (reason === 'intercept') this.x = clamp(this.x - m.rng.range(10, 30), 1, 97);
     this.place();
     m.ball.state = 'held';
-    m.snapCamera();
+    if (opts.carrier && opts.carrier.canAct) { m.ball.holder = opts.carrier; this.firstRunner = opts.carrier; this.stepT = 0.5; }
+    if (!opts.continuous) m.snapCamera();
     for (const e of m.all) if (e.state === 'cheer') e.state = 'run';
     if (reason === 'penalty') this.stepT = 0.6;
+    else if (opts.continuous && !opts.carrier) this.stepT = 1.0;
   }
 
   get L() { return this.m.oppLevel; }
@@ -79,11 +85,31 @@ export class OppDrive implements Mode {
       r.facing = -1;
       r.anim += dt * sp * 8;
       m.ball.holder = r;
-      if (this.runT >= 1) { r.vx = 0; r.state = 'down'; r.timer = 0.6; this.place(); }
+      if (this.runT >= 1) {
+        r.vx = 0;
+        const t2 = this.runTackler;
+        // solo cae si hay un defensor encima (el que le placa cae con él)
+        if (t2 && t2.canAct && t2.dist(r.x, r.y) < 2.6) {
+          r.state = 'down'; r.timer = 0.6;
+          t2.state = 'down'; t2.timer = 0.8; t2.x = r.x - 0.7; t2.y = r.y;
+          sfx.tackle();
+        }
+        // sin nadie que llegue: no cae solo; se para y se juega la fase siguiente desde ahí
+        this.runTackler = null;
+        if (!this.qte) this.place();
+      }
     }
     // el placador corre de verdad hacia el corredor
     const tk = this.qte?.tackler;
-    if (tk && this.runner) { tk.moveTo(this.runner.x + 0.6, this.runner.y, tk.maxSpeed * 1.1, dt * sp); }
+    if (tk && this.runner && tk.canAct) { tk.moveTo(this.runner.x - 0.6, this.runner.y, tk.maxSpeed * 1.15, dt * sp); }
+    // placaje normal: el defensor elegido llega al punto final de la carrera a la vez que el corredor
+    const rt = this.runTackler;
+    if (rt && rt.canAct && this.runner && this.runT < 1 && !this.qte) {
+      const left = Math.max(0.05, (1 - this.runT) * this.runDur);
+      const tx = this.runTo.x - 0.7, ty = this.runTo.y;
+      const need = rt.dist(tx, ty) / left;
+      rt.moveTo(tx, ty, clamp(need, rt.maxSpeed * 0.6, rt.maxSpeed * 1.7), dt * sp, 30);
+    }
     m.ball.follow();
     if (this.qte) { this.updateQte(dt); return; }
     if (this.ended) { this.tickPending(dt); return; }
@@ -95,14 +121,16 @@ export class OppDrive implements Mode {
 
   private pickRunner(): Ent {
     const rng = this.m.rng;
+    if (this.firstRunner && this.firstRunner.canAct) { const f = this.firstRunner; this.firstRunner = null; return f; }
+    this.firstRunner = null;
     // sólo jugadores cerca del balón (nadie aparece de la nada)
     const pool = this.m.opp.filter((e) => e.canAct && e.pos !== 9).sort((a, b) => a.dist(this.x, this.y) - b.dist(this.x, this.y)).slice(0, 6);
     const fw = pool.filter((e) => e.pos <= 8), bk = pool.filter((e) => e.pos > 9);
     return (rng.chance(0.55) && fw.length ? rng.pick(fw) : rng.pick(bk.length ? bk : pool));
   }
 
-  private animateGain(gain: number) {
-    const r = this.pickRunner();
+  private animateGain(gain: number, tackle = true, keepRunner = false) {
+    const r = keepRunner && this.runner && this.runner.canAct ? this.runner : this.pickRunner();
     this.runner = r;
     // sale desde donde está (recibe el pase del 9), no desde el punto del balón
     this.runFrom = { x: r.x, y: r.y };
@@ -111,6 +139,11 @@ export class OppDrive implements Mode {
     this.runTo = { x: this.x, y: this.y };
     this.runT = 0;
     this.runDur = clamp(Math.hypot(this.runTo.x - r.x, this.runTo.y - r.y) / 6.5, 0.6, 2.4);
+    // el defensor que antes puede llegar al final de la carrera es quien le placa
+    const to = this.runTo;
+    // (si se ha escapado, el que le persigue tiene que llegar desde atrás)
+    const tk = this.m.user.filter((e) => e.canAct).sort((a, b) => a.dist(to.x, to.y) / a.maxSpeed - b.dist(to.x, to.y) / b.maxSpeed)[0] || null;
+    this.runTackler = tackle || (tk && tk.dist(to.x, to.y) < tk.maxSpeed * this.runDur * 1.7) ? tk : null;
   }
 
   private userTackler(): Ent {
@@ -173,7 +206,7 @@ export class OppDrive implements Mode {
           this.end(() => m.banner(`GOLPE ${this.tla}`, `${m.score[0]} - ${m.score[1]}`, 1.6, '#FF7043', () => m.restart(0)));
         } else {
           this.push('¡Fallado!');
-          this.end(() => m.banner('¡FALLA EL GOLPE!', 'Saque de 22', 1.3, '#7CFC6A', () => m.userBall(22, 35, 'restart', true)));
+          this.end(() => m.banner('¡FALLA EL GOLPE!', 'Saque de 22', 1.3, '#7CFC6A', () => m.dropOut(0)));
         }
         return;
       }
@@ -219,12 +252,14 @@ export class OppDrive implements Mode {
     if (this.qteCount < 3 && rng.chance(0.18)) this.startQte('routine');
   }
 
-  private startQte(source: 'break' | 'routine') {
-    // el defensor más cercano al punto donde acaba la carrera
+  private startQte(source: 'break' | 'routine' | 'cover', who?: Ent) {
+    // el defensor más cercano al punto donde acaba la carrera (o el zaguero que cubre)
     const to = this.runTo;
-    const tackler = this.m.user.filter((e) => e.canAct).sort((a, b) => a.dist(to.x, to.y) - b.dist(to.x, to.y))[0] || this.userTackler();
+    const tackler = who || this.m.user.filter((e) => e.canAct).sort((a, b) => a.dist(to.x, to.y) - b.dist(to.x, to.y))[0] || this.userTackler();
     this.qteCount++;
-    this.qte = { r: 48, t: 0, tackler, window: 3 + tackler.attr.tackling * 0.45, source, done: false };
+    this.runTackler = null;
+    const win = 3 + tackler.attr.tackling * 0.45;
+    this.qte = { r: 48, t: 0, tackler, window: source === 'cover' ? win * 0.85 : win, source, done: false };
     this.m.timeScale = 0.35;
   }
 
@@ -257,7 +292,15 @@ export class OppDrive implements Mode {
     m.timeScale = 1;
     const name = displayName(q.tackler.p);
     const runner = this.runner;
-    if (runner) { runner.state = 'down'; runner.timer = 0.6; }
+    if (q.result !== 'miss') {
+      // placaje de verdad: el placador está encima del corredor y caen los dos
+      if (runner) {
+        if (q.source === 'cover') { this.runT = 1; this.x = clamp(runner.x, -1, 99); this.y = runner.y; }
+        runner.state = 'down'; runner.timer = 0.6;
+        q.tackler.x = runner.x - 0.7; q.tackler.y = runner.y;
+        q.tackler.state = 'down'; q.tackler.timer = 0.8;
+      }
+    }
     if (q.result === 'perfect') {
       m.stats.tacklesMade++;
       if (q.source === 'break' || rng.chance(0.6)) {
@@ -273,13 +316,22 @@ export class OppDrive implements Mode {
     } else if (q.result === 'good') {
       m.stats.tacklesMade++;
       this.push(`Placaje de ${name}`);
-      if (q.source === 'break') { this.x = clamp(this.x - rng.range(2, 8), -1, 99); this.place(); }
+      this.place();
     } else {
       m.log.tacklesMissed++;
       { const n = shortName(q.tackler.p); m.log.missedBy[n] = (m.log.missedBy[n] || 0) + 1; }
-      const extra = q.source === 'break' ? rng.range(18, 40) : rng.range(5, 12);
+      // el que falla se va al suelo
+      q.tackler.state = 'down'; q.tackler.timer = 1.0;
+      const extra = q.source === 'routine' ? rng.range(5, 12) : rng.range(18, 40);
       this.push(`¡Se escapa! +${Math.round(extra)} m`);
-      this.animateGain(extra);
+      this.animateGain(extra, q.source === 'routine', true);
+      // línea rota: sale el zaguero a placar
+      const fb = m.user.find((e) => e.pos === 15 && e.canAct && e !== q.tackler);
+      if (q.source !== 'routine' && fb) {
+        this.push(`¡Sale ${shortName(fb.p)}, el zaguero, a cubrir!`);
+        this.startQte('cover', fb);
+        return;
+      }
       if (this.x <= 0) { this.oppTry(); return; }
     }
     this.stepT = 0.8;

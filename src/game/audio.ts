@@ -63,8 +63,8 @@ class Sfx {
   click() { this.tone(880, 0.03, 'square', 0.035); }
   good() { this.tone(523, 0.08, 'square', 0.05); this.tone(784, 0.12, 'square', 0.05, undefined, 0.08); }
   bad() { this.tone(300, 0.15, 'square', 0.05, 150); }
-  cheer() { this.noise(1.8, 0.12, 1200, 0.4, 0, 0.25); this.noise(1.2, 0.06, 2400, 0.6, 0.2, 0.2); this.vibrate([40, 40, 40]); }
-  groan() { this.noise(1.0, 0.08, 500, 0.6, 0, 0.15); }
+  cheer() { this.noise(1.8, 0.12, 1200, 0.4, 0, 0.25); this.noise(1.2, 0.06, 2400, 0.6, 0.2, 0.2); this.vibrate([40, 40, 40]); crowd.roar(1); }
+  groan() { this.noise(1.0, 0.08, 500, 0.6, 0, 0.15); crowd.roar(0.4); }
   fanfare() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.14, 'square', 0.06, undefined, i * 0.11)); }
   beat() { this.tone(220, 0.05, 'square', 0.04); }
 
@@ -74,3 +74,66 @@ class Sfx {
 }
 
 export const sfx = new Sfx();
+
+/**
+ * Ambiente de estadio: murmullo continuo de la grada (ruido marrón filtrado con un oleaje lento)
+ * que sube en las jugadas buenas. size: 0..1 según la gente que haya (el Ceferino es pequeño).
+ */
+class Crowd {
+  private src: AudioBufferSourceNode | null = null;
+  private gain: GainNode | null = null;
+  private lfo: OscillatorNode | null = null;
+  private base = 0.03;
+
+  start(size = 0.6) {
+    const ctx = sfx.audioCtx();
+    if (!ctx || this.src || !sfx.enabled) return;
+    this.base = 0.012 + size * 0.03;
+    const len = Math.floor(ctx.sampleRate * 3);
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let last = 0;
+      for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.2; }
+      // fundido del final con el principio para que el bucle no haga clic
+      const f = Math.floor(ctx.sampleRate * 0.05);
+      for (let i = 0; i < f; i++) { const k = i / f; d[len - f + i] = d[len - f + i] * (1 - k) + d[i] * k; }
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 650; bp.Q.value = 0.5;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(this.base, ctx.currentTime + 1.5);
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.11;
+    const lg = ctx.createGain(); lg.gain.value = this.base * 0.35;
+    lfo.connect(lg).connect(g.gain);
+    src.connect(bp).connect(lp).connect(g).connect(ctx.destination);
+    src.start(); lfo.start();
+    this.src = src; this.gain = g; this.lfo = lfo;
+  }
+
+  /** La grada se viene arriba (k: 0..1). */
+  roar(k = 1) {
+    const ctx = sfx.audioCtx();
+    if (!ctx || !this.gain) return;
+    const t = ctx.currentTime;
+    this.gain.gain.cancelScheduledValues(t);
+    this.gain.gain.setTargetAtTime(this.base * (1 + 2.6 * k), t, 0.12);
+    this.gain.gain.setTargetAtTime(this.base, t + 1.4 + k, 0.9);
+  }
+
+  stop() {
+    const ctx = sfx.audioCtx();
+    if (!ctx || !this.src) return;
+    const src = this.src, lfo = this.lfo, g = this.gain!;
+    const t = ctx.currentTime;
+    g.gain.cancelScheduledValues(t);
+    g.gain.setTargetAtTime(0.0001, t, 0.25);
+    try { src.stop(t + 1.2); lfo?.stop(t + 1.2); } catch { /* ya parado */ }
+    this.src = null; this.gain = null; this.lfo = null;
+  }
+}
+
+export const crowd = new Crowd();

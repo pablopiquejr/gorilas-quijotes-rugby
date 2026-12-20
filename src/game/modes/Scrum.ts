@@ -87,6 +87,9 @@ export class ScrumMode implements Mode {
       const target = this.resultWin ? 1.4 : -1.4;
       this.push += (target - this.push) * Math.min(1, dt * 2);
       this.layout();
+      // el medio melé ganador va a la base de la melé para sacar en cuanto salga el balón
+      const nine = (this.resultWin ? m.user : m.opp).find((e) => e.pos === 9);
+      if (nine) { nine.tx = this.baseX(this.resultWin ? 1 : -1); nine.ty = this.y + 0.6; }
       if (this.t > 1.4) { this.state = 'done'; this.finish(); }
       this.t += 0;
     }
@@ -126,6 +129,9 @@ export class ScrumMode implements Mode {
   }
   dominance = 0;
 
+  /** Base de la melé (detrás del 8) del equipo que ataca en sentido dir. */
+  private baseX(dir: 1 | -1) { return this.x + this.push * 0.6 - dir * 3.0; }
+
   private finish() {
     const m = this.m;
     if (this.resultWin) {
@@ -135,12 +141,17 @@ export class ScrumMode implements Mode {
         m.banner('¡MELÉ DOMINANTE!', 'Golpe de castigo a favor', 1.4, '#7CFC6A', () => m.penalty(this.x, this.y, 'Melé dominante'));
         return;
       }
-      m.banner(this.userFeed ? 'MELÉ GANADA' : '¡MELÉ ROBADA!', undefined, 1.0, '#7CFC6A', () => m.userBall(this.x + this.push * 0.6, this.y, 'scrum', false));
+      // el juego sigue: el 9 recoge en la base y se juega la jugada pedida
+      sfx.good();
+      m.float(this.userFeed ? 'MELÉ GANADA' : '¡MELÉ ROBADA!', this.x, this.y, '#7CFC6A');
+      m.userBall(this.baseX(1) + 0.3, this.y, 'scrum', false, { continuous: true, play: this.userFeed ? m.playCall : 'rojo' });
     } else {
       m.stats.scrumsLost++;
       if (this.userFeed) m.stats.turnoversLost++;
       m.say('¡Empujad, que parecéis de mantequilla!');
-      m.banner('MELÉ PERDIDA', undefined, 1.0, '#FF7043', () => m.oppBall(this.x + this.push * 0.6, 'scrum'));
+      sfx.bad();
+      m.float('MELÉ PERDIDA', this.x, this.y, '#FF7043');
+      m.oppBall(this.baseX(-1), 'scrum', false, { continuous: true, y: this.y });
     }
   }
 

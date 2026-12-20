@@ -38,6 +38,13 @@ canvas.game {
   display: block;
   touch-action: none;
 }
+/* En partido: margen arriba para que la barra de notificaciones no tape el marcador ni la pausa */
+.match-wrap {
+  position: absolute; inset: 0; box-sizing: border-box;
+  padding: max(22px, var(--safe-t)) var(--safe-r) var(--safe-b) var(--safe-l);
+  touch-action: none;
+}
+.match-wrap canvas.game { width: 100%; height: 100%; }
 
 .screen {
   position: absolute; inset: 0;

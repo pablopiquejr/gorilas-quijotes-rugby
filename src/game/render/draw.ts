@@ -76,7 +76,13 @@ export function dotted(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1
   }
 }
 
-export function bubble(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, maxW = 140) {
+/** Zonas de mandos (joystick y botones) que los bocadillos no deben tapar. */
+export const CONTROL_ZONES = [
+  { x: 360, y: 200, w: 120, h: 70 },
+  { x: 0, y: 160, w: 112, h: 110 },
+];
+
+export function bubble(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, maxW = 140, avoid: { x: number; y: number; w: number; h: number }[] = CONTROL_ZONES) {
   ctx.font = FONT;
   const words = s.split(' ');
   const lines: string[] = [];
@@ -90,6 +96,10 @@ export function bubble(ctx: CanvasRenderingContext2D, s: string, x: number, y: n
   const h = lines.length * 9 + 4;
   let bx = Math.round(x - w / 2), by = Math.round(y - h - 5);
   bx = Math.max(2, Math.min(480 - w - 2, bx));
+  // si tapa los mandos, sube por encima de ellos
+  for (const z of avoid) {
+    if (bx < z.x + z.w && bx + w > z.x && by < z.y + z.h && by + h + 3 > z.y) by = z.y - h - 6;
+  }
   by = Math.max(20, by);
   ctx.fillStyle = '#000';
   ctx.fillRect(bx - 1, by - 1, w + 2, h + 2);

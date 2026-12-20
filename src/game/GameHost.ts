@@ -82,33 +82,28 @@ export class GameHost {
 
   private bindInput() {
     const c = this.canvas;
-    let activeId: number | null = null;
+    // Multitáctil: cada dedo lleva su id (joystick con un pulgar y pases con el otro)
+    const active = new Set<number>();
     const down = (e: PointerEvent) => {
       e.preventDefault();
       sfx.unlock();
-      if (activeId !== null && activeId !== e.pointerId) {
-        // segundo dedo: cuenta como toque independiente (p. ej. limpiar ruck)
-        const p = this.toLogical(e.clientX, e.clientY);
-        this.match.pointerDown(p.x, p.y);
-        return;
-      }
-      activeId = e.pointerId;
+      active.add(e.pointerId);
       try { c.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       const p = this.toLogical(e.clientX, e.clientY);
-      this.match.pointerDown(p.x, p.y);
+      this.match.pointerDown(p.x, p.y, e.pointerId);
     };
     const move = (e: PointerEvent) => {
-      if (e.pointerId !== activeId) return;
+      if (!active.has(e.pointerId)) return;
       e.preventDefault();
       const p = this.toLogical(e.clientX, e.clientY);
-      this.match.pointerMove(p.x, p.y);
+      this.match.pointerMove(p.x, p.y, e.pointerId);
     };
     const up = (e: PointerEvent) => {
-      if (e.pointerId !== activeId) return;
+      if (!active.has(e.pointerId)) return;
       e.preventDefault();
-      activeId = null;
+      active.delete(e.pointerId);
       const p = this.toLogical(e.clientX, e.clientY);
-      this.match.pointerUp(p.x, p.y);
+      this.match.pointerUp(p.x, p.y, e.pointerId);
     };
     const kd = (e: KeyboardEvent) => { if (e.repeat) return; sfx.unlock(); this.match.key(e.code, true); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); };
     const ku = (e: KeyboardEvent) => this.match.key(e.code, false);

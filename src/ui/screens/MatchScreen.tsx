@@ -8,7 +8,7 @@ import { recordAndAdvance, skipByeRounds, teamById } from '../../season/season';
 import { applyAfterMatch } from '../../season/fatigue';
 import { displayName } from '../../data/positions';
 import { goFullscreen } from '../common';
-import { sfx } from '../../game/audio';
+import { crowd, sfx } from '../../game/audio';
 import { coachTalk } from '../../game/coach';
 
 type Overlay = null | 'pause' | 'halftime' | 'fulltime';
@@ -53,10 +53,17 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
       m.start(setup.receiver);
       force((x) => x + 1);
     })();
-    return () => { cancelled = true; hostRef.current?.stop(); };
+    return () => { cancelled = true; hostRef.current?.stop(); crowd.stop(); };
   }, []);
 
   const m = matchRef.current;
+
+  // ruido de grada: se calla en la pausa, el descanso y el final; vuelve al reanudar
+  useEffect(() => {
+    const mm = matchRef.current;
+    if (!mm) return;
+    if (overlay) crowd.stop(); else crowd.start(mm.crowdSize);
+  }, [overlay]);
 
   const resume = () => { if (m) { m.paused = false; setOverlay(null); goFullscreen(); sfx.click(); } };
 
@@ -84,7 +91,7 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
 
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#000' }}>
-      <canvas ref={canvasRef} className="game" />
+      <div className="match-wrap"><canvas ref={canvasRef} className="game" /></div>
       {m && overlay === 'pause' && (
         <div className="overlay">
           <div className="panel pinkb col" style={{ minWidth: 280 }}>
