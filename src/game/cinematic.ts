@@ -3,6 +3,7 @@ import { COLORS, FONT, FONT_BIG, VIEW_H, VIEW_W, WORLD_W, wx, wy } from './const
 import { buildStadium, ceferinoFans, drawBarHut, drawBBQ, drawFan, updateSmoke, type Fan, type Smoke, type StadiumTheme } from './render/field';
 import { FRAME, makeSprite, spriteKey, type SpriteSet } from './render/sprites';
 import { bubble, ellipse, text, textOutline } from './render/draw';
+import { PORTRAIT_H, PORTRAIT_W, STARS, portrait, starOf, type Star } from './render/portraits';
 import { mulberry32 } from './rng';
 import { displayName } from '../data/positions';
 import { sfx } from './audio';
@@ -54,6 +55,8 @@ interface Actor {
   team?: 'gq' | 'es';
   /** Nombre del jugador (para los bocadillos). */
   name?: string;
+  /** Internacional conocido: lleva el nombre encima y tiene retrato. */
+  star?: Star;
   /** Nombre de pila, para que Pollo les hable. */
   first?: string;
 }
@@ -61,7 +64,9 @@ interface Actor {
 interface Line { who: string; text: string; ap?: Appearance; kit?: Kit; ring?: boolean }
 interface Beat { kind: 'go'; x: number; y: number }
 interface Say { kind: 'say'; who: Actor; name: string; text: string }
-type Step = Beat | Say | { kind: 'wait'; t: number };
+/** Presentación de un internacional: retrato, nombre y club. */
+interface Card { kind: 'card'; who: Actor }
+type Step = Beat | Say | Card | { kind: 'wait'; t: number };
 interface Bit { x: number; y: number; vx: number; vy: number; c: string; life: number }
 
 const CONFETTI = ['#FF4FA3', '#FFFFFF', '#1E7F43', '#FFD54F', '#D9F99D'];
@@ -158,7 +163,11 @@ export class Cine {
     const d = this.d;
     this.cam = { x: 1090, y: 60 };
     const gq = d.squad.filter((p) => p.id !== d.pollo?.id).slice(0, 9);
-    const es = d.spain.slice(0, 9);
+    // los más conocidos (el capitán el primero), uno en cada corrillo; el resto, de relleno
+    const known = STARS.map((s) => d.spain.find((p) => p.name === s.name));
+    const others = d.spain.filter((p) => !starOf(p.name));
+    const seat = (i: number) => known[i] ?? others.shift();
+    const es = [seat(0), others.shift(), seat(1), others.shift(), others.shift(), seat(2), others.shift()];
     // tres corrillos mezclados: junto al bar, alrededor del asado y al fondo
     const G = (p: Player | undefined): [Player | undefined, 'gq'] => [p, 'gq'];
     const E = (p: Player | undefined): [Player | undefined, 'es'] => [p, 'es'];
@@ -176,7 +185,8 @@ export class Cine {
         const x = g.x + Math.cos(ang) * 2.1, y = g.y + Math.sin(ang) * 3.2;
         const a = this.actor(p, team === 'gq' ? d.gqjKit : d.espKit, x, y, Math.cos(ang) > 0 ? -1 : 1);
         a.team = team;
-        a.drink = this.rnd() < 0.7;
+        a.star = (team === 'es' && starOf(p.name)) || undefined;
+        a.drink = !a.star && this.rnd() < 0.7;
         a.pose = 'talk';
       });
       spots.push({ x: g.x + (gi === 1 ? 3.6 : -3.4), y: g.y + 0.8 });
@@ -200,8 +210,9 @@ export class Cine {
     const P = this.polloA, EM = this.emma;
     // internacionales de verdad (convocatoria de España): a quién le habla Pollo y quién le contesta
     const esA = this.actors.filter((a) => a.team === 'es');
-    const es1 = esA[0], es2 = esA[2] ?? esA[1], es3 = esA[esA.length - 1];
-    const nm = (a: Actor | undefined) => (a?.name ?? 'CHAVAL');
+    const es1 = esA[0], es2 = esA[2] ?? esA[1], es3 = esA[5] ?? esA[esA.length - 1];
+    const card = (a: Actor | undefined): Step[] => (a?.star ? [{ kind: 'card', who: a }] : []);
+    const nm = (a: Actor | undefined) => (a?.star?.name.toUpperCase() ?? a?.name ?? 'CHAVAL');
     const anyGq = [...this.actors].reverse().find((a) => a.team === 'gq');
     const pl = (text: string): Say => ({ kind: 'say', who: P, name: 'POLLO', text });
     const result = d.won == null ? [] : d.won
@@ -210,15 +221,19 @@ export class Cine {
     this.steps = [
       { kind: 'wait', t: 1.2 },
       { kind: 'go', ...spots[0] },
+      ...card(es1),
       pl(`Mira, ${es1?.first ?? 'chaval'}: lo que habéis hecho hoy en el campo lo hacía yo con cuarenta años y dos cañas.`),
       pl('Mucho gimnasio, mucho gimnasio... Un buen delantero no corre: llega.'),
-      ...(es2 ? [{ kind: 'say', who: es2, name: nm(es2), text: '(¿Este señor no se cansa nunca?)' } as Say] : []),
+      ...(es1 ? [{ kind: 'say', who: es1, name: nm(es1), text: '(¿Este señor no se cansa nunca?)' } as Say] : []),
       { kind: 'go', ...spots[1] },
+      ...card(es2),
       pl('¿Sabéis que van a poner ferrocarril hasta Yuncos? Lo llevan diciendo desde que yo era cadete.'),
       pl('A la melé, a la melé, a la melé... ¡Eso es lo que os falta a vosotros!'),
+      ...(es2 ? [{ kind: 'say', who: es2, name: nm(es2), text: 'Cuando quieras empujamos, Pollo. Pero primero, el chorizo.' } as Say] : []),
       ...result,
       { kind: 'say', who: EM, name: 'EMMA', text: 'Pollo, déjalos comer, que se les enfría el chorizo.' },
       { kind: 'go', ...spots[2] },
+      ...card(es3),
       pl(`¿Profesionales? ${es3?.first ? es3.first + ', ' : ''}yo entreno con una pata de jamón y aquí me tenéis.`),
       ...(es3 ? [{ kind: 'say', who: es3, name: nm(es3), text: 'Con todo el respeto, Pollo: se nota.' } as Say] : []),
       pl('Si me llegan a convocar a mí, ahora mismo estabais jugando el Mundial. Y al zaguero... bueno, eso ya lo sabéis.'),
@@ -298,7 +313,8 @@ export class Cine {
       const st = this.steps[this.si];
       if (!st) { this.phase = 'fade'; this.phaseT = 0; return; }
       this.stepT += dt;
-      if (st.kind === 'wait') { if (this.stepT >= st.t) this.advance(); }
+      if (st.kind === 'card') { if (this.stepT - dt <= 0) sfx.good(); if (this.stepT > 4.5) this.advance(); }
+      else if (st.kind === 'wait') { if (this.stepT >= st.t) this.advance(); }
       else if (st.kind === 'go') {
         const P = this.polloA!;
         P.tx = st.x; P.ty = st.y; P.pose = 'stand';
@@ -562,6 +578,15 @@ export class Cine {
       ctx.globalAlpha = 1;
     }
     const st = this.say;
+    if (this.phase === 'scene') {
+      for (const a of this.actors) {
+        if (!a.star || st?.who === a) continue;
+        const p = this.toView(a.x, a.y);
+        textOutline(ctx, a.star.name.toUpperCase(), p.x, p.y - a.sprite.h * Z - 9, '#FFD54F', '#000', 'center', false);
+      }
+      const cur = this.steps[this.si];
+      if (cur?.kind === 'card') this.renderStar(ctx, cur.who.star!, this.toView(cur.who.x, cur.who.y).y > VIEW_H * 0.55);
+    }
     if (this.phase === 'scene' && st) {
       const p = this.toView(st.who.x, st.who.y);
       const shown = st.text.slice(0, Math.max(1, Math.floor(this.stepT * 40)));
@@ -574,6 +599,23 @@ export class Cine {
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     }
     if (this.phase === 'end') this.renderEnd(ctx);
+  }
+
+  /** Ficha de presentación: retrato grande, nombre, puesto y club. */
+  private renderStar(ctx: CanvasRenderingContext2D, s: Star, top: boolean) {
+    const k = Math.min(1, this.stepT / 0.25);
+    const w = 330, h = PORTRAIT_H * 2 + 10, x = Math.round((VIEW_W - w) / 2 - (1 - k) * VIEW_W), y = top ? 8 : VIEW_H - h - 20; // sin tapar al presentado
+    ctx.fillStyle = '#000'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+    ctx.fillStyle = 'rgba(12,12,18,0.96)'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = this.d.espKit.shirt; ctx.fillRect(x, y, w, 2);
+    ctx.fillStyle = this.d.espKit.detail; ctx.fillRect(x, y + 2, w, 2);
+    ctx.fillStyle = '#3E5C76'; ctx.fillRect(x + 6, y + 9, PORTRAIT_W * 2, PORTRAIT_H * 2 - 4);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(portrait(s, this.d.espKit.shirt, this.d.espKit.detail), 0, 0, PORTRAIT_W, PORTRAIT_H - 2, x + 6, y + 9, PORTRAIT_W * 2, PORTRAIT_H * 2 - 4);
+    const tx = x + PORTRAIT_W * 2 + 18;
+    textOutline(ctx, s.name.toUpperCase(), tx, y + 14, '#FFFFFF', '#000', 'left', true);
+    text(ctx, s.role, tx, y + 42, '#FFD54F');
+    text(ctx, s.club, tx, y + 57, '#D9F99D');
   }
 
   private renderEnd(ctx: CanvasRenderingContext2D) {

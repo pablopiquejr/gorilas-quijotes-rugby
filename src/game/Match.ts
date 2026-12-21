@@ -16,6 +16,7 @@ import { LineoutMode } from './modes/Lineout';
 import { GoalKick } from './modes/GoalKick';
 import { PenaltyChoice } from './modes/PenaltyChoice';
 import { KickOff } from './modes/KickOff';
+import { Recorder, ReplayMode } from './replay';
 import type { PlayCall } from './plays';
 
 export interface Mode {
@@ -24,6 +25,8 @@ export interface Mode {
   showField: boolean;
   update(dt: number): void;
   focus?(): { x: number; y: number; lead: number };
+  /** Plano corto del campo: aumento y punto de la pantalla en el centro. */
+  zoom?(): { k: number; x: number; y: number } | null;
   renderUnder?(ctx: CanvasRenderingContext2D): void;
   renderOver?(ctx: CanvasRenderingContext2D): void;
   renderOverlay?(ctx: CanvasRenderingContext2D): void;
@@ -265,6 +268,8 @@ export class Match {
   crowdSize = 0.6;
   /** Árbitro en el campo (tutorial): Pollo con el silbato. Si está, es el único que habla. */
   referee: Ent | null = null;
+  /** Lo último jugado, para repetir los ensayos. */
+  private rec = new Recorder();
   /** Guion del tutorial (lecciones). */
   director: Director | null = null;
   /** Texto del centro del marcador en lugar del reloj (tutorial). */
@@ -490,12 +495,20 @@ export class Match {
 
   userTry(scorer: Ent, x: number, y: number) {
     this.addScore(0, 5, 'try');
+    this.rec.markTry();
     sfx.whistle(); sfx.cheer(); sfx.fanfare();
     this.celebrate(0);
     if (this.coach) this.coach.cheer = 2.5;
     this.say(this.rng.chance(0.5) ? 'Bueno... no ha estado mal. Yo lo hacía mejor' : '¡Eso es! ¡Como yo os enseñé!');
     this.banner('¡ENSAYO!', `${displayName(scorer.p)} · ${this.cfg.userTeam.teamId} ${this.score[0]} - ${this.score[1]}`, 2.4, COLORS.pink, () => {
-      this.goalKick(x, y, 'conversion');
+      const kick = () => this.goalKick(x, y, 'conversion');
+      // repetición de la jugada (en el tutorial no: ahí manda el guion)
+      const clip = this.referee ? null : this.rec.take();
+      if (!clip) { kick(); return; }
+      this.timeScale = 1;
+      this.confetti = [];
+      this.mode = new ReplayMode(this, clip, scorer, kick);
+      this.snapCamera();
     });
   }
 
@@ -599,6 +612,9 @@ export class Match {
     }
     if (this.mode.clockRunning && !this.finished) this.clock += dt * this.clockRate;
     this.mode.update(dt);
+    // solo la posesión en juego: al cambiar de fase (melé, defensa, colocación) se empieza de cero
+    if (this.mode.name === 'PHASE_PLAY') this.rec.record(this, dt);
+    else this.rec.clear();
     if (this.referee) this.moveReferee(dt);
     // Linier: Pak sigue la línea del balón
     if (this.linier) {
@@ -668,6 +684,12 @@ export class Match {
       ctx.beginPath();
       ctx.rect(0, HUD_H, VIEW_W, PLAY_H);
       ctx.clip();
+      const zoom = this.mode.zoom?.();
+      if (zoom) {
+        ctx.translate(Math.round(VIEW_W / 2), HUD_H + PLAY_H / 2);
+        ctx.scale(zoom.k, zoom.k);
+        ctx.translate(-zoom.x, -zoom.y);
+      }
       this.renderWorld(ctx);
       ctx.restore();
     }
@@ -758,7 +780,7 @@ export class Match {
     if (f === 3) ctx.drawImage(img, Math.round(s.sx - img.width / 2), Math.round(s.sy - img.height + 1));
     else ctx.drawImage(img, Math.round(s.sx - set.w / 2), Math.round(s.sy - set.h + 1));
     // gotas de sudor si va asfixiado
-    if (e.runMul < 0.97 && e.canAct) {
+    if (e.runMul < 0.97 && e.canAct && this.mode.name !== 'REPLAY') {
       const top = Math.round(s.sy - set.h - 1), ph = Math.floor(this.t * 6) % 3;
       ctx.fillStyle = '#7FC8FF';
       ctx.fillRect(Math.round(s.sx) - 5, top + ph, 1, 2);
@@ -768,7 +790,7 @@ export class Match {
 
   drawBall(ctx: CanvasRenderingContext2D) {
     const b = this.ball;
-    if (b.state === 'held' && b.holder?.state === 'down' && this.mode.name !== 'PHASE_PLAY') return;
+    if (b.state === 'held' && b.holder?.state === 'down' && this.mode.name !== 'PHASE_PLAY' && this.mode.name !== 'REPLAY') return;
     const s = this.toScreen(b.x, b.y, b.z);
     const x = Math.round(s.sx), y = Math.round(s.sy) - 2;
     // Ovalado: en el aire gira; en mano o suelo, tumbado
@@ -852,7 +874,7 @@ export class Match {
     ctx.fillStyle = kit.detail; ctx.fillRect(x + 3, y + 5, 4, 2);
     text(ctx, label, x + 10, y + 3, '#FFFFFF');
     // aguante de la carrera (solo nuestros portadores)
-    if (h.team === 0) {
+    if (h.team === 0 && this.mode.name !== 'REPLAY') {
       const f = clamp(1 - h.runM / (h.runFresh + 25), 0, 1);
       ctx.fillStyle = '#222'; ctx.fillRect(x, y - 3, w, 3);
       ctx.fillStyle = f > 0.5 ? '#3FBF5F' : f > 0.25 ? '#FFD54F' : '#E5533B';

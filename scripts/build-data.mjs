@@ -397,6 +397,16 @@ function writeCompact(rel, arr) {
   fs.writeFileSync(p, '[\n' + arr.map((x) => JSON.stringify(x)).join(',\n') + '\n]\n');
 }
 
+/**
+ * Aspecto real de internacionales conocidos, mirado en sus fotos (Wikimedia Commons: «Jon Zabala 2024», «Joel Merkler 2025»,
+ * «Samuel Ezeala») y con su altura (1,92, 1,94 y 1,87 m). El resto sale al azar.
+ */
+const REAL_LOOKS = {
+  'Jon Zabala': { height: 'tall', build: 'heavy', skinTone: 'light', hair: { style: 'buzz', color: 'dark-brown' }, facialHair: { style: 'full-beard', color: 'dark-brown' }, eyes: 'dark' },
+  'Joel Merkler': { height: 'tall', build: 'heavy', skinTone: 'fair', hair: { style: 'bald', color: 'none' }, facialHair: { style: 'full-beard', color: 'blond' }, eyes: 'dark' },
+  'Samuel Ezeala': { height: 'tall', build: 'slim', skinTone: 'dark', hair: { style: 'short', color: 'black' }, facialHair: { style: 'none', color: 'black' }, eyes: 'dark' },
+};
+
 // ===== Selección Española: el partido especial del final de la campaña (viene a Yuncos) =====
 // Jugadores reales: convocatoria de la World Rugby Nations Cup 2026 (Wikipedia). El escudo es propio
 // (bandas roja y gualda con un balón), no el de la Federación.
@@ -406,12 +416,14 @@ const ESP_TEAM = {
   isPlayerControlled: false, aiLevel: 9.5, logo: 'ESP.png', guest: true,
 };
 // [dorsal, nombre, puesto (1-15)]: XV y banquillo
+// Samuel Ezeala (internacional desde noviembre de 2025) no estaba en esa convocatoria: se suma como 25.
 const ESP_SQUAD = [
   [1, 'Thierry Futeu', 1], [2, 'Santiago Ovejero', 2], [3, 'Joel Merkler', 3], [4, 'Matthew Foulds', 4], [5, 'Ignacio Piñeiro', 5],
   [6, 'Manex Ariceta', 6], [7, 'Vicente Boronat', 7], [8, 'Raphael Nieto', 8], [9, 'Estanislao Bay', 9], [10, 'Gonzalo López-Bontempo', 10],
   [11, 'Martiniano Cian', 11], [12, 'Álvar Gimeno', 12], [13, 'Yago Fernández', 13], [14, 'Gauthier Minguillon', 14], [15, 'JW Bell', 15],
   [16, 'Hugo Pirlet', 1], [17, 'Álvaro García', 2], [18, 'Jon Zabala', 3], [19, 'Pablo Guirao', 4], [20, 'Álex Saleta', 6],
   [21, 'Kerman Aurrekoetxea', 9], [22, 'Bautista Güemes', 10], [23, 'Iñaki Mateu', 12], [24, 'Alejandro Laforga', 14],
+  [25, 'Samuel Ezeala', 14],
 ];
 /** Internacionales: misma forma por puesto, pero sin el tope de 6,5-7 de los clubes (media en torno a targetMean). */
 function shapeAttrsPro(group, dev, targetMean) {
@@ -441,7 +453,7 @@ function namedRoster(team, squad, targetMean) {
       teamId: team.teamId, dorsal, name, nickname: '',
       position: POS[n], preferredPositions: [POS[n]], playablePositions: PLAYABLE[n].map((k) => POS[k]),
       line: n <= 8 ? 'FORWARD' : 'BACK', attributes,
-      appearance: {
+      appearance: REAL_LOOKS[name] ?? {
         height, build, skinTone: pick(['fair', 'light', 'light', 'light-medium', 'light-medium', 'medium', 'tan']),
         hair: { style, color: hairColor },
         facialHair: { style: pick(['none', 'none', 'stubble', 'beard', 'light-beard']), color: hairColor }, eyes: 'dark',
@@ -720,7 +732,7 @@ function nationRoster(nat) {
       teamId: nat.teamId, dorsal: p.dorsal, name: p.name, nickname: '',
       position: POS[n], preferredPositions: [POS[n]], playablePositions: PLAYABLE[n].map((k) => POS[k]),
       line: n <= 8 ? 'FORWARD' : 'BACK', attributes: p.attributes,
-      appearance: {
+      appearance: REAL_LOOKS[p.name] ?? {
         height, build, skinTone: pick(look.skin),
         hair: { style, color: style === 'bald' ? 'none' : hairColor },
         facialHair: { style: pick(['none', 'none', 'stubble', 'beard', 'light-beard', 'full-beard']), color: hairColor }, eyes: 'dark',
