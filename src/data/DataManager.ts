@@ -67,4 +67,9 @@ class DataManagerImpl {
 }
 
 export const DataManager = new DataManagerImpl();
-export const dataSyncLabel = () => `Data Sync: ${__BUILD_TIME__.slice(0, 10)} | v${__APP_VERSION__}`;
+/** Fecha, hora y minuto de la última actualización, en la hora del dispositivo. */
+export const dataSyncLabel = () => {
+  const d = new Date(__BUILD_TIME__), p = (n: number) => String(n).padStart(2, '0');
+  const when = Number.isNaN(d.getTime()) ? __BUILD_TIME__ : `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  return `Data Sync: ${when} | v${__APP_VERSION__}`;
+};
