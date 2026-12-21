@@ -76,7 +76,7 @@ export class ScrumMode implements Mode {
     }
     if (this.state === 'intro') { if (this.t > 0.8) { this.state = 'beats'; this.t = 0; } return; }
     if (this.state === 'beats') {
-      const speed = 2.2 + this.beat * 0.6 + m.oppLevel * 0.08;
+      const speed = 2.2 + this.beat * 0.6 + Math.min(m.oppLevel, 16) * 0.08;
       this.cur += dt * speed;
       if (this.cur > Math.PI * 4) { this.registerTap(true); }
       return;
@@ -118,7 +118,7 @@ export class ScrumMode implements Mode {
     const rating = pack.reduce((s, e) => s + e.attr.scrum * 0.6 + e.attr.strength * 0.4, 0) / pack.length;
     const acc = this.accs.reduce((s, a) => s + a, 0) / this.accs.length;
     const su = acc * 6 + rating * 0.5;
-    const so = m.oppLevel * 0.55 + m.rng.range(0, 2.2) + 1.2;
+    const so = Math.min(m.oppLevel, 16) * 0.55 + m.rng.range(0, 2.2) + 1.2;
     this.resultWin = this.userFeed ? su >= so - 2.2 : su > so + 1.2;
     this.dominance = su - so;
     this.state = 'push';

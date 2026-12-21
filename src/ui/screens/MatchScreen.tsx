@@ -44,7 +44,7 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
         userTeam: me, oppTeam: opp,
         userXV: setup.userXV, userBench: setup.userBench, oppXV: setup.oppXV, oppBench: setup.oppBench,
         userKit: kitOf(me, setup.userKit), oppKit: kitOf(opp, setup.oppKit),
-        userIsHome: home, kickerId: setup.kickerId, oppLevel: setup.oppLevel, settings, seed: setup.seed,
+        userIsHome: home, kickerId: setup.kickerId, oppLevel: setup.oppLevel, gap: setup.gap, settings, seed: setup.seed,
         venue: fixture.venue || '', weather: setup.weather, allUserRoster: pack.roster.filter((p) => p.teamId === me.teamId),
       });
       m.onEvent = (e) => {

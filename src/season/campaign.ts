@@ -1,5 +1,6 @@
 import type { AttrKey, CampaignState, Division, Fixture, MadridFormat, Pack, PackMeta, Player, SeasonOutcome, SeasonSave, Team } from '../data/types';
 import { DEFAULT_SETTINGS, SCHEMA_VERSION } from '../data/types';
+import { clampStat } from '../data/positions';
 import { hashStr, mulberry32 } from '../game/rng';
 import { allFixtures, simulateRoundsUpTo, standings, type TableKey } from './season';
 
@@ -170,7 +171,7 @@ export const campaignGrowth = (c: CampaignState | undefined) => (c ? GROWTH_PER_
 export function grownPlayer(p: Player, g: number): Player {
   if (g <= 0) return p;
   const attributes = { ...p.attributes };
-  for (const k of Object.keys(attributes) as AttrKey[]) attributes[k] = Math.min(10, Math.round((attributes[k] + g) * 10) / 10);
+  for (const k of Object.keys(attributes) as AttrKey[]) attributes[k] = clampStat(Math.round((attributes[k] + g) * 10) / 10);
   return { ...p, attributes, baseAttributes: p.attributes };
 }
 

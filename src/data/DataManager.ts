@@ -1,5 +1,6 @@
 import type { Fixture, Pack, PackIndex, PackMeta, Player, Team } from './types';
 import { loadCustomPack, loadRosterOverride } from '../save/storage';
+import { capPlayer } from './positions';
 import { DIVISIONS, type CampaignBase } from '../season/campaign';
 
 const BUILD_HASH: string = (import.meta.env.VITE_COMMIT_SHA as string | undefined) || __BUILD_TIME__;
@@ -39,17 +40,17 @@ class DataManagerImpl {
     return pack;
   }
 
-  /** Pack con las ediciones locales (plantilla editada / liga personalizada) aplicadas. */
+  /** Pack con las ediciones locales (plantilla editada / liga personalizada) aplicadas. Nada pasa de 10. */
   async getPack(packId: string): Promise<Pack> {
     let base = await this.getBasePack(packId);
     if (packId === 'custom') {
       const c = loadCustomPack();
-      if (c) base = { meta: c.meta, teams: c.teams, roster: c.roster, schedule: c.schedule };
+      if (c) base = { meta: c.meta, teams: c.teams, roster: c.roster.map(capPlayer), schedule: c.schedule };
     }
     const override = loadRosterOverride(packId);
     if (override && override.length) {
       const teamIds = new Set(override.map((p) => p.teamId));
-      const roster = [...base.roster.filter((p) => !teamIds.has(p.teamId)), ...override];
+      const roster = [...base.roster.filter((p) => !teamIds.has(p.teamId)), ...override.map(capPlayer)];
       return { ...base, roster };
     }
     return base;

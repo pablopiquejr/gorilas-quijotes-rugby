@@ -111,7 +111,7 @@ export class Ent {
   }
 }
 
-export interface PassFlight { from: Ent; to: Ent; t: number; dur: number; sx: number; sy: number; forward: boolean; intercepted?: Ent | null; toBase?: boolean }
+export interface PassFlight { from: Ent; to: Ent; t: number; dur: number; sx: number; sy: number; forward: boolean; intercepted?: Ent | null; toBase?: boolean; /** Soltado con un rival encima. */ tight?: boolean }
 
 export class Ball {
   x = 50; y = 35; z = 0;
@@ -156,11 +156,21 @@ export interface FormOpts {
 /** Delanteros que sobran en la touch reducida: montan la tripleta (punta, interior y el de fuera). El 8 se queda en la fila. */
 export const SHORT_POD = [6, 3, 7];
 
-/** Sitio del 12 y del 13 en las jugadas de la línea: metros por fuera del 10 y cuánto se atrasan (-) o adelantan (+). */
+/** Velocidad del pase (m/s). */
+export const PASS_V = 17;
+/**
+ * Lo que se retrasa cada uno de la línea, al salir, por cada metro que está más abierto que quien se la va a pasar. Es
+ * casi lo que corre a tope mientras le vuela el balón (OpenPlay.passDepth): así la coge lanzado y no en parado.
+ */
+const LINE_SLOPE = 0.4;
+/** Lo más hondo que sale el ala respecto al 10 (más atrás no llegaría a tiempo de recibir). */
+const WING_MAX = 11.5;
+
+/** Sitio del 12 y del 13 en las jugadas de la línea: metros por fuera del 10 y cuánto se atrasan (-) o adelantan (+) sobre la línea. */
 const LINE_SET: Partial<Record<PlayCall, { lat: [number, number]; dep: [number, number] }>> = {
-  heineken: { lat: [9, 18], dep: [0.3, 0.6] },
-  cruz: { lat: [6, 12.5], dep: [1.6, 0] },
-  sombra: { lat: [8, 11.5], dep: [-0.8, 0.8] },
+  heineken: { lat: [9, 18], dep: [0, 0] },
+  cruz: { lat: [6, 11.5], dep: [2, 1.2] },
+  sombra: { lat: [8, 11.5], dep: [0, 1.8] },
   zaguero: { lat: [6.5, 13.5], dep: [0, 0] },
 };
 
@@ -168,7 +178,7 @@ const LINE_SET: Partial<Record<PlayCall, { lat: [number, number]; dep: [number, 
  * Coloca a ambos equipos para una nueva fase.
  * dir: sentido de ataque del equipo atacante (+1 hacia x creciente).
  * En juego abierto el ataque se ordena en dos tripletas de delanteros (la primera en el lado abierto,
- * con el apertura en su sombra) y una línea de tres cuartos plana hasta la banda.
+ * con el apertura en su sombra) y una línea de tres cuartos escalonada hasta la banda.
  */
 export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1 | -1, kind: SetKind, prefSide?: 1 | -1, o: FormOpts = {}): Formation {
   const targets = new Map<Ent, { x: number; y: number }>();
@@ -208,18 +218,23 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
   const lat13 = set ? Math.min(openW * 0.88, lat10 + set.lat[1])
     : lined ? openW * 0.64 : Math.min(openW * 0.88, Math.max(lat12 + 7, openW * 0.68));
   const latW = set ? Math.min(openW * 0.95, lat13 + 14) : openW * (lined ? 0.94 : 0.95);
-  const dep12 = set?.dep[0] ?? 0, dep13 = set?.dep[1] ?? 0;
+  // la línea sale escalonada hacia atrás desde el 10, cada uno hondo respecto a quien se la va a pasar
+  const line = (x10: number) => ({
+    12: [x10 - (lat12 - lat10) * LINE_SLOPE + (set?.dep[0] ?? 0), lat12 * s] as [number, number],
+    13: [x10 - (lat13 - lat10) * LINE_SLOPE + (set?.dep[1] ?? 0), lat13 * s] as [number, number],
+    [openWing]: [x10 - Math.min(WING_MAX, (latW - lat10) * LINE_SLOPE), latW * s] as [number, number],
+  });
+  /** El 15, por detrás de los centros. */
+  const behind = (x10: number, gap: number) => x10 - ((lat12 + lat13) / 2 - lat10) * LINE_SLOPE - gap;
 
   if (setPiece) {
-    // tres cuartos planos detrás de la fase estática (con tripleta suelta, un poco más atrás: el 10 va detrás de ella)
+    // tres cuartos detrás de la fase estática (con tripleta suelta, un poco más atrás: el 10 va detrás de ella)
     const d = deep - (o.pod ? 2.2 : 0);
     Object.assign(rel, {
       9: [-1.1, 0],
       10: [-3.6 + d, lat10 * s],
-      12: [-5.6 + d + dep12, lat12 * s],
-      13: [-7.2 + d + dep13, lat13 * s],
-      [openWing]: [-10 + d, latW * s],
-      15: [-11.5 + d, (set ? (lat12 + lat13) / 2 : openW * 0.52) * s],
+      ...line(-3.6 + d),
+      15: [Math.min(-11.5 + d, set && o.line !== 'zaguero' ? behind(-3.6 + d, 3.5) : 0), (set ? (lat12 + lat13) / 2 : openW * 0.52) * s],
       [blindWing]: blindW >= 9 ? [-5 + d, -Math.min(blindW * 0.85, 24) * s] : [-9 + d, (set ? lat13 + 6 : openW * 0.8) * s],
     });
     if (kind === 'scrum') {
@@ -238,7 +253,8 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
       targets.set(e, { x: clamp(bx + r[0] * dir, -9.5, 109.5), y: clamp(by + r[1], 1, 69) });
     }
   } else {
-    // --- Juego abierto: dos tripletas y línea plana
+    // --- Juego abierto: dos tripletas y la línea
+    const x10 = o.tenFirst ? -3.2 : -5.2;
     const fwd = att.filter((e) => e.pos <= 8 && e.state !== 'out');
     const ready = fwd.filter((e) => e.canAct);
     const used = new Set<Ent>();
@@ -262,16 +278,11 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
     for (const e of fwd) if (!targets.has(e)) targets.set(e, { x: bx - 2.6 * dir, y: clamp(by + (e.pos % 2 ? 2 : -2), 1, 69) });
     Object.assign(rel, {
       9: [-1.1, 0],
-      // el apertura, en la sombra de la primera tripleta; la línea sale escalonada hacia atrás:
-      // cada uno un poco más profundo que el de dentro (nadie por delante de quien le pasa) y
-      // sin pasarse, para que pasarla no haga recular mucho. Al correr se van poniendo más planos.
-      // En la FUENLABRADA el 10 no va detrás de la tripleta: es quien recibe del 9, por dentro de ella.
-      10: [o.tenFirst ? -3.2 : -5.2, lat10 * s],
-      // Hondos: cada uno recibe lanzado, sin tener que frenar para no pasarse del balón.
-      12: [-7.2 + dep12, lat12 * s],
-      13: [-8.8 + dep13, lat13 * s],
-      [openWing]: [-11.8, latW * s],
-      15: [o.line === 'zaguero' ? -10.8 : -12.5, ((lat12 + lat13) / 2) * s],
+      // el apertura, en la sombra de la primera tripleta, y la línea escalonada desde él. En la FUENLABRADA el 10
+      // no va detrás de la tripleta: es quien recibe del 9, por dentro de ella.
+      10: [x10, lat10 * s],
+      ...line(x10),
+      15: [o.line === 'zaguero' ? -10.8 : Math.min(-12.5, behind(x10, 3.5)), ((lat12 + lat13) / 2) * s],
       [blindWing]: blindW >= 9 ? [-6.5, -Math.min(blindW * 0.85, 24) * s] : [-10, (set ? lat13 + 6 : openW * 0.8) * s],
     });
     for (const e of att) {

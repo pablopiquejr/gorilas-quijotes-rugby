@@ -76,6 +76,8 @@ export interface Team {
   nation?: boolean;
   /** Selecciones: media de la plantilla tal cual viene; si se editan las estadísticas, el nivel se corrige con la diferencia. */
   levelRef?: number;
+  /** Partido rápido: superioridad de un rival de otra categoría (0 = ninguna). Va aparte del nivel, que como mucho es 10. */
+  gap?: number;
 }
 
 export interface MatchResult {

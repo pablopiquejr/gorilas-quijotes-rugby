@@ -12,7 +12,7 @@ import { INJURY_GAMES, IRON_STAMINA, MAX_STREAK, autoLineupFit, available, fitIn
 
 export interface MatchSetup {
   userXV: Player[]; userBench: Player[]; oppXV: Player[]; oppBench: Player[];
-  userKit: KitChoice; oppKit: KitChoice; kickerId: string | null; receiver: 0 | 1; seed: number; oppLevel: number;
+  userKit: KitChoice; oppKit: KitChoice; kickerId: string | null; receiver: 0 | 1; seed: number; oppLevel: number; gap: number;
   weather: WeatherKind;
 }
 
@@ -98,7 +98,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
       userKit: kit, oppKit: oppKitChoice, kickerId: lineup.kicker, receiver,
       seed: seedFor(save.createdAt, fixture.id, Date.now()),
       // modo pacífico de la campaña: rivales flojísimos (casi imposible perder)
-      oppLevel: save.campaign?.peaceful ? 0 : teamLevel(pack, opp.teamId, settings),
+      oppLevel: save.campaign?.peaceful ? 0 : oppLvl, gap: opp.gap ?? 0,
       weather,
     });
   };
@@ -190,7 +190,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
                 <div className="small">Previsión: <b className="gold">{WEATHER_FX[weather].name}</b> · <span className="muted">{WEATHER_FX[weather].note}</span></div>
                 <div className="fatigue-box">
                   <h3>Informe de Emma · {opp.shortName || opp.name}</h3>
-                  <div className="small"><b>{rivalVerdict(oppLvl)}</b> · <span className="muted">dificultad {settings.difficulty}</span></div>
+                  <div className="small"><b>{rivalVerdict(oppLvl, opp.gap)}</b> · <span className="muted">dificultad {settings.difficulty}</span></div>
                   {report.map((t, i) => <div key={i} className="small">• {t}</div>)}
                 </div>
                 </div>

@@ -1,4 +1,4 @@
-import type { Lineup, Player } from './types';
+import { ATTR_KEYS, type AttrKey, type Lineup, type Player } from './types';
 
 export const POSITIONS: string[] = [
   'Pilier Izquierdo', 'Talonador', 'Pilier Derecho', 'Segunda Línea', 'Segunda Línea',
@@ -11,6 +11,16 @@ export const POS_SHORT = ['PI', 'TA', 'PD', '2L', '2L', 'FA', 'FC', 'N8', 'MM', 
 export function posNumberOf(name: string): number {
   const i = POSITIONS.indexOf(name);
   return i >= 0 ? i + 1 : 0;
+}
+
+/** Tope de cualquier estadística y, por tanto, de cualquier media: 10. */
+export const MAX_STAT = 10;
+export const clampStat = (v: number) => Math.max(1, Math.min(MAX_STAT, v));
+
+/** Jugador con todas sus estadísticas entre 1 y 10, venga de donde venga (plantilla editada, archivo importado…). */
+export function capPlayer(p: Player): Player {
+  const stat = (k: AttrKey) => { const v = Number(p.attributes?.[k] ?? 5); return clampStat(Number.isFinite(v) ? v : 5); };
+  return { ...p, attributes: Object.fromEntries(ATTR_KEYS.map((k) => [k, stat(k)])) as Record<AttrKey, number> };
 }
 
 export function playerAverage(p: Player): number {

@@ -5,6 +5,7 @@ import { clamp } from '../rng';
 import { crowd, sfx } from '../audio';
 import { drawButton, hit, panel, text, textOutline, type Button } from '../render/draw';
 import { displayName, shortName } from '../../data/positions';
+import { isHouse } from '../../data/special';
 import { oppPlayLabel, type OppPlay } from '../plays';
 
 interface Qte { r: number; t: number; tackler: Ent; window: number; source: 'break' | 'routine' | 'cover'; done: boolean; result?: 'perfect' | 'good' | 'miss' }
@@ -542,13 +543,15 @@ export class OppDrive implements Mode {
     this.play = call.play;
     const BREAK: Record<OppPlay, number> = { carga: 0.6, mano: 1.35, cruce: 1.15, zaguero: 1.4 };
     const ERR: Record<OppPlay, number> = { carga: 0.8, mano: 1.4, cruce: 1.1, zaguero: 1.2 };
-    const pTurn = clamp(0.1 - diff * 0.022, 0.05, 0.3);
-    const pPenUser = 0.05;
+    // un rival de otra categoría (edge > 0) rompe más, regala menos y casi no patea
+    const edge = m.edge;
+    const pTurn = clamp(0.1 - diff * 0.022, 0.05 - 0.035 * edge, 0.3);
+    const pPenUser = 0.05 - 0.02 * edge;
     const pPenOpp = clamp(0.045 + diff * 0.01, 0.02, 0.09);
-    const pBreak = clamp(0.08 + diff * 0.022, 0.015, 0.22) * BREAK[call.play];
-    const pKick = x > 62 ? 0.24 : x > 40 ? 0.06 : 0;
+    const pBreak = clamp(0.08 + diff * 0.022, 0.015, 0.22 + 0.16 * edge) * BREAK[call.play];
+    const pKick = (x > 62 ? 0.24 : x > 40 ? 0.06 : 0) * (1 - 0.6 * edge);
     const pErr = clamp(0.05 - diff * 0.006, 0.02, 0.09) * ERR[call.play];
-    const label = oppPlayLabel(call.play, this.tla === 'GQJ');
+    const label = oppPlayLabel(call.play, isHouse(this.tla));
     let r = rng.next();
     const tackler = this.userTackler();
 
@@ -591,7 +594,7 @@ export class OppDrive implements Mode {
       return;
     }
     if ((r -= pKick) < 0) {
-      const land = clamp(x - rng.range(22, 30 + L * 2), 8, 96);
+      const land = clamp(x - rng.range(22, 30 + Math.min(L, 12) * 2), 8, 96);
       this.push(`${this.tla} patea en largo`);
       const toTouch = rng.chance(0.5);
       const side: 'top' | 'bottom' = rng.chance(0.5) ? 'top' : 'bottom';
@@ -633,7 +636,7 @@ export class OppDrive implements Mode {
     const tackler = who || (r && this.nearestDefender(r)) || this.userTackler();
     this.qteCount++;
     this.runTackler = null;
-    const win = 3 + tackler.attr.tackling * 0.45;
+    const win = (3 + tackler.attr.tackling * 0.45) * (1 - 0.35 * this.m.edge);
     this.qte = { r: 48, t: 0, tackler, window: source === 'cover' ? win * 0.85 : win, source, done: false };
     this.m.timeScale = 0.35;
   }
@@ -645,7 +648,7 @@ export class OppDrive implements Mode {
       if (q.t > 0.9) this.finishQte();
       return;
     }
-    q.r -= (dt / this.m.timeScale) * 46;
+    q.r -= (dt / this.m.timeScale) * 46 * (1 + 0.3 * this.m.edge);
     if (q.r < 2) { q.done = true; q.result = 'miss'; q.t = 0; sfx.bad(); }
   }
 
@@ -677,7 +680,7 @@ export class OppDrive implements Mode {
         this.x = clamp(runner.x, 1, 99); this.y = clamp(runner.y, 4, 66);
       }
       m.stats.tacklesMade++;
-      if (q.result === 'perfect' && (q.source === 'break' || q.source === 'cover' || rng.chance(0.6))) {
+      if (q.result === 'perfect' && rng.chance((q.source === 'routine' ? 0.6 : 1) * (1 - 0.6 * m.edge))) {
         m.stats.turnoversWon++;
         this.push(`¡Placaje y robo de ${name}!`);
         sfx.good();

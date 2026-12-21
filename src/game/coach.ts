@@ -141,10 +141,14 @@ export function rivalReport(opp: Player[], mine: Player[]): string[] {
 }
 
 /** Valoración de Emma de la dificultad del rival (sin números: el jugador no ve sus estadísticas). */
-export function rivalVerdict(level: number): string {
+export function rivalVerdict(level: number, gap = 0): string {
+  // rivales de otra categoría (partido rápido)
+  if (gap >= 6) return 'Son de otra categoría: a placar todo lo que se mueva y a disfrutar';
+  if (gap >= 2) return 'Muy superiores: hace falta el partido de nuestra vida';
   if (level >= 9) return 'Rival muy duro, de lo mejor de la liga';
   if (level >= 7.5) return 'Rival fuerte: hay que estar finos';
   if (level >= 6) return 'Partido parejo';
   if (level >= 4.5) return 'Rival asequible si hacemos lo nuestro';
+  if (level <= 1) return 'No hay color: a jugar bonito y sin lesiones';
   return 'Rival flojo: ni un regalo, a ganar con bonus';
 }

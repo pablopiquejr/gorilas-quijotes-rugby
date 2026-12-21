@@ -1,5 +1,6 @@
 import type { Appearance, Kit, Player, Team } from '../data/types';
 import { POSITIONS } from '../data/positions';
+import { POLLOS_TEAM } from '../data/special';
 import { COLORS, FONT, HUD_H, VIEW_H, VIEW_W } from './constants';
 import { POLLO_FAN, emptyLog, type Director, type Match, type Mode } from './Match';
 import { crowd, sfx } from './audio';
@@ -20,14 +21,11 @@ import { PenaltyChoice } from './modes/PenaltyChoice';
  * El árbitro es el único que habla en todo el tutorial.
  */
 
-export const POLLOS_KIT: Kit = { shirt: '#FFC72C', detail: '#D7263D', shorts: '#FFFFFF', socks: '#FFC72C' };
 export const REF_KIT: Kit = { shirt: '#1A1A1A', detail: '#39D353', shorts: '#1A1A1A', socks: '#1A1A1A' };
 
-export const POLLOS_TEAM: Team = {
-  teamId: 'POL', name: 'Los Pollos', shortName: 'Pollos', city: 'Yuncos', stadium: 'Ceferino Toribio de Yuncos',
-  colors: { primary: '#FFC72C', secondary: '#D7263D', shorts: '#FFFFFF', awayPrimary: '#D7263D', awaySecondary: '#FFC72C', awayShorts: '#FFFFFF' },
-  isPlayerControlled: false, aiLevel: 3, logo: null,
-};
+/** Nivel de los Pollos del tutorial: flojos, que ahí se viene a aprender. */
+export const TUTORIAL_LEVEL = 3;
+export const TUTORIAL_RIVAL: Team = { ...POLLOS_TEAM, aiLevel: TUTORIAL_LEVEL };
 
 /** Aspecto de Pollo: el de la plantilla de los Gorilas (si está) o el de siempre. */
 export function polloLook(roster: Player[]): Appearance {
@@ -107,6 +105,8 @@ interface Lesson {
   slow?: boolean;
   /** Con menú de jugadas (solo en la lección de jugadas; en las demás no sale). */
   plays?: boolean;
+  /** Los Pollos van todos a placar a quien la lleva: sin placaje no hay ruck. */
+  hunt?: boolean;
   setup(m: Match): void;
 }
 
@@ -159,7 +159,7 @@ const LESSONS: Lesson[] = [
     setup: (m) => { m.oppBall(62, 'restart'); const d = m.mode instanceof ArrangeMode ? m.mode.next : m.mode; if (d instanceof OppDrive) d.drill = true; },
   },
   {
-    id: 'ruck', title: 'RUCK', goal: 'DEJA QUE TE PLAQUEN Y GANA EL RUCK', need: 1,
+    id: 'ruck', title: 'RUCK', goal: 'DEJA QUE TE PLAQUEN Y GANA EL RUCK', need: 1, hunt: true,
     intro: [
       'Cuando placan a uno de los vuestros hay ruck: tocad rápido, muchas veces, para empujar y ganar el balón.',
       'Corred contra los Pollos, que placar es lo único que saben hacer.',
@@ -170,7 +170,7 @@ const LESSONS: Lesson[] = [
     setup: (m) => m.userBall(42, 35, 'restart', false),
   },
   {
-    id: 'plays', title: 'JUGADAS', goal: 'GANA EL RUCK Y ELIGE LAS DOS JUGADAS', need: 1, plays: true,
+    id: 'plays', title: 'JUGADAS', goal: 'GANA EL RUCK Y ELIGE LAS DOS JUGADAS', need: 1, plays: true, hunt: true,
     intro: [
       'Ahora, jugadas. El menú solo sale cuando ganáis el primer ruck de cada ataque: el balón espera en el ruck mientras elegís, y las flechas del campo enseñan por dónde va a ir cada uno.',
       'Arriba, la tripleta, los gordos. En ROJO la punta se la da al de fuera, que entra lanzado. En NEGRO, por detrás al 10, y sale jugada. En FUENLABRADA, del 9 al 10 y del 10 a la tripleta, que carga.',
@@ -295,6 +295,7 @@ export class TutorialDirector implements Director {
 
   get lesson(): Lesson | null { return LESSONS[this.li] ?? null; }
   get inMatch() { return this.stage === 'match'; }
+  get hunt() { return this.stage === 'play' && !!this.lesson?.hunt; }
 
   /** Empieza: todos en el campo y el árbitro presentándose. */
   begin() {

@@ -1,5 +1,6 @@
 import type { Kit, MatchStats, Player, Settings, Team } from '../data/types';
 import { displayName, shortName } from '../data/positions';
+import { isHouse } from '../data/special';
 import { COLORS, FIELD_W, FONT, HUD_H, PLAY_H, PX_Z, VIEW_H, VIEW_W, WORLD_H, WORLD_W, wx, wy, toMeters } from './constants';
 import { Ball, Ent, type SetKind } from './entities';
 import { Rng, clamp, lerp } from './rng';
@@ -16,7 +17,7 @@ import { LineoutMode } from './modes/Lineout';
 import { GoalKick } from './modes/GoalKick';
 import { PenaltyChoice } from './modes/PenaltyChoice';
 import { KickOff } from './modes/KickOff';
-import { Recorder, ReplayMode } from './replay';
+import { Recorder, ReplayMode, type Moment } from './replay';
 import type { PlayCall } from './plays';
 
 export interface Mode {
@@ -32,6 +33,8 @@ export interface Mode {
   renderOverlay?(ctx: CanvasRenderingContext2D): void;
   /** Hay un menú en pantalla: los bocadillos se dibujan encima para que se lean. */
   menuOpen?(): boolean;
+  /** Se está disputando un ruck (en la repetición se pasa más deprisa). */
+  inRuck?(): boolean;
   renderScene?(ctx: CanvasRenderingContext2D): void;
   /** id: dedo (multitáctil). Los modos sin multiTouch solo reciben el movimiento del primer dedo. */
   pointerDown?(x: number, y: number, id?: number): void;
@@ -55,7 +58,10 @@ export interface MatchConfig {
   oppKit: Kit;
   userIsHome: boolean;
   kickerId: string | null;
+  /** Nivel del rival, de 1 a 10. */
   oppLevel: number;
+  /** Superioridad de un rival de otra categoría (partido rápido): se suma a su nivel. */
+  gap?: number;
   settings: Settings;
   seed: number;
   venue: string;
@@ -80,6 +86,8 @@ export interface Director {
   key(code: string, down: boolean): boolean;
   /** Frase del árbitro cuando le toca hablar ('' = ahora se calla). */
   line(): string;
+  /** En esta lección los rivales van todos a placar a quien la lleva (hace falta que le placen). */
+  readonly hunt: boolean;
 }
 
 /**
@@ -145,6 +153,14 @@ const POLLO_JABS: Record<string, string[]> = {
   Magestad: ['¡Mages, el gitano más rápido del equipo! Bueno, y el único', '¡Olé, Mages! Con ese arte de gitano bailas a cualquiera'],
   Marco: ['Marco se quita la camiseta y lleva un jersey debajo... ¡ah no, que es su pelo!', '¡Marco, con ese pelo no te hace falta térmica!'],
 };
+/** En los equipos especiales, además, estas. */
+const POLLO_TEAM_LINES: Record<string, string[]> = {
+  GAS: ['¡Un diez en todo! Ya era hora de que alguien lo reconociera', '¿Diez en velocidad? Pues pienso seguir llegando el último', 'Hoy hasta los tres cuartos placan. Esto es ciencia ficción',
+    'Camiseta de oro... y el asado lo sigue pagando el mismo'],
+  POL: ['¡Quince Pollos! Por fin un equipo como Dios manda', '¿Quién ha puesto a Pollo de ala? ¡Si no llego ni al ruck!', '¡Pásamela, Pollo! No, tú no, el otro Pollo',
+    '¡Pollo, eso lo hago yo mejor que tú!', 'Aquí no hay tres cuartos: hay delanteros mal colocados', 'Somos quince y nos quejamos por treinta'],
+};
+const isPollo = (p: Player) => !!p.traits?.includes('complainer');
 const POLLO_KICK = ['Esa la fallas...', 'Uy, esa no entra ni de broma', 'Yo la metía con los ojos cerrados', 'Venga, a fallarla como siempre'];
 
 /**
@@ -245,6 +261,7 @@ export class Match {
   benchOpp: { p: Player; sprite: ReturnType<typeof makeSprite> }[] = [];
   linier: Ent | null = null;
   flagUp = 0;
+  /** Con qué fuerza juega el rival: su nivel (como mucho 10) y, si es de otra categoría, lo que nos saca. */
   oppLevel: number;
   userLevel: number;
   kicker: Ent;
@@ -278,7 +295,7 @@ export class Match {
   constructor(cfg: MatchConfig) {
     this.cfg = cfg;
     this.rng = new Rng(cfg.seed);
-    this.oppLevel = cfg.oppLevel;
+    this.oppLevel = cfg.oppLevel + (cfg.gap ?? 0);
     const headRng = new Rng(cfg.seed ^ 0x9e37);
     cfg.userXV.forEach((p, i) => this.user.push(new Ent(p, 0, i + 1, cfg.userKit, !!p.appearance.headgear && headRng.chance(p.appearance.headgear.chance))));
     cfg.oppXV.forEach((p, i) => this.opp.push(new Ent(p, 1, i + 1, cfg.oppKit, false)));
@@ -314,7 +331,7 @@ export class Match {
 
     // Banquillos, Pollo y Pak (linier)
     const all = cfg.allUserRoster;
-    this.pollo = all.find((p) => p.traits?.includes('complainer')) || null;
+    this.pollo = cfg.userXV.find(isPollo) ?? all.find(isPollo) ?? null;
     if (this.pollo) {
       this.polloEnt = this.user.find((e) => e.p.id === this.pollo!.id) || null;
       this.polloOnBench = !this.polloEnt;
@@ -328,7 +345,7 @@ export class Match {
       this.pollo = POLLO_FAN;
       this.polloFan = { sprite: makeSprite('pollo-fan', POLLO_FAN.appearance, FAN_KIT, false), shown: true };
     }
-    if (cfg.userTeam.teamId === 'GQJ') {
+    if (isHouse(cfg.userTeam.teamId)) {
       this.coach = { sprite: makeSprite('coach-emma', COACH_LOOK, COACH_KIT, false), cheer: 0 };
     }
     if (cfg.referee) {
@@ -359,6 +376,11 @@ export class Match {
     return 2400 / real / GAME_SPEED;
   }
   get halfEnd() { return this.half === 1 ? 2400 : 4800; }
+  /**
+   * Lo que el rival se sale de la escala de su liga (0 hasta nivel 10; 1 desde 20). Solo pasa en el partido rápido, al
+   * cruzar categorías: un equipo de 3ª contra una selección.
+   */
+  get edge() { return clamp((this.oppLevel - 10) / 10, 0, 1); }
   get halfOver() { return this.clock >= this.halfEnd; }
 
   /** Comienzo de partido tras el sorteo. receiver: equipo que recibe el saque inicial. */
@@ -515,7 +537,7 @@ export class Match {
   celebrate(team: 0 | 1) {
     const ents = team === 0 ? this.user : this.opp;
     for (const e of ents) if (e.canAct) { e.state = 'cheer'; e.timer = 2.2; }
-    const cols = team === 0 && this.cfg.userTeam.teamId === 'GQJ' ? ['#FF4FA3', '#FFFFFF', '#1E7F43', '#D9F99D'] : [this.cfg.userKit.shirt, this.cfg.userKit.detail, '#FFD54F'];
+    const cols = team === 0 && isHouse(this.cfg.userTeam.teamId) ? ['#FF4FA3', '#FFFFFF', '#1E7F43', '#D9F99D'] : [this.cfg.userKit.shirt, this.cfg.userKit.detail, '#FFD54F'];
     if (team === 0) for (let i = 0; i < 90; i++) {
       this.confetti.push({ x: this.rng.range(0, VIEW_W), y: this.rng.range(-40, 10) + HUD_H, vx: this.rng.range(-20, 20), vy: this.rng.range(20, 60), c: this.rng.pick(cols), life: this.rng.range(1.5, 3) });
     }
@@ -524,6 +546,8 @@ export class Match {
   banner(textStr: string, sub: string | undefined, dur: number, color = '#FFFFFF', cb?: () => void) {
     this.banners.push({ text: textStr, sub, t: 0, dur, color, cb });
   }
+  /** Momento especial de nuestra jugada (hace `ago` segundos): si acaba en ensayo, la repetición lo enseña de cerca. */
+  highlight(kind: Moment, ago = 0) { this.rec.mark(kind, ago); }
   float(textStr: string, x: number, y: number, color = '#FFFFFF') {
     this.floaters.push({ text: textStr, x, y, t: 0, color });
   }
@@ -536,7 +560,9 @@ export class Match {
       return;
     }
     if (!this.pollo || this.polloGone) return;
-    const who: Ent | 'bench' | 'fan' = this.polloEnt || (this.polloFan ? 'fan' : 'bench');
+    // en el equipo de los Pollos, cualquiera de los que están en el campo
+    const on = this.polloEnt ? this.user.filter((e) => isPollo(e.p) && e.state !== 'out') : [];
+    const who: Ent | 'bench' | 'fan' = on.length > 1 ? this.rng.pick(on) : this.polloEnt || (this.polloFan ? 'fan' : 'bench');
     this.bubbles = [...this.bubbles.filter((b) => b.who === 'coach'), { text: line || this.polloLine(), t: 3.2, who }];
     this.bubbleT = this.rng.range(10, 18);
   }
@@ -552,6 +578,8 @@ export class Match {
       }
       return this.rng.pick(POLLO_FAN_LINES);
     }
+    const own = POLLO_TEAM_LINES[this.cfg.userTeam.teamId];
+    if (own && this.rng.chance(0.45)) return this.rng.pick(own);
     const key = (p: Player) => (p.nickname && p.nickname !== '-' ? p.nickname : p.name.split(' ')[0]).trim();
     const targets = this.user.filter((e) => e.state !== 'out' && e !== this.polloEnt && POLLO_JABS[key(e.p)]);
     if (targets.length && this.rng.chance(0.5)) return this.rng.pick(POLLO_JABS[key(this.rng.pick(targets).p)]);
@@ -571,7 +599,8 @@ export class Match {
     if (!this.pollo || this.polloGone) return '';
     const e = this.polloEnt;
     if (e && e.state !== 'out') {
-      this.bubbles = [{ text: '¡Pero si yo no he dicho nada!', t: 2.5, who: e }];
+      const others = this.user.some((x) => x !== e && isPollo(x.p) && x.state !== 'out');
+      this.bubbles = [{ text: others ? '¡Que ha sido el otro Pollo!' : '¡Pero si yo no he dicho nada!', t: 2.5, who: e }];
       this.polloGone = true;
       sfx.whistle();
       this.banner('¡ROJA A POLLO!', 'Expulsado por pesado · jugáis con 14', 2.2, '#FF5252', () => {
@@ -985,7 +1014,7 @@ export class Match {
 
   simulateRest() {
     const remaining = Math.max(0, 4800 - this.clock) / 4800;
-    const diff = this.userLevel - this.oppLevel;
+    const diff = clamp(this.userLevel - this.oppLevel, -7, 7);
     const lu = Math.max(0.2, 3.0 * Math.exp(diff * 0.27)) * remaining * 1.05;
     const lo = Math.max(0.2, 3.0 * Math.exp(-diff * 0.27)) * remaining;
     const pois = (l: number) => { let k = 0, p = 1; const L = Math.exp(-l); do { k++; p *= this.rng.next(); } while (p > L); return k - 1; };

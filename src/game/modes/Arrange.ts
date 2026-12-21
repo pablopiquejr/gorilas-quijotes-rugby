@@ -7,6 +7,7 @@ import { drawButton, hit, text, textOutline, type Button } from '../render/draw'
 import { DEFAULT_LINE, LINEOUT_POD_PLAYS, LINE_PLAYS, isPodPlay, playColor, playHelp, playLabel, type PlayCall } from '../plays';
 import { drawRoutes, playRoutes } from '../routes';
 import { LineoutMode } from './Lineout';
+import { isHouse } from '../../data/special';
 
 /** Una opción del panel: su botón, si está puesta, de qué color se pone, qué hace al tocarla y su explicación. */
 interface Opt { b: Button; on: () => boolean; color: string; pick: () => void; help: string }
@@ -55,7 +56,7 @@ export class ArrangeMode implements Mode {
   /** Filas del panel según lo que se puede elegir ahora. */
   private build() {
     const m = this.m;
-    const gqj = m.cfg.userTeam.teamId === 'GQJ';
+    const gqj = isHouse(m.cfg.userTeam.teamId);
     const opt = (label: string, color: string, help: string, on: () => boolean, pick: () => void): Opt =>
       ({ b: { id: label, x: 0, y: 0, w: 0, h: PANEL.bh, label }, color, help, on, pick });
     const play = (c: PlayCall, on: () => boolean, pick: () => void) => opt(playLabel(c, gqj), playColor(c), playHelp(c), on, pick);

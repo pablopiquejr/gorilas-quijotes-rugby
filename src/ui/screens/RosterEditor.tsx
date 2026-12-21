@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Appearance, AttrKey, FacialStyle, HairColor, HairStyle, Pack, Player, SeasonSave } from '../../data/types';
 import { statsWindow } from '../../season/season';
 import { ATTR_KEYS, ATTR_NAME, kitOf } from '../../data/types';
-import { UNIQUE_POSITIONS, playerAverage, displayName } from '../../data/positions';
+import { MAX_STAT, UNIQUE_POSITIONS, capPlayer, clampStat, playerAverage, displayName } from '../../data/positions';
 import { blankPlayer } from '../../data/generate';
 import { downloadJson, loadRosterOverride, pickFile, saveRosterOverride } from '../../save/storage';
 import { DataManager } from '../../data/DataManager';
@@ -52,7 +52,7 @@ export function RosterEditor({ pack, save, teamId, onReloadPack, onToast }: { pa
     for (const k of ATTR_KEYS) {
       attributes[k] = o?.baseAttributes && o.attributes[k] === p.attributes[k]
         ? o.baseAttributes[k]
-        : Math.max(1, Math.min(10, Math.round((p.attributes[k] - growth) * 10) / 10));
+        : clampStat(Math.round((p.attributes[k] - growth) * 10) / 10);
     }
     return { ...rest, attributes };
   };
@@ -84,7 +84,7 @@ export function RosterEditor({ pack, save, teamId, onReloadPack, onToast }: { pa
     try {
       const data = JSON.parse(await pickFile()) as Player[];
       if (!Array.isArray(data)) throw new Error('Formato no válido');
-      const mine = data.filter((p) => p.teamId === teamId);
+      const mine = data.filter((p) => p.teamId === teamId).map(capPlayer);
       if (!mine.length) throw new Error(`El archivo no tiene jugadores de ${teamId}`);
       setPlayers(mine); setSelId(mine[0].id); setDirty(true);
       onToast(`${mine.length} jugadores importados (pulsa Guardar)`);
@@ -170,7 +170,7 @@ export function RosterEditor({ pack, save, teamId, onReloadPack, onToast }: { pa
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4 }}>
             {ATTR_KEYS.map((k) => (
               <label key={k}>{ATTR_NAME[k]} <b className="gold">{fmtStat(sel.attributes[k])}</b>
-                <input type="range" min={1} max={10} step={0.5} value={sel.attributes[k]} disabled={!win.open} onChange={(e) => updAttr(k, Number(e.target.value))} />
+                <input type="range" min={1} max={MAX_STAT} step={0.5} value={sel.attributes[k]} disabled={!win.open} onChange={(e) => updAttr(k, Number(e.target.value))} />
               </label>
             ))}
           </div>

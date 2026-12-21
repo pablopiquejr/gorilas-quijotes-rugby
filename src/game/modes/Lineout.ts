@@ -55,6 +55,8 @@ export class LineoutMode implements Mode {
   hudRight() { return this.userThrow ? 'TOUCH | SACAMOS' : 'TOUCH | SACA RIVAL'; }
 
   private get row() { return this.short ? SHORT : FULL; }
+  /** Nivel del rival en la touch: por alto que sea, un buen salto a su tiempo se puede ganar. */
+  private get L() { return Math.min(this.m.oppLevel, 16); }
   /** Quien lanza: el talonador (si no está en el campo, el primer delantero que haya). */
   private thrower(user = this.userThrow): Ent {
     const team = (user ? this.m.user : this.m.opp).filter((e) => e.state !== 'out');
@@ -122,7 +124,7 @@ export class LineoutMode implements Mode {
     // si nadie elige zona, se saca (o se disputa) en medio: el juego no se queda parado
     if (this.state === 'choose' && this.t > 6) this.choose(1);
     if (this.state === 'jump') {
-      const speed = 1.1 + m.oppLevel * 0.06;
+      const speed = 1.1 + this.L * 0.06;
       this.meter += this.meterDir * dt * speed;
       if (this.meter >= 1) { this.meter = 1; this.meterDir = -1; }
       if (this.meter <= 0 && this.meterDir < 0) this.tapJump(true);
@@ -146,7 +148,7 @@ export class LineoutMode implements Mode {
     const m = this.m;
     this.zone = z;
     // La IA intenta adivinar la zona (mejor cuanto mayor el nivel)
-    const guessRight = m.rng.chance(this.userThrow ? 0.2 + m.oppLevel * 0.045 : 0.5);
+    const guessRight = m.rng.chance(this.userThrow ? 0.2 + this.L * 0.045 : 0.5);
     this.oppZone = this.userThrow ? (guessRight ? z : ((z + m.rng.int(1, 2)) % 3) as Zone) : (m.rng.int(0, 2) as Zone);
     if (!this.userThrow) {
       // si el rival lanza, la zona del rival es la de su salto; el usuario elige dónde disputar
@@ -167,12 +169,12 @@ export class LineoutMode implements Mode {
     const thrower = this.thrower(true);
     if (this.userThrow) {
       const contested = this.oppZone === this.zone;
-      const need = contested ? 0.45 + (m.oppLevel - skill) * 0.05 : 0.12;
+      const need = contested ? 0.45 + (this.L - skill) * 0.05 : 0.12;
       const throwOk = m.rng.chance(0.75 + thrower.attr.lineout * 0.025);
       this.win = throwOk && this.acc >= need;
     } else {
       const contested = this.oppZone === this.zone;
-      this.win = contested && this.acc > 0.55 + (m.oppLevel - skill) * 0.04;
+      this.win = contested && this.acc > 0.55 + (this.L - skill) * 0.04;
     }
     this.state = 'flight';
     this.t = 0;

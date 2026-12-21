@@ -4,7 +4,7 @@ import { kitOf } from '../../data/types';
 import { Match } from '../../game/Match';
 import { GameHost } from '../../game/GameHost';
 import { fitViewTo, resetViewWidth } from '../../game/constants';
-import { POLLOS_KIT, POLLOS_TEAM, REF_KIT, TutorialDirector, polloLook, pollosXV, refereePlayer } from '../../game/tutorial';
+import { REF_KIT, TUTORIAL_LEVEL, TUTORIAL_RIVAL, TutorialDirector, polloLook, pollosXV, refereePlayer } from '../../game/tutorial';
 import { autoLineup } from '../../data/positions';
 import { loadLineup } from '../../save/storage';
 import { goFullscreen, loadGameFont } from '../common';
@@ -52,10 +52,10 @@ export function TutorialScreen({ pack, settings, onSettings, onDone }: {
       const bench = lu.bench.map(byId).filter(Boolean).slice(0, 8) as Player[];
       const look = polloLook(players);
       const m = new Match({
-        userTeam: me, oppTeam: POLLOS_TEAM,
+        userTeam: me, oppTeam: TUTORIAL_RIVAL,
         userXV: xv, userBench: bench, oppXV: pollosXV(look), oppBench: [],
-        userKit: kitOf(me, 'home'), oppKit: POLLOS_KIT,
-        userIsHome: true, kickerId: lu.kicker ?? null, oppLevel: 3,
+        userKit: kitOf(me, 'home'), oppKit: kitOf(TUTORIAL_RIVAL, 'home'),
+        userIsHome: true, kickerId: lu.kicker ?? null, oppLevel: TUTORIAL_LEVEL,
         settings: { ...settings, matchLength: 'corta', defenseFast: false, showHints: true },
         seed: (Date.now() & 0xffff) || 7, venue: me.stadium, weather: 'clear', allUserRoster: players,
         referee: { player: refereePlayer(look), kit: REF_KIT },

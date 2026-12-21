@@ -5,6 +5,13 @@ import { mulberry32, hashStr } from '../game/rng';
 export const DIFF_OFFSET: Record<Settings['difficulty'], number> = { facil: -1.5, normal: 0, dificil: 1.5 };
 
 /** Nivel de un equipo en escala 1..10. Los equipos controlados por el usuario se calculan por su plantilla. */
+/** Media del mejor quince de una plantilla. */
+export function xvAverage(players: Player[]): number {
+  const l = autoLineup(players);
+  const xv = l.starters.map((id) => players.find((p) => p.id === id)).filter(Boolean) as Player[];
+  return xv.reduce((s, p) => s + playerAverage(p), 0) / Math.max(1, xv.length);
+}
+
 export function teamLevel(pack: Pack, teamId: string, settings?: Settings): number {
   const t = pack.teams.find((x) => x.teamId === teamId);
   if (t && t.aiLevel != null && t.levelRef != null) {
@@ -18,10 +25,7 @@ export function teamLevel(pack: Pack, teamId: string, settings?: Settings): numb
     return Math.max(1, Math.min(10, t.aiLevel + (settings ? DIFF_OFFSET[settings.difficulty] : 0)));
   }
   const players = pack.roster.filter((p) => p.teamId === teamId);
-  if (!players.length) return 5;
-  const l = autoLineup(players);
-  const xv = l.starters.map((id) => players.find((p) => p.id === id)).filter(Boolean) as Player[];
-  return xv.reduce((s, p) => s + playerAverage(p), 0) / Math.max(1, xv.length);
+  return players.length ? xvAverage(players) : 5;
 }
 
 export function isControlled(pack: Pack, teamId: string, save?: SeasonSave | null): boolean {

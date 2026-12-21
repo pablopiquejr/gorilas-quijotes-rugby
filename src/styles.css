@@ -195,6 +195,8 @@ button.gold, button.red, button.green, button.dark { color: #fff; }
 .quick-info { flex: 1; min-width: 0; margin: auto 0; }
 .quick-side select { font-size: 11px; padding: 3px; width: 100%; }
 .list-item.off { opacity: 0.35; cursor: default; }
+.quick-avg { min-width: 22px; text-align: right; }
+.quick-tip { line-height: 1.15; }
 
 
 /* Aviso de descarga del menú (solo en el navegador): baja desde arriba como una notificación */
