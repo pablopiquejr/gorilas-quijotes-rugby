@@ -8,6 +8,7 @@ import { loadLineup } from '../../save/storage';
 import { DIVISIONS, ME, finaleTitle, outcomeText, seasonLabel } from '../../season/campaign';
 import { formatDate, teamById } from '../../season/season';
 import { sfx } from '../../game/audio';
+import { loadGameFont } from '../common';
 
 export type { CineKind };
 
@@ -64,7 +65,7 @@ export function Cinematic({ kind, pack, save, onDone }: { kind: CineKind; pack: 
     let stopped = false;
     let cleanup = () => {};
     (async () => {
-      try { await Promise.all([document.fonts.load('8px Silkscreen'), document.fonts.load('16px Silkscreen')]); } catch { /* sigue */ }
+      await loadGameFont();
       if (stopped || !ref.current) return;
       const canvas = ref.current;
       resetViewWidth(); // las escenas se dibujan a 480 de ancho
@@ -88,10 +89,10 @@ export function Cinematic({ kind, pack, save, onDone }: { kind: CineKind; pack: 
       canvas.addEventListener('pointerdown', tap);
       addEventListener('keydown', key);
       cleanup = () => { removeEventListener('resize', resize); canvas.removeEventListener('pointerdown', tap); removeEventListener('keydown', key); };
-      let last = performance.now();
+      let last = -1;
       const loop = (now: number) => {
         if (stopped) return;
-        const dt = Math.min(0.05, (now - last) / 1000);
+        const dt = last < 0 ? 0 : Math.max(0, Math.min(0.05, (now - last) / 1000));
         last = now;
         scene.update(dt);
         ctx.setTransform(k, 0, 0, k, 0, 0);

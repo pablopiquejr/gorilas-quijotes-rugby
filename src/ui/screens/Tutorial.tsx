@@ -7,7 +7,7 @@ import { fitViewTo, resetViewWidth } from '../../game/constants';
 import { POLLOS_KIT, POLLOS_TEAM, REF_KIT, TutorialDirector, polloLook, pollosXV, refereePlayer } from '../../game/tutorial';
 import { autoLineup } from '../../data/positions';
 import { loadLineup } from '../../save/storage';
-import { goFullscreen } from '../common';
+import { goFullscreen, loadGameFont } from '../common';
 import { crowd, sfx } from '../../game/audio';
 
 type Overlay = null | 'pause' | 'halftime' | 'fulltime';
@@ -38,7 +38,7 @@ export function TutorialScreen({ pack, settings, onSettings, onDone }: {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      try { await Promise.all([document.fonts.load('8px Silkscreen'), document.fonts.load('16px Silkscreen')]); } catch { /* sigue */ }
+      await loadGameFont();
       if (cancelled || !canvasRef.current) return;
       // ancho de la vista según la pantalla (antes de crear el partido: botones y cámara lo usan)
       { const r = canvasRef.current.getBoundingClientRect(); fitViewTo(r.width, r.height); }

@@ -9,6 +9,7 @@ import { DEFAULT_SETTINGS, SCHEMA_VERSION, type Lineup, type Pack, type Player, 
  *  - gqj_lineup_${packId}_${teamId}  -> Lineup
  *  - gqj_custompack                  -> { meta, teams, roster, schedule }
  *  - gqj_tutorial                    -> 'done' | 'skipped' (ya se ofreció el tutorial)
+ *  - gqj_quick                       -> últimos equipos y campo del partido rápido
  */
 const PREFIX = 'gqj_';
 
@@ -52,6 +53,13 @@ export function tutorialSeen(): boolean {
 }
 export function setTutorialSeen(v: 'done' | 'skipped') { write(PREFIX + 'tutorial', v); }
 
+/** Lo último elegido en el partido rápido. */
+export interface QuickMemo { mine?: string; rival?: string; catA: string; catB: string; venue: string; userHome: boolean }
+export function loadQuickMemo(): QuickMemo {
+  return { catA: '3ª Regional', catB: 'Selecciones', venue: '', userHome: true, ...read<Partial<QuickMemo> | null>(PREFIX + 'quick', null) };
+}
+export function saveQuickMemo(m: QuickMemo) { write(PREFIX + 'quick', m); }
+
 /** Equipos inventados que tuvo el Grupo B de 3ª Regional antes de tener los reales. */
 const OLD_FICTIONAL_B = new Set(['LOB', 'HAL', 'CIE', 'CUE', 'ZOR', 'BUH', 'JAB', 'LIN', 'COR']);
 
@@ -93,10 +101,12 @@ export function newSeason(packId: string, seasonIndex: number, controlledTeamId:
 export function seasonIndexes(packId: string): number[] {
   const pre = `${PREFIX}save_${packId}_season_`;
   const out: number[] = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const k = localStorage.key(i)!;
-    if (k.startsWith(pre)) { const n = Number(k.slice(pre.length)); if (Number.isInteger(n)) out.push(n); }
-  }
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)!;
+      if (k.startsWith(pre)) { const n = Number(k.slice(pre.length)); if (Number.isInteger(n)) out.push(n); }
+    }
+  } catch { /* almacenamiento bloqueado por el navegador: se juega sin guardar */ }
   return out.sort((x, y) => x - y);
 }
 export function latestSeasonIndex(packId: string): number | null {

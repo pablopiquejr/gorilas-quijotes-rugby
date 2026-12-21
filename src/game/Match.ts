@@ -37,6 +37,8 @@ export interface Mode {
   multiTouch?: boolean;
   key?(code: string, down: boolean): void;
   hudRight?(): string;
+  /** Vuelve a colocar a los jugadores según lo elegido (tipo de touch, jugada) mientras se forma la fase estática. */
+  lineUp?(): void;
 }
 
 export interface MatchConfig {
@@ -80,9 +82,10 @@ export interface Director {
 /**
  * Opciones para dar el balón al usuario sin pausa (juego continuo).
  * play: jugada con la que sale esta fase; then: jugada de la línea que va detrás (tripleta y luego línea);
- * rucks: rucks ganados ya en esta posesión (en el primero se eligen las dos jugadas).
+ * rucks: rucks ganados ya en esta posesión (en el primero se eligen las dos jugadas);
+ * pod: tripleta ya montada, [punta, interior, fuera] (los que sobran en la touch reducida).
  */
-export interface UserBallOpts { continuous?: boolean; carrier?: Ent; play?: PlayCall; then?: PlayCall; rucks?: number }
+export interface UserBallOpts { continuous?: boolean; carrier?: Ent; play?: PlayCall; then?: PlayCall; rucks?: number; pod?: Ent[] }
 export interface OppBallOpts { continuous?: boolean; y?: number; carrier?: Ent }
 
 /** Botón de pausa: grande y algo más abajo que el marcador (lejos del borde y de las notificaciones). */
@@ -249,6 +252,9 @@ export class Match {
   /** Últimas jugadas elegidas en el primer ruck (salen por defecto si no se toca nada). */
   podCall: PlayCall = 'rojo';
   lineCall: PlayCall = 'heineken';
+  /** Touch propia: reducida (con tripleta de los que sobran) o completa, y la jugada de esa tripleta. Se recuerdan. */
+  touchShort = false;
+  touchPod: PlayCall = 'rojo';
   /** Sin menú de jugadas (tutorial, salvo la lección de jugadas): ni en el primer ruck ni en melé y touch. */
   noPlays = false;
   /** Veces que se han elegido las jugadas tras ganar el primer ruck (para el tutorial). */
@@ -406,17 +412,23 @@ export class Match {
    * a las que quiere a cada jugador, los devuelve a donde estaban y los hace caminar hasta allí.
    */
   enter(make: () => Mode, title: string, sub: string, color = '#FFFFFF', plays = false) {
-    const prev = new Map(this.all.map((e) => [e, { x: e.x, y: e.y }] as const));
-    const next = make();
-    const dest = new Map<Ent, { x: number; y: number }>();
-    for (const e of this.all) {
-      const p = prev.get(e)!;
-      const moved = Math.abs(e.x - p.x) > 0.01 || Math.abs(e.y - p.y) > 0.01;
-      dest.set(e, moved ? { x: e.x, y: e.y } : { x: e.tx, y: e.ty });
-      e.x = p.x; e.y = p.y;
-    }
+    let next!: Mode;
+    const dest = this.spots(() => { next = make(); });
     this.timeScale = 1;
     this.mode = new ArrangeMode(this, next, dest, title, sub, color, plays);
+  }
+
+  /** Sitios a los que lleva a cada jugador `place`, que los coloca; luego los devuelve a donde estaban. */
+  spots(place: () => void): Map<Ent, { x: number; y: number }> {
+    const prev = this.all.map((e) => ({ e, x: e.x, y: e.y, vx: e.vx, vy: e.vy }));
+    place();
+    const dest = new Map<Ent, { x: number; y: number }>();
+    for (const { e, x, y, vx, vy } of prev) {
+      const moved = Math.abs(e.x - x) > 0.01 || Math.abs(e.y - y) > 0.01;
+      dest.set(e, moved ? { x: e.x, y: e.y } : { x: e.tx, y: e.ty });
+      e.x = x; e.y = y; e.vx = vx; e.vy = vy;
+    }
+    return dest;
   }
 
   /** Posesión del usuario. dead=true si viene de balón muerto (comprueba fin de parte). */
@@ -443,7 +455,7 @@ export class Match {
     if (this.stoppage()) return;
     this.timeScale = 1;
     const who = userFeed ? this.cfg.userTeam.teamId : this.cfg.oppTeam.teamId;
-    this.enter(() => new ScrumMode(this, clamp(x, 5, 95), clamp(y, 15, 55), userFeed), 'MELÉ', userFeed ? 'Introducimos: elige la jugada' : `Introduce ${who} · los delanteros se agrupan`, '#FFD54F', userFeed);
+    this.enter(() => new ScrumMode(this, clamp(x, 5, 95), clamp(y, 15, 55), userFeed), 'MELÉ', userFeed ? 'Introducimos nosotros' : `Introduce ${who} · los delanteros se agrupan`, '#FFD54F', userFeed);
   }
 
   lineout(x: number, side: 'top' | 'bottom', userThrow: boolean) {
@@ -451,7 +463,7 @@ export class Match {
     this.timeScale = 1;
     this.flagUp = 2.5;
     const who = userThrow ? this.cfg.userTeam.teamId : this.cfg.oppTeam.teamId;
-    this.enter(() => new LineoutMode(this, clamp(x, 5, 95), side, userThrow), 'TOUCH', userThrow ? 'Sacamos: elige la jugada' : `Saca ${who} · se forma la fila`, '#FFD54F', userThrow);
+    this.enter(() => new LineoutMode(this, clamp(x, 5, 95), side, userThrow), 'TOUCH', userThrow ? 'Sacamos nosotros' : `Saca ${who} · se forma la fila`, '#FFD54F', userThrow);
   }
 
   goalKick(x: number, y: number, type: 'conversion' | 'penalty') {

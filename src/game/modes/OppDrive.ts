@@ -136,7 +136,8 @@ export class OppDrive implements Mode {
         // la línea sube hacia el portador (los que están cerca de su carril)
         if (e.pos !== 15 && Math.abs(e.ty - r.y) < 14) { e.moveTo(e.tx + 1.6, e.ty + (r.y - e.ty) * 0.12, e.maxSpeed * 0.8, d); continue; }
       }
-      e.moveTo(e.tx, e.ty, e.maxSpeed * 0.9, d);
+      // a su sitio para la fase siguiente, a la carrera
+      e.hustle(e.tx, e.ty, d, 0.85);
     }
     if (r && this.feed) {
       // el balón vuela del 9 al portador (pasando por la línea si la jugada es a la mano), que ya arranca

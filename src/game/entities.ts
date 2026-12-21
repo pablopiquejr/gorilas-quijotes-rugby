@@ -1,8 +1,12 @@
 import type { Kit, Player } from '../data/types';
+import type { PlayCall } from './plays';
 import { makeSprite, spriteKey, type SpriteSet } from './render/sprites';
 import { clamp } from './rng';
 
 export type EntState = 'idle' | 'run' | 'down' | 'stunned' | 'bound' | 'cheer' | 'out';
+
+/** Cuánto corre un jugador de más al recolocarse entre jugadas (1 = su velocidad). */
+const HUSTLE = 1.45;
 
 export class Ent {
   p: Player;
@@ -54,16 +58,24 @@ export class Ent {
 
   dist(x: number, y: number) { return Math.hypot(this.x - x, this.y - y); }
 
-  /** Steering simple con aceleración y frenada de llegada. */
-  moveTo(tx: number, ty: number, speed: number, dt: number, accel = 14) {
+  /** Steering simple con aceleración y frenada de llegada (arrive: cuánto apura la frenada). */
+  moveTo(tx: number, ty: number, speed: number, dt: number, accel = 14, arrive = 3.2) {
     const dx = tx - this.x, dy = ty - this.y;
     const d = Math.hypot(dx, dy);
     let dvx = 0, dvy = 0;
     if (d > 0.05) {
-      const s = Math.min(speed, d * 3.2);
+      const s = Math.min(speed, d * arrive);
       dvx = (dx / d) * s; dvy = (dy / d) * s;
     }
     this.steer(dvx, dvy, dt, accel);
+  }
+
+  /**
+   * Carrera de recolocación (a su sitio para la jugada siguiente): algo por encima de lo que da el jugador,
+   * con arrancada y frenada vivas, para que la línea esté montada enseguida. k = 1 es a tope.
+   */
+  hustle(tx: number, ty: number, dt: number, k = 1) {
+    this.moveTo(tx, ty, this.maxSpeed * HUSTLE * k, dt, 30, 4.6);
   }
 
   steer(dvx: number, dvy: number, dt: number, accel = 14) {
@@ -121,12 +133,36 @@ export class Ball {
   }
 }
 
-/** Tripleta de delanteros: la punta recibe; el de dentro y el de fuera van a sus hombros. */
+/** Tripleta de delanteros: la punta recibe; el interior va pegado a su hombro y el de fuera, un poco más lejos. */
 export interface Pod { tip: Ent; inside: Ent | null; outside: Ent | null; out: 1 | -1 }
+/** Sitio del interior y del de fuera respecto a la punta (m por detrás y a lo ancho). */
+export const POD_IN = { back: 0.9, lat: 1.3 }, POD_OUT = { back: 1.5, lat: 4.4 };
+/** Hasta dónde se cierra el de fuera cuando se lanza hacia dentro (rojo y negro), respecto a la punta. */
+export const POD_DIVE = { back: 1.1, lat: 2.7 };
 
 export interface Formation { targets: Map<Ent, { x: number; y: number }>; marks: Map<Ent, Ent>; bound: Ent[]; side: 1 | -1; pods: Pod[] }
 
 export type SetKind = 'ruck' | 'scrum' | 'lineout' | 'restart' | 'tap';
+
+export interface FormOpts {
+  /** FUENLABRADA: el 10 se adelanta para recibir del 9 y la primera tripleta va por fuera de él. */
+  tenFirst?: boolean;
+  /** Tripleta ya decidida (touch reducida: los que sobran), [punta, interior, fuera]. Es la única que se monta. */
+  pod?: Ent[];
+  /** Jugada de la línea que va a salir: en cruz, sombra y zaguero los centros se ponen ya donde arranca su carrera. */
+  line?: PlayCall;
+}
+
+/** Delanteros que sobran en la touch reducida: montan la tripleta (punta, interior y el de fuera). El 8 se queda en la fila. */
+export const SHORT_POD = [6, 3, 7];
+
+/** Sitio del 12 y del 13 en las jugadas de la línea: metros por fuera del 10 y cuánto se atrasan (-) o adelantan (+). */
+const LINE_SET: Partial<Record<PlayCall, { lat: [number, number]; dep: [number, number] }>> = {
+  heineken: { lat: [9, 18], dep: [0.3, 0.6] },
+  cruz: { lat: [6, 12.5], dep: [1.6, -0.8] },
+  sombra: { lat: [8, 11.5], dep: [-0.8, 0.8] },
+  zaguero: { lat: [6.5, 13.5], dep: [0, 0] },
+};
 
 /**
  * Coloca a ambos equipos para una nueva fase.
@@ -134,7 +170,7 @@ export type SetKind = 'ruck' | 'scrum' | 'lineout' | 'restart' | 'tap';
  * En juego abierto el ataque se ordena en dos tripletas de delanteros (la primera en el lado abierto,
  * con el apertura en su sombra) y una línea de tres cuartos plana hasta la banda.
  */
-export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1 | -1, kind: SetKind, prefSide?: 1 | -1): Formation {
+export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1 | -1, kind: SetKind, prefSide?: 1 | -1, o: FormOpts = {}): Formation {
   const targets = new Map<Ent, { x: number; y: number }>();
   // Lado abierto: el más ancho, salvo que el de la fase anterior aún tenga sitio (la línea no cruza el campo)
   let s: 1 | -1 = by <= 35 ? 1 : -1;
@@ -148,17 +184,43 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
   const blindW = s > 0 ? by - 2 : 68 - by;
   const rel: Record<number, [number, number]> = {};
   const pods: Pod[] = [];
+  const setPod = (lat: number, dep: number, tip: Ent | null, inside: Ent | null, outside: Ent | null) => {
+    if (!tip) return;
+    const out: 1 | -1 = lat * s >= 0 ? s : (-s as 1 | -1);
+    const tx = bx + dep * dir, ty = clamp(by + lat * s, 2, 68);
+    targets.set(tip, { x: tx, y: ty });
+    if (inside) targets.set(inside, { x: tx - POD_IN.back * dir, y: clamp(ty - out * POD_IN.lat, 1, 69) });
+    if (outside) targets.set(outside, { x: tx - POD_OUT.back * dir, y: clamp(ty + out * POD_OUT.lat, 1, 69) });
+    pods.push({ tip, inside, outside, out });
+  };
+
+  // --- Anchos de la línea (m desde el balón hacia el lado abierto)
+  // el 10 que recibe del 9 (fuenlabrada) se pone cerca y la tripleta, unos metros por fuera de él
+  const near10 = Math.min(6.5, Math.max(5, openW * 0.18));
+  const podALat = o.tenFirst ? near10 + 5 : Math.min(7, Math.max(5, openW * 0.22));
+  const blindPod = blindW >= 12;
+  const podBLat = blindPod ? -Math.min(6.5, blindW * 0.5) : podALat + 8.5; // en lateral relativo al lado abierto
+  const lined = setPiece && !o.pod; // fase estática sin tripleta suelta: solo la línea
+  const lat10 = o.tenFirst ? near10 : lined ? Math.min(9, Math.max(6, openW * 0.2)) : podALat + 0.8;
+  const set = o.line ? LINE_SET[o.line] : undefined;
+  const lat12 = set ? Math.min(openW * 0.78, lat10 + set.lat[0])
+    : lined ? openW * 0.42 : Math.min(openW * 0.78, Math.max(podALat + 8, blindPod || o.pod ? 0 : podBLat + 7.5, openW * 0.45));
+  const lat13 = set ? Math.min(openW * 0.88, lat10 + set.lat[1])
+    : lined ? openW * 0.64 : Math.min(openW * 0.88, Math.max(lat12 + 7, openW * 0.68));
+  const latW = set ? Math.min(openW * 0.95, lat13 + 14) : openW * (lined ? 0.94 : 0.95);
+  const dep12 = set?.dep[0] ?? 0, dep13 = set?.dep[1] ?? 0;
 
   if (setPiece) {
-    // tres cuartos planos detrás de la fase estática
+    // tres cuartos planos detrás de la fase estática (con tripleta suelta, un poco más atrás: el 10 va detrás de ella)
+    const d = deep - (o.pod ? 2.2 : 0);
     Object.assign(rel, {
       9: [-1.1, 0],
-      10: [-3.6 + deep, Math.max(6, openW * 0.2) * s],
-      12: [-4.4 + deep, openW * 0.42 * s],
-      13: [-5.2 + deep, openW * 0.64 * s],
-      [openWing]: [-5.8 + deep, openW * 0.94 * s],
-      15: [-10 + deep, openW * 0.52 * s],
-      [blindWing]: blindW >= 9 ? [-5 + deep, -Math.min(blindW * 0.85, 24) * s] : [-9 + deep, openW * 0.8 * s],
+      10: [-3.6 + d, lat10 * s],
+      12: [-4.4 + d + dep12, lat12 * s],
+      13: [-5.2 + d + dep13, lat13 * s],
+      [openWing]: [-5.8 + d, latW * s],
+      15: [-10 + d, (set ? (lat12 + lat13) / 2 : openW * 0.52) * s],
+      [blindWing]: blindW >= 9 ? [-5 + d, -Math.min(blindW * 0.85, 24) * s] : [-9 + d, (set ? lat13 + 6 : openW * 0.8) * s],
     });
     if (kind === 'scrum') {
       Object.assign(rel, { 1: [-0.6, -1], 2: [-0.6, 0], 3: [-0.6, 1], 4: [-1.6, -0.5], 5: [-1.6, 0.5], 6: [-1.8, -1.4], 7: [-1.8, 1.4], 8: [-2.6, 0], 9: [-3.2, 0.8 * s] });
@@ -166,18 +228,17 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
       const ts = by < 35 ? -1 : 1; // hacia la banda
       Object.assign(rel, { 2: [-1.2, ts * 6], 1: [-0.4, -ts * 3], 3: [-0.4, -ts * 0.5], 4: [-0.4, ts * 1], 5: [-0.4, ts * 2.4], 6: [-0.4, -ts * 1.8], 7: [-0.4, ts * 3.8], 8: [-0.4, -ts * 4.4], 9: [-2.2, -ts * 1.5] });
     }
+    if (o.pod) {
+      const [tip, inside, outside] = o.pod.filter((e) => e.canAct);
+      setPod(podALat, -4.6, tip ?? null, inside ?? null, outside ?? null);
+    }
     for (const e of att) {
+      if (targets.has(e)) continue;
       const r = rel[e.pos] || [-4, 0];
       targets.set(e, { x: clamp(bx + r[0] * dir, -9.5, 109.5), y: clamp(by + r[1], 1, 69) });
     }
   } else {
     // --- Juego abierto: dos tripletas y línea plana
-    const podALat = Math.min(7, Math.max(5, openW * 0.22));
-    const blindPod = blindW >= 12;
-    const podBLat = blindPod ? -Math.min(6.5, blindW * 0.5) : podALat + 8.5; // en lateral relativo al lado abierto
-    const lat12 = Math.min(openW * 0.78, Math.max(podALat + 8, blindPod ? 0 : podBLat + 7.5, openW * 0.45));
-    const lat13 = Math.min(openW * 0.88, Math.max(lat12 + 7, openW * 0.68));
-    const latW = openW * 0.95;
     const fwd = att.filter((e) => e.pos <= 8 && e.state !== 'out');
     const ready = fwd.filter((e) => e.canAct);
     const used = new Set<Ent>();
@@ -191,34 +252,26 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
     const guards = kind === 'ruck' ? [take([1]), take([3])] : [];
     const mkPod = (lat: number, dep: number, tipP: number[], inP: number[], outP: number[]) => {
       const tip = take(tipP);
-      if (!tip) return;
-      const out: 1 | -1 = lat * s >= 0 ? s : (-s as 1 | -1);
-      const inside = take(inP), outside = take(outP);
-      const tx = bx + dep * dir, ty = clamp(by + lat * s, 2, 68);
-      targets.set(tip, { x: tx, y: ty });
-      if (inside) targets.set(inside, { x: tx - 0.9 * dir, y: clamp(ty - out * 1.4, 1, 69) });
-      if (outside) targets.set(outside, { x: tx - 0.9 * dir, y: clamp(ty + out * 1.4, 1, 69) });
-      pods.push({ tip, inside, outside, out });
+      setPod(lat, dep, tip, tip && take(inP), tip && take(outP));
     };
-    mkPod(podALat, -2.2, [4, 5, 8, 6], [2, 1, 3, 8], [6, 7, 8, 5]);
+    mkPod(podALat, o.tenFirst ? -4.4 : -2.2, [4, 5, 8, 6], [2, 1, 3, 8], [6, 7, 8, 5]);
     mkPod(podBLat, -2.4, [5, 8, 4, 7], [8, 3, 1, 2], [7, 6, 2, 3]);
     // guardas a los lados del ruck (de pie, sin entrar: en el ruck solo hay uno de cada equipo)
     guards.forEach((g, i) => { if (g) targets.set(g, { x: bx - 1.5 * dir, y: clamp(by + (i ? 1.9 : -1.9), 1, 69) }); });
     // delanteros que no pueden (en el suelo): que se reincorporen detrás del ruck
     for (const e of fwd) if (!targets.has(e)) targets.set(e, { x: bx - 2.6 * dir, y: clamp(by + (e.pos % 2 ? 2 : -2), 1, 69) });
-    const podA = pods[0];
-    const aY = podA ? targets.get(podA.tip)!.y : by + podALat * s;
     Object.assign(rel, {
       9: [-1.1, 0],
       // el apertura, en la sombra de la primera tripleta; la línea sale escalonada hacia atrás:
       // cada uno un poco más profundo que el de dentro (nadie por delante de quien le pasa) y
       // sin pasarse, para que pasarla no haga recular mucho. Al correr se van poniendo más planos.
-      10: [-5.2, aY - by + 0.8 * s],
-      12: [-6.0, lat12 * s],
-      13: [-6.8, lat13 * s],
+      // En la FUENLABRADA el 10 no va detrás de la tripleta: es quien recibe del 9, por dentro de ella.
+      10: [o.tenFirst ? -3.2 : -5.2, lat10 * s],
+      12: [-6.0 + dep12, lat12 * s],
+      13: [-6.8 + dep13, lat13 * s],
       [openWing]: [-7.4, latW * s],
-      15: [-11, ((lat12 + lat13) / 2) * s],
-      [blindWing]: blindW >= 9 ? [-6.5, -Math.min(blindW * 0.85, 24) * s] : [-10, openW * 0.8 * s],
+      15: [o.line === 'zaguero' ? -9.5 : -11, ((lat12 + lat13) / 2) * s],
+      [blindWing]: blindW >= 9 ? [-6.5, -Math.min(blindW * 0.85, 24) * s] : [-10, (set ? lat13 + 6 : openW * 0.8) * s],
     });
     for (const e of att) {
       if (targets.has(e)) continue;
@@ -233,10 +286,19 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
   // Defensa
   const gap = kind === 'scrum' ? 5 : kind === 'tap' ? 9 : kind === 'lineout' ? 8 : kind === 'restart' ? 10 : 1.6;
   const marks = new Map<Ent, Ent>();
-  const lineAtt = att.filter((e) => e.pos !== 9 && !bound.includes(e)).map((e) => ({ e, t: targets.get(e)! }));
+  // touch reducida: los suyos que sobran defienden enfrente de la tripleta y los demás se reparten el resto
+  const podded = kind === 'lineout' ? o.pod ?? [] : [];
+  podded.forEach((a, i) => {
+    const d = def.find((x) => x.pos === SHORT_POD[i]);
+    const t = targets.get(a);
+    if (!d || !t) return;
+    targets.set(d, { x: bx + dir * gap, y: clamp(t.y + (Math.sign(by - t.y) || 0) * 0.5, 1, 69) });
+    marks.set(d, a);
+  });
+  const lineAtt = att.filter((e) => e.pos !== 9 && !bound.includes(e) && !podded.includes(e)).map((e) => ({ e, t: targets.get(e)! }));
   lineAtt.sort((a, b) => Math.abs(a.t.y - by) - Math.abs(b.t.y - by));
   const order = [1, 3, 2, 4, 5, 6, 7, 8, 10, 12, 13, 11, 14];
-  const defs = order.map((n) => def.find((d) => d.pos === n)).filter(Boolean) as Ent[];
+  const defs = order.map((n) => def.find((d) => d.pos === n)).filter((d) => d && !marks.has(d)) as Ent[];
   const sRel: Record<number, [number, number]> = { 1: [-0.6, -1], 2: [-0.6, 0], 3: [-0.6, 1], 4: [-1.6, -0.5], 5: [-1.6, 0.5], 6: [-1.8, -1.4], 7: [-1.8, 1.4], 8: [-2.6, 0] };
   const lRel = (n: number) => { const ts = by < 35 ? -1 : 1; return ({ 2: ts * 6, 1: -ts * 3, 3: -ts * 0.5, 4: ts * 1, 5: ts * 2.4, 6: -ts * 1.8, 7: ts * 3.8, 8: -ts * 4.4 } as Record<number, number>)[n] ?? 0; };
   defs.forEach((d, i) => {

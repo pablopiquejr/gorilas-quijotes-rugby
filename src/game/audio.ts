@@ -9,16 +9,20 @@ class Sfx {
   unlock() {
     if (!this.ctx) {
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AC) this.ctx = new AC();
+      try { if (AC) this.ctx = new AC(); } catch { this.ctx = null; /* sin audio: se juega en silencio */ }
     }
-    if (this.ctx?.state === 'suspended') this.ctx.resume();
+    if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
     if (this.ctx) this.onUnlock?.();
   }
 
   /** Contexto de audio compartido (para la música). */
   audioCtx(): AudioContext | null { return this.ctx; }
 
-  private tone(freq: number, dur: number, type: OscillatorType = 'square', vol = 0.08, slideTo?: number, delay = 0) {
+  /** Un fallo del audio (sin tarjeta de sonido, navegador raro) no puede parar el juego. */
+  private tone(...a: Parameters<Sfx['playTone']>) { try { this.playTone(...a); } catch { /* sin sonido */ } }
+  private noise(...a: Parameters<Sfx['playNoise']>) { try { this.playNoise(...a); } catch { /* sin sonido */ } }
+
+  playTone(freq: number, dur: number, type: OscillatorType = 'square', vol = 0.08, slideTo?: number, delay = 0) {
     if (!this.enabled || !this.ctx) return;
     const t0 = this.ctx.currentTime + delay;
     const o = this.ctx.createOscillator();
@@ -33,7 +37,7 @@ class Sfx {
     o.stop(t0 + dur + 0.02);
   }
 
-  private noise(dur: number, vol = 0.1, freq = 800, q = 1, delay = 0, attack = 0.005) {
+  playNoise(dur: number, vol = 0.1, freq = 800, q = 1, delay = 0, attack = 0.005) {
     if (!this.enabled || !this.ctx) return;
     const ctx = this.ctx;
     const len = Math.floor(ctx.sampleRate * dur);
@@ -92,9 +96,13 @@ class Crowd {
 
   start(size = 0.6) {
     this.wanted = size;
+    try { this.play(size); } catch { this.src = null; this.gain = null; this.lfo = null; /* sin grada */ }
+  }
+
+  private play(size: number) {
     const ctx = sfx.audioCtx();
     if (!ctx || this.src || !sfx.enabled) return;
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     // murmullo de fondo audible en el móvil (~-30 dB), por debajo de los efectos; el Ceferino, algo más flojo
     this.base = 0.2 + size * 0.2;
     const len = Math.floor(ctx.sampleRate * 3);

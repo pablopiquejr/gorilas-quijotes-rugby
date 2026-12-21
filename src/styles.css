@@ -190,6 +190,27 @@ button.gold, button.red, button.green, button.dark { color: #fff; }
 /* Partido rápido */
 .quick-list { flex: 1 1 0; min-width: 0; gap: 4px; }
 .quick-list select { max-width: 60%; font-size: 11px; padding: 2px; }
-.quick-side { flex: 0 0 31%; gap: 6px; justify-content: center; }
+.quick-side { flex: 0 0 31%; gap: 6px; }
+.quick-side > .scroll { display: flex; }
+.quick-info { flex: 1; min-width: 0; margin: auto 0; }
 .quick-side select { font-size: 11px; padding: 3px; width: 100%; }
 .list-item.off { opacity: 0.35; cursor: default; }
+
+
+/* Aviso de descarga del menú (solo en el navegador): baja desde arriba como una notificación */
+.install-pop {
+  position: absolute; z-index: 15; left: 50%; top: calc(8px + var(--safe-t)); transform: translateX(-50%);
+  width: min(620px, calc(100% - 20px - var(--safe-l) - var(--safe-r))); max-height: calc(100% - 16px);
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #ffffff;
+  box-shadow: 0 4px 0 #b9b9c6, 0 0 0 100vmax rgba(0, 0, 0, 0.45);
+  animation: install-in 0.35s 0.25s ease-out backwards;
+}
+@keyframes install-in { from { transform: translate(-50%, -130%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .install-pop { animation: none; } }
+.install-ico { width: 48px; height: 48px; flex: 0 0 auto; border: 2px solid #000; }
+.install-qr { width: 112px; height: 112px; flex: 0 0 auto; }
+.install-btn {
+  font-family: 'Silkscreen', monospace; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; text-decoration: none;
+  color: #fff; background: var(--green); border: 2px solid #000; box-shadow: 0 3px 0 #000, inset 0 2px 0 rgba(255, 255, 255, 0.25); padding: 8px 12px;
+}
+.install-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Fixture, Pack, PackIndexEntry, Player, SeasonSave, Settings, Team } from '../../data/types';
 import { SCHEMA_VERSION } from '../../data/types';
 import { DataManager } from '../../data/DataManager';
-import { latestCampaignIndex, loadCustomPack, loadSeason, newSeason } from '../../save/storage';
+import { latestCampaignIndex, loadCustomPack, loadQuickMemo, loadSeason, newSeason, saveQuickMemo } from '../../save/storage';
 import { CAMPAIGN_PACK, ME, campaignGrowth, grownPlayer } from '../../season/campaign';
 import { DIFF_OFFSET, cupFormat, teamLevel } from '../../season/season';
 import { Crest } from '../common';
@@ -37,10 +37,6 @@ interface Entry {
   /** Desplazamiento de su categoría. */
   off: number;
 }
-
-/** Lo último elegido: se conserva al volver del partido. */
-let memo: { mine?: string; rival?: string; catA: string; catB: string; venue: string; userHome: boolean } =
-  { catA: '3ª Regional', catB: 'Selecciones', venue: '', userHome: true };
 
 /** Nivel con el que jugará el rival (antes de la dificultad elegida en Ajustes). */
 const rivalLevel = (mine: Entry, rival: Entry) => rival.rel + rival.off - mine.off;
@@ -140,6 +136,8 @@ export function QuickMatch({ settings, last, onBack, onPlay }: {
 }) {
   const [data, setData] = useState<{ entries: Entry[]; venues: [string, string][] } | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  // lo último elegido: se conserva al volver del partido y de una visita a otra
+  const [memo] = useState(loadQuickMemo);
   const [catA, setCatA] = useState(memo.catA);
   const [catB, setCatB] = useState(memo.catB);
   const [mine, setMine] = useState(memo.mine);
@@ -148,7 +146,7 @@ export function QuickMatch({ settings, last, onBack, onPlay }: {
   const [venue, setVenue] = useState(memo.venue);
 
   useEffect(() => { loadAll().then(setData).catch((e) => setErr((e as Error).message)); }, []);
-  useEffect(() => { memo = { mine, rival, catA, catB, venue, userHome }; }, [mine, rival, catA, catB, venue, userHome]);
+  useEffect(() => { saveQuickMemo({ mine, rival, catA, catB, venue, userHome }); }, [mine, rival, catA, catB, venue, userHome]);
 
   const cats = useMemo(() => {
     const have = new Set(data?.entries.map((e) => e.cat));
@@ -177,6 +175,7 @@ export function QuickMatch({ settings, last, onBack, onPlay }: {
           <TeamList title="TU EQUIPO" entries={data.entries} cats={cats} cat={catA} onCat={setCatA} sel={mine} other={rival} onPick={setMine} />
           <TeamList title="RIVAL" entries={data.entries} cats={cats} cat={catB} onCat={setCatB} sel={rival} other={mine} onPick={setRival} />
           <div className="panel col quick-side">
+            <div className="scroll"><div className="col quick-info">
             <div className="row center" style={{ gap: 6 }}>
               <Crest team={a?.team} /><b className="muted">vs</b><Crest team={b?.team} />
             </div>
@@ -193,8 +192,10 @@ export function QuickMatch({ settings, last, onBack, onPlay }: {
               {data.venues.map(([n, c]) => <option key={n} value={n}>{n}{c ? ` · ${c}` : ''}</option>)}
             </select>
             {lvl != null && <div className="small muted">Nivel del rival: <b className={lvl >= 9 ? 'red' : lvl <= 4 ? 'lime' : 'gold'}>{lvl.toFixed(1)}</b> / 10</div>}
-            <button className="green" disabled={!a || !b} onClick={play}>¡A jugar!</button>
             {last && <div className="small gold">Último: {last}</div>}
+            </div></div>
+            {/* siempre a la vista, aunque la pantalla del navegador sea baja; si falta un equipo, dice cuál */}
+            <button className="green" disabled={!a || !b} onClick={play}>{!a ? 'Elige tu equipo' : !b ? 'Elige rival' : '¡A jugar!'}</button>
           </div>
         </div>
       )}

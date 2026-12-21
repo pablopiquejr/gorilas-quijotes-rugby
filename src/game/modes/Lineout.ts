@@ -1,5 +1,5 @@
 import type { Match, Mode } from '../Match';
-import { Ent } from '../entities';
+import { Ent, SHORT_POD, formation } from '../entities';
 import { VIEW_W } from '../constants';
 import { clamp } from '../rng';
 import { sfx } from '../audio';
@@ -8,7 +8,12 @@ import { displayName } from '../../data/positions';
 
 type Zone = 0 | 1 | 2;
 const ZONES = ['DELANTE', 'MEDIO', 'ATRÁS'];
-const ZONE_DIST = [6, 10, 14]; // metros desde la banda
+/**
+ * Fila de la touch, de la banda hacia dentro (saltan el 4, el 5 y el 8). Completa: siete. Reducida: cuatro; los tres
+ * que sobran (SHORT_POD) montan una tripleta en el campo. zones: metros desde la banda de cada zona de salto.
+ */
+const FULL = { line: [1, 4, 3, 5, 6, 7, 8], gap: 1.5, zones: [6, 10, 14] };
+const SHORT = { line: [1, 4, 5, 8], gap: 1.9, zones: [7, 9, 11] };
 
 /** Touch: selección táctica de zona + minijuego rítmico de salto y captura. */
 export class LineoutMode implements Mode {
@@ -19,6 +24,8 @@ export class LineoutMode implements Mode {
   x: number;
   side: 'top' | 'bottom';
   userThrow: boolean;
+  /** Touch reducida (solo la nuestra, si se ha pedido). */
+  short = false;
   state: 'choose' | 'jump' | 'flight' | 'done' = 'choose';
   menuOpen() { return this.state === 'choose'; }
   zone: Zone = 1;
@@ -39,7 +46,7 @@ export class LineoutMode implements Mode {
     this.touchY = side === 'top' ? 0 : 70;
     this.dirSign = side === 'top' ? 1 : -1;
     this.buttons = ZONES.map((z, i) => ({ id: 'z' + i, x: VIEW_W / 2 - 120 + i * 82, y: 222, w: 76, h: 24, label: z, color: '#1E7F43' }));
-    this.layout(1);
+    this.lineUp();
     m.ball.holder = null; m.ball.state = 'dead';
     m.snapCamera();
   }
@@ -47,44 +54,69 @@ export class LineoutMode implements Mode {
   focus() { return { x: this.x, y: this.touchY + this.dirSign * 10, lead: 0 }; }
   hudRight() { return this.userThrow ? 'TOUCH | SACAMOS' : 'TOUCH | SACA RIVAL'; }
 
+  private get row() { return this.short ? SHORT : FULL; }
+  /** Quien lanza: el talonador (si no está en el campo, el primer delantero que haya). */
+  private thrower(user = this.userThrow): Ent {
+    const team = (user ? this.m.user : this.m.opp).filter((e) => e.state !== 'out');
+    return team.find((e) => e.pos === 2) ?? team[0];
+  }
+
+  /** Coloca a los dos equipos según la touch pedida (completa o reducida) y la jugada de la línea. */
+  lineUp() {
+    this.short = this.userThrow && this.m.touchShort && !this.m.noPlays;
+    this.layout(1);
+  }
+
   private layout(zone: Zone) {
     const m = this.m;
-    const fwdU = m.user.filter((e) => e.pos <= 8 && e.pos !== 2);
-    const fwdO = m.opp.filter((e) => e.pos <= 8 && e.pos !== 2);
-    const line = (ents: Ent[], dx: number) => ents.forEach((e, i) => {
-      e.tx = this.x + dx; e.ty = this.touchY + this.dirSign * (5 + i * 1.5);
-      e.x = e.tx; e.y = e.ty; e.vx = e.vy = 0; e.state = 'run'; e.z = 0;
-    });
-    line(fwdU, -0.6);
-    line(fwdO, 0.6);
-    const thrower = (this.userThrow ? m.user : m.opp).find((e) => e.pos === 2)!;
-    thrower.x = this.x; thrower.y = this.touchY - this.dirSign * 0.8; thrower.vx = thrower.vy = 0;
+    const R = this.row;
+    const put = (e: Ent, x: number, y: number) => { e.tx = x; e.ty = y; e.x = x; e.y = y; e.vx = e.vy = 0; e.z = 0; if (e.state !== 'out') e.state = 'run'; };
+    const inRow = (team: Ent[], dx: number) => {
+      const ents = R.line.map((n) => team.find((e) => e.pos === n)).filter((e): e is Ent => !!e && e.state !== 'out');
+      ents.forEach((e, i) => put(e, this.x + dx, this.touchY + this.dirSign * (5 + i * R.gap)));
+      return ents;
+    };
+    const fwdU = inRow(m.user, -0.6), fwdO = inRow(m.opp, 0.6);
+    const thrower = this.thrower(), other = this.thrower(!this.userThrow);
+    put(thrower, this.x, this.touchY - this.dirSign * 0.8);
     thrower.facing = this.side === 'top' ? 1 : -1;
-    const other = (this.userThrow ? m.opp : m.user).find((e) => e.pos === 2)!;
-    other.x = this.x + (this.userThrow ? 2 : -2); other.y = this.touchY + this.dirSign * 3;
-    // tres cuartos a 10 m
-    for (const [ents, dir] of [[m.user, -1], [m.opp, 1]] as const) {
-      for (const e of ents) {
-        if (e.pos <= 8) continue;
-        const k = e.pos - 9;
-        e.tx = this.x + dir * (e.pos === 9 ? 2 : 10 + k * 1.2);
-        e.ty = clamp(this.touchY + this.dirSign * (12 + k * 6), 2, 68);
-      }
+    put(other, this.x + (this.userThrow ? 2 : -2), this.touchY + this.dirSign * 3);
+    // los demás, a 10 m y ya en la forma en la que van a jugar: la línea y, si es reducida, la tripleta de los que
+    // sobran con el 10 detrás
+    const [att, def] = this.userThrow ? [m.user, m.opp] : [m.opp, m.user];
+    const dir = this.userThrow ? 1 : -1;
+    const f = formation(att, def, this.x, this.touchY + this.dirSign * R.zones[1], dir, 'lineout', undefined, {
+      pod: this.short ? this.pod() : undefined,
+      line: this.userThrow ? m.playCall : undefined,
+    });
+    const set = new Set<Ent>([...fwdU, ...fwdO, thrower, other]);
+    for (const e of m.all) {
+      const t = f.targets.get(e);
+      if (!t || set.has(e)) continue;
+      const back = Math.abs(t.x - this.x), own = att.includes(e);
+      const deep = e.pos === 9 ? back : Math.max(10, back + (own ? (this.short ? 5.4 : 4.4) : 0));
+      e.tx = this.x + (own ? -dir : dir) * deep;
+      e.ty = clamp(t.y, 2, 68);
     }
     this.jumperU = this.pickJumper(fwdU, zone);
     this.jumperO = this.pickJumper(fwdO, this.oppZone);
   }
 
+  /** Tripleta con los que sobran en la touch reducida: punta, interior y el de fuera. */
+  private pod(): Ent[] {
+    return SHORT_POD.map((n) => this.m.user.find((e) => e.pos === n)).filter((e): e is Ent => !!e && e.canAct);
+  }
+
   private pickJumper(ents: Ent[], zone: Zone): Ent {
-    const target = this.touchY + this.dirSign * ZONE_DIST[zone];
-    return ents.sort((a, b) => Math.abs(a.ty - target) - Math.abs(b.ty - target))[0];
+    const target = this.touchY + this.dirSign * this.row.zones[zone];
+    return [...ents].sort((a, b) => Math.abs(a.ty - target) - Math.abs(b.ty - target))[0];
   }
 
   update(dt: number) {
     const m = this.m;
     this.t += dt;
     for (const e of m.all) {
-      if (e.pos > 8 && e.canAct) e.moveTo(e.tx, e.ty, e.maxSpeed, dt);
+      if (e.canAct && (e.pos > 8 || (this.short && SHORT_POD.includes(e.pos)))) e.hustle(e.tx, e.ty, dt);
       e.integrate(dt);
     }
     // si nadie elige zona, se saca (o se disputa) en medio: el juego no se queda parado
@@ -99,7 +131,7 @@ export class LineoutMode implements Mode {
     }
     if (this.state === 'flight') {
       const k = Math.min(1, this.t / 0.7);
-      const thrower = (this.userThrow ? m.user : m.opp).find((e) => e.pos === 2)!;
+      const thrower = this.thrower();
       const catcher = this.win ? this.jumperU! : (this.jumperO || m.opp[0]);
       catcher.z = 2.0 * Math.sin(Math.min(1, this.t / 0.7) * Math.PI * 0.5);
       m.ball.x = thrower.x + (catcher.x - thrower.x) * k;
@@ -132,7 +164,7 @@ export class LineoutMode implements Mode {
     this.acc = timeout ? 0 : clamp(1 - Math.abs(this.meter - 0.88) / 0.3, 0, 1);
     const jumper = this.jumperU!;
     const skill = (jumper.attr.lineout + jumper.attr.catching) / 2;
-    const thrower = m.user.find((e) => e.pos === 2)!;
+    const thrower = this.thrower(true);
     if (this.userThrow) {
       const contested = this.oppZone === this.zone;
       const need = contested ? 0.45 + (m.oppLevel - skill) * 0.05 : 0.12;
@@ -149,7 +181,7 @@ export class LineoutMode implements Mode {
 
   private finish() {
     const m = this.m;
-    const y = this.touchY + this.dirSign * ZONE_DIST[this.zone];
+    const y = this.touchY + this.dirSign * this.row.zones[this.zone];
     for (const e of m.all) e.z = 0;
     const name = this.jumperU ? displayName(this.jumperU.p) : '';
     if (this.win) {
@@ -157,7 +189,10 @@ export class LineoutMode implements Mode {
       // el juego sigue: el saltador la baja y se la da al 9
       sfx.good();
       m.float(this.userThrow ? `TOUCH GANADA · ${name}` : `¡TOUCH ROBADA! · ${name}`, this.x, y, '#7CFC6A');
-      m.userBall(this.x, y, 'lineout', false, { continuous: true, carrier: this.jumperU || undefined, play: this.userThrow ? m.playCall : undefined });
+      // completa: sale la jugada de la línea; reducida: la de la tripleta de los que sobran y, detrás, la de la línea
+      const pod = this.short ? this.pod() : [];
+      const calls = !this.userThrow ? {} : pod.length ? { play: m.touchPod, then: m.playCall, pod } : { play: m.playCall };
+      m.userBall(this.x, y, 'lineout', false, { continuous: true, carrier: this.jumperU || undefined, ...calls });
     } else {
       m.stats.lineoutsLost++;
       if (this.userThrow) { m.stats.turnoversLost++; m.say('¡Ese saque lo hago yo con los ojos cerrados!'); }

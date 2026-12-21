@@ -1,16 +1,15 @@
 import type { Match, Mode } from '../Match';
-import { COLORS, CROSSBAR, FONT, G, HUD_H, POST_HALF, VIEW_W } from '../constants';
+import { COLORS, CROSSBAR, FONT, G, HUD_H, POST_HALF, POST_H, VIEW_W } from '../constants';
 import { clamp } from '../rng';
 import { sfx } from '../audio';
 import { dotted, rugbyBall, text, textOutline } from '../render/draw';
 import { FRAME } from '../render/sprites';
 import { displayName } from '../../data/positions';
 
-const HORIZON = 84;
-/** Focal máxima (patadas largas); las cortas abren el plano para que la H se vea entera desde el principio. */
-const F_MAX = 210;
-/** Altura de los palos dibujados (m). */
-const POSTS_TOP = 12;
+/** Horizonte bajo, para que la H quepa entera entre el césped y el marcador. */
+const HORIZON = 98;
+/** Focal fija: los palos se ven a su distancia y con su anchura en todas las patadas. */
+const F = 210;
 const CAM_BACK = 4.5;
 const CAM_H = 1.7;
 
@@ -35,8 +34,8 @@ export class GoalKick implements Mode {
   spot: { x: number; y: number };
   /** La cámara solo sube si el balón se va por encima del marcador (la H se ve entera desde el principio). */
   camY = 0;
-  /** Focal de esta patada: con la H completa bajo el marcador, a cualquier distancia. */
-  F: number;
+  /** Altura de los palos (m): los de siempre de lejos; de cerca, más bajos, para que se vean hasta la punta. */
+  postsTop: number;
   /** Estela del balón en vuelo. */
   trail: { d: number; l: number; h: number }[] = [];
   trailT = 0;
@@ -52,12 +51,13 @@ export class GoalKick implements Mode {
       this.dist = 12 + Math.abs(this.offset) * 0.35;
     } else {
       this.offset = 35 - clamp(y, 2, 68);
-      this.dist = Math.max(8, 100 - x);
+      // pegado a la línea y escorado, el pateador se echa atrás para tener ángulo (la marca lo permite)
+      this.dist = Math.max(8, 100 - x, Math.abs(this.offset) * 0.42);
     }
     this.wind = m.rng.range(-3.5, 3.5);
     this.ball = { d: 0, l: 0, h: 0.15 };
-    // la parte de arriba de los palos queda al menos 8 px por debajo del marcador
-    this.F = Math.min(F_MAX, ((HORIZON - HUD_H - 8) * (this.dist + CAM_BACK)) / (POSTS_TOP - CAM_H));
+    // la punta de los palos queda al menos 8 px por debajo del marcador
+    this.postsTop = Math.min(POST_H, CAM_H + ((HORIZON - HUD_H - 8) * (this.dist + CAM_BACK)) / F);
   }
 
   get kicker() { return this.m.kicker; }
@@ -107,7 +107,7 @@ export class GoalKick implements Mode {
   }
 
   /** Altura en pantalla sin el movimiento de cámara. */
-  private rawY(d: number, h: number) { return HORIZON + (CAM_H - h) * (this.F / Math.max(0.5, d + CAM_BACK)); }
+  private rawY(d: number, h: number) { return HORIZON + (CAM_H - h) * (F / Math.max(0.5, d + CAM_BACK)); }
 
   private announce() {
     const m = this.m;
@@ -148,10 +148,16 @@ export class GoalKick implements Mode {
   }
 
   // ---------------- proyección
+  /** Encuadre: en las patadas desde la banda, la vista se corre lo justo para que quepa la H entera (+ = palos a la derecha). */
+  private get pan() {
+    const right = this.offset > 0;
+    const edge = (Math.abs(this.offset) + POST_HALF) * (F / (this.dist + CAM_BACK)) + (right ? 16 : 42);
+    return Math.max(0, Math.round(edge - VIEW_W / 2)) * (right ? 1 : -1);
+  }
   private proj(d: number, l: number, h: number) {
     const z = d + CAM_BACK;
-    const s = this.F / Math.max(0.5, z);
-    return { x: VIEW_W / 2 + l * s, y: HORIZON + Math.round(this.camY) + (CAM_H - h) * s, s };
+    const s = F / Math.max(0.5, z);
+    return { x: VIEW_W / 2 - this.pan + l * s, y: HORIZON + Math.round(this.camY) + (CAM_H - h) * s, s };
   }
 
   renderScene(ctx: CanvasRenderingContext2D) {
@@ -174,21 +180,19 @@ export class GoalKick implements Mode {
     ctx.fillRect(0, hz - 4, VIEW_W, 4);
     // Césped en perspectiva por franjas
     for (let y = hz; y < 270; y++) {
-      const z = (this.F * CAM_H) / Math.max(0.01, y - hz + 0.5) - CAM_BACK;
+      const z = (F * CAM_H) / Math.max(0.01, y - hz + 0.5) - CAM_BACK;
       const band = Math.floor((z + 1000) / 5) % 2;
       ctx.fillStyle = band ? COLORS.grassDark : COLORS.grassLight;
       ctx.fillRect(0, y, VIEW_W, 1);
     }
     // Línea de ensayo / marca de palos
-    const a = this.proj(this.dist, -40, 0), b = this.proj(this.dist, 40, 0);
     ctx.fillStyle = '#F4F4F4';
-    ctx.fillRect(0, Math.round(a.y), VIEW_W, 1);
-    void b;
+    ctx.fillRect(0, Math.round(this.proj(this.dist, 0, 0).y), VIEW_W, 1);
     // Postes
     const pl = this.proj(this.dist, this.offset - POST_HALF, 0);
     const pr = this.proj(this.dist, this.offset + POST_HALF, 0);
     const bar = this.proj(this.dist, this.offset, CROSSBAR);
-    const top = this.proj(this.dist, this.offset, POSTS_TOP);
+    const top = this.proj(this.dist, this.offset, this.postsTop);
     const w = Math.max(1, Math.round(pl.s * 0.15));
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(Math.round(pl.x), Math.round(top.y), w, Math.round(pl.y - top.y));
@@ -203,10 +207,10 @@ export class GoalKick implements Mode {
     const kk = this.kicker;
     const img = kk.sprite.right[this.state === 'aim' ? FRAME.BACK : FRAME.RUN1];
     const sc = 4;
-    const kx = VIEW_W / 2 - 26 - (this.state !== 'aim' ? 8 : 0), ky = 262 + Math.round(this.camY);
+    const tee = this.proj(0, 0, 0);
+    const kx = tee.x - 26 - (this.state !== 'aim' ? 8 : 0), ky = 262 + Math.round(this.camY);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(img, Math.round(kx - (kk.sprite.w * sc) / 2), Math.round(ky - kk.sprite.h * sc), kk.sprite.w * sc, kk.sprite.h * sc);
-    const tee = this.proj(0, 0, 0);
     const teeColor = kk.p.appearance.teeColor || '#FFB300';
     // tee: base, columna y copa
     const tx = Math.round(tee.x), ty = Math.round(tee.y);
@@ -255,20 +259,21 @@ export class GoalKick implements Mode {
       ctx.beginPath(); ctx.arc(qx + 0.5, qy + 0.5, 6, 0, Math.PI * 2); ctx.stroke();
       const inside = Math.abs(c.l - this.offset) < POST_HALF - 0.1;
       const why = c.ok ? 'DENTRO' : c.short ? 'CORTA' : !inside ? (c.l < this.offset ? 'FUERA POR LA IZDA.' : 'FUERA POR LA DCHA.') : 'BAJA';
-      textOutline(ctx, why, qx, qy - 18, col, '#000', 'center', false);
+      textOutline(ctx, why, clamp(qx, 60, VIEW_W - 60), Math.max(HUD_H + 3, qy - 18), col, '#000', 'center', false);
     }
 
-    // Viento (a la derecha del botón de pausa): flecha con punta hacia donde sopla y su fuerza
+    // Viento: flecha con punta hacia donde sopla y su fuerza. Al lado del botón de pausa, o a la derecha si los palos caen ahí
     const wkmh = Math.round(Math.abs(this.wind) * 3.6);
     const dir = this.wind > 0.15 ? 1 : this.wind < -0.15 ? -1 : 0;
     ctx.fillStyle = 'rgba(5,5,5,0.7)';
     ctx.font = FONT;
     const label = dir ? `VIENTO ${wkmh} KM/H ${dir > 0 ? 'DCHA.' : 'IZDA.'}` : 'SIN VIENTO';
     const bw = Math.max(92, Math.ceil(ctx.measureText(label).width) + 10);
-    ctx.fillRect(36, HUD_H + 3, bw, 28);
-    text(ctx, label, 41, HUD_H + 6, '#FFFFFF');
+    const wx = pl.x - 8 < 36 + bw ? VIEW_W - 6 - bw : 36;
+    ctx.fillRect(wx, HUD_H + 3, bw, 28);
+    text(ctx, label, wx + 5, HUD_H + 6, '#FFFFFF');
     if (dir) {
-      const cx = 36 + Math.round(bw / 2), ay = HUD_H + 22;
+      const cx = wx + Math.round(bw / 2), ay = HUD_H + 22;
       const len = Math.max(10, Math.round(Math.abs(this.wind) * 8)); // largo según la fuerza
       const x0 = Math.round(cx - (dir * len) / 2), x1 = Math.round(cx + (dir * len) / 2);
       ctx.fillStyle = '#7FD8FF';
@@ -276,8 +281,10 @@ export class GoalKick implements Mode {
       // punta de flecha (triángulo)
       for (let i = 0; i <= 4; i++) ctx.fillRect(x1 + dir * i, ay - 4 + i, 1, 9 - i * 2);
     }
-    text(ctx, `${displayName(kk.p)} · PAT ${kk.attr.kicking}`, VIEW_W - 8, HUD_H + 6, '#FFD54F', 'right');
-    text(ctx, `${Math.round(this.dist)}M · ${this.offset > 0 ? 'PALOS A LA DCHA.' : this.offset < 0 ? 'PALOS A LA IZDA.' : 'CENTRADO'}`, VIEW_W - 8, HUD_H + 16, '#FFFFFF', 'right');
+    // los textos van en el césped, al lado libre del pateador: ni la H ni el balón quedan tapados
+    const free = tee.x > VIEW_W / 2 + 24 ? { x0: 8, x1: tee.x - 52, al: 'left' as const, tx: 8 } : { x0: tee.x + 20, x1: VIEW_W - 8, al: 'right' as const, tx: VIEW_W - 8 };
+    text(ctx, `${displayName(kk.p)} · PAT ${kk.attr.kicking}`, free.tx, 212, '#FFD54F', free.al);
+    text(ctx, `${Math.round(this.dist)}M · ${this.offset > 0 ? 'PALOS A LA DCHA.' : this.offset < 0 ? 'PALOS A LA IZDA.' : 'CENTRADO'}`, free.tx, 223, '#FFFFFF', free.al);
 
     if (this.state === 'aim') {
       if (this.start && this.cur) {
@@ -287,8 +294,13 @@ export class GoalKick implements Mode {
         dotted(ctx, tee.x, tee.y, tee.x + Math.sin(ang) * 160, tee.y - Math.cos(ang) * 160, 'rgba(255,255,255,0.6)', 5);
       } else {
         const bob = Math.round(Math.sin(this.t * 5) * 3);
-        textOutline(ctx, 'DESLIZA HACIA ARRIBA', VIEW_W / 2, 96 + bob, '#FFFFFF');
-        if (this.m.cfg.settings.showHints) text(ctx, 'DIRECCIÓN = ÁNGULO · LONGITUD/VELOCIDAD = POTENCIA', VIEW_W / 2, 116, '#FFD54F', 'center');
+        const cx = free.al === 'right' ? Math.min((free.x0 + free.x1) / 2, free.x0 + 90) : Math.max((free.x0 + free.x1) / 2, free.x1 - 90);
+        textOutline(ctx, 'DESLIZA', cx, 142 + bob, '#FFFFFF');
+        textOutline(ctx, 'HACIA ARRIBA', cx, 158 + bob, '#FFFFFF');
+        if (this.m.cfg.settings.showHints) {
+          text(ctx, 'EL ÁNGULO DA LA DIRECCIÓN', cx, 182, '#FFD54F', 'center');
+          text(ctx, 'LARGO Y RÁPIDO, MÁS POTENCIA', cx, 192, '#FFD54F', 'center');
+        }
       }
     }
   }

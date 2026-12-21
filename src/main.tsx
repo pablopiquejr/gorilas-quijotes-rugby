@@ -7,9 +7,12 @@ import './styles.css';
 import App from './App';
 import { registerSW } from 'virtual:pwa-register';
 import { requestPersistence } from './save/storage';
+import { watchInstall } from './ui/install';
+
+watchInstall();
 
 // Actualización automática: busca versión nueva cada minuto y al volver a la app.
-// Se aplica en cuanto no hay un partido en juego (App escucha 'gqj-update').
+// Se aplica al pasar por el menú (App escucha 'gqj-update').
 const updateSW = registerSW({
   immediate: true,
   onNeedRefresh() {

@@ -76,6 +76,41 @@ export function dotted(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1
   }
 }
 
+/**
+ * Flecha pequeña a trazos con punta: el recorrido de un jugador en una jugada (px de pantalla).
+ * Con tres puntos hace curva (el del medio tira de ella). phase: los trazos avanzan hacia la punta.
+ */
+export function arrow(ctx: CanvasRenderingContext2D, pts: { x: number; y: number }[], color: string, phase = 0) {
+  if (pts.length < 2) return;
+  const a = pts[0], z = pts[pts.length - 1], c = pts.length > 2 ? pts[1] : { x: (a.x + z.x) / 2, y: (a.y + z.y) / 2 };
+  const at = (t: number) => ({
+    x: (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * c.x + t * t * z.x,
+    y: (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * c.y + t * t * z.y,
+  });
+  let len = 0, p = a;
+  const N = 24;
+  const line: { x: number; y: number; d: number }[] = [{ ...a, d: 0 }];
+  for (let i = 1; i <= N; i++) { const q = at(i / N); len += Math.hypot(q.x - p.x, q.y - p.y); line.push({ ...q, d: len }); p = q; }
+  if (len < 7) return;
+  const spot = (d: number) => {
+    let i = 1;
+    while (i < N && line[i].d < d) i++;
+    const u = line[i - 1], w = line[i], k = w.d > u.d ? (d - u.d) / (w.d - u.d) : 0;
+    return { x: u.x + (w.x - u.x) * k, y: u.y + (w.y - u.y) * k };
+  };
+  // punta: triángulo de 5 px orientado con el final del recorrido
+  const tail = spot(Math.max(0, len - 5));
+  const l = Math.hypot(z.x - tail.x, z.y - tail.y) || 1;
+  const ux = (z.x - tail.x) / l, uy = (z.y - tail.y) / l;
+  const px: [number, number][] = [];
+  for (let d = 4 + (Math.floor(phase) % 5); d < len - 4; d += 5) for (const o of [0, 1, 2]) { if (d + o < len - 4) { const q = spot(d + o); px.push([Math.round(q.x), Math.round(q.y)]); } }
+  for (let k = 0; k <= 4; k++) for (let j = -k * 0.75; j <= k * 0.75 + 0.01; j += 0.75) px.push([Math.round(z.x - ux * k - uy * j), Math.round(z.y - uy * k + ux * j)]);
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  for (const [x, y] of px) ctx.fillRect(x, y + 1, 1, 1);
+  ctx.fillStyle = color;
+  for (const [x, y] of px) ctx.fillRect(x, y, 1, 1);
+}
+
 /** Zonas de mandos (joystick y botones) que los bocadillos no deben tapar. */
 export const CONTROL_ZONES = [
   { x: 360, y: 200, w: 120, h: 70 },

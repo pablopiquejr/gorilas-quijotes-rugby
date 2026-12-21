@@ -1,5 +1,5 @@
 import type { Match, Mode } from '../Match';
-import { Ent } from '../entities';
+import { Ent, formation } from '../entities';
 import { VIEW_W } from '../constants';
 import { clamp } from '../rng';
 import { sfx } from '../audio';
@@ -40,33 +40,30 @@ export class ScrumMode implements Mode {
   focus() { return { x: this.x, y: this.y, lead: 0 }; }
   hudRight() { return this.userFeed ? 'MELÉ | INTRODUCE NOSOTROS' : 'MELÉ | INTRODUCE RIVAL'; }
 
+  /** Coloca a los dos equipos según la jugada de la línea pedida. */
+  lineUp() { this.layout(); }
+
   private layout() {
     const m = this.m;
-    const pk = (e: Ent, dx: number, dy: number, dir: 1 | -1) => { e.x = this.x + dx * dir + this.push * 0.6; e.y = this.y + dy; e.vx = e.vy = 0; e.facing = dir; e.state = 'run'; };
+    const pk = (e: Ent, dx: number, dy: number, dir: 1 | -1) => {
+      e.x = e.tx = this.x + dx * dir + this.push * 0.6; e.y = e.ty = this.y + dy;
+      e.vx = e.vy = 0; e.facing = dir; if (e.state !== 'out') e.state = 'run';
+    };
     const rel: Record<number, [number, number]> = { 1: [-0.5, -0.9], 2: [-0.5, 0], 3: [-0.5, 0.9], 4: [-1.3, -0.45], 5: [-1.3, 0.45], 6: [-1.5, -1.3], 7: [-1.5, 1.3], 8: [-2.2, 0] };
     for (const e of m.user) { const r = rel[e.pos]; if (r) pk(e, r[0], r[1], 1); }
     for (const e of m.opp) { const r = rel[e.pos]; if (r) pk(e, r[0], r[1], -1); }
-    // Medios y tres cuartos alineados
-    const place = (ents: Ent[], dir: 1 | -1) => {
-      const s = this.y <= 35 ? 1 : -1;
-      // línea abierta a todo lo ancho: apertura, interior, exterior algo más fuera y la punta en la banda
-      const openW = s > 0 ? 68 - this.y : this.y - 2;
-      const blindW = s > 0 ? this.y - 2 : 68 - this.y;
-      const openWing = s * dir > 0 ? 14 : 11, blindWing = openWing === 14 ? 11 : 14;
-      const backs: Record<number, [number, number]> = {
-        9: [-1.2, 2.2 * (this.userFeed === (dir === 1) ? 1 : -1)],
-        // escalonados hacia atrás, a la misma profundidad que tendrán al salir el balón (nadie recula)
-        10: [-7.9, Math.max(6, openW * 0.2) * s], 12: [-8.7, openW * 0.42 * s], 13: [-9.5, openW * 0.64 * s],
-        [openWing]: [-10.1, openW * 0.94 * s], [blindWing]: [-9.2, -Math.max(3, Math.min(blindW * 0.8, 22)) * s], 15: [-14, openW * 0.5 * s],
-      };
-      for (const e of ents) {
-        const r = backs[e.pos];
-        if (!r) continue;
-        const gap = e.pos === 9 ? 0 : -5;
-        e.tx = this.x + (r[0] + gap * 0) * dir + (e.pos === 9 ? 0 : -dir * 0); e.ty = clamp(this.y + r[1], 1, 69);
-      }
-    };
-    place(m.user, 1); place(m.opp, -1);
+    // Medios y tres cuartos, ya en la forma en la que van a jugar al salir el balón (nadie se recoloca luego): los de
+    // quien introduce, según su jugada; los otros, enfrente, a cinco metros del pie de su melé
+    const [att, def] = this.userFeed ? [m.user, m.opp] : [m.opp, m.user];
+    const dir = this.userFeed ? 1 : -1;
+    const f = formation(att, def, this.x - dir * 2.7, this.y, dir, 'scrum', undefined, { line: this.userFeed ? m.playCall : undefined });
+    for (const e of m.all) {
+      const t = f.targets.get(e);
+      if (e.pos <= 8 || !t) continue;
+      const own = att.includes(e);
+      if (e.pos === 9) { e.tx = this.x - (own ? dir : -dir) * 1.2; e.ty = this.y + (own ? 2.2 : -2.2); continue; }
+      e.tx = own ? t.x : this.x + dir * Math.max(7.8, (t.x - this.x) * dir); e.ty = t.y;
+    }
   }
 
   update(dt: number) {
@@ -74,7 +71,7 @@ export class ScrumMode implements Mode {
     this.t += dt;
     this.flashT = Math.max(0, this.flashT - dt);
     for (const e of m.all) {
-      if (e.pos > 8 && e.canAct) e.moveTo(e.tx, e.ty, e.maxSpeed, dt);
+      if (e.pos > 8 && e.canAct) e.hustle(e.tx, e.ty, dt);
       e.integrate(dt);
     }
     if (this.state === 'intro') { if (this.t > 0.8) { this.state = 'beats'; this.t = 0; } return; }

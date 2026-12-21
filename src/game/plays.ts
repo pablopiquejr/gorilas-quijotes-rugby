@@ -1,40 +1,44 @@
 /**
  * Jugadas del ataque. Los Gorilas Quijotes usan sus nombres de siempre; el resto de equipos, unos genéricos parecidos.
  *
- * Tripleta (delanteros):
- *  - rojo:     tripleta de delanteros: la punta carga o se la da al gordo de fuera (genérico: TRIPLETA).
- *  - negro:    con la tripleta montada y el 10 detrás de ella (su sitio), la punta se la da por detrás al 10 y juega la línea.
+ * Tripleta (delanteros). En rojo y negro el delantero de fuera, que está algo más abierto, se lanza un poco hacia dentro:
+ *  - rojo:     la punta se la da a él, que entra lanzado (genérico: TRIPLETA).
+ *  - negro:    él hace de señuelo: la punta la suelta por detrás al 10 y el balón sale jugado por la línea.
+ *  - fuenlabrada: el 10 se pone para recibir del 9 y la tripleta espera por fuera de él: del 9 al 10 y del 10 a la punta, que carga.
  * Línea (tres cuartos):
  *  - heineken: jugar a la mano: el balón va de mano en mano por la línea (10, 12, 13 y ala). Es la de serie.
- *  - cruz:     cruce: el portador tira hacia fuera y el siguiente se cruza por detrás hacia dentro y recibe. Tras ruck,
- *              entre el 10 y el 12; en melé y touch, entre los dos centros (el 10 la da al 12 y el 13 se cruza con él).
- *  - sombra:   el 13 se lanza por delante del 12 (señuelo) y el balón va al 12.
- *  - zaguero:  el 15 aparece entre los dos centros.
+ *  - cruz:     el 12 se cruza hacia dentro por delante del 10 (señuelo) y el 10 abre a la línea, al 13, por detrás de él.
+ *  - sombra:   el 13 se lanza por delante (señuelo) y el 10 se la da al 12 por la espalda del 13.
+ *  - zaguero:  como heineken, pero cuando le llega al 12 se lanza el 15 entre los dos centros y la recibe él.
  *
  * Cuándo se eligen:
  *  - Melé y touch propias: solo jugada de la línea (los delanteros están en la fase estática).
+ *  - Touch propia REDUCIDA: con los delanteros que sobran se monta una tripleta, así que también se elige rojo o negro.
  *  - Primer ruck de cada posesión, después de ganarlo: dos jugadas encadenadas, tripleta y luego línea. Si solo se elige la de
- *    la tripleta, la de la línea es HEINEKEN. Con negro la línea arranca en cuanto el 10 recibe (con rojo,
- *    en el ruck siguiente); con rojo el delantero choca y la línea sale del ruck siguiente.
+ *    la tripleta, la de la línea es HEINEKEN. Con negro la línea arranca en cuanto el 10 recibe; con rojo y
+ *    fuenlabrada el delantero choca y la línea sale del ruck siguiente.
  */
-export type PlayCall = 'rojo' | 'negro' | 'heineken' | 'cruz' | 'sombra' | 'zaguero';
+export type PlayCall = 'rojo' | 'negro' | 'fuenlabrada' | 'heineken' | 'cruz' | 'sombra' | 'zaguero';
 
-export const POD_PLAYS: PlayCall[] = ['rojo', 'negro'];
+export const POD_PLAYS: PlayCall[] = ['rojo', 'negro', 'fuenlabrada'];
+/** Las de la tripleta que se monta con los que sobran en la touch reducida (el 10, detrás de ella). */
+export const LINEOUT_POD_PLAYS: PlayCall[] = ['rojo', 'negro'];
 export const LINE_PLAYS: PlayCall[] = ['heineken', 'cruz', 'sombra', 'zaguero'];
 /** Jugada de la línea de serie (si no se elige otra). */
 export const DEFAULT_LINE: PlayCall = 'heineken';
-export const isPodPlay = (c: PlayCall) => c === 'rojo' || c === 'negro';
+export const isPodPlay = (c: PlayCall) => POD_PLAYS.includes(c);
 
-const GQJ: Record<PlayCall, string> = { rojo: 'ROJO', negro: 'NEGRO', heineken: 'HEINEKEN', cruz: 'CRUZ', sombra: 'SOMBRA', zaguero: 'ZAGUERO' };
-const GENERIC: Record<PlayCall, string> = { rojo: 'TRIPLETA', negro: 'DETRÁS', heineken: 'A LA MANO', cruz: 'CRUCE', sombra: 'SEÑUELO', zaguero: 'ENTRA EL 15' };
+const GQJ: Record<PlayCall, string> = { rojo: 'ROJO', negro: 'NEGRO', fuenlabrada: 'FUENLABRADA', heineken: 'HEINEKEN', cruz: 'CRUZ', sombra: 'SOMBRA', zaguero: 'ZAGUERO' };
+const GENERIC: Record<PlayCall, string> = { rojo: 'TRIPLETA', negro: 'DETRÁS', fuenlabrada: '10 Y TRIPLETA', heineken: 'A LA MANO', cruz: 'CRUCE', sombra: 'SEÑUELO', zaguero: 'ENTRA EL 15' };
 
 const HELP: Record<PlayCall, string> = {
-  rojo: 'Tripleta de delanteros: los gordos cargan',
-  negro: 'Tripleta: la punta la da por detrás al 10 y juega la línea',
+  rojo: 'La punta se la da al gordo de fuera, que entra lanzado',
+  negro: 'La punta la suelta por detrás al 10 y juega la línea',
+  fuenlabrada: 'Del 9 al 10 y del 10 a la tripleta, que carga por fuera',
   heineken: 'A la mano: de mano en mano hasta el ala',
-  cruz: 'Cruce 10-12 (en melé y touch, entre los centros)',
-  sombra: 'El 13 se lanza por delante del 12 y la recibe el 12',
-  zaguero: 'El zaguero aparece entre los dos centros',
+  cruz: 'El 12 se cruza por dentro y el 10 abre por detrás de él',
+  sombra: 'El 13 se lanza por delante y la recibe el 12 por su espalda',
+  zaguero: 'A la mano hasta el 12: ahí se lanza el zaguero y la recibe',
 };
 
 export const playLabel = (c: PlayCall, gqj: boolean) => (gqj ? GQJ : GENERIC)[c];

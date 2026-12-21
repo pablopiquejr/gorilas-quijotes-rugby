@@ -8,7 +8,7 @@ import type { MatchSetup } from './PreMatch';
 import { KO_LABEL, cupFormat, isKo, koWinnerId, recordAndAdvance, resolveKoDraw, seedFor, skipByeRounds, teamById } from '../../season/season';
 import { applyAfterMatch } from '../../season/fatigue';
 import { displayName } from '../../data/positions';
-import { goFullscreen } from '../common';
+import { goFullscreen, loadGameFont } from '../common';
 import { crowd, sfx } from '../../game/audio';
 import { coachTalk } from '../../game/coach';
 
@@ -24,6 +24,8 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
   const hostRef = useRef<GameHost | null>(null);
   const matchRef = useRef<Match | null>(null);
   const [overlay, setOverlay] = useState<Overlay>(null);
+  /** El partido no ha podido arrancar: se dice por qué, en vez de dejar la pantalla parada. */
+  const [failed, setFailed] = useState<string | null>(null);
   const [, force] = useState(0);
   const savedRef = useRef(false);
 
@@ -34,7 +36,7 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      try { await Promise.all([document.fonts.load('8px Silkscreen'), document.fonts.load('16px Silkscreen')]); } catch { /* sigue */ }
+      await loadGameFont();
       if (cancelled || !canvasRef.current) return;
       // ancho de la vista según la pantalla (antes de crear el partido: botones y cámara lo usan)
       { const r = canvasRef.current.getBoundingClientRect(); fitViewTo(r.width, r.height); }
@@ -57,7 +59,7 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
       host.start();
       m.start(setup.receiver);
       force((x) => x + 1);
-    })();
+    })().catch((e) => { console.error(e); setFailed((e as Error)?.message || String(e)); });
     return () => { cancelled = true; hostRef.current?.stop(); crowd.stop(); resetViewWidth(); };
   }, []);
 
@@ -100,6 +102,19 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
   return (
     <div style={{ position: 'absolute', inset: 0, background: '#000' }}>
       <div className="match-wrap"><canvas ref={canvasRef} className="game" /></div>
+      {failed && (
+        <div className="overlay">
+          <div className="panel pinkb col" style={{ maxWidth: 420 }}>
+            <h2 className="red">El partido no arranca</h2>
+            <div className="small">Tu navegador ha dado este error: <b>{failed}</b></div>
+            <div className="small muted">Prueba a recargar la página o a usar Chrome, Edge o Safari al día.</div>
+            <div className="row">
+              <button className="green grow" onClick={() => location.reload()}>Recargar</button>
+              <button className="dark grow" onClick={() => onDone(null)}>Volver</button>
+            </div>
+          </div>
+        </div>
+      )}
       {m && overlay === 'pause' && (
         <div className="overlay">
           <div className="panel pinkb col" style={{ minWidth: 280 }}>

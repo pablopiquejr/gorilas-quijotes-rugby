@@ -172,10 +172,10 @@ const LESSONS: Lesson[] = [
   {
     id: 'plays', title: 'JUGADAS', goal: 'GANA EL RUCK Y ELIGE LAS DOS JUGADAS', need: 1, plays: true,
     intro: [
-      'Ahora, jugadas. El menú solo sale cuando ganáis el primer ruck de cada ataque: el balón espera en el ruck mientras elegís.',
-      'Arriba, la de la tripleta de delanteros, los gordos: ROJO, la punta carga o se la da al de fuera; NEGRO, con el 10 detrás de la tripleta, la punta se la da por detrás a él y juega la línea.',
-      'Abajo, la de la línea: HEINEKEN (a la mano), CRUZ, SOMBRA o ZAGUERO. Al tocar una veis qué hace. Si solo elegís la de los gordos, sale HEINEKEN.',
-      'Si no tocáis nada, salen las últimas. Y en vuestra melé o touch, antes de entrar, elegís solo la de la línea.',
+      'Ahora, jugadas. El menú solo sale cuando ganáis el primer ruck de cada ataque: el balón espera en el ruck mientras elegís, y las flechas del campo enseñan por dónde va a ir cada uno.',
+      'Arriba, la tripleta, los gordos. En ROJO la punta se la da al de fuera, que entra lanzado. En NEGRO, por detrás al 10, y sale jugada. En FUENLABRADA, del 9 al 10 y del 10 a la tripleta, que carga.',
+      'Abajo, la línea: HEINEKEN (a la mano), CRUZ, SOMBRA o ZAGUERO. Al tocar una veis qué hace. Luego, con IZQ y DCHA, el balón va a quien le toca en la jugada. Si solo elegís la de los gordos, sale HEINEKEN.',
+      'Si no tocáis nada, salen las últimas. En vuestra melé o touch elegís la de la línea antes de entrar. Y la touch puede ser REDUCIDA: los que sobran montan una tripleta, con su ROJO o su NEGRO.',
     ],
     ok: '¡Jugada pedida! Si sale bien, es mía. Si sale mal, del 10.',
     fail: 'Sin ruck no hay jugada. Venga, que os plaquen y a ganarlo. Otra.',
@@ -199,6 +199,7 @@ const LESSONS: Lesson[] = [
     intro: [
       'Touch: saque de banda. Primero elegís a qué zona se tira: DELANTE, MEDIO o ATRÁS.',
       'Después tocad cuando el saltador esté en lo más alto de la barra. Si salta Golum, ni hace falta: llega de puntillas.',
+      'Si la ganáis y no la pasáis, se monta el maul con todos los delanteros: tocad EMPUJA en lo verde y avanza, hasta el ensayo si os dejan. Para sacarla, tocad a un compañero. El maul es poesía.',
     ],
     ok: '¡Touch ganada! Ese saque lo hago yo con los ojos cerrados, pero bueno.',
     fail: '¡Touch perdida! O el salto o el talonador, que la ha tirado torcida. Otra.',

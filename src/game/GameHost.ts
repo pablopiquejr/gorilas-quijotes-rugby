@@ -10,7 +10,7 @@ export class GameHost {
   ctx: CanvasRenderingContext2D;
   match: Match;
   private raf = 0;
-  private lastTime = 0;
+  private lastTime: number | null = null;
   private accumulator = 0;
   private running = false;
   private cleanup: (() => void)[] = [];
@@ -48,10 +48,15 @@ export class GameHost {
 
   start() {
     this.running = true;
-    this.lastTime = performance.now();
+    // El origen es la hora del primer fotograma, no performance.now(): en equipos cargados (y en algunos navegadores)
+    // el reloj de los fotogramas va por detrás y el partido se quedaba congelado al empezar.
+    this.lastTime = null;
+    this.accumulator = 0;
     const loop = (currentTime: number) => {
       if (!this.running) return;
-      const frameTime = Math.min(currentTime - this.lastTime, 250); // acotado a 250 ms
+      // se pide ya el fotograma siguiente: un error suelto no puede dejar el partido parado
+      this.raf = requestAnimationFrame(loop);
+      const frameTime = this.lastTime === null ? 0 : Math.max(0, Math.min(currentTime - this.lastTime, 250)); // acotado a 0-250 ms
       this.lastTime = currentTime;
       this.accumulator += frameTime;
       while (this.accumulator >= FIXED_STEP) {
@@ -61,7 +66,6 @@ export class GameHost {
       this.ctx.setTransform(this.k, 0, 0, this.k, 0, 0);
       this.ctx.imageSmoothingEnabled = false;
       this.match.render(this.ctx);
-      this.raf = requestAnimationFrame(loop);
     };
     this.raf = requestAnimationFrame(loop);
   }

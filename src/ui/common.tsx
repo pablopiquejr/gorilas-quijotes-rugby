@@ -37,6 +37,14 @@ export function colorDistance(a: string, b: string) {
   return Math.sqrt(d(16) ** 2 + d(8) ** 2 + d(0) ** 2);
 }
 
+/** Carga la letra del juego antes de dibujar, sin esperar más de un momento: si tarda o falla, se juega igual. */
+export async function loadGameFont() {
+  try {
+    const f = Promise.all([document.fonts.load('8px Silkscreen'), document.fonts.load('16px Silkscreen')]);
+    await Promise.race([f, new Promise((r) => setTimeout(r, 1500))]);
+  } catch { /* sigue con la letra del sistema */ }
+}
+
 export async function goFullscreen() {
   try {
     const el = document.documentElement;

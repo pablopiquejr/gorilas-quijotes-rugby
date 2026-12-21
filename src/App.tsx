@@ -20,7 +20,7 @@ import { ErrorBoundary } from './ui/ErrorBoundary';
 
 export type Screen = 'MENU' | 'PACK_SELECT' | 'SEASON_HUB' | 'PRE_MATCH' | 'MATCH' | 'SETTINGS' | 'CINEMATIC' | 'TUTORIAL' | 'QUICK';
 
-/** Pantallas de partido: sin música de menú ni recarga por actualización. */
+/** Pantallas de partido: sin música de menú. */
 const inGame = (s: Screen) => s === 'MATCH' || s === 'TUTORIAL';
 
 /**
@@ -57,14 +57,15 @@ export default function App() {
   const [quick, setQuick] = useState<QuickGame | null>(null);
   const [quickLast, setQuickLast] = useState<string | null>(null);
 
-  // Nueva versión publicada: se aplica fuera de los partidos para no cortar el juego
+  // Nueva versión publicada: recarga la página, así que solo se aplica en el menú (antes también saltaba mientras se
+  // elegían los equipos de un partido rápido, y devolvía al menú sin llegar a jugar)
   useEffect(() => {
     const h = () => setUpdateReady(true);
     window.addEventListener('gqj-update', h);
     return () => window.removeEventListener('gqj-update', h);
   }, []);
   useEffect(() => {
-    if (updateReady && !inGame(screen)) {
+    if (updateReady && screen === 'MENU') {
       (window as unknown as { __gqjApplyUpdate?: () => void }).__gqjApplyUpdate?.();
     }
   }, [updateReady, screen]);
