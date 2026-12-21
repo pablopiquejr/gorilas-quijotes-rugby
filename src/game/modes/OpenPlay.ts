@@ -51,6 +51,8 @@ const RUCK_T = 1.5;
 const CHOOSE_T = 4.5;
 /** Panel de jugadas del primer ruck (arriba y centrado, lejos de los botones y del joystick). */
 const CH = { y: 30, w: 340, h: 82, pw: 80, lw: 59, get x() { return Math.round(VIEW_W / 2 - 170); } };
+/** Lo menos que corre quien va a recibir (parte de su velocidad): afloja, pero no se para. */
+const RECEIVE_MIN = 0.7;
 /** Pase adelantado: si el receptor está más de esto por delante del pasador. */
 const FWD_TOL = 0.5;
 /** Joystick para mover al portador: en reposo se ve abajo a la izquierda; al tocar, sale donde se pone el dedo. */
@@ -61,6 +63,8 @@ const JOY_ZONE = 0.45;
 const JOY_TAP = 9;
 /** x, y: centro (donde se puso el dedo); target: compañero que hay debajo (pase si se suelta sin arrastrar). */
 interface Joy { id: number; x: number; y: number; nx: number; ny: number; target: Ent | null }
+/** Melé ganada: lo que sigue empujando mientras el balón está a los pies del 8 (m/s y m en total). */
+const SCRUM_V = 0.35, SCRUM_PUSH = 1.5;
 /** Maul: tiempo con el balón arriba antes de montarlo, ancho de la barra de empuje y lo que suma empujar a tope (m/s). */
 const MAUL_WAIT = 1.2, MAUL_W = 190, MAUL_PUSH = 1.35;
 /** Sitios del maul (m desde el punto de contacto): los nuestros empujan, los suyos aguantan. El 8, al final con el balón. */
@@ -126,6 +130,9 @@ export class OpenPlay implements Mode {
   baseT = 0;
   /** Delantero que limpia el ruck: se queda encima y el balón queda en el suelo detrás de él, para el 9. */
   cleaner: Ent | null = null;
+  /** Los dieciséis de la melé, agarrados hasta que sale el balón, y lo que ha empujado la nuestra. */
+  private pack: Ent[] = [];
+  private pushed = 0;
   /** El 9 que viene corriendo a la base (recogió otro). */
   nineComing: Ent | null = null;
   /** Touch ganada: el saltador espera el pase; si no se pasa, se monta el maul. */
@@ -247,6 +254,10 @@ export class OpenPlay implements Mode {
     if (this.sub === 'live' && this.atBase && this.cleaner && this.carrier && m.ball.holder === this.carrier && m.ball.state === 'held') {
       const b = m.ball;
       b.x = this.bx - 0.4; b.y = this.by; b.z = 0.08;
+    }
+    if (this.sub === 'live' && this.atBase && this.pack.length && m.ball.state === 'held') {
+      const e = this.eight(), b = m.ball;
+      if (e) { b.x = e.x - 0.5; b.y = e.y; b.z = 0.08; }
     }
   }
 
@@ -379,7 +390,8 @@ export class OpenPlay implements Mode {
     // ya está en su sitio, y la touch reducida trae hecha su tripleta con los que sobran
     const shape = this.kind === 'ruck' || this.kind === 'tap' ? this.form : formation(m.user, m.opp, this.bx, this.by, 1, 'tap', this.form.side);
     const setPiece = this.kind === 'scrum' || this.kind === 'lineout', short = !!this.opts.pod;
-    this.pods = short ? this.form.pods : shape.pods;
+    // melé y touch completa: los ocho delanteros están en la fase estática, no hay tripletas
+    this.pods = short ? this.form.pods : setPiece ? [] : shape.pods;
     let left = 0;
     for (const e of m.user) {
       const own = setPiece && (e.pos >= 10 || (short && !!this.podOf(e)));
@@ -390,6 +402,11 @@ export class OpenPlay implements Mode {
       // la fila de la touch reducida, cuando salga el balón, va al apoyo por dentro de la tripleta
       if (short && e.pos <= 8 && !own) { e.offX = -3 - left * 0.4; e.offY = (1 + left * 1.3) * this.form.side; left++; }
       if (this.form.bound.includes(e) && e !== c && e.dist(this.bx, this.by) < 3.5) { e.state = 'bound'; e.timer = 0.9; e.offX = -3; }
+    }
+    // melé: los dieciséis siguen agarrados, empujando, hasta que sale el balón
+    if (this.kind === 'scrum' && this.atBase) {
+      this.pack = m.all.filter((e) => e.pos <= 8 && e.canAct);
+      for (const e of this.pack) { e.state = 'bound'; e.timer = 999; e.vx = e.vy = 0; }
     }
     for (const d of m.opp) d.mark = this.form.marks.get(d) || null;
     const d9 = m.opp.find((d) => d.pos === 9);
@@ -414,10 +431,40 @@ export class OpenPlay implements Mode {
     if (!this.atBase) return;
     this.atBase = false;
     if (this.cleaner) { this.cleaner.timer = 0.5; this.cleaner = null; }
+    // la melé se deshace: primero los nuestros, que saben por dónde sale
+    for (const e of this.pack) if (e.state === 'bound') e.timer = e.team === 0 ? 0.35 : 0.6;
+    this.pack = [];
     this.nineComing = null;
     if (this.maul) this.endMaul();
     this.jumper = null;
     this.jogT = 0.35;
+  }
+
+  /** Joystick con el balón en la base: en la melé y el maul la coge el 8 y sale con ella; en el ruck, el 9. */
+  private pickAndGo() {
+    if (!this.atBase) return;
+    const scrum = this.kind === 'scrum' && this.pack.length > 0;
+    const eight = scrum ? this.eight() : this.maul?.tail.state === 'bound' ? this.maul.tail : null;
+    this.release();
+    if (!eight || eight === this.carrier || !eight.canAct) return;
+    this.autoPass = null; this.afterBase = null;
+    eight.state = 'run'; eight.timer = 0;
+    this.lastPasser = null;
+    this.setCarrier(eight);
+  }
+
+  /** El 8 de la melé (si no está, el delantero de número más alto). */
+  private eight(): Ent | null { return this.pack.filter((e) => e.team === 0).sort((a, b) => b.pos - a.pos)[0] ?? null; }
+
+  /** Melé ganada con el balón a los pies del 8: los ocho siguen empujando, y con ellos van la base y el fuera de juego. */
+  private updateScrum(dt: number) {
+    const left = SCRUM_PUSH - this.pushed;
+    if (left <= 0 || this.bx > 94) return;
+    const dx = Math.min(left, SCRUM_V * dt);
+    this.pushed += dx; this.bx += dx;
+    for (const e of this.pack) { e.x += dx; e.vx = e.vy = 0; }
+    for (const t of this.form.targets.values()) t.x += dx;
+    if (this.carrier) this.carrier.x += dx;
   }
 
   private setCarrier(e: Ent) {
@@ -463,6 +510,8 @@ export class OpenPlay implements Mode {
   }
 
   private loseCarrier() {
+    // apuntando una patada se suelta el balón (pase, placaje, touch): se acaba la cámara lenta
+    if (this.kickAim) { this.kickAim = false; this.aiming = false; this.aimId = null; this.aim = null; this.m.timeScale = 1; }
     if (this.carrier) {
       this.m.recordCarry(this.carrier, this.carrier.x - this.carryStart);
       if (this.carrier.x - this.carryStart >= 15) this.m.log.bigGains++;
@@ -562,11 +611,12 @@ export class OpenPlay implements Mode {
       if ((e === c && holding) || !e.canAct || e.state === 'bound' || e === this.nineComing || this.inMaul(e) || (this.maul && e.pos === 9)) continue;
       if (b.state === 'air' || b.state === 'loose') { this.chaseKick(e, dt); continue; }
       if (e === receiver) {
-        // el receptor frena lo justo para recibir por detrás de donde se soltó el balón (si no, el pase parece adelantado)
+        // el receptor entra lanzado. Si va muy plano afloja un poco, para recibir a la altura de donde se soltó el balón
+        // (que el pase no parezca adelantado), pero nunca se para: guarda la mayor parte de la carrera
         const pf = b.pass!;
         const left = Math.max(0.05, pf.dur - pf.t);
-        const maxVx = (pf.sx - 0.5 - e.x) / left;
-        e.steer(clamp(Math.min(Math.max(e.vx, e.maxSpeed * 0.6), maxVx), 0, e.maxSpeed), e.vy * 0.85, dt, 14);
+        const maxVx = Math.max((pf.sx - e.x) / left, e.maxSpeed * (pf.dur > 0.6 ? RECEIVE_MIN - 0.1 : RECEIVE_MIN));
+        e.steer(Math.min(e.maxSpeed, maxVx), e.vy * 0.85, dt, 18);
         continue;
       }
       if (!ref) { e.moveTo(e.x + 1, e.y, e.maxSpeed * 0.5, dt); continue; }
@@ -577,6 +627,7 @@ export class OpenPlay implements Mode {
     this.updateDefense(dt);
 
     if (this.maul) this.updateMaul(dt);
+    if (this.atBase && this.pack.length) this.updateScrum(dt);
 
     // --- balón en pase / patada
     if (b.state === 'pass') this.updatePass(dt);
@@ -587,7 +638,7 @@ export class OpenPlay implements Mode {
     if (this.carrier && b.holder === this.carrier && this.sub === 'live' && !this.atBase && !this.autoPass) {
       const cc = this.carrier;
       for (const d of m.opp) {
-        if (!d.canAct) continue;
+        if (!d.canAct || d.state === 'bound') continue; // agarrado aún a la melé o al maul
         if (d.dist(cc.x, cc.y) < 0.9) { this.resolveTackle(d, cc); break; }
       }
     }
@@ -595,12 +646,9 @@ export class OpenPlay implements Mode {
 
   /** Movimiento de un apoyo: va a su sitio; si va por delante, sigue recto más despacio (no recula). */
   private support(e: Ent, ref: Ent, dt: number) {
-    // melé o touch: el paquete sigue agarrado/alineado hasta que el 9 saca; solo la primera tripleta se despega
-    // (en la touch la fila espera junto al saltador, para el maul: solo se mueve la tripleta de los que sobran)
-    if (this.atBase && (this.kind === 'scrum' || this.kind === 'lineout') && e.pos <= 8) {
-      const p = this.pods[0];
-      if (!p || this.podOf(e) !== p || (this.jumper && !this.opts.pod)) { e.steer(0, 0, dt, 10); return; }
-    }
+    // touch: la fila espera junto al saltador (para el maul) hasta que sale el balón; solo se mueve la tripleta de los
+    // que sobran en la reducida. En la melé los ocho siguen agarrados (updateScrum)
+    if (this.atBase && this.kind === 'lineout' && e.pos <= 8 && !this.podOf(e)) { e.steer(0, 0, dt, 10); return; }
     // balón en la base: cada uno, a la carrera, a su sitio de la fase, también hacia atrás (nadie en fuera de juego)
     if (this.atBase) { e.hustle(this.bx + e.offX, clamp(this.by + e.offY, 1, 69), dt); return; }
     const run = this.playSpot(e, ref);
@@ -614,8 +662,11 @@ export class OpenPlay implements Mode {
     const ahead = e.x - sp.x;
     if (ahead > 0) {
       // va por delante de su sitio: sigue recto, más despacio cuanto más adelantado, pero nunca recula
-      const k = clamp(1 - ahead / 2, 0.45, 1);
-      const vx = clamp(Math.max(0, ref.vx) * k, 0, e.maxSpeed);
+      const k = clamp(1 - ahead / 4, 0.6, 1);
+      // mientras quede sitio por detrás del balón no pierde la carrera, aunque el de delante vaya más despacio
+      const room = ref.x - e.x;
+      const floor = e.maxSpeed * clamp((room - 0.8) / 2, 0, 0.7);
+      const vx = clamp(Math.max(floor, ref.vx * k), 0, e.maxSpeed);
       // quien corre la jugada (se cruza, hace de señuelo, entra en la línea) se abre o se cierra a tope
       const lat = e.maxSpeed * (run ? 1.1 : 0.6);
       const vy = clamp((sp.y - e.y) * (run ? 3 : 1.6), -lat, lat);
@@ -648,8 +699,8 @@ export class OpenPlay implements Mode {
     if (e.pos === 15) depth = 7.5;
     else if (e.pos <= 9) depth = 2.4 + Math.min(2.2, lat * 0.08);
     // tres cuartos: salen escalonados desde el ruck y, al acompañar el pase, se ponen más planos
-    // (siempre por detrás del portador; un poco más atrás cuanto más fuera)
-    else depth = clamp(1.1 + lat * 0.07, 1.1, 3.2);
+    // (siempre por detrás del portador y más atrás cuanto más fuera: lo que se corre mientras vuela el pase)
+    else depth = clamp(1 + lat * 0.22 + (e.pos === 11 || e.pos === 14 ? 1.2 : 0), 1.4, 7);
     return { x: ref.x - depth, y: slotY };
   }
 
@@ -681,18 +732,18 @@ export class OpenPlay implements Mode {
     if (p.call === 'cruz' && ref.pos === 10) {
       // el 12 se cruza hacia dentro por delante del 10 (señuelo) y el 13 la recibe por detrás de él
       if (e.pos === 12) return { x: ref.x + 1.3, y: ref.y - s * 2 };
-      if (e.pos === 13) return { x: ref.x - 2.3, y: ref.y + s * 8 };
+      if (e.pos === 13) return { x: ref.x - 2.9, y: ref.y + s * 8 };
     }
     if (p.call === 'sombra' && ref.pos === 10) {
       // el 13 se lanza por delante del 12 (señuelo, plano); el 12 la recibe por su espalda
       if (e.pos === 13) return { x: ref.x - 0.7, y: ref.y + s * 3.2 };
-      if (e.pos === 12) return { x: ref.x - 2.8, y: ref.y + s * 6.8 };
+      if (e.pos === 12) return { x: ref.x - 3.1, y: ref.y + s * 6.8 };
     }
     if (p.call === 'zaguero') {
       // con el 10 se acerca por detrás de los centros; en cuanto le va al 12 se lanza entre los dos
       if (ref.pos === 10 && e.pos === 15) return { x: ref.x - 4.6, y: ref.y + s * 9.5 };
-      if (ref.pos === 12 && e.pos === 15) return { x: ref.x - 1.2, y: ref.y + s * 3.6 };
-      if (ref.pos === 12 && e.pos === 13) return { x: ref.x - 2.4, y: ref.y + s * 8.5 };
+      if (ref.pos === 12 && e.pos === 15) return { x: ref.x - 1.7, y: ref.y + s * 3.6 };
+      if (ref.pos === 12 && e.pos === 13) return { x: ref.x - 3, y: ref.y + s * 8.5 };
     }
     return null;
   }
@@ -747,7 +798,7 @@ export class OpenPlay implements Mode {
       if (!this.atBase) this.reactT -= dt;
       const mm = this.maul;
       for (const d of m.opp) {
-        if (!d.canAct || this.inMaul(d)) continue;
+        if (!d.canAct || this.inMaul(d) || this.pack.includes(d)) continue;
         const t = this.form.targets.get(d);
         // se alinea; con el maul en marcha, recula con él
         if (t) d.moveTo(mm ? this.maulLine(mm, d) : t.x, t.y, d.maxSpeed * (mm ? 1.1 : 0.9), dt, 20);
@@ -763,7 +814,7 @@ export class OpenPlay implements Mode {
       this.chaseT = 0.2;
       this.remark();
       const n = L >= 8 ? 2 : 1;
-      const near = m.opp.filter((d) => d.canAct && !this.lures.has(d)).sort((a, c) => a.dist(focusX, focusY) - c.dist(focusX, focusY));
+      const near = m.opp.filter((d) => d.canAct && d.state !== 'bound' && !this.lures.has(d)).sort((a, c) => a.dist(focusX, focusY) - c.dist(focusX, focusY));
       // 1 contra 1: placa primero el defensor que marca al portador; los demás siguen a su hombre
       const own = target ? near.find((d) => d.mark === target && d.dist(target.x, target.y) < 14) : undefined;
       const extra = b.state === 'air' || b.state === 'loose' ? n + 1 : n;
@@ -789,6 +840,14 @@ export class OpenPlay implements Mode {
         // la defensa se desliza hacia el receptor
         const r = b.pass.to;
         if (d.mark === r || this.chasers.includes(d)) { d.moveTo(r.x + 0.8, r.y, sp, dt); continue; }
+      }
+      // zaguero: con gente libre por fuera del balón no se tira a por quien lo lleva; se va cerrando hacia el último de la línea
+      const ref = target ?? (b.state === 'pass' ? b.pass?.to : null);
+      if (d.pos === 15 && ref && d.dist(ref.x, ref.y) > 8) {
+        const s = this.form.side;
+        const wide = m.user.filter((a) => a !== ref && a.canAct && a.pos >= 11 && (a.y - ref.y) * s > 4 && ref.x - a.x < 12).sort((a, c) => (c.y - a.y) * s)[0];
+        const beaten = d.x - ref.x < 9 && !m.opp.some((o) => o !== d && o.canAct && o.x > ref.x + 0.3 && Math.abs(o.y - ref.y) < 10);
+        if (wide && !beaten) { d.moveTo(Math.max(ref.x + 10, d.x - 6), ref.y + (wide.y - ref.y) * 0.35, sp * 1.05, dt); continue; }
       }
       if (!target) { d.moveTo(d.x, d.y, sp * 0.3, dt); continue; }
       if (this.chasers.includes(d)) {
@@ -1395,7 +1454,7 @@ export class OpenPlay implements Mode {
   private pickTeammate(x: number, y: number): Ent | null {
     let best: Ent | null = null, bd = 18;
     for (const e of this.m.user) {
-      if (e === this.carrier || !e.canAct || this.inMaul(e)) continue;
+      if (e === this.carrier || !e.canAct || this.inMaul(e) || this.pack.includes(e)) continue;
       const s = this.screenOf(e);
       const d = Math.hypot(s.sx - x, s.sy - e.sprite.h / 2 - y);
       if (d < bd) { bd = d; best = e; }
@@ -1430,7 +1489,7 @@ export class OpenPlay implements Mode {
     const l = Math.hypot(dx, dy);
     if (l > 1) { dx /= l; dy /= l; }
     j.nx = dx; j.ny = dy;
-    if (Math.hypot(dx, dy) > 0.3) this.release();
+    if (Math.hypot(dx, dy) > 0.3) this.pickAndGo();
   }
 
   private get holding() { return this.sub === 'live' && !!this.carrier && this.m.ball.holder === this.carrier; }
@@ -1496,7 +1555,7 @@ export class OpenPlay implements Mode {
     if (!this.carrier || d.target || this.maul) return;
     const el = performance.now() - d.t;
     if (!d.flicked && el < 200 && Math.abs(dy) > 22) { d.flicked = true; this.dodge(Math.sign(dy)); }
-    if (Math.abs(dy) > 3) { this.steerY = clamp(d.ty0 + (dy / PX_Y) * 1.4, -2, 72); this.release(); }
+    if (Math.abs(dy) > 3) { this.steerY = clamp(d.ty0 + (dy / PX_Y) * 1.4, -2, 72); this.pickAndGo(); }
   }
 
   pointerUp(_x: number, _y: number, id = 0) {
@@ -1521,8 +1580,8 @@ export class OpenPlay implements Mode {
   }
 
   key(code: string, down: boolean) {
-    if (code === 'ArrowUp' || code === 'KeyW') { this.keys.up = down; if (down) this.release(); }
-    if (code === 'ArrowDown' || code === 'KeyS') { this.keys.down = down; if (down) this.release(); }
+    if (code === 'ArrowUp' || code === 'KeyW') { this.keys.up = down; if (down) this.pickAndGo(); }
+    if (code === 'ArrowDown' || code === 'KeyS') { this.keys.down = down; if (down) this.pickAndGo(); }
     if (!down) return;
     if (this.sub === 'ruck' && this.ruck?.choose) {
       // teclado: 1-3 tripleta, 4-7 línea; espacio deja las últimas elegidas
@@ -1571,7 +1630,8 @@ export class OpenPlay implements Mode {
     // el que está casi detrás (el 10 en el negro) vale para los dos lados
     if (ok(des) && ((des.y - c.y) * side > 0 || Math.abs(des.y - c.y) < 1.8)) return des;
     // touch y maul: los delanteros están en la fila o agarrados; se saca para la línea o, si no hay nadie, para el 9
-    const line = !!this.jumper && c === this.jumper && !this.opts.pod;
+    // (y al salir de la melé, igual: los ocho siguen en ella)
+    const line = !this.opts.pod && ((!!this.jumper && c === this.jumper) || ((this.kind === 'scrum' || this.kind === 'lineout') && (c.pos === 9 || this.atBase)));
     if (!line && (c.pos === 9 || c === this.jumper)) {
       const pod = this.pods.find((p) => ok(p.tip) && (p.tip.y - c.y) * side > 1 && p.tip.dist(c.x, c.y) < 18);
       if (pod) return pod.tip;

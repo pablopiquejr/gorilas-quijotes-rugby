@@ -159,7 +159,7 @@ export const SHORT_POD = [6, 3, 7];
 /** Sitio del 12 y del 13 en las jugadas de la línea: metros por fuera del 10 y cuánto se atrasan (-) o adelantan (+). */
 const LINE_SET: Partial<Record<PlayCall, { lat: [number, number]; dep: [number, number] }>> = {
   heineken: { lat: [9, 18], dep: [0.3, 0.6] },
-  cruz: { lat: [6, 12.5], dep: [1.6, -0.8] },
+  cruz: { lat: [6, 12.5], dep: [1.6, 0] },
   sombra: { lat: [8, 11.5], dep: [-0.8, 0.8] },
   zaguero: { lat: [6.5, 13.5], dep: [0, 0] },
 };
@@ -216,10 +216,10 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
     Object.assign(rel, {
       9: [-1.1, 0],
       10: [-3.6 + d, lat10 * s],
-      12: [-4.4 + d + dep12, lat12 * s],
-      13: [-5.2 + d + dep13, lat13 * s],
-      [openWing]: [-5.8 + d, latW * s],
-      15: [-10 + d, (set ? (lat12 + lat13) / 2 : openW * 0.52) * s],
+      12: [-5.6 + d + dep12, lat12 * s],
+      13: [-7.2 + d + dep13, lat13 * s],
+      [openWing]: [-10 + d, latW * s],
+      15: [-11.5 + d, (set ? (lat12 + lat13) / 2 : openW * 0.52) * s],
       [blindWing]: blindW >= 9 ? [-5 + d, -Math.min(blindW * 0.85, 24) * s] : [-9 + d, (set ? lat13 + 6 : openW * 0.8) * s],
     });
     if (kind === 'scrum') {
@@ -267,10 +267,11 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
       // sin pasarse, para que pasarla no haga recular mucho. Al correr se van poniendo más planos.
       // En la FUENLABRADA el 10 no va detrás de la tripleta: es quien recibe del 9, por dentro de ella.
       10: [o.tenFirst ? -3.2 : -5.2, lat10 * s],
-      12: [-6.0 + dep12, lat12 * s],
-      13: [-6.8 + dep13, lat13 * s],
-      [openWing]: [-7.4, latW * s],
-      15: [o.line === 'zaguero' ? -9.5 : -11, ((lat12 + lat13) / 2) * s],
+      // Hondos: cada uno recibe lanzado, sin tener que frenar para no pasarse del balón.
+      12: [-7.2 + dep12, lat12 * s],
+      13: [-8.8 + dep13, lat13 * s],
+      [openWing]: [-11.8, latW * s],
+      15: [o.line === 'zaguero' ? -10.8 : -12.5, ((lat12 + lat13) / 2) * s],
       [blindWing]: blindW >= 9 ? [-6.5, -Math.min(blindW * 0.85, 24) * s] : [-10, (set ? lat13 + 6 : openW * 0.8) * s],
     });
     for (const e of att) {
@@ -284,7 +285,8 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
   const bound: Ent[] = [];
 
   // Defensa
-  const gap = kind === 'scrum' ? 5 : kind === 'tap' ? 9 : kind === 'lineout' ? 8 : kind === 'restart' ? 10 : 1.6;
+  // (en la melé, desde la base del 8: cinco metros por detrás del último pie de los suyos)
+  const gap = kind === 'scrum' ? 10 : kind === 'tap' ? 9 : kind === 'lineout' ? 8 : kind === 'restart' ? 10 : 1.6;
   const marks = new Map<Ent, Ent>();
   // touch reducida: los suyos que sobran defienden enfrente de la tripleta y los demás se reparten el resto
   const podded = kind === 'lineout' ? o.pod ?? [] : [];
@@ -295,7 +297,8 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
     targets.set(d, { x: bx + dir * gap, y: clamp(t.y + (Math.sign(by - t.y) || 0) * 0.5, 1, 69) });
     marks.set(d, a);
   });
-  const lineAtt = att.filter((e) => e.pos !== 9 && !bound.includes(e) && !podded.includes(e)).map((e) => ({ e, t: targets.get(e)! }));
+  // (en la melé, de nuestro zaguero se ocupa el suyo: así el último de los suyos marca al ala)
+  const lineAtt = att.filter((e) => e.pos !== 9 && !(kind === 'scrum' && e.pos === 15) && !bound.includes(e) && !podded.includes(e)).map((e) => ({ e, t: targets.get(e)! }));
   lineAtt.sort((a, b) => Math.abs(a.t.y - by) - Math.abs(b.t.y - by));
   const order = [1, 3, 2, 4, 5, 6, 7, 8, 10, 12, 13, 11, 14];
   const defs = order.map((n) => def.find((d) => d.pos === n)).filter((d) => d && !marks.has(d)) as Ent[];
