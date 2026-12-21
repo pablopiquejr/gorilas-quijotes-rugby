@@ -114,13 +114,13 @@ const LESSONS: Lesson[] = [
   {
     id: 'move', title: 'MOVERSE', goal: 'CORRE 10 METROS CON EL BALÓN', need: 10, slow: true,
     intro: [
-      'Lo primero, correr con el balón. Abajo a la izquierda tenéis el joystick: arrastradlo y el que lleva la pelota va hacia donde digáis.',
-      'Si deslizáis el dedo rápido arriba o abajo por el campo, hacéis una finta. Yo no hago fintas: yo atravieso.',
+      'Lo primero, correr con el balón. Poned el dedo en la parte izquierda y arrastrad: ahí sale el joystick, y el que lleva la pelota va hacia donde digáis.',
+      'Si deslizáis el dedo rápido arriba o abajo por la parte derecha, hacéis una finta. Yo no hago fintas: yo atravieso.',
       'Tranquilos, que ahora los Pollos van despacito. Son delanteros: no corren, llegan.',
     ],
     ok: '¡Diez metros! Yo a tu edad hacía veinte... bueno, cinco, pero con tres Pollos colgados.',
     fail: '¿Ya la has perdido? Así no se puede jugar... Venga, otra vez.',
-    tips: ['¡Arrastra el joystick, que no muerde!', '¡Hacia delante, hacia los palos de la derecha!', 'Desliza rápido arriba o abajo para la finta.'],
+    tips: ['¡Arrastra el dedo en la izquierda, que no muerde!', '¡Hacia delante, hacia los palos de la derecha!', 'Desliza rápido arriba o abajo, a la derecha, para la finta.'],
     setup: (m) => m.userBall(30, 35, 'restart', false),
   },
   {

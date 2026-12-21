@@ -53,8 +53,14 @@ const CHOOSE_T = 4.5;
 const CH = { y: 30, w: 340, h: 82, pw: 80, lw: 59, get x() { return Math.round(VIEW_W / 2 - 170); } };
 /** Pase adelantado: si el receptor está más de esto por delante del pasador. */
 const FWD_TOL = 0.5;
-/** Joystick para mover al portador (abajo a la izquierda). */
+/** Joystick para mover al portador: en reposo se ve abajo a la izquierda; al tocar, sale donde se pone el dedo. */
 const JOY = { x: 60, y: 204, r: 26 };
+/** Parte de la pantalla (desde la izquierda) en la que poner el dedo saca el joystick. */
+const JOY_ZONE = 0.45;
+/** Lo que puede temblar el dedo al tocar a un compañero sin que cuente como arrastrar el joystick. */
+const JOY_TAP = 9;
+/** x, y: centro (donde se puso el dedo); target: compañero que hay debajo (pase si se suelta sin arrastrar). */
+interface Joy { id: number; x: number; y: number; nx: number; ny: number; target: Ent | null }
 /** Maul: tiempo con el balón arriba antes de montarlo, ancho de la barra de empuje y lo que suma empujar a tope (m/s). */
 const MAUL_WAIT = 1.2, MAUL_W = 190, MAUL_PUSH = 1.35;
 /** Sitios del maul (m desde el punto de contacto): los nuestros empujan, los suyos aguantan. El 8, al final con el balón. */
@@ -89,7 +95,7 @@ export class OpenPlay implements Mode {
   evadeT = 0; dodgeT = 0; dodgeDir = 0; dodgeCd = 0;
   steerY: number | null = null;
   drag: { id: number; x: number; y: number; ty0: number; t: number; moved: number; flicked: boolean; target: Ent | null } | null = null;
-  joy: { id: number; nx: number; ny: number } | null = null;
+  joy: Joy | null = null;
   keys = { up: false, down: false };
   kickAim = false;
   aiming = false;
@@ -1397,12 +1403,30 @@ export class OpenPlay implements Mode {
     return best;
   }
 
-  private inJoy(x: number, y: number) { return Math.hypot(x - JOY.x, y - JOY.y) < JOY.r + 22; }
+  /** Alrededor del joystick en reposo. */
+  private nearJoy(x: number, y: number) { return Math.hypot(x - JOY.x, y - JOY.y) < JOY.r + 22; }
+
+  /** ¿Poner aquí el dedo saca el joystick? Toda la parte izquierda, menos en el maul (el campo empuja) y al apuntar la patada. */
+  private inJoy(x: number, y: number) {
+    if (this.nearJoy(x, y)) return true;
+    if (this.maul) return false;
+    return x < (this.kickAim ? 112 : VIEW_W * JOY_ZONE);
+  }
+
+  private startJoy(x: number, y: number, id: number) {
+    // sobre un compañero: si se suelta sin arrastrar es un pase (en el sitio del joystick, no)
+    const target = this.holding && !this.kickAim && !this.nearJoy(x, y) ? this.pickTeammate(x, y) : null;
+    this.joy = { id, x, y, nx: 0, ny: 0, target };
+  }
 
   private setJoy(x: number, y: number) {
     const j = this.joy;
     if (!j) return;
-    let dx = (x - JOY.x) / JOY.r, dy = (y - JOY.y) / JOY.r;
+    if (j.target) {
+      if (Math.hypot(x - j.x, y - j.y) <= JOY_TAP) return;
+      j.target = null;
+    }
+    let dx = (x - j.x) / JOY.r, dy = (y - j.y) / JOY.r;
     const l = Math.hypot(dx, dy);
     if (l > 1) { dx /= l; dy /= l; }
     j.nx = dx; j.ny = dy;
@@ -1413,12 +1437,9 @@ export class OpenPlay implements Mode {
 
   pointerDown(x: number, y: number, id = 0) {
     const m = this.m;
-    // joystick (también con la patada armada: ese lado de la pantalla no apunta)
-    if (this.sub === 'live' && this.inJoy(x, y)) {
-      // en el maul un toque suelto en el joystick no lo deshace: hay que moverlo (sale el 8)
-      if (!this.joy) { this.joy = { id, nx: 0, ny: 0 }; if (!this.maul) this.setJoy(x, y); }
-      return;
-    }
+    // joystick: sale donde se pone el dedo y manda al arrastrar (un toque suelto no saca el balón del ruck ni del maul).
+    // Con él ya cogido, otro dedo en ese lado puede tocar a un compañero para pasársela
+    if (this.sub === 'live' && !this.joy && this.inJoy(x, y)) { this.startJoy(x, y, id); return; }
     if (this.holding && !this.kickAim) {
       for (const [btn, side] of [[this.passL, -1], [this.passR, 1]] as const) {
         if (hit(btn, x, y)) {
@@ -1463,6 +1484,8 @@ export class OpenPlay implements Mode {
 
   pointerMove(x: number, y: number, id = 0) {
     if (this.joy && id === this.joy.id) { this.setJoy(x, y); return; }
+    // el dedo ya estaba puesto antes de tener el balón (al salir del ruck, por ejemplo): coge el joystick al moverse
+    if (this.sub === 'live' && !this.joy && this.drag?.id !== id && this.aimId !== id && this.inJoy(x, y)) { this.startJoy(x, y, id); this.joy!.target = null; return; }
     if (this.kickAim && this.aiming && id === this.aimId) { this.aim = this.aimAt(x, y); return; }
     const d = this.drag;
     if (!d || d.id !== id) return;
@@ -1477,7 +1500,12 @@ export class OpenPlay implements Mode {
   }
 
   pointerUp(_x: number, _y: number, id = 0) {
-    if (this.joy && id === this.joy.id) { this.joy = null; return; }
+    if (this.joy && id === this.joy.id) {
+      const t = this.joy.target;
+      this.joy = null;
+      if (t && this.holding) this.pass(t);
+      return;
+    }
     if (this.kickAim && this.aiming && id === this.aimId) {
       this.aimId = null;
       const c = this.carrier;
@@ -1690,13 +1718,14 @@ export class OpenPlay implements Mode {
 
   private drawJoystick(ctx: CanvasRenderingContext2D) {
     const j = this.joy;
+    const ox = Math.round(j ? j.x : JOY.x), oy = Math.round(j ? j.y : JOY.y);
     ctx.save();
     ctx.globalAlpha = j ? 0.95 : 0.5;
     ctx.fillStyle = 'rgba(255,255,255,0.10)';
-    ctx.beginPath(); ctx.arc(JOY.x, JOY.y, JOY.r, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ox, oy, JOY.r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(JOY.x + 0.5, JOY.y + 0.5, JOY.r, 0, Math.PI * 2); ctx.stroke();
-    const kx = JOY.x + (j ? j.nx * JOY.r : 0), ky = JOY.y + (j ? j.ny * JOY.r : 0);
+    ctx.beginPath(); ctx.arc(ox + 0.5, oy + 0.5, JOY.r, 0, Math.PI * 2); ctx.stroke();
+    const kx = ox + (j ? j.nx * JOY.r : 0), ky = oy + (j ? j.ny * JOY.r : 0);
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath(); ctx.arc(kx, ky, 9, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#1E7F43';
@@ -1809,8 +1838,8 @@ export class OpenPlay implements Mode {
       ctx.fillStyle = 'rgba(0,0,0,0.6)';
       const hx = Math.round(VIEW_W / 2 - 120);
       ctx.fillRect(hx, 150, 300, 44);
-      text(ctx, 'JOYSTICK (IZQ.): MOVER AL PORTADOR', hx + 4, 153, '#FFFFFF');
-      text(ctx, 'DESLIZA RÁPIDO: FINTA · TOCA COMPAÑERO: PASE', hx + 4, 163, '#FFFFFF');
+      text(ctx, 'ARRASTRA EN LA IZQUIERDA: MOVER AL PORTADOR', hx + 4, 153, '#FFFFFF');
+      text(ctx, 'DESLIZA RÁPIDO (DCHA.): FINTA · TOCA: PASE', hx + 4, 163, '#FFFFFF');
       text(ctx, 'FLECHAS: PASE AL MEJOR COLOCADO DE ESE LADO', hx + 4, 173, '#FFFFFF');
       text(ctx, 'ICONO ROJO: ESTÁ POR DELANTE (PASE ADELANTADO)', hx + 4, 183, '#FF8A80');
       ctx.globalAlpha = 1;
