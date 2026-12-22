@@ -107,12 +107,14 @@ interface Lesson {
   plays?: boolean;
   /** Los Pollos van todos a placar a quien la lleva: sin placaje no hay ruck. */
   hunt?: boolean;
+  /** Que te plaquen no es lo que se pide: se corta y se repite (moverse, pases y patada). */
+  noTackle?: boolean;
   setup(m: Match): void;
 }
 
 const LESSONS: Lesson[] = [
   {
-    id: 'move', title: 'MOVERSE', goal: 'CORRE 10 METROS CON EL BALÓN', need: 10, slow: true,
+    id: 'move', title: 'MOVERSE', goal: 'CORRE 10 METROS CON EL BALÓN', need: 10, slow: true, noTackle: true,
     intro: [
       'Lo primero, correr con el balón. Poned el dedo en la parte izquierda y arrastrad: ahí sale el joystick, y el que lleva la pelota va hacia donde digáis.',
       'Si deslizáis el dedo rápido arriba o abajo por la parte derecha, hacéis una finta. Yo no hago fintas: yo atravieso.',
@@ -124,7 +126,7 @@ const LESSONS: Lesson[] = [
     setup: (m) => m.userBall(30, 35, 'restart', false),
   },
   {
-    id: 'pass', title: 'PASES', goal: 'HAZ 2 PASES', need: 2, slow: true,
+    id: 'pass', title: 'PASES', goal: 'HAZ 2 PASES', need: 2, slow: true, noTackle: true,
     intro: [
       'Ahora, pases. El balón SIEMPRE hacia atrás o en línea, que esto es rugby y no fútbol americano.',
       'Abajo a la derecha tenéis IZQ y DCHA: se la dan al mejor colocado de ese lado. También podéis tocar directamente al compañero.',
@@ -136,7 +138,7 @@ const LESSONS: Lesson[] = [
     setup: (m) => m.userBall(30, 35, 'restart', false),
   },
   {
-    id: 'kick', title: 'PATADA', goal: 'PATEA EL BALÓN', need: 1, slow: true,
+    id: 'kick', title: 'PATADA', goal: 'PATEA EL BALÓN', need: 1, slow: true, noTackle: true,
     intro: [
       'La patada. Pulsa PATADA y el juego va a cámara lenta. Luego toca dónde quieres que caiga el balón.',
       'Si te arrepientes, CANCELAR. Y hacia delante, que patear hacia atrás es de tres cuartos... bueno, patear en general es de tres cuartos.',
@@ -221,12 +223,19 @@ const LESSONS: Lesson[] = [
 
 export const LESSON_COUNT = LESSONS.length;
 const GIVE_UP = 'Bueno, ya lo pillaréis en el partido. ¡Siguiente!';
-/** Ensayo en mitad de una lección que pedía otra cosa: se repite sin contar como intento. */
-const TRY_IN_LESSON = '¡Ensayo! Muy bonito, pero no es lo que te he pedido. Otra vez, y ese no cuenta.';
-/** Intentos por lección antes de pasar a la siguiente. */
+/**
+ * Hacer el bobo en una lección (ensayar, irse a que te plaquen cuando no toca o dejar pasar el tiempo sin hacer lo que se
+ * pide): Pollo echa la bronca y el minijuego vuelve a empezar, sin contar como intento.
+ */
+const BOBO = {
+  try: '¡Ensayo! Muy bonito, pero deja de hacer el bobo y haz lo que toca. Desde el principio.',
+  tackled: '¿Te vas a que te plaquen? Deja de hacer el bobo y haz lo que toca. Desde el principio.',
+  time: '¿Esto qué es, una siesta? Deja de hacer el bobo y haz lo que toca. Desde el principio.',
+};
+/** Intentos por lección antes de pasar a la siguiente (los del bobo no cuentan). */
 const MAX_TRIES = 3;
-/** Tiempo máximo por lección (s): luego se pasa a la siguiente. */
-const MAX_LESSON_T = 100;
+/** Tiempo máximo de cada intento (s): si no se ha hecho lo que se pide, bronca y otra vez desde el principio. */
+const ATTEMPT_T = 35;
 
 /** Entre lección y lección: todos quietos mientras habla el árbitro. */
 class TalkMode implements Mode {
@@ -251,7 +260,7 @@ class TalkMode implements Mode {
 type Stage = 'talk' | 'play' | 'praise' | 'retry' | 'match';
 
 /** Partida de contadores para saber si se ha hecho lo que pide la lección. */
-interface Counters { plays: number; passes: number; fwd: number; kicks: number; tackles: number; missed: number; rucksWon: number; rucksLost: number; scrumsWon: number; scrumsLost: number; lineoutsWon: number; lineoutsLost: number; pens: number; tries: number }
+interface Counters { plays: number; passes: number; fwd: number; kicks: number; tackles: number; missed: number; rucksWon: number; rucksLost: number; scrumsWon: number; scrumsLost: number; lineoutsWon: number; lineoutsLost: number; pens: number; tries: number; tackled: number }
 
 export interface TutorialHooks {
   /** Cambio de etapa. */
@@ -274,8 +283,9 @@ export class TutorialDirector implements Director {
   private stageT = 0;
   /** Cuánto dura la etapa de felicitar o de repetir (lo que se tarda en leer la frase). */
   private holdT = 2.4;
-  private lessonT = 0;
   private tries = 0;
+  /** Tiempo jugado en el intento (sin contar la colocación del principio). */
+  private attemptT = 0;
   private prog = 0;
   private startX: number | null = null;
   private base: Counters | null = null;
@@ -337,6 +347,7 @@ export class TutorialDirector implements Director {
       passes: m.log.passes, fwd: m.log.forwardPasses, kicks: m.log.kicks, tackles: m.stats.tacklesMade, missed: m.log.tacklesMissed,
       plays: m.playsChosen, rucksWon: m.log.rucksWon, rucksLost: m.log.rucksLost, scrumsWon: m.stats.scrumsWon, scrumsLost: m.stats.scrumsLost,
       lineoutsWon: m.stats.lineoutsWon, lineoutsLost: m.stats.lineoutsLost, pens: m.stats.penalties[0], tries: m.stats.tries[0],
+      tackled: m.log.tackled,
     };
   }
 
@@ -349,6 +360,7 @@ export class TutorialDirector implements Director {
     this.neutralize();
     m.bubbles = [];
     this.prog = 0;
+    this.attemptT = 0;
     this.startX = null;
     m.score = [0, 0]; // en las lecciones el marcador no cuenta
     this.base = this.counters();
@@ -364,7 +376,6 @@ export class TutorialDirector implements Director {
   private next() {
     if (this.li + 1 < LESSONS.length) {
       this.tries = 0;
-      this.lessonT = 0;
       this.talk(LESSONS[this.li + 1].intro, this.li + 1);
     } else {
       this.setSlow(false);
@@ -380,7 +391,7 @@ export class TutorialDirector implements Director {
   }
 
   private finishTalk() {
-    if (this.li < 0) { this.tries = 0; this.lessonT = 0; this.talk(LESSONS[0].intro, 0); return; }
+    if (this.li < 0) { this.tries = 0; this.talk(LESSONS[0].intro, 0); return; }
     if (this.li >= LESSONS.length) { this.startMatch(); return; }
     this.play();
   }
@@ -450,7 +461,7 @@ export class TutorialDirector implements Director {
       return;
     }
     if (this.stage === 'play') {
-      this.lessonT += dt;
+      if (!(m.mode instanceof ArrangeMode)) this.attemptT += dt;
       this.check();
       return;
     }
@@ -467,7 +478,6 @@ export class TutorialDirector implements Director {
     const next = mode instanceof ArrangeMode ? mode.next : mode;
     let done = false, failed = false;
     const attack = next instanceof OpenPlay;
-    if (L.id !== 'goal' && c.tries > b0.tries) { this.hold('retry', TRY_IN_LESSON); return; }
     switch (L.id) {
       case 'move': {
         const h = m.ball.state === 'held' ? m.ball.holder : null;
@@ -534,20 +544,34 @@ export class TutorialDirector implements Director {
       this.hold('praise', L.ok);
       return;
     }
+    // haciendo el bobo (en todas menos en la de palos, que ya es patear): bronca y desde el principio, sin gastar intento
+    if (L.id !== 'goal') {
+      const bobo = c.tries > b0.tries ? BOBO.try : L.noTackle && c.tackled > b0.tackled ? BOBO.tackled : this.attemptT > ATTEMPT_T ? BOBO.time : null;
+      if (bobo) { sfx.bad(); this.hold('retry', bobo); return; }
+    }
     if (failed) {
       this.tries++;
       this.hold('retry', this.tries < MAX_TRIES ? L.fail : GIVE_UP);
-      return;
     }
-    if (this.lessonT > MAX_LESSON_T) this.hold('praise', GIVE_UP);
   }
 
-  /** Felicita o pide repetir: el árbitro lo dice y se espera lo que se tarda en leerlo. */
+  /**
+   * Felicita o pide repetir: el árbitro lo dice y se espera lo que se tarda en leerlo. La jugada se corta en seco (todos
+   * quietos y sin transformación, golpe ni saque pendientes), para que no se pueda seguir jugando mientras habla. En la
+   * de palos no: ahí se ve entrar (o no) el balón.
+   */
   private hold(stage: 'praise' | 'retry', line: string) {
+    const m = this.m;
+    if (this.lesson?.id !== 'goal') {
+      this.neutralize();
+      m.banners = [];
+      m.mode = new TalkMode(m);
+      if (stage === 'retry') m.score = [0, 0]; // (un ensayo del bobo no sube al marcador)
+    }
     this.stage = stage;
     this.stageT = 0;
     this.holdT = Math.max(2.2, Math.min(4.6, line.length * 0.05));
-    this.m.say(line);
+    m.say(line);
     this.hooks.onStage?.(stage, this.li);
   }
 
