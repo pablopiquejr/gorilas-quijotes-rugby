@@ -4,7 +4,7 @@ import { isHouse } from '../data/special';
 import { COLORS, FIELD_W, FONT, HUD_H, PLAY_H, PX_Z, VIEW_H, VIEW_W, WORLD_H, WORLD_W, wx, wy, toMeters } from './constants';
 import { Ball, Ent, type SetKind } from './entities';
 import { Rng, clamp, lerp } from './rng';
-import { crowd, sfx } from './audio';
+import { crowd, sfx, type CrowdKind } from './audio';
 import { buildStadium, ceferinoFans, drawBarHut, drawBBQ, drawFan, drawPosts, type Fan, drawScoreboard, drawSmoke, updateSmoke, type Smoke, type StadiumTheme } from './render/field';
 import { bubble, ellipse, rugbyBall, text, textOutline } from './render/draw';
 import { makeSprite, spriteKey } from './render/sprites';
@@ -283,6 +283,8 @@ export class Match {
   private primaryId: number | null = null;
   /** Tamaño de la grada para el ambiente sonoro (0..1). */
   crowdSize = 0.6;
+  /** Grada de club (aficionados animando) o de estadio (si juega una selección, salvo en el Ceferino). */
+  crowdKind: CrowdKind = 'club';
   /** Árbitro en el campo (tutorial): Pollo con el silbato. Si está, es el único que habla. */
   referee: Ent | null = null;
   /** Lo último jugado, para repetir los ensayos. */
@@ -328,6 +330,7 @@ export class Match {
     this.stadium = buildStadium(this.theme);
     this.standFans = isCeferino ? ceferinoFans(this.theme, 77, 80) : [];
     this.crowdSize = isCeferino ? 0.25 : 0.6;
+    this.crowdKind = !isCeferino && (home.nation || away.nation) ? 'stadium' : 'club';
 
     // Banquillos, Pollo y Pak (linier)
     const all = cfg.allUserRoster;
@@ -386,7 +389,7 @@ export class Match {
   /** Comienzo de partido tras el sorteo. receiver: equipo que recibe el saque inicial. */
   start(receiver: 0 | 1) {
     this.firstReceiver = receiver;
-    crowd.start(this.crowdSize);
+    crowd.start(this.crowdSize, this.crowdKind);
     sfx.whistle(true);
     this.restart(receiver, '¡COMIENZA EL PARTIDO!');
   }

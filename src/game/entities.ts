@@ -166,11 +166,17 @@ const LINE_SLOPE = 0.4;
 /** Lo más hondo que sale el ala respecto al 10 (más atrás no llegaría a tiempo de recibir). */
 const WING_MAX = 11.5;
 
-/** Sitio del 12 y del 13 en las jugadas de la línea: metros por fuera del 10 y cuánto se atrasan (-) o adelantan (+) sobre la línea. */
+/**
+ * Sitio del 12 y del 13 en las jugadas de la línea: metros por fuera del 10 y cuánto se atrasan (-) o adelantan (+) sobre
+ * la línea. En la sombra el 13 sale por fuera del 12, plano, y se cruza hacia el 10 hasta casi quitarle el balón de las
+ * manos (se lleva a su defensor y al del 12 hacia dentro); el 12, hondo, la recibe por su espalda. En la cruz el 12
+ * recibe del 10, cerca, y se la devuelve al 10, que se redobla: el 13 espera abierto y hondo, para el pase que sale del
+ * redoble.
+ */
 const LINE_SET: Partial<Record<PlayCall, { lat: [number, number]; dep: [number, number] }>> = {
   heineken: { lat: [9, 18], dep: [0, 0] },
-  cruz: { lat: [6, 11.5], dep: [2, 1.2] },
-  sombra: { lat: [8, 11.5], dep: [0, 1.8] },
+  cruz: { lat: [4.5, 11], dep: [-0.5, -1.5] },
+  sombra: { lat: [7.5, 11.5], dep: [-1.5, 1.2] },
   zaguero: { lat: [6.5, 13.5], dep: [0, 0] },
 };
 
@@ -217,15 +223,29 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
     : lined ? openW * 0.42 : Math.min(openW * 0.78, Math.max(podALat + 8, blindPod || o.pod ? 0 : podBLat + 7.5, openW * 0.45));
   const lat13 = set ? Math.min(openW * 0.88, lat10 + set.lat[1])
     : lined ? openW * 0.64 : Math.min(openW * 0.88, Math.max(lat12 + 7, openW * 0.68));
-  const latW = set ? Math.min(openW * 0.95, lat13 + 14) : openW * (lined ? 0.94 : 0.95);
-  // la línea sale escalonada hacia atrás desde el 10, cada uno hondo respecto a quien se la va a pasar
-  const line = (x10: number) => ({
-    12: [x10 - (lat12 - lat10) * LINE_SLOPE + (set?.dep[0] ?? 0), lat12 * s] as [number, number],
-    13: [x10 - (lat13 - lat10) * LINE_SLOPE + (set?.dep[1] ?? 0), lat13 * s] as [number, number],
-    [openWing]: [x10 - Math.min(WING_MAX, (latW - lat10) * LINE_SLOPE), latW * s] as [number, number],
+  /** El centro más abierto: el ala se pone por fuera de él. */
+  const latOut = Math.max(lat12, lat13);
+  const latW = set ? Math.min(openW * 0.95, latOut + 14) : openW * (lined ? 0.94 : 0.95);
+  /** El 15, entre los centros; en la cruz, por fuera del 13, para dejarle sitio al 10 cuando sale del redoble. */
+  const lat15 = o.line === 'cruz' ? Math.min(openW * 0.9, latOut + 4) : (lat12 + lat13) / 2;
+  /** Altura de los centros: escalonados hacia atrás desde el 10, cada uno hondo respecto a quien se la va a pasar. */
+  const centres = (x10: number) => ({
+    x12: x10 - (lat12 - lat10) * LINE_SLOPE + (set?.dep[0] ?? 0),
+    x13: x10 - (lat13 - lat10) * LINE_SLOPE + (set?.dep[1] ?? 0),
   });
-  /** El 15, por detrás de los centros. */
-  const behind = (x10: number, gap: number) => x10 - ((lat12 + lat13) / 2 - lat10) * LINE_SLOPE - gap;
+  // la línea se monta a partir del 10; el ala, hondo respecto al centro más abierto (quien se la va a pasar). En la
+  // sombra, respecto al 12, que es quien la lleva (el 13 va plano porque es el señuelo)
+  const line = (x10: number) => {
+    const { x12, x13 } = centres(x10);
+    const xOut = o.line === 'sombra' ? x12 : lat13 >= lat12 ? x13 : x12;
+    return {
+      12: [x12, lat12 * s] as [number, number],
+      13: [x13, lat13 * s] as [number, number],
+      [openWing]: [Math.max(x10 - WING_MAX, xOut - (latW - latOut) * LINE_SLOPE), latW * s] as [number, number],
+    };
+  };
+  /** El 15, por detrás de los centros (y siempre por detrás del 12). */
+  const behind = (x10: number, gap: number) => { const { x12, x13 } = centres(x10); return Math.min((x12 + x13) / 2, x12) - gap; };
 
   if (setPiece) {
     // tres cuartos detrás de la fase estática (con tripleta suelta, un poco más atrás: el 10 va detrás de ella)
@@ -234,8 +254,8 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
       9: [-1.1, 0],
       10: [-3.6 + d, lat10 * s],
       ...line(-3.6 + d),
-      15: [Math.min(-11.5 + d, set && o.line !== 'zaguero' ? behind(-3.6 + d, 3.5) : 0), (set ? (lat12 + lat13) / 2 : openW * 0.52) * s],
-      [blindWing]: blindW >= 9 ? [-5 + d, -Math.min(blindW * 0.85, 24) * s] : [-9 + d, (set ? lat13 + 6 : openW * 0.8) * s],
+      15: [Math.min(-11.5 + d, set && o.line !== 'zaguero' ? behind(-3.6 + d, 3.5) : 0), (set ? lat15 : openW * 0.52) * s],
+      [blindWing]: blindW >= 9 ? [-5 + d, -Math.min(blindW * 0.85, 24) * s] : [-9 + d, (set ? latOut + 6 : openW * 0.8) * s],
     });
     if (kind === 'scrum') {
       Object.assign(rel, { 1: [-0.6, -1], 2: [-0.6, 0], 3: [-0.6, 1], 4: [-1.6, -0.5], 5: [-1.6, 0.5], 6: [-1.8, -1.4], 7: [-1.8, 1.4], 8: [-2.6, 0], 9: [-3.2, 0.8 * s] });
@@ -282,8 +302,8 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
       // no va detrás de la tripleta: es quien recibe del 9, por dentro de ella.
       10: [x10, lat10 * s],
       ...line(x10),
-      15: [o.line === 'zaguero' ? -10.8 : Math.min(-12.5, behind(x10, 3.5)), ((lat12 + lat13) / 2) * s],
-      [blindWing]: blindW >= 9 ? [-6.5, -Math.min(blindW * 0.85, 24) * s] : [-10, (set ? lat13 + 6 : openW * 0.8) * s],
+      15: [o.line === 'zaguero' ? -10.8 : Math.min(-12.5, behind(x10, 3.5)), lat15 * s],
+      [blindWing]: blindW >= 9 ? [-6.5, -Math.min(blindW * 0.85, 24) * s] : [-10, (set ? latOut + 6 : openW * 0.8) * s],
     });
     for (const e of att) {
       if (targets.has(e)) continue;

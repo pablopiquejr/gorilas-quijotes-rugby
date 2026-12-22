@@ -142,7 +142,12 @@ export class OpenPlay implements Mode {
   /** Pase pedido desde el saltador o el maul: primero va al 9 y el 9 se la da a este. */
   afterBase: Ent | null = null;
   /** Jugada en marcha: la de la línea pedida en la melé o touch, o la de la tripleta pedida en el primer ruck. */
-  play: { call: PlayCall; active: boolean } | null = null;
+  play: { call: PlayCall; active: boolean; /** Cruz: el 12 ya se la ha devuelto al 10. */ looped?: boolean } | null = null;
+  /** El delantero que ha recibido de la punta en el ROJO: está para chocar, y para soltarla hay que insistir. */
+  private crasher: Ent | null = null;
+  private crashTap = -1e9;
+  /** Cruz: pase pedido al 10 que aún no ha pasado por detrás del 12; sale en cuanto pase (t: lo que se espera). */
+  private loopWait: { to: Ent; t: number } | null = null;
   /**
    * Jugada de la línea que va detrás de la de la tripleta: arranca cuando el balón va al 10 o, si la tripleta choca,
    * en el ruck siguiente.
@@ -484,8 +489,15 @@ export class OpenPlay implements Mode {
     // espera, ya tiene encima a la defensa. Sin jugada pedida se lo piensa un poco más
     const pod = this.pods.find((p) => p.tip === e), pods0 = this.pods[0];
     if (pod && prev && prev.pos === 9) this.podAuto = { tip: e, pod, t: this.play?.active && isPodPlay(this.play.call) ? 0.12 : 0.35 };
+    if (e !== this.crasher) this.crasher = null;
+    this.loopWait = null;
     // fin de la jugada cuando recibe quien la termina
     const p = this.play;
+    if (p?.active && p.call === 'cruz') {
+      // cruz: el 12 se lanza hacia dentro, hacia el 10, y el 10 se redobla por su espalda para que se la devuelva
+      if (e.pos === 12 && !p.looped) this.steerY = clamp(e.y - this.form.side * 2.5, 1, 69);
+      if (e.pos === 10 && prev?.pos === 12) p.looped = true;
+    }
     if (p?.active && p.call === 'fuenlabrada' && e.pos === 10 && prev?.pos === 9) this.tenAuto = { ten: e, t: 0.15 };
     // la punta la ha soltado: los que iban a por ella tardan un momento en darse cuenta
     if (pods0 && prev === pods0.tip) this.wakeLures();
@@ -556,6 +568,12 @@ export class OpenPlay implements Mode {
 
     const c = this.carrier;
     const holding = !!c && b.holder === c && c.canAct;
+    if (this.loopWait) {
+      const lw = this.loopWait;
+      if (!holding || !lw.to.canAct) this.loopWait = null;
+      else if (!this.isForward(c!, lw.to)) { this.loopWait = null; this.pass(lw.to); }
+      else if ((lw.t -= dt) <= 0) { this.loopWait = null; sfx.bad(); }
+    }
 
     // --- portador
     if (holding && this.autoPass) {
@@ -663,8 +681,8 @@ export class OpenPlay implements Mode {
     if (this.atBase) { e.hustle(this.bx + e.offX, clamp(this.by + e.offY, 1, 69), dt); return; }
     const run = this.playSpot(e, ref);
     const sp = run ? { x: run.x, y: clamp(run.y, 1, 69) } : this.supportSpot(e, ref);
-    // por delante del balón con el portador casi parado: se vuelve a poner detrás (si no, el pase iría adelantado);
-    // menos el 12 de la cruz, que se cruza por delante a propósito
+    // por delante del balón con el portador casi parado: se vuelve a poner detrás (si no, el pase iría adelantado),
+    // salvo que su carrera de la jugada vaya por delante a propósito
     if (e.x > ref.x - 0.2 && ref.vx < 2.5 && !(run && run.x > ref.x)) {
       e.moveTo(sp.x, sp.y, e.maxSpeed * 0.75, dt);
       return;
@@ -712,6 +730,17 @@ export class OpenPlay implements Mode {
     // si no, la línea entera va acompañando al balón hacia fuera
     const lined = !!this.play?.active && !isPodPlay(this.play.call) && (e.offY - ref.offY) * this.form.side > 0;
     const slotY = clamp(this.by + e.offY + (ref.y - this.by - (lined ? ref.offY : 0)) * 0.4, 1, 69);
+    // mientras la lleva un delantero o el 9, la línea se monta a partir del 10, que va detrás de las tripletas: cada uno
+    // guarda respecto a él el sitio de la formación
+    if (e.pos >= 11 && ref.pos <= 9) {
+      const ten = this.m.user.find((q) => q.pos === 10 && q.canAct && q.state !== 'bound');
+      if (ten && ten.x < ref.x && ten.dist(ref.x, ref.y) < 20) {
+        // en la sombra el 13 arranca ya hacia el 10, plano, para llegarle a las manos justo cuando la recibe
+        const sombra = (!!this.play?.active && this.play.call === 'sombra') || this.thenPlay === 'sombra';
+        if (e.pos === 13 && sombra) return { x: ten.x - 0.2, y: clamp(ten.y + this.form.side * 4.2, 1, 69) };
+        return { x: ten.x + e.offX - ten.offX, y: clamp(ten.y + e.offY - ten.offY, 1, 69) };
+      }
+    }
     const lat = Math.abs(slotY - ref.y);
     let depth: number;
     if (e.pos === 15) depth = 7.5;
@@ -723,9 +752,9 @@ export class OpenPlay implements Mode {
     return { x: ref.x - depth, y: slotY };
   }
 
-  /** Quién hace de señuelo: el 13 en la sombra, el 12 en la cruz y el delantero de fuera en el negro. */
+  /** Quién hace de señuelo: el 13 en la sombra y el delantero de fuera en el negro. */
   private isDecoy(call: PlayCall, e: Ent) {
-    return call === 'sombra' ? e.pos === 13 : call === 'cruz' ? e.pos === 12 : call === 'negro' && e === this.pods[0]?.outside;
+    return call === 'sombra' ? e.pos === 13 : call === 'negro' && e === this.pods[0]?.outside;
   }
 
   /** Líneas de carrera de la jugada pedida. */
@@ -748,15 +777,22 @@ export class OpenPlay implements Mode {
       if (e === pod?.inside) return { x: ref.x - back - POD_IN.back, y: ref.y + s * (lat - POD_IN.lat) };
       if (e === pod?.outside) return { x: ref.x - back - POD_OUT.back, y: ref.y + s * (lat + POD_OUT.lat) };
     }
-    if (p.call === 'cruz' && ref.pos === 10) {
-      // el 12 se cruza hacia dentro por delante del 10 (señuelo) y el 13 la recibe por detrás de él
-      if (e.pos === 12) return { x: ref.x + 1.3, y: ref.y - s * 2 };
-      if (e.pos === 13) return { x: ref.x - 3.2, y: ref.y + s * 8 };
+    if (p.call === 'cruz') {
+      // el 12 la tiene (o le va) y se lanza hacia dentro: el 10 se redobla por su espalda, hacia fuera, y el 13 espera
+      // abierto y hondo para el pase que sale del redoble
+      // (antes, el 12 viene algo hondo y cerca del 10: pases cortos, que el redoble sea rápido antes de que suba la defensa)
+      if (ref.pos === 10 && !p.looped && e.pos === 12) return { x: ref.x - 2.2, y: ref.y + s * 4.5 };
+      if (ref.pos === 12 && !p.looped) {
+        if (e.pos === 10) return { x: ref.x - 1.5, y: ref.y + s * 2.2 };
+        if (e.pos === 13) return { x: ref.x - 4, y: ref.y + s * 7.5 };
+      }
+      if (ref.pos === 10 && p.looped && e.pos === 13) return { x: ref.x - 3, y: ref.y + s * 5.5 };
     }
     if (p.call === 'sombra' && ref.pos === 10) {
-      // el 13 se lanza por delante del 12 (señuelo, plano); el 12 la recibe por su espalda
-      if (e.pos === 13) return { x: ref.x - 0.7, y: ref.y + s * 3.2 };
-      if (e.pos === 12) return { x: ref.x - 3.1, y: ref.y + s * 6.8 };
+      // el 13 se cruza desde fuera, plano, hasta pegarse al 10, como si fuera a quitarle el balón de las manos (señuelo;
+      // se lleva a su defensor y al del 12 hacia dentro); el 12, hondo, la recibe por su espalda
+      if (e.pos === 13) return { x: ref.x - 0.4, y: ref.y + s * 1.8 };
+      if (e.pos === 12) return { x: ref.x - 4.2, y: ref.y + s * 6.8 };
     }
     if (p.call === 'zaguero') {
       // con el 10 se acerca por detrás de los centros; en cuanto le va al 12 se lanza entre los dos
@@ -770,7 +806,8 @@ export class OpenPlay implements Mode {
   /**
    * A quién le toca recibir según la jugada pedida, que es a quien la da el pase rápido. Del 9, a la punta o al 10; de la
    * punta, al delantero de fuera (rojo) o al 10 (negro); del 10, al siguiente (heineken y zaguero), al 12 por la espalda
-   * del 13 (sombra) o al 13 por detrás del 12 (cruz); del 12, al 15 que se lanza (zaguero) o al siguiente.
+   * del 13 (sombra) o al 12 y, cuando se la devuelve, al 13 (cruz); del 12, al 15 que se lanza (zaguero), de vuelta al 10
+   * que se redobla (cruz) o al siguiente.
    */
   private designated(): Ent | null {
     const c = this.carrier;
@@ -781,8 +818,8 @@ export class OpenPlay implements Mode {
     // desde la base (el 9, o el saltador y el maul, que se la dan a él): a la punta o al 10
     if (c.pos === 9 || c === this.jumper) return p.call === 'rojo' || p.call === 'negro' ? pod?.tip ?? null : get(10);
     if (c === pod?.tip) return p.call === 'negro' ? get(10) : p.call === 'rojo' ? pod.outside ?? pod.inside : null;
-    if (c.pos === 10) return p.call === 'fuenlabrada' ? pod?.tip ?? null : p.call === 'cruz' ? get(13) : isPodPlay(p.call) ? null : get(12);
-    if (c.pos === 12) return p.call === 'zaguero' ? get(15) : p.call === 'heineken' ? (get(13) || this.openWing(c)) : null;
+    if (c.pos === 10) return p.call === 'fuenlabrada' ? pod?.tip ?? null : p.call === 'cruz' ? get(p.looped ? 13 : 12) : isPodPlay(p.call) ? null : get(12);
+    if (c.pos === 12) return p.call === 'zaguero' ? get(15) : p.call === 'heineken' ? (get(13) || this.openWing(c)) : p.call === 'cruz' && !p.looped ? get(10) : null;
     if ((c.pos === 13 || c.pos === 15) && p.call === 'heineken') return this.openWing(c);
     return null;
   }
@@ -806,6 +843,7 @@ export class OpenPlay implements Mode {
     const used: PlayCall = to.pos === 10 ? 'negro' : 'rojo';
     m.float(playLabel(used, this.gqj), tip.x, tip.y, used === 'negro' ? '#DDDDDD' : '#FF5252');
     this.pass(to);
+    if (used === 'rojo') { this.crasher = to; this.crashTap = -1e9; }
   }
 
   private updateDefense(dt: number) {
@@ -898,22 +936,26 @@ export class OpenPlay implements Mode {
 
   /**
    * Engaño de la jugada en marcha. Rojo: van a por la punta. Negro: van a por la punta y a por el de fuera, que se lanza.
-   * Fuenlabrada: el 10 deja clavados a los de la tripleta. Sombra: el del 12 se va con el 13. Cruz: se van con el 12 que
-   * se cruza. Zaguero: los centros fijan a los suyos y se llevan al del 15. Cuanto mejor defiende el rival, menos pica.
+   * Fuenlabrada: el 10 deja clavados a los de la tripleta. Sombra: el del 12 (y a veces el del 10) se va con el 13, que
+   * se cruza hasta pegarse al 10. Cruz: cuando el 12 la recibe y se lanza hacia dentro, se van a por él los del 12 y del
+   * 10, y el del 13 (a veces) se va a por el 10 que sale del redoble y deja solo al 13. Zaguero: los centros fijan a los
+   * suyos y se llevan al del 15. Cuanto mejor defiende el rival, menos pica.
    */
   private updateLures(dt: number) {
     for (const [d, l] of this.lures) if ((l.t -= dt) <= 0 || !d.canAct) this.lures.delete(d);
     const p = this.play;
     if (!p?.active || this.lured === p) return;
-    this.lured = p;
     const m = this.m, pod = this.pods[0];
+    // cruz: se van a por el 12 cuando le llega el balón y se lanza hacia dentro
+    if (p.call === 'cruz' && this.carrier?.pos !== 12 && !(m.ball.state === 'pass' && m.ball.pass?.to.pos === 12)) return;
+    this.lured = p;
     const get = (n: number) => m.user.find((e) => e.pos === n && e.canAct) ?? null;
     const chance = clamp(0.92 - this.L * 0.05, 0.4 - 0.2 * m.edge, 0.85);
     const fool = (k: number, to: ((a: Ent) => Ent | null) | null, ...marked: (Ent | null | undefined)[]) => {
       for (const a of marked) for (const d of m.opp) if (a && d.mark === a && m.rng.chance(chance * k)) this.lures.set(d, { to: to && to(a), t: Infinity, by: p });
     };
-    if (p.call === 'sombra') fool(1, () => get(13), get(12));
-    else if (p.call === 'cruz') { fool(1, () => get(12), get(12), get(10)); fool(0.6, () => get(12), get(13)); }
+    if (p.call === 'sombra') { fool(1, () => get(13), get(12)); fool(0.5, () => get(13), get(10)); }
+    else if (p.call === 'cruz') { fool(1, () => get(12), get(12), get(10)); fool(0.7, () => get(10), get(13)); }
     else if (p.call === 'zaguero') { fool(0.7, null, get(12), get(13)); fool(0.6, () => get(13), get(15)); }
     else if (!pod) return;
     else if (p.call === 'rojo') { fool(1, () => pod.tip, pod.tip, pod.inside); fool(0.8, (a) => a, get(10)); }
@@ -983,6 +1025,7 @@ export class OpenPlay implements Mode {
     this.sub = 'ruck';
     // la jugada en marcha se acaba aquí (la de la línea que iba detrás de un rojo sale de este ruck)
     this.play = null; this.cancelAuto(); this.lures.clear(); this.autoPass = null; this.drag = null; this.steerY = null;
+    this.crasher = null; this.loopWait = null;
     m.ball.holder = tackled; m.ball.state = 'held';
     // el placador se queda en el suelo, en el ruck
     tackler.timer = Math.max(tackler.timer, RUCK_T + 0.4);
@@ -1184,6 +1227,11 @@ export class OpenPlay implements Mode {
       if (nine && target === nine) toBase = true;
     }
     const forward = this.isForward(c, target);
+    // cruz: si el 10 aún no ha pasado por detrás del 12, el pase sale en cuanto pase (como mucho, un segundo)
+    if (forward && this.play?.active && this.play.call === 'cruz' && !this.play.looped && c.pos === 12 && target.pos === 10) {
+      this.loopWait = { to: target, t: 1 };
+      return;
+    }
     if (forward && m.cfg.settings.forwardPassRule === 'block') {
       m.float('¡ADELANTADO!', c.x, c.y, '#FF5252');
       m.log.forwardPasses++;
@@ -1226,7 +1274,8 @@ export class OpenPlay implements Mode {
       if (Math.hypot(d.x - b.x, d.y - b.y) < 1.0 && b.z < 2.2) {
         this.passChecked.add(d);
         // quien está encima del que pasa, o llega a la vez que el balón al que recibe, viene a placar: casi nunca la corta
-        const tackling = k < 0.2 || k > 0.8 ? 0.25 : 1;
+        // (igual que quien ha picado con el señuelo: va lanzado a placar a otro)
+        const tackling = k < 0.2 || k > 0.8 || this.lures.has(d) ? 0.25 : 1;
         if (m.rng.chance(clamp(0.1 + (this.L - 5) * 0.025 + (d.attr.catching - 5) * 0.02, 0.04, 0.35) * tackling)) {
           b.state = 'held'; b.holder = d;
           m.stats.turnoversLost++;
@@ -1531,8 +1580,7 @@ export class OpenPlay implements Mode {
       for (const [btn, side] of [[this.passL, -1], [this.passR, 1]] as const) {
         if (hit(btn, x, y)) {
           this.cancelAuto();
-          const t = this.bestOption(side);
-          if (t) this.pass(t); else sfx.bad();
+          this.userPass(this.bestOption(side));
           return;
         }
       }
@@ -1590,7 +1638,7 @@ export class OpenPlay implements Mode {
     if (this.joy && id === this.joy.id) {
       const t = this.joy.target;
       this.joy = null;
-      if (t && this.holding) this.pass(t);
+      if (t && this.holding) this.userPass(t);
       return;
     }
     if (this.kickAim && this.aiming && id === this.aimId) {
@@ -1604,7 +1652,7 @@ export class OpenPlay implements Mode {
     if (!d || d.id !== id) return;
     this.drag = null;
     this.steerY = null;
-    if (d.target && d.moved < 10) this.pass(d.target);
+    if (d.target && d.moved < 10) this.userPass(d.target);
   }
 
   key(code: string, down: boolean) {
@@ -1624,13 +1672,33 @@ export class OpenPlay implements Mode {
     if (this.maul && (code === 'Space' || code === 'Enter')) { this.maulTap(); return; }
     if (code === 'Space' && this.atBase) return; // en la base solo se sale con pase o con el joystick
     if (code === 'Space') this.dodge(this.keys.up ? -1 : this.keys.down ? 1 : c && c.y > 35 ? -1 : 1);
-    if (code === 'ArrowLeft' || code === 'KeyA') { this.cancelAuto(); const t = this.bestOption(-1); if (t) this.pass(t); }
-    if (code === 'ArrowRight' || code === 'KeyD') { this.cancelAuto(); const t = this.bestOption(1); if (t) this.pass(t); }
+    if (code === 'ArrowLeft' || code === 'KeyA') { this.cancelAuto(); this.userPass(this.bestOption(-1)); }
+    if (code === 'ArrowRight' || code === 'KeyD') { this.cancelAuto(); this.userPass(this.bestOption(1)); }
     if (code === 'KeyK') {
       if (!c || this.maul) return;
       if (!this.kickAim) { this.kickAim = true; this.m.timeScale = 0.5; this.aim = { x: c.x + 30, y: c.y }; }
       else if (this.aim) this.executeKick(this.aim.x, this.aim.y);
     }
+  }
+
+  /**
+   * Pase que pide el usuario (flecha, tecla o tocando a un compañero). En el ROJO el delantero que la recibe de la punta
+   * está para chocar contra el hueco, con la línea lejos y atrás: el primer toque no la suelta, hay que insistir.
+   */
+  private userPass(t: Ent | null) {
+    const c = this.carrier;
+    if (!t) { sfx.bad(); return; }
+    if (c && c === this.crasher) {
+      const now = performance.now();
+      if (now - this.crashTap > 1300) {
+        this.crashTap = now;
+        this.m.float('¡A CHOCAR!', c.x, c.y, '#FFD54F');
+        this.m.float('OTRO TOQUE Y LA SUELTA', c.x, c.y - 3, '#FFFFFF');
+        sfx.bad();
+        return;
+      }
+    }
+    this.pass(t);
   }
 
   /** Toque en el ruck: empuja el pulso a nuestro favor (cuenta mientras el jugador está en el suelo). */
@@ -1655,6 +1723,8 @@ export class OpenPlay implements Mode {
     const p = this.play;
     const ok = (e: Ent | null | undefined): e is Ent => !!e && e !== c && e.canAct && e.state !== 'bound' && !this.isForward(c, e) && e.dist(c.x, c.y) <= 26;
     const des = this.designated();
+    // cruz: el 12 se la devuelve al 10 que se redobla, se toque al lado que se toque y aunque aún no le haya pasado por detrás
+    if (p?.active && p.call === 'cruz' && !p.looped && c.pos === 12 && des?.pos === 10 && des.canAct && des.state !== 'bound' && des.dist(c.x, c.y) <= 26) return des;
     // el que está casi detrás (el 10 en el negro) vale para los dos lados
     if (ok(des) && ((des.y - c.y) * side > 0 || Math.abs(des.y - c.y) < 1.8)) return des;
     // touch y maul: los delanteros están en la fila o agarrados; se saca para la línea o, si no hay nadie, para el 9
@@ -1664,7 +1734,7 @@ export class OpenPlay implements Mode {
       const pod = this.pods.find((p) => ok(p.tip) && (p.tip.y - c.y) * side > 1 && p.tip.dist(c.x, c.y) < 18);
       if (pod) return pod.tip;
     }
-    const decoy = p?.active ? (p.call === 'sombra' ? 13 : p.call === 'cruz' ? 12 : 0) : 0;
+    const decoy = p?.active && p.call === 'sombra' ? 13 : 0;
     let best: Ent | null = null, bs = 1e9;
     for (const e of m.user) {
       if (!ok(e) || e.pos === decoy || (line && e.pos < 9)) continue;

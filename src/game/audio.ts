@@ -1,4 +1,4 @@
-/** Efectos de sonido chiptune sintetizados con WebAudio (sin ficheros). */
+/** Efectos de sonido chiptune sintetizados con WebAudio; la grada, con grabaciones reales (public/assets/audio). */
 class Sfx {
   private ctx: AudioContext | null = null;
   enabled = true;
@@ -70,8 +70,12 @@ class Sfx {
   click() { this.tone(880, 0.03, 'square', 0.035); }
   good() { this.tone(523, 0.08, 'square', 0.05); this.tone(784, 0.12, 'square', 0.05, undefined, 0.08); }
   bad() { this.tone(300, 0.15, 'square', 0.05, 150); }
-  cheer() { this.noise(1.8, 0.12, 1200, 0.4, 0, 0.25); this.noise(1.2, 0.06, 2400, 0.6, 0.2, 0.2); this.vibrate([40, 40, 40]); crowd.roar(1); }
-  groan() { this.noise(1.0, 0.08, 500, 0.6, 0, 0.15); crowd.roar(0.4); }
+  /** Ánimo: con la grada real, grita la gente; sin ella (cinemáticas, audio sin cargar), un soplido sintetizado. */
+  cheer() {
+    if (!crowd.roar(1)) { this.noise(1.8, 0.12, 1200, 0.4, 0, 0.25); this.noise(1.2, 0.06, 2400, 0.6, 0.2, 0.2); }
+    this.vibrate([40, 40, 40]);
+  }
+  groan() { if (!crowd.live) this.noise(1.0, 0.08, 500, 0.6, 0, 0.15); crowd.roar(0.4); }
   fanfare() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.14, 'square', 0.06, undefined, i * 0.11)); }
   beat() { this.tone(220, 0.05, 'square', 0.04); }
 
@@ -82,77 +86,121 @@ class Sfx {
 
 export const sfx = new Sfx();
 
+/** Grada: de club (un grupo de aficionados animando) o de estadio (una selección fuera del Ceferino). */
+export type CrowdKind = 'club' | 'stadium';
+
+const AUDIO = `${import.meta.env.BASE_URL}assets/audio/`;
+/** Grabaciones reales (CC0, ver assets/audio/CREDITOS.txt): el murmullo de fondo, en bucle, y el grito de los ensayos. */
+const CROWD_FILES: Record<CrowdKind, { bed: string; shout: string }> = {
+  club: { bed: 'grada-club.mp3', shout: 'grito-club.mp3' },
+  stadium: { bed: 'grada-estadio.mp3', shout: 'grito-estadio.mp3' },
+};
+
 /**
- * Ambiente de estadio: murmullo continuo de la grada (ruido marrón filtrado con un oleaje lento)
- * que sube en las jugadas buenas. size: 0..1 según la gente que haya (el Ceferino es pequeño).
+ * Ambiente de la grada con grabaciones reales: el fondo suena en bucle (empieza en un punto al azar para que no se repita
+ * igual cada vez) y sube en las jugadas buenas; en los ensayos y los palos entra el grito de la gente. size: 0..1 según
+ * la gente que haya (el Ceferino es pequeño).
  */
 class Crowd {
   private src: AudioBufferSourceNode | null = null;
   private gain: GainNode | null = null;
-  private lfo: OscillatorNode | null = null;
   private base = 0.25;
-  /** Tamaño de grada pedido (si aún no había audio, arranca al desbloquearlo). */
-  private wanted: number | null = null;
+  private kind: CrowdKind = 'club';
+  /** Grada pedida (si aún no había audio o no se habían cargado las grabaciones, arranca en cuanto estén). */
+  private wanted: { size: number; kind: CrowdKind } | null = null;
+  private buffers = new Map<string, Promise<AudioBuffer | null>>();
+  private ready = new Map<string, AudioBuffer>();
+  /** Cuenta los arranques y paradas: una grabación que termina de cargar tarde no arranca una grada ya parada. */
+  private gen = 0;
+  private shoutAt = -10;
 
-  start(size = 0.6) {
-    this.wanted = size;
-    try { this.play(size); } catch { this.src = null; this.gain = null; this.lfo = null; /* sin grada */ }
+  start(size = 0.6, kind: CrowdKind = 'club') {
+    this.wanted = { size, kind };
+    try { this.play(size, kind); } catch { this.src = null; this.gain = null; /* sin grada */ }
   }
 
-  private play(size: number) {
+  /** Descarga y decodifica una grabación (una sola vez); null si el navegador no puede. */
+  private load(ctx: AudioContext, file: string): Promise<AudioBuffer | null> {
+    let p = this.buffers.get(file);
+    if (!p) {
+      p = fetch(AUDIO + file)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+        // (la forma con callbacks también vale en los Safari antiguos)
+        .then((ab) => new Promise<AudioBuffer | null>((res) => ctx.decodeAudioData(ab, res, () => res(null))))
+        .then((b) => { if (b) this.ready.set(file, b); return b; })
+        .catch(() => { this.buffers.delete(file); return null; });
+      this.buffers.set(file, p);
+    }
+    return p;
+  }
+
+  private play(size: number, kind: CrowdKind) {
     const ctx = sfx.audioCtx();
     if (!ctx || this.src || !sfx.enabled) return;
     if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-    // murmullo de fondo audible en el móvil (~-30 dB), por debajo de los efectos; el Ceferino, algo más flojo
-    this.base = 0.2 + size * 0.2;
-    const len = Math.floor(ctx.sampleRate * 3);
-    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = buf.getChannelData(ch);
-      let last = 0;
-      for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.2; }
-      // fundido del final con el principio para que el bucle no haga clic
-      const f = Math.floor(ctx.sampleRate * 0.05);
-      for (let i = 0; i < f; i++) { const k = i / f; d[len - f + i] = d[len - f + i] * (1 - k) + d[i] * k; }
+    const files = CROWD_FILES[kind];
+    const bed = this.ready.get(files.bed);
+    if (!bed) {
+      const gen = this.gen;
+      this.load(ctx, files.bed).then((b) => { if (b && gen === this.gen && this.wanted) this.start(this.wanted.size, this.wanted.kind); });
+      return;
     }
+    void this.load(ctx, files.shout);
+    this.kind = kind;
+    // murmullo de fondo audible en el móvil (~-30 dB), por debajo de los efectos; el Ceferino, algo más flojo y el
+    // estadio, más lleno
+    this.base = kind === 'stadium' ? 0.42 : 0.2 + size * 0.2;
     const src = ctx.createBufferSource();
-    src.buffer = buf; src.loop = true;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 650; bp.Q.value = 0.5;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+    src.buffer = bed; src.loop = true;
+    // (sin los bordes: el mp3 puede traer un silencio de relleno que haría un hueco en cada vuelta)
+    src.loopStart = 0.03; src.loopEnd = bed.duration - 0.03;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, ctx.currentTime);
     g.gain.linearRampToValueAtTime(this.base, ctx.currentTime + 1.5);
-    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.11;
-    const lg = ctx.createGain(); lg.gain.value = this.base * 0.35;
-    lfo.connect(lg).connect(g.gain);
-    src.connect(bp).connect(lp).connect(g).connect(ctx.destination);
-    src.start(); lfo.start();
-    this.src = src; this.gain = g; this.lfo = lfo;
+    src.connect(g).connect(ctx.destination);
+    src.start(0, 0.03 + Math.random() * (bed.duration - 0.1));
+    this.src = src; this.gain = g;
   }
 
-  /** La grada se viene arriba (k: 0..1). */
-  roar(k = 1) {
+  /** La grada se viene arriba (k: 0..1). Con k alto (ensayo, palos) grita; devuelve si ha sonado el grito. */
+  roar(k = 1): boolean {
     const ctx = sfx.audioCtx();
-    if (!ctx || !this.gain) return;
+    if (!ctx || !this.gain) return false;
     const t = ctx.currentTime;
     this.gain.gain.cancelScheduledValues(t);
-    this.gain.gain.setTargetAtTime(this.base * (1 + 2.6 * k), t, 0.12);
-    this.gain.gain.setTargetAtTime(this.base, t + 1.4 + k, 0.9);
+    this.gain.gain.setTargetAtTime(this.base * (1 + 1.4 * k), t, 0.15);
+    this.gain.gain.setTargetAtTime(this.base, t + 1.2 + k, 0.9);
+    const shout = this.ready.get(CROWD_FILES[this.kind].shout);
+    if (k < 0.8 || !shout || t - this.shoutAt < 2.5) return false;
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = shout;
+      const g = ctx.createGain();
+      g.gain.value = Math.min(1, this.base * 2.2 * k);
+      src.connect(g).connect(ctx.destination);
+      src.start();
+      this.shoutAt = t;
+      return true;
+    } catch { return false; }
   }
 
+  /** ¿Suena la grada de verdad? (si no, los efectos de ánimo ponen su ruido sintetizado) */
+  get live() { return !!this.gain; }
+
   /** Si el partido pidió la grada antes de haber audio, que suene ya. */
-  resume() { if (this.wanted != null && !this.src) this.start(this.wanted); }
+  resume() { if (this.wanted != null && !this.src) this.start(this.wanted.size, this.wanted.kind); }
 
   stop() {
     this.wanted = null;
+    this.gen++;
     const ctx = sfx.audioCtx();
     if (!ctx || !this.src) return;
-    const src = this.src, lfo = this.lfo, g = this.gain!;
+    const src = this.src, g = this.gain!;
     const t = ctx.currentTime;
     g.gain.cancelScheduledValues(t);
     g.gain.setTargetAtTime(0.0001, t, 0.25);
-    try { src.stop(t + 1.2); lfo?.stop(t + 1.2); } catch { /* ya parado */ }
-    this.src = null; this.gain = null; this.lfo = null;
+    try { src.stop(t + 1.2); } catch { /* ya parado */ }
+    this.src = null; this.gain = null;
   }
 }
 

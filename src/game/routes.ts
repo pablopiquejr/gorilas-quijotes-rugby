@@ -60,15 +60,18 @@ export function playRoutes(call: PlayCall, f: RouteFrom): Route[] {
       run(14, wings[0], 'ball', [5.5, 0]);
       break;
     case 'cruz':
-      run(10, p10, 'run', [2.6, 0]);
-      near(12, p12, p10, 'decoy', [3, 3], [5, -1.4]); // se cruza por delante del 10
-      run(13, p13, 'ball', [4.6, 0]);
+      // el 10 se la da al 12, que se lanza hacia dentro; el 10 se redobla por su espalda y se la devuelve; luego, al 13
+      run(12, p12, 'run', [3, 0], [5.4, -2.5]);
+      if (p10 && p12) out.push({ n: 10, role: 'ball', pod, pts: [p10, { x: p10.x + 2.4, y: p10.y }, { x: p12.x + 2.6, y: p12.y + 0.4 * s }, { x: p12.x + 5, y: p12.y + 2.6 * s }] });
+      run(13, p13, 'run', [4.2, -2]);
       run(14, wings[0], 'run', [3.8, 0]);
       break;
     case 'sombra':
+      // el 13 se cruza desde fuera hasta pegarse al 10, como si fuera a quitarle el balón (señuelo); el 12, hondo, la
+      // recibe por su espalda
       run(10, p10, 'run', [2.6, 0]);
-      near(13, p13, p10, 'decoy', [3.4, 7.6], [5, 3.4]);
-      near(12, p12, p10, 'ball', [1, 6.8], [4.4, 7.4]);
+      near(13, p13, p10, 'decoy', [2.4, 1.8], [5, 1.8]);
+      near(12, p12, p10, 'ball', [-1.4, 6.8], [3.4, 7.2]);
       break;
     case 'zaguero':
       run(10, p10, 'run', [2.6, 0]);

@@ -7,8 +7,10 @@
  *  - fuenlabrada: el 10 se pone para recibir del 9 y la tripleta espera por fuera de él: del 9 al 10 y del 10 a la punta, que carga.
  * Línea (tres cuartos):
  *  - heineken: jugar a la mano: el balón va de mano en mano por la línea (10, 12, 13 y ala). Es la de serie.
- *  - cruz:     el 12 se cruza hacia dentro por delante del 10 (señuelo) y el 10 abre a la línea, al 13, por detrás de él.
- *  - sombra:   el 13 se lanza por delante (señuelo) y el 10 se la da al 12 por la espalda del 13.
+ *  - cruz:     redoble: el 10 se la da al 12, que se lanza hacia dentro, hacia el 10; el 10 se redobla por su espalda y el 12
+ *              se la devuelve (con el pase a cualquier lado). La línea espera para el pase que sale del redoble, al 13.
+ *  - sombra:   el 13 sale por fuera del 12 y se cruza, plano, hasta pegarse al 10, como si fuera a quitarle el balón
+ *              (señuelo), y el 10 se la da al 12, más hondo, por la espalda del 13.
  *  - zaguero:  como heineken, pero cuando le llega al 12 se lanza el 15 entre los dos centros y la recibe él.
  *
  * Cuándo se eligen:
@@ -29,15 +31,15 @@ export const DEFAULT_LINE: PlayCall = 'heineken';
 export const isPodPlay = (c: PlayCall) => POD_PLAYS.includes(c);
 
 const GQJ: Record<PlayCall, string> = { rojo: 'ROJO', negro: 'NEGRO', fuenlabrada: 'FUENLABRADA', heineken: 'HEINEKEN', cruz: 'CRUZ', sombra: 'SOMBRA', zaguero: 'ZAGUERO' };
-const GENERIC: Record<PlayCall, string> = { rojo: 'TRIPLETA', negro: 'DETRÁS', fuenlabrada: '10 Y TRIPLETA', heineken: 'A LA MANO', cruz: 'CRUCE', sombra: 'SEÑUELO', zaguero: 'ENTRA EL 15' };
+const GENERIC: Record<PlayCall, string> = { rojo: 'TRIPLETA', negro: 'DETRÁS', fuenlabrada: '10 Y TRIPLETA', heineken: 'A LA MANO', cruz: 'REDOBLE', sombra: 'SEÑUELO', zaguero: 'ENTRA EL 15' };
 
 const HELP: Record<PlayCall, string> = {
-  rojo: 'La punta se la da al gordo de fuera, que entra lanzado',
+  rojo: 'La punta se la da al gordo de fuera, que entra a chocar',
   negro: 'La punta la suelta por detrás al 10 y juega la línea',
   fuenlabrada: 'Del 9 al 10 y del 10 a la tripleta, que carga por fuera',
   heineken: 'A la mano: de mano en mano hasta el ala',
-  cruz: 'El 12 se cruza por dentro y el 10 abre por detrás de él',
-  sombra: 'El 13 se lanza por delante y la recibe el 12 por su espalda',
+  cruz: 'Al 12, que va hacia dentro, y vuelta al 10, que se redobla',
+  sombra: 'El 13 se cruza hasta el 10 y el 12 la recibe por su espalda',
   zaguero: 'A la mano hasta el 12: ahí se lanza el zaguero y la recibe',
 };
 

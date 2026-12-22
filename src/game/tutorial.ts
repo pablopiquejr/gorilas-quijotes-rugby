@@ -300,7 +300,7 @@ export class TutorialDirector implements Director {
   /** Empieza: todos en el campo y el árbitro presentándose. */
   begin() {
     const m = this.m;
-    crowd.start(m.crowdSize);
+    crowd.start(m.crowdSize, m.crowdKind);
     sfx.whistle(true);
     m.hudLabel = 'TUTORIAL';
     m.ball.holder = null; m.ball.state = 'dead'; m.ball.x = 50; m.ball.y = 35; m.ball.z = 0;

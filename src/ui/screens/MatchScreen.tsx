@@ -69,7 +69,7 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
   useEffect(() => {
     const mm = matchRef.current;
     if (!mm) return;
-    if (overlay) crowd.stop(); else crowd.start(mm.crowdSize);
+    if (overlay) crowd.stop(); else crowd.start(mm.crowdSize, mm.crowdKind);
   }, [overlay]);
 
   const resume = () => { if (m) { m.paused = false; setOverlay(null); goFullscreen(); sfx.click(); } };
