@@ -28,6 +28,8 @@ export interface Mode {
   focus?(): { x: number; y: number; lead: number };
   /** Plano corto del campo: aumento y punto de la pantalla en el centro. */
   zoom?(): { k: number; x: number; y: number } | null;
+  /** Cámara alejada (menos de 1): se ve más campo. El saque de centro enseña el campo a todo lo ancho. */
+  viewK?(): number;
   renderUnder?(ctx: CanvasRenderingContext2D): void;
   renderOver?(ctx: CanvasRenderingContext2D): void;
   renderOverlay?(ctx: CanvasRenderingContext2D): void;
@@ -226,6 +228,10 @@ export class Match {
   standFans: Fan[] = [];
   theme: StadiumTheme;
   cam = { x: 0, y: 0 };
+  /** Aumento de la cámara (1 normal; menos, alejada). */
+  camK = 1;
+  /** Dibujando el mundo (ya escalado por camK): toScreen da píxeles sin escalar. */
+  private worldPass = false;
   /** Lado abierto de la última fase (para mantener la línea entre rucks). */
   lastSide: 1 | -1 | undefined;
   score: [number, number] = [0, 0];
@@ -676,12 +682,12 @@ export class Match {
     if (this.theme.isCeferino) updateSmoke(this.smoke, wx(117, 30), wy(30), dtReal, () => this.rng.next());
     this.flash = Math.max(0, this.flash - dtReal);
     // Cámara
-    const f = this.mode.focus ? this.mode.focus() : { x: this.ball.x, y: this.ball.y, lead: 60 };
-    const tx = clamp(wx(f.x, f.y) - VIEW_W / 2 + f.lead, 0, WORLD_W - VIEW_W);
-    const ty = clamp(wy(f.y) - PLAY_H / 2 - 10, 0, WORLD_H - PLAY_H);
     const k = Math.min(1, dtReal * 5);
-    this.cam.x = lerp(this.cam.x, tx, k);
-    this.cam.y = lerp(this.cam.y, ty, k);
+    const zk = this.mode.viewK?.() ?? 1;
+    this.camK = Math.abs(this.camK - zk) < 0.002 ? zk : lerp(this.camK, zk, Math.min(1, dtReal * 3));
+    const t = this.camTarget();
+    this.cam.x = lerp(this.cam.x, t.x, k);
+    this.cam.y = lerp(this.cam.y, t.y, k);
     this.director?.update(dtReal);
   }
 
@@ -696,19 +702,32 @@ export class Match {
     if (Math.abs(r.vx) < 0.4) r.facing = b.x >= r.x ? 1 : -1;
   }
 
-  snapCamera() {
+  /** Esquina de la cámara (px de mundo) para el foco del modo, con lo que se ve según el aumento. */
+  private camTarget() {
     const f = this.mode.focus ? this.mode.focus() : { x: this.ball.x, y: this.ball.y, lead: 60 };
-    this.cam.x = clamp(wx(f.x, f.y) - VIEW_W / 2 + f.lead, 0, WORLD_W - VIEW_W);
-    this.cam.y = clamp(wy(f.y) - PLAY_H / 2 - 10, 0, WORLD_H - PLAY_H);
+    const vw = VIEW_W / this.camK, vh = PLAY_H / this.camK;
+    return {
+      x: clamp(wx(f.x, f.y) - vw / 2 + f.lead, 0, WORLD_W - vw),
+      y: clamp(wy(f.y) - vh / 2 - 10, 0, Math.max(0, WORLD_H - vh)),
+    };
+  }
+
+  snapCamera() {
+    this.camK = this.mode.viewK?.() ?? 1;
+    const t = this.camTarget();
+    this.cam.x = t.x; this.cam.y = t.y;
   }
 
   // ------------------------------------------------------------------ coordenadas
   /** Metros -> píxel de pantalla (incluye HUD). */
   toScreen(x: number, y: number, z = 0) {
-    return { sx: wx(x, y) - this.cam.x, sy: wy(y) - this.cam.y + HUD_H - z * PX_Z };
+    const sx = wx(x, y) - this.cam.x, sy = wy(y) - this.cam.y - z * PX_Z;
+    // con la cámara alejada, el mundo se dibuja escalado; lo de encima (paneles, toques) va en píxeles de pantalla
+    const k = this.worldPass ? 1 : this.camK;
+    return { sx: sx * k, sy: sy * k + HUD_H };
   }
   toWorld(sx: number, sy: number) {
-    return toMeters(sx + this.cam.x, sy - HUD_H + this.cam.y);
+    return toMeters(sx / this.camK + this.cam.x, (sy - HUD_H) / this.camK + this.cam.y);
   }
 
   // ------------------------------------------------------------------ render
@@ -727,8 +746,13 @@ export class Match {
         ctx.translate(Math.round(VIEW_W / 2), HUD_H + PLAY_H / 2);
         ctx.scale(zoom.k, zoom.k);
         ctx.translate(-zoom.x, -zoom.y);
+      } else if (this.camK !== 1) {
+        ctx.translate(0, HUD_H);
+        ctx.scale(this.camK, this.camK);
+        ctx.translate(0, -HUD_H);
       }
-      this.renderWorld(ctx);
+      this.worldPass = true;
+      try { this.renderWorld(ctx); } finally { this.worldPass = false; }
       ctx.restore();
     }
     ctx.save();
@@ -752,12 +776,14 @@ export class Match {
 
   renderWorld(ctx: CanvasRenderingContext2D) {
     const cx = Math.round(this.cam.x), cy = Math.round(this.cam.y);
+    // con la cámara alejada se ve más mundo (sin pasarse del estadio)
+    const vw = Math.min(WORLD_W - cx, Math.ceil(VIEW_W / this.camK)), vh = Math.min(WORLD_H - cy, Math.ceil(PLAY_H / this.camK));
     ctx.save();
     ctx.translate(0, HUD_H);
-    ctx.drawImage(this.stadium, cx, cy, VIEW_W, PLAY_H, 0, 0, VIEW_W, PLAY_H);
+    ctx.drawImage(this.stadium, cx, cy, vw, vh, 0, 0, vw, vh);
     for (const f of this.standFans) {
       const fx = f.x - cx;
-      if (fx > -8 && fx < VIEW_W + 8) drawFan(ctx, fx, f.y - cy, f, this.t);
+      if (fx > -8 && fx < vw + 8) drawFan(ctx, fx, f.y - cy, f, this.t);
     }
     // Marcador del estadio
     const u = this.cfg.userTeam.teamId, o = this.cfg.oppTeam.teamId;

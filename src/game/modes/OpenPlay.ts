@@ -1206,6 +1206,26 @@ export class OpenPlay implements Mode {
     this.m.userBall(r.x, r.y, 'ruck', false, next);
   }
 
+  /** Con el panel del primer ruck abierto también se puede jugar rápido sin elegir nada: pase, patada o joystick. */
+  private choiceDown(x: number, y: number, id: number) {
+    for (const cb of this.choiceBtns) if (hit(cb.b, x, y, 3)) { this.setChoice(cb.call); return; }
+    if (x >= CH.x && x <= CH.x + CH.w && y >= CH.y && y <= CH.y + CH.h) return;
+    if (hit(this.passL, x, y) || hit(this.passR, x, y) || hit(this.kickBtn, x, y)) { this.quickPlay()?.pointerDown(x, y, id); return; }
+    // el joystick se arma ya, pero el balón sale solo al arrastrar (un toque suelto no lo saca)
+    if (!this.joy && this.inJoy(x, y)) this.joy = { id, x, y, nx: 0, ny: 0, target: null };
+  }
+
+  /** Sale el balón del primer ruck sin jugada (aprovechar el hueco). Devuelve la jugada nueva, ya en vivo. */
+  private quickPlay(): OpenPlay | null {
+    const r = this.ruck;
+    if (!r?.choose) return null;
+    r.choose = null; r.picked = null;
+    sfx.click();
+    this.releaseRuck(r);
+    const nm = this.m.mode;
+    return nm instanceof OpenPlay && nm !== this ? nm : null;
+  }
+
   private choiceTap(x: number, y: number) {
     const ch = this.ruck?.choose;
     if (!ch) return;
@@ -1673,13 +1693,17 @@ export class OpenPlay implements Mode {
     const l = Math.hypot(dx, dy);
     if (l > 1) { dx /= l; dy /= l; }
     j.nx = dx; j.ny = dy;
-    if (Math.hypot(dx, dy) > 0.3) this.pickAndGo();
+    if (Math.hypot(dx, dy) > 0.3) {
+      if (this.sub === 'ruck' && this.ruck?.choose) { this.quickPlay()?.setJoy(x, y); return; }
+      this.pickAndGo();
+    }
   }
 
   private get holding() { return this.sub === 'live' && !!this.carrier && this.m.ball.holder === this.carrier; }
 
   pointerDown(x: number, y: number, id = 0) {
     const m = this.m;
+    if (this.sub === 'ruck' && this.ruck?.choose) { this.choiceDown(x, y, id); return; }
     // joystick: sale donde se pone el dedo y manda al arrastrar (un toque suelto no saca el balón del ruck ni del maul).
     // Con él ya cogido, otro dedo en ese lado puede tocar a un compañero para pasársela
     if (this.sub === 'live' && !this.joy && this.inJoy(x, y)) { this.startJoy(x, y, id); return; }
@@ -2004,7 +2028,7 @@ export class OpenPlay implements Mode {
     const ch = this.ruck!.choose!;
     const { x, y, w, h } = CH;
     this.placeChoice();
-    ctx.fillStyle = 'rgba(5,5,5,0.88)';
+    ctx.fillStyle = 'rgba(5,5,5,0.6)'; // se ve a los jugadores de detrás
     ctx.fillRect(x, y, w, h);
     ctx.fillStyle = '#FFD54F';
     ctx.fillRect(x, y, w, 2);
@@ -2046,15 +2070,17 @@ export class OpenPlay implements Mode {
     const m = this.m;
     // botones pegados al borde derecho (la vista puede ensancharse)
     this.kickBtn.x = VIEW_W - KICK_X; this.passL.x = VIEW_W - 64; this.passR.x = VIEW_W - 64;
-    if (this.sub === 'live' && (this.holding || this.joy)) this.drawJoystick(ctx);
-    if (this.holding) {
+    // con el panel del primer ruck abierto, los mandos siguen ahí para jugar rápido sin elegir
+    const choosing = this.sub === 'ruck' && !!this.ruck?.choose;
+    if ((this.sub === 'live' && (this.holding || this.joy)) || choosing) this.drawJoystick(ctx);
+    if (this.holding || choosing) {
       this.kickBtn.label = this.maul ? 'EMPUJA' : this.kickAim ? 'CANCELAR' : 'PATADA';
       this.kickBtn.color = this.kickAim ? '#555' : this.maul && Math.abs(this.maulCursor(this.maul) - 0.5) * MAUL_W < this.maul.zone ? '#43B65A' : '#1E7F43';
       drawButton(ctx, this.kickBtn);
       if (this.maul) this.drawMaul(ctx);
       if (!this.kickAim) {
         for (const [btn, side] of [[this.passL, -1], [this.passR, 1]] as const) {
-          const ok = !!this.bestOption(side);
+          const ok = choosing || !!this.bestOption(side);
           btn.color = ok ? (side < 0 ? PASS_L : PASS_R) : '#3A3A44';
           btn.ink = ok && side > 0 ? '#1A1A1A' : undefined;
           drawButton(ctx, btn);

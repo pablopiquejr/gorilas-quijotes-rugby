@@ -102,6 +102,7 @@ export class ArrangeMode implements Mode {
     this.build();
   }
 
+  viewK() { return this.next.viewK?.() ?? 1; }
   focus() { return this.next.focus ? this.next.focus() : { x: this.m.ball.x, y: this.m.ball.y, lead: 0 }; }
   hudRight() { return this.title; }
 

@@ -1,6 +1,6 @@
 import type { Match, Mode } from '../Match';
 import type { Ent } from '../entities';
-import { G, VIEW_W } from '../constants';
+import { G, PLAY_H, VIEW_W, WORLD_H } from '../constants';
 import { clamp } from '../rng';
 import { sfx } from '../audio';
 import { dotted, ellipse, text, textOutline } from '../render/draw';
@@ -61,6 +61,9 @@ export class KickOff implements Mode {
     if (this.state === 'wait') return { x: this.x0 + this.dir * 12, y: 35, lead: 0 };
     return { x: b.x, y: b.y, lead: 0 };
   }
+
+  /** Saque de centro: la cámara se aleja para que se vea el campo de banda a banda (vuelve al recogerla). */
+  viewK() { return this.kind === 'kickoff' && this.state !== 'done' ? PLAY_H / WORLD_H : 1; }
 
   hudRight() { return this.kind === 'kickoff' ? 'SAQUE DE CENTRO' : 'SAQUE DE 22'; }
 
