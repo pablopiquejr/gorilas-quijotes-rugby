@@ -124,17 +124,52 @@ export class GoalKick implements Mode {
     });
   }
 
-  private kick(dx: number, dy: number, dtMs: number) {
+  /** Hacia dónde va (y con qué velocidad) un deslizamiento: la dirección es justo la de la línea que se ve al apuntar,
+   *  que llega a la línea de palos en el punto marcado. noise: el pie del pateador (según su PAT). */
+  private launch(dx: number, dy: number, dtMs: number, noise: boolean) {
     const k = this.kicker.attr.kicking;
-    const rng = this.m.rng;
     const len = Math.hypot(dx, dy);
     const power = clamp((len / 150) * (0.85 + clamp(220 / Math.max(80, dtMs), 0, 1.2) * 0.25), 0.15, 1.25);
     const maxRange = 30 + k * 4.5;
     const range = power * maxRange;
     const angle = (35 * Math.PI) / 180;
     const v = Math.sqrt((range * G) / Math.sin(2 * angle));
-    const aim = Math.atan2(this.offset, this.dist) + (Math.atan2(dx, -dy) - this.postsAngle()) * 0.45 + rng.normal(0, 0.012 + (11 - k) * 0.006);
-    this.vel = { d: v * Math.cos(angle) * Math.cos(aim), l: v * Math.cos(angle) * Math.sin(aim), h: v * Math.sin(angle) };
+    const aim = Math.atan2(this.aimL(dx, dy), this.dist) + (noise ? this.m.rng.normal(0, 0.01 + (11 - k) * 0.005) : 0);
+    return { d: v * Math.cos(angle) * Math.cos(aim), l: v * Math.cos(angle) * Math.sin(aim), h: v * Math.sin(angle) };
+  }
+
+  /** Punto lateral (m) de la línea de palos al que apunta el deslizamiento: donde la recta del dedo, trazada desde el
+   *  tee, corta la base de los palos en pantalla. */
+  private aimL(dx: number, dy: number) {
+    const ang = clamp(Math.atan2(dx, -dy), -1.35, 1.35);
+    const tee = this.proj(0, 0, 0), base = this.proj(this.dist, 0, 0);
+    const x = tee.x + Math.tan(ang) * (tee.y - base.y);
+    return (x - (VIEW_W / 2 - this.pan)) / base.s;
+  }
+
+  /** Vuelo previsto sin viento ni fallo del pie: hasta la línea de palos o hasta que cae. */
+  private predict(dx: number, dy: number, dtMs: number) {
+    const v = this.launch(dx, dy, dtMs, false);
+    const b = { d: 0, l: 0, h: 0.15 };
+    const pts: { d: number; l: number; h: number }[] = [];
+    for (let i = 0; i < 400; i++) {
+      const st = 0.02;
+      v.h -= G * st;
+      const pd = b.d, pl = b.l, ph = b.h;
+      b.d += v.d * st; b.l += v.l * st; b.h += v.h * st;
+      if (b.d >= this.dist) {
+        const k = (this.dist - pd) / Math.max(1e-6, b.d - pd);
+        pts.push({ d: this.dist, l: pl + (b.l - pl) * k, h: ph + (b.h - ph) * k });
+        break;
+      }
+      if (b.h <= 0) { pts.push({ d: b.d, l: b.l, h: 0 }); break; }
+      pts.push({ ...b });
+    }
+    return pts;
+  }
+
+  private kick(dx: number, dy: number, dtMs: number) {
+    this.vel = this.launch(dx, dy, dtMs, true);
     this.ball = { d: 0, l: 0, h: 0.15 };
     this.state = 'flight';
     this.t = 0;
@@ -290,8 +325,29 @@ export class GoalKick implements Mode {
       if (this.start && this.cur) {
         dotted(ctx, this.start.x, this.start.y, this.cur.x, this.cur.y, '#FFD54F', 3);
         const dx = this.cur.x - this.start.x, dy = this.cur.y - this.start.y;
-        const ang = Math.atan2(dx, -dy);
-        dotted(ctx, tee.x, tee.y, tee.x + Math.sin(ang) * 160, tee.y - Math.cos(ang) * 160, 'rgba(255,255,255,0.6)', 5);
+        if (dy < -6) {
+          // dirección: la recta desde el tee hasta el punto de la línea de palos al que se apunta
+          const l = this.aimL(dx, dy);
+          const g = this.proj(this.dist, l, 0);
+          dotted(ctx, tee.x, tee.y, g.x, g.y, 'rgba(255,255,255,0.6)', 5);
+          // vuelo previsto (sin viento): llega o se queda corta, y por dónde cruza la línea de palos
+          const pts = this.predict(dx, dy, performance.now() - this.start.t);
+          ctx.fillStyle = 'rgba(255,213,79,0.85)';
+          pts.forEach((p, i) => { if (i % 3 === 0) { const q = this.proj(p.d, p.l, p.h); ctx.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 1, 2, 2); } });
+          const end = pts[pts.length - 1];
+          if (end) {
+            const q = this.proj(end.d, end.l, end.h);
+            const reach = end.d >= this.dist - 0.01;
+            const ok = reach && Math.abs(end.l - this.offset) < POST_HALF - 0.1 && end.h > CROSSBAR;
+            const col = ok ? '#7CFC6A' : '#FF5252';
+            const qx = Math.round(q.x), qy = Math.round(q.y);
+            ctx.fillStyle = '#000';
+            ctx.fillRect(qx - 5, qy - 1, 11, 3); ctx.fillRect(qx - 1, qy - 5, 3, 11);
+            ctx.fillStyle = col;
+            ctx.fillRect(qx - 4, qy, 9, 1); ctx.fillRect(qx, qy - 4, 1, 9);
+            if (!reach) textOutline(ctx, 'CORTA', clamp(qx, 30, VIEW_W - 30), qy - 14, col, '#000', 'center', false);
+          }
+        }
       } else {
         const bob = Math.round(Math.sin(this.t * 5) * 3);
         const cx = free.al === 'right' ? Math.min((free.x0 + free.x1) / 2, free.x0 + 90) : Math.max((free.x0 + free.x1) / 2, free.x1 - 90);
@@ -323,7 +379,7 @@ export class GoalKick implements Mode {
     if (!down || this.state !== 'aim') return;
     if (code === 'Space' || code === 'Enter') {
       // Teclado: apunta automáticamente a palos con potencia estimada
-      const need = (this.dist + 6) / (30 + this.kicker.attr.kicking * 4.5);
+      const need = (Math.hypot(this.dist, this.offset) + 6) / (30 + this.kicker.attr.kicking * 4.5);
       const L = clamp(need, 0.3, 1.2) * 150;
       const a = this.postsAngle();
       this.kick(Math.sin(a) * L, -Math.cos(a) * L, 220);

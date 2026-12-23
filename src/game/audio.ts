@@ -72,10 +72,14 @@ class Sfx {
   bad() { this.tone(300, 0.15, 'square', 0.05, 150); }
   /** Ánimo: con la grada real, grita la gente; sin ella (cinemáticas, audio sin cargar), un soplido sintetizado. */
   cheer() {
-    if (!crowd.roar(1)) { this.noise(1.8, 0.12, 1200, 0.4, 0, 0.25); this.noise(1.2, 0.06, 2400, 0.6, 0.2, 0.2); }
+    if (!crowd.react('cheer', 1)) { this.noise(1.8, 0.12, 1200, 0.4, 0, 0.25); this.noise(1.2, 0.06, 2400, 0.6, 0.2, 0.2); }
     this.vibrate([40, 40, 40]);
   }
-  groan() { if (!crowd.live) this.noise(1.0, 0.08, 500, 0.6, 0, 0.15); crowd.roar(0.4); }
+  groan(k = 0.8) { if (!crowd.react('groan', k)) this.noise(1.0, 0.08, 500, 0.6, 0, 0.15); }
+  /** Pitada de la grada (golpe en contra). */
+  boo() { crowd.react('boo', 0.8); }
+  /** «¡Uy!» de la grada: rotura, susto, casi. */
+  ooh(k = 0.7) { crowd.react('ooh', k); }
   fanfare() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.14, 'square', 0.06, undefined, i * 0.11)); }
   beat() { this.tone(220, 0.05, 'square', 0.04); }
 
@@ -90,16 +94,19 @@ export const sfx = new Sfx();
 export type CrowdKind = 'club' | 'stadium';
 
 const AUDIO = `${import.meta.env.BASE_URL}assets/audio/`;
-/** Grabaciones reales (CC0, ver assets/audio/CREDITOS.txt): el murmullo de fondo, en bucle, y el grito de los ensayos. */
-const CROWD_FILES: Record<CrowdKind, { bed: string; shout: string }> = {
-  club: { bed: 'grada-club.mp3', shout: 'grito-club.mp3' },
-  stadium: { bed: 'grada-estadio.mp3', shout: 'grito-estadio.mp3' },
+/** Reacciones de la gente: celebración, «¡uy!» (casi, o un susto), queja y pitada. */
+export type CrowdReaction = 'cheer' | 'ooh' | 'groan' | 'boo';
+/** Grabaciones reales (CC0, ver assets/audio/CREDITOS.txt): el fondo en bucle y una por reacción. */
+const CROWD_FILES: Record<CrowdKind, { bed: string } & Record<CrowdReaction, string>> = {
+  club: { bed: 'grada-club.mp3', cheer: 'grito-club.mp3', ooh: 'uy.mp3', groan: 'queja-club.mp3', boo: 'pitos-club.mp3' },
+  stadium: { bed: 'grada-estadio.mp3', cheer: 'grito-estadio.mp3', ooh: 'uy.mp3', groan: 'queja-estadio.mp3', boo: 'pitos-estadio.mp3' },
 };
 
 /**
- * Ambiente de la grada con grabaciones reales: el fondo suena en bucle (empieza en un punto al azar para que no se repita
- * igual cada vez) y sube en las jugadas buenas; en los ensayos y los palos entra el grito de la gente. size: 0..1 según
- * la gente que haya (el Ceferino es pequeño).
+ * Ambiente de la grada con grabaciones reales. El fondo es un murmullo bajo en bucle (empieza en un punto al azar) que
+ * sube con la tensión del juego (el balón cerca de una línea de ensayo) y se apaga cuando no pasa nada. Encima entran las
+ * reacciones: celebración en los ensayos y los palos, «¡uy!» en las roturas y los sustos, queja en los errores y los
+ * puntos rivales (y después, un rato de silencio) y pitada a los golpes en contra. size: 0..1 según la gente que haya.
  */
 class Crowd {
   private src: AudioBufferSourceNode | null = null;
@@ -112,7 +119,13 @@ class Crowd {
   private ready = new Map<string, AudioBuffer>();
   /** Cuenta los arranques y paradas: una grabación que termina de cargar tarde no arranca una grada ya parada. */
   private gen = 0;
-  private shoutAt = -10;
+  /** Última vez que sonó cada reacción (no se pisan). */
+  private lastAt: Record<CrowdReaction, number> = { cheer: -10, ooh: -10, groan: -10, boo: -10 };
+  /** Hasta cuándo manda una reacción sobre el nivel del fondo. */
+  private holdUntil = 0;
+  /** Tensión del juego (0 = calma, 1 = a punto de ensayo), suavizada. */
+  private tens = 0;
+  private level = 0;
 
   start(size = 0.6, kind: CrowdKind = 'club') {
     this.wanted = { size, kind };
@@ -145,44 +158,96 @@ class Crowd {
       this.load(ctx, files.bed).then((b) => { if (b && gen === this.gen && this.wanted) this.start(this.wanted.size, this.wanted.kind); });
       return;
     }
-    void this.load(ctx, files.shout);
+    for (const r of ['cheer', 'ooh', 'groan', 'boo'] as const) void this.load(ctx, files[r]);
     this.kind = kind;
-    // murmullo de fondo audible en el móvil (~-30 dB), por debajo de los efectos; el Ceferino, algo más flojo y el
-    // estadio, más lleno
-    this.base = kind === 'stadium' ? 0.42 : 0.2 + size * 0.2;
+    // murmullo de fondo bajo, por debajo de los efectos; el estadio (que canta sin parar) algo más flojo en calma
+    this.base = kind === 'stadium' ? 0.26 : 0.22 + size * 0.2;
+    this.tens = 0;
+    this.holdUntil = 0;
+    this.level = this.base * 0.8;
     const src = ctx.createBufferSource();
     src.buffer = bed; src.loop = true;
     // (sin los bordes: el mp3 puede traer un silencio de relleno que haría un hueco en cada vuelta)
     src.loopStart = 0.03; src.loopEnd = bed.duration - 0.03;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.linearRampToValueAtTime(this.base, ctx.currentTime + 1.5);
+    g.gain.linearRampToValueAtTime(this.level, ctx.currentTime + 1.5);
     src.connect(g).connect(ctx.destination);
     src.start(0, 0.03 + Math.random() * (bed.duration - 0.1));
     this.src = src; this.gain = g;
   }
 
-  /** La grada se viene arriba (k: 0..1). Con k alto (ensayo, palos) grita; devuelve si ha sonado el grito. */
-  roar(k = 1): boolean {
+  /** Lleva el fondo a un nivel (relativo a base) en unos segundos. */
+  private toLevel(f: number, tau: number, at?: number) {
+    const ctx = sfx.audioCtx();
+    if (!ctx || !this.gain) return;
+    const t = at ?? ctx.currentTime;
+    this.gain.gain.setTargetAtTime(this.base * f, t, tau);
+  }
+
+  /**
+   * Tensión del juego, cada fotograma (0 = calma: murmullo; 1 = balón encima de una línea de ensayo). El fondo la sigue
+   * despacio, salvo mientras dura una reacción.
+   */
+  tension(v: number, dt: number) {
+    const ctx = sfx.audioCtx();
+    if (!ctx || !this.gain) return;
+    this.tens += (clamp01(v) - this.tens) * Math.min(1, dt * 0.8);
+    if (ctx.currentTime < this.holdUntil) return;
+    const want = 0.75 + this.tens * 0.95;
+    if (Math.abs(want - this.level) < 0.03) return;
+    this.level = want;
+    this.gain.gain.cancelScheduledValues(ctx.currentTime);
+    this.toLevel(want, 0.6);
+  }
+
+  /**
+   * La gente reacciona: cheer (ensayo, palos, una gran jugada), ooh (rotura, casi, susto), groan (error, punto rival:
+   * después se queda callada un rato) o boo (golpe en contra). k 0..1: lo fuerte que es. Devuelve si sonó la grabación.
+   */
+  react(kind: CrowdReaction, k = 1): boolean {
     const ctx = sfx.audioCtx();
     if (!ctx || !this.gain) return false;
     const t = ctx.currentTime;
     this.gain.gain.cancelScheduledValues(t);
-    this.gain.gain.setTargetAtTime(this.base * (1 + 1.4 * k), t, 0.15);
-    this.gain.gain.setTargetAtTime(this.base, t + 1.2 + k, 0.9);
-    const shout = this.ready.get(CROWD_FILES[this.kind].shout);
-    if (k < 0.8 || !shout || t - this.shoutAt < 2.5) return false;
+    if (kind === 'cheer') {
+      this.toLevel(1 + 1.4 * k, 0.15, t);
+      this.toLevel(0.85, 1.2, t + 1.5 + k);
+      this.hold(t + 4 + k * 2);
+    } else if (kind === 'ooh') {
+      this.toLevel(1.2 + 0.5 * k, 0.12, t);
+      this.toLevel(0.85, 0.9, t + 1.4);
+      this.hold(t + 3);
+    } else if (kind === 'groan') {
+      // queja y luego silencio: la grada se viene abajo
+      this.toLevel(0.45, 0.5, t + 0.6);
+      this.toLevel(0.8, 2.5, t + 4 + k * 3);
+      this.hold(t + 7 + k * 3);
+    } else {
+      this.toLevel(1.3, 0.3, t);
+      this.toLevel(0.85, 1.2, t + 3);
+      this.hold(t + 5);
+    }
+    // reacciones flojas: solo el fondo; las de verdad, con su grabación (sin pisarse)
+    const min = kind === 'cheer' ? 0.8 : 0.4;
+    const buf = this.ready.get(CROWD_FILES[this.kind][kind]);
+    if (k < min || !buf || t - this.lastAt[kind] < 2.5) return false;
     try {
       const src = ctx.createBufferSource();
-      src.buffer = shout;
+      src.buffer = buf;
       const g = ctx.createGain();
-      g.gain.value = Math.min(1, this.base * 2.2 * k);
+      g.gain.value = Math.min(1, (this.kind === 'stadium' ? 0.42 : this.base) * (kind === 'cheer' ? 2.2 : 1.8) * Math.max(0.6, k));
       src.connect(g).connect(ctx.destination);
       src.start();
-      this.shoutAt = t;
+      this.lastAt[kind] = t;
       return true;
     } catch { return false; }
   }
+
+  private hold(until: number) { this.holdUntil = Math.max(this.holdUntil, until); this.level = -1; }
+
+  /** Compatibilidad: la grada se viene arriba (k alto = celebra). */
+  roar(k = 1): boolean { return this.react(k >= 0.8 ? 'cheer' : 'ooh', k); }
 
   /** ¿Suena la grada de verdad? (si no, los efectos de ánimo ponen su ruido sintetizado) */
   get live() { return !!this.gain; }
@@ -203,6 +268,8 @@ class Crowd {
     this.src = null; this.gain = null;
   }
 }
+
+function clamp01(v: number) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
 export const crowd = new Crowd();
 sfx.onUnlock = () => crowd.resume();

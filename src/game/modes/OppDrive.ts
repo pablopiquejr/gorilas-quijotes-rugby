@@ -231,7 +231,7 @@ export class OppDrive implements Mode {
     r.state = 'run';
     m.ball.holder = r; m.ball.state = 'held';
     this.push(`¡${shortName(r.p)} rompe la línea!`);
-    crowd.roar(0.6);
+    sfx.ooh(0.8);
   }
 
   /** El portador corre hacia la marca esquivando; todos los nuestros le persiguen con anticipación. */
@@ -558,19 +558,19 @@ export class OppDrive implements Mode {
     if ((r -= pTurn) < 0) {
       m.stats.turnoversWon++;
       m.stats.tacklesMade++;
-      sfx.good();
+      sfx.good(); crowd.react('cheer', 0.7);
       this.push(`¡Robo de ${displayName(tackler.p)}!`);
       this.end(() => m.banner('¡RECUPERACIÓN!', `${displayName(tackler.p)} roba el balón`, 1.3, '#7CFC6A', () => m.userBall(x, this.y, 'ruck', false)));
       return;
     }
     if ((r -= pPenUser) < 0) {
-      sfx.whistle();
+      sfx.whistle(); crowd.react('cheer', 0.6);
       this.push(`Golpe a favor: ${this.tla} en fuera de juego`);
       this.end(() => m.penalty(x, this.y, `Fuera de juego de ${this.tla}`));
       return;
     }
     if ((r -= pPenOpp) < 0) {
-      sfx.whistle();
+      sfx.whistle(); sfx.boo();
       if (x < 42 && L >= 3 && rng.chance(0.75)) {
         const p = clamp(0.4 + L * 0.05 - x * 0.006, 0.2, 0.92);
         this.push(`Golpe para ${this.tla}: ¡a palos!`);
@@ -659,7 +659,7 @@ export class OppDrive implements Mode {
     q.result = d < q.window * 0.45 ? 'perfect' : d < q.window ? 'good' : 'miss';
     q.done = true;
     q.t = 0;
-    if (q.result === 'miss') sfx.bad(); else { sfx.tackle(); }
+    if (q.result === 'miss') { sfx.bad(); sfx.ooh(0.6); } else { sfx.tackle(); }
   }
 
   private finishQte() {

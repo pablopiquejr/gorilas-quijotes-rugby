@@ -1,11 +1,23 @@
 Sonido de la grada: grabaciones reales de Freesound, todas con licencia CC0 (dominio público).
 Se han recortado, pasado a mono, igualado de volumen y cerrado en bucle para el juego.
 
-grada-club.mp3     "R07-32-Crowd Egging On Team.wav" de craigsmith
-                   https://freesound.org/people/craigsmith/sounds/486215/
 grito-club.mp3     "small crowd cheering" de HowardV
                    https://freesound.org/people/HowardV/sounds/264377/
 grada-estadio.mp3  "Milan Derby (Milan vs Inter) at San Siro Stadium" de neilraouf
                    https://freesound.org/people/neilraouf/sounds/424354/
 grito-estadio.mp3  "19 Football Crowd - Reaction To Goal.flac" de D.jones
                    https://freesound.org/people/D.jones/sounds/528799/
+
+Murmullo y reacciones (también CC0):
+grada-club.mp3     (nueva) "Crowd Ambience" de FlatHill
+                   https://freesound.org/people/FlatHill/sounds/324757/
+uy.mp3             "small crowd gasp shock surprise" de HowardV
+                   https://freesound.org/people/HowardV/sounds/264376/
+queja-club.mp3     "crowd `oh - - disappointed" de mrrap4food
+                   https://freesound.org/people/mrrap4food/sounds/619007/
+queja-estadio.mp3  "CRWDReac_Excitement Build Up, Let Down, Some Words" de ShangusBurger
+                   https://freesound.org/people/ShangusBurger/sounds/764328/
+pitos-club.mp3     "crowd booing" de HowardV
+                   https://freesound.org/people/HowardV/sounds/264378/
+pitos-estadio.mp3  "JM_AMB_INT_Crowd Sport 01 - Booing.wav" de Julien_Matthey
+                   https://freesound.org/people/Julien_Matthey/sounds/557189/

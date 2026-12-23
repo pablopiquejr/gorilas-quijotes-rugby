@@ -1014,7 +1014,7 @@ export class OpenPlay implements Mode {
       m.highlight('placaje');
       m.log.brokenTackles++;
       sfx.dodge();
-      crowd.roar(0.5);
+      crowd.react('ooh', 0.6);
     }
   }
 
@@ -1167,11 +1167,11 @@ export class OpenPlay implements Mode {
     this.sub = 'dead';
     this.ruck = null;
     if (roll < pPenFor) {
-      this.endPlay(0.4, () => { sfx.whistle(); m.penalty(r.x, r.y, 'Fuera de juego en el ruck'); });
+      this.endPlay(0.4, () => { sfx.whistle(); crowd.react('cheer', 0.6); m.penalty(r.x, r.y, 'Fuera de juego en el ruck'); });
     } else if (roll < pPenFor + pPenAgainst) {
       m.log.rucksLost++; m.log.penaltiesConceded++;
       this.endPlay(0.4, () => {
-        sfx.whistle();
+        sfx.whistle(); sfx.boo();
         m.stats.turnoversLost++;
         m.banner('GOLPE EN CONTRA', 'No soltar el balón', 1.4, '#FF7043', () => m.oppBall(r.x, 'penalty', true));
       });
@@ -1290,7 +1290,7 @@ export class OpenPlay implements Mode {
     if (k < 1) return;
     const r = pf.to;
     if (pf.forward) {
-      sfx.whistle();
+      sfx.whistle(); sfx.groan(0.5);
       b.state = 'loose'; b.vx = 2; b.vy = 0; b.vz = 0; b.z = 0.3;
       m.float('¡ADELANTADO!', r.x, r.y, '#FF5252');
       this.endPlay(0.6, () => m.banner('¡PASE ADELANTADO!', `${shortName(r.p)} estaba por delante del pasador · melé rival`, 1.6, '#FF7043', () => m.scrum(b.x, b.y, false)));
@@ -1301,7 +1301,7 @@ export class OpenPlay implements Mode {
     const pDrop = (0.01 + (dist / 28) * 0.06 * (((11 - pf.from.attr.passing) + (11 - r.attr.catching)) / 6) + (pressure ? 0.05 : 0)) * m.wfx.drop;
     if (!r.canAct || m.rng.chance(pDrop)) {
       // Avant: se le cae al receptor
-      sfx.whistle();
+      sfx.whistle(); sfx.groan(0.5);
       b.state = 'loose'; b.holder = null; b.vx = 3; b.vy = m.rng.range(-1, 1); b.vz = 1.5; b.z = 0.8;
       m.float('¡AVANT!', r.x, r.y, '#FF5252');
       m.log.passDrops++;

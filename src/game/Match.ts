@@ -329,8 +329,10 @@ export class Match {
     };
     this.stadium = buildStadium(this.theme);
     this.standFans = isCeferino ? ceferinoFans(this.theme, 77, 80) : [];
-    this.crowdSize = isCeferino ? 0.25 : 0.6;
-    this.crowdKind = !isCeferino && (home.nation || away.nation) ? 'stadium' : 'club';
+    // la grada suena según el campo (la gente que cabe), no según quién juegue
+    const venue = crowdOfVenue(cfg.venue || home.stadium);
+    this.crowdSize = venue.size;
+    this.crowdKind = venue.kind;
 
     // Banquillos, Pollo y Pak (linier)
     const all = cfg.allUserRoster;
@@ -644,6 +646,10 @@ export class Match {
     }
     if (this.mode.clockRunning && !this.finished) this.clock += dt * this.clockRate;
     this.mode.update(dt);
+    // la grada sigue el juego: murmullo en calma y sube con el balón cerca de una línea de ensayo
+    let tension = 0;
+    if (this.mode.clockRunning && !this.finished) tension = Math.max((this.ball.x - 68) / 30, ((32 - this.ball.x) / 30) * 0.85, 0);
+    crowd.tension(tension, dtReal);
     // solo la posesión en juego: al cambiar de fase (melé, defensa, colocación) se empieza de cero
     if (this.mode.name === 'PHASE_PLAY') this.rec.record(this, dt);
     else this.rec.clear();
@@ -1038,4 +1044,19 @@ class IdleMode implements Mode {
   clockRunning = false;
   showField = true;
   update() {}
+}
+
+/** Estadios grandes (decenas de miles): ambiente de estadio, con cánticos. */
+const BIG_VENUES = ['twickenham', 'stade de france', 'eden park', 'ellis park', 'principality', 'murrayfield', 'aviva', 'stadium australia',
+  'stadio olimpico', 'nacional de japón', 'kai tak', 'amalfitani', 'jamor', 'meskhi', 'stade de genève', 'dignity health'];
+/**
+ * Cómo suena la grada en un campo: los grandes estadios, con su ambiente de cánticos; el resto, un grupo de aficionados,
+ * más o menos lleno (un campo de club o el Ceferino, poca gente; un estadio mediano, más).
+ */
+export function crowdOfVenue(venue: string): { kind: CrowdKind; size: number } {
+  const v = (venue || '').toLowerCase();
+  if (v.includes('ceferino')) return { kind: 'club', size: 0.25 };
+  if (BIG_VENUES.some((n) => v.includes(n))) return { kind: 'stadium', size: 1 };
+  if (v.startsWith('campo')) return { kind: 'club', size: 0.4 };
+  return { kind: 'club', size: 0.8 };
 }
