@@ -19,7 +19,7 @@ interface Qte { r: number; t: number; tackler: Ent; window: number; source: 'bre
  *    ángulo): el primero que le alcanza tiene otro anillo para placarle. Si nadie llega, ensayo.
  */
 /** Probabilidad base de ataque con guion por posesión rival (rival de nuestro nivel, dificultad normal). */
-const SCRIPT_BASE = 0.16;
+const SCRIPT_BASE = 0.21;
 
 export class OppDrive implements Mode {
   name = 'OPP_DRIVE';
@@ -112,10 +112,12 @@ export class OppDrive implements Mode {
   private get scriptChance() {
     const base = ({ facil: SCRIPT_BASE * 0.45, normal: SCRIPT_BASE, dificil: SCRIPT_BASE * 1.4 } as const)[this.m.cfg.settings.difficulty] ?? SCRIPT_BASE;
     const sup = clamp(this.L - this.m.userLevel, -4, 8);
-    const lvl = sup >= 0 ? 1 + sup * 0.25 : Math.max(0.25, 1 + sup * 0.2);
+    // de igual a igual también ensayan (el usuario es mejor jugador que la máquina): la base es la del partido igualado y
+    // contra rivales mejores sube algo menos por punto, para que esos queden como estaban
+    const lvl = sup >= 0 ? 1 + sup * 0.17 : Math.max(0.3, 1 + sup * 0.18);
     // nunca dos seguidas ni justo después de que ensayemos (la goma no se tiene que notar)
     if (this.m.scriptCool > 0) return 0;
-    return clamp(base * lvl * (1 + this.band * 0.08) * (1 + this.m.edge), 0.01, 0.7);
+    return clamp(base * lvl * (1 + this.band * 0.12) * (1 + this.m.edge), 0.01, 0.7);
   }
 
   focus() { return { x: this.m.ball.x, y: this.m.ball.y, lead: this.chase ? -40 : -70 }; }
