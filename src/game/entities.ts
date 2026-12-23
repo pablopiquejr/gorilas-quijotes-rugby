@@ -168,15 +168,16 @@ const WING_MAX = 11.5;
 
 /**
  * Sitio del 12 y del 13 en las jugadas de la línea: metros por fuera del 10 y cuánto se atrasan (-) o adelantan (+) sobre
- * la línea. En la sombra el 13 sale por fuera del 12, plano, y se cruza hacia el 10 hasta casi quitarle el balón de las
- * manos (se lleva a su defensor y al del 12 hacia dentro); el 12, hondo, la recibe por su espalda. En la cruz el 12
+ * la línea. En la sombra el 13 sale por fuera del 12, plano, corre recto y luego se lanza en curva hacia el 10 hasta casi
+ * quitarle el balón de las manos (se lleva a su defensor y al del 12 hacia dentro); el 12, hondo, detrás de él, no se
+ * choca con él y la recibe por su espalda. En la cruz el 12
  * recibe del 10, cerca, y se la devuelve al 10, que se redobla: el 13 espera abierto y hondo, para el pase que sale del
  * redoble.
  */
 const LINE_SET: Partial<Record<PlayCall, { lat: [number, number]; dep: [number, number] }>> = {
   heineken: { lat: [9, 18], dep: [0, 0] },
   cruz: { lat: [4.5, 11], dep: [-0.5, -1.5] },
-  sombra: { lat: [7.5, 11.5], dep: [-1.5, 1.2] },
+  sombra: { lat: [7.5, 11.5], dep: [-1.8, 1.5] },
   zaguero: { lat: [6.5, 13.5], dep: [0, 0] },
 };
 

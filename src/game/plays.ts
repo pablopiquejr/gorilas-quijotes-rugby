@@ -9,8 +9,8 @@
  *  - heineken: jugar a la mano: el balón va de mano en mano por la línea (10, 12, 13 y ala). Es la de serie.
  *  - cruz:     redoble: el 10 se la da al 12, que se lanza hacia dentro, hacia el 10; el 10 se redobla por su espalda y el 12
  *              se la devuelve (con el pase a cualquier lado). La línea espera para el pase que sale del redoble, al 13.
- *  - sombra:   el 13 sale por fuera del 12 y se cruza, plano, hasta pegarse al 10, como si fuera a quitarle el balón
- *              (señuelo), y el 10 se la da al 12, más hondo, por la espalda del 13.
+ *  - sombra:   el 13 sale por fuera del 12, corre recto un poco y luego se lanza en curva hasta las manos del 10, como si
+ *              fuera a quitarle el balón (señuelo), y el 10 se la da al 12, que viene detrás, hondo, por la espalda del 13.
  *  - zaguero:  como heineken, pero cuando le llega al 12 se lanza el 15 entre los dos centros y la recibe él.
  *
  * Cuándo se eligen:
@@ -39,7 +39,7 @@ const HELP: Record<PlayCall, string> = {
   fuenlabrada: 'Del 9 al 10 y del 10 a la tripleta, que carga por fuera',
   heineken: 'A la mano: de mano en mano hasta el ala',
   cruz: 'Al 12, que va hacia dentro, y vuelta al 10, que se redobla',
-  sombra: 'El 13 se cruza hasta el 10 y el 12 la recibe por su espalda',
+  sombra: 'El 13 recto y en curva al 10; el 12 la recibe por detrás',
   zaguero: 'A la mano hasta el 12: ahí se lanza el zaguero y la recibe',
 };
 

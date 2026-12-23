@@ -72,6 +72,13 @@ const MAUL_WAIT = 1.2, MAUL_W = 190, MAUL_PUSH = 1.35;
 const MAUL_US = [[-0.5, 0], [-0.7, -1.6], [-0.7, 1.6], [-1.5, -0.8], [-1.5, 0.8], [-2.1, -1.9], [-2.1, 1.9]];
 const MAUL_THEM = [[0.5, 0], [0.7, -1.6], [0.7, 1.6], [1.5, -0.8], [1.5, 0.8], [2.1, -1.9], [2.1, 1.9]];
 const MAUL_TAIL = 2.9;
+/**
+ * SOMBRA: cuando sale el balón de la base, el 13 corre recto por su calle al menos SOMBRA_STRAIGHT s (si arrancaba
+ * parado, hasta ir lanzado) y luego se lanza en curva hacia las manos del 10, girando como mucho SOMBRA_TURN rad/s (la
+ * banana), por delante del 12, que viene detrás. Al acabar la jugada sigue su carrera SOMBRA_FOLLOW s antes de volver a
+ * la línea.
+ */
+const SOMBRA_STRAIGHT = 0.3, SOMBRA_TURN = 4.2, SOMBRA_FOLLOW = 0.6;
 
 /** Cómo se coloca el ataque según lo pedido: la línea se pone ya para su jugada, aunque antes choque la tripleta. */
 const shapeFor = (play?: PlayCall | null, then?: PlayCall | null, pod?: Ent[]): FormOpts => ({
@@ -142,7 +149,14 @@ export class OpenPlay implements Mode {
   /** Pase pedido desde el saltador o el maul: primero va al 9 y el 9 se la da a este. */
   afterBase: Ent | null = null;
   /** Jugada en marcha: la de la línea pedida en la melé o touch, o la de la tripleta pedida en el primer ruck. */
-  play: { call: PlayCall; active: boolean; /** Cruz: el 12 ya se la ha devuelto al 10. */ looped?: boolean } | null = null;
+  play: {
+    call: PlayCall; active: boolean; /** Cruz: el 12 ya se la ha devuelto al 10. */ looped?: boolean;
+  } | null = null;
+  /**
+   * SOMBRA (pedida ya o detrás de la tripleta): segundos desde que el balón salió de la base (arranca la carrera del 13),
+   * si ya se ha lanzado hacia el 10 y en qué segundo se acabó la jugada (la recibió el 12).
+   */
+  decoy: { t: number; cut: boolean; end?: number } | null = null;
   /** El delantero que ha recibido de la punta en el ROJO: está para chocar, y para soltarla hay que insistir. */
   private crasher: Ent | null = null;
   private crashTap = -1e9;
@@ -157,7 +171,8 @@ export class OpenPlay implements Mode {
    * Defensores que muerden el engaño de la jugada (by): se van con quien no es (to) o se quedan clavados (null) hasta
    * que se dan cuenta, un momento después de que la reciba el bueno (t; hasta entonces, infinito).
    */
-  private lures = new Map<Ent, { to: Ent | null; t: number; by: object }>();
+  /** Defensores que han picado: a por quién van (o clavados), hasta cuándo y por qué jugada. fast: se van con él a tope (sombra). */
+  private lures = new Map<Ent, { to: Ent | null; t: number; by: object; fast?: boolean }>();
   private lured: object | null = null;
   /** En esta fase ya se ha roto la línea rival. */
   private broke = false;
@@ -440,6 +455,8 @@ export class OpenPlay implements Mode {
   private release() {
     if (!this.atBase) return;
     this.atBase = false;
+    // sombra: el 13 arranca su carrera en cuanto sale el balón
+    if ((this.play?.active && this.play.call === 'sombra') || this.thenPlay === 'sombra') this.decoy = { t: 0, cut: false };
     if (this.cleaner) { this.cleaner.timer = 0.5; this.cleaner = null; }
     // la melé se deshace: primero los nuestros, que saben por dónde sale
     for (const e of this.pack) if (e.state === 'bound') e.timer = e.team === 0 ? 0.35 : 0.6;
@@ -503,6 +520,7 @@ export class OpenPlay implements Mode {
     if (pods0 && prev === pods0.tip) this.wakeLures();
     if (p?.active && this.playDone(p, e)) {
       p.active = false;
+      if (p.call === 'sombra' && this.decoy) this.decoy.end = this.decoy.t;
       this.wakeLures();
       this.m.float(`¡${playLabel(p.call, this.gqj)}!`, e.x, e.y, '#FFD54F');
     }
@@ -568,6 +586,7 @@ export class OpenPlay implements Mode {
 
     const c = this.carrier;
     const holding = !!c && b.holder === c && c.canAct;
+    if (this.decoy) this.decoy.t += dt;
     if (this.loopWait) {
       const lw = this.loopWait;
       if (!holding || !lw.to.canAct) this.loopWait = null;
@@ -679,6 +698,7 @@ export class OpenPlay implements Mode {
     if (this.atBase && this.kind === 'lineout' && e.pos <= 8 && !this.podOf(e)) { e.steer(0, 0, dt, 10); return; }
     // balón en la base: cada uno, a la carrera, a su sitio de la fase, también hacia atrás (nadie en fuera de juego)
     if (this.atBase) { e.hustle(this.bx + e.offX, clamp(this.by + e.offY, 1, 69), dt); return; }
+    if (this.sombraDecoy(e, ref, dt)) return;
     const run = this.playSpot(e, ref);
     const sp = run ? { x: run.x, y: clamp(run.y, 1, 69) } : this.supportSpot(e, ref);
     // por delante del balón con el portador casi parado: se vuelve a poner detrás (si no, el pase iría adelantado),
@@ -735,9 +755,6 @@ export class OpenPlay implements Mode {
     if (e.pos >= 11 && ref.pos <= 9) {
       const ten = this.m.user.find((q) => q.pos === 10 && q.canAct && q.state !== 'bound');
       if (ten && ten.x < ref.x && ten.dist(ref.x, ref.y) < 20) {
-        // en la sombra el 13 arranca ya hacia el 10, plano, para llegarle a las manos justo cuando la recibe
-        const sombra = (!!this.play?.active && this.play.call === 'sombra') || this.thenPlay === 'sombra';
-        if (e.pos === 13 && sombra) return { x: ten.x - 0.2, y: clamp(ten.y + this.form.side * 4.2, 1, 69) };
         return { x: ten.x + e.offX - ten.offX, y: clamp(ten.y + e.offY - ten.offY, 1, 69) };
       }
     }
@@ -750,6 +767,62 @@ export class OpenPlay implements Mode {
     // por dentro, en apoyo de quien la lleva
     else depth = clamp(1 + lat * 0.22, 1.4, 7);
     return { x: ref.x - depth, y: slotY };
+  }
+
+  /**
+   * SOMBRA: el 13 es el señuelo. Espera en su calle, plano, por fuera del 12; cuando sale el balón corre recto un poco y
+   * luego se lanza en curva (banana) a las manos del 10, como si fuera a quitarle el balón: se cruza por delante del 12,
+   * que viene detrás, hondo, y la recibe por su espalda. Al acabar la jugada sigue un poco su carrera. Devuelve si le ha
+   * movido.
+   */
+  private sombraDecoy(e: Ent, ref: Ent, dt: number): boolean {
+    const dc = this.decoy;
+    if (e.pos !== 13 || !dc) return false;
+    const sp = e.maxSpeed * 1.2;
+    if (dc.end !== undefined) {
+      // jugada acabada: sigue su carrera hacia delante, frenando, antes de volver a la línea
+      if (dc.t - dc.end >= SOMBRA_FOLLOW) return false;
+      e.steer(Math.max(e.vx, e.maxSpeed * 0.8), e.vy * 0.4, dt, 14);
+      return true;
+    }
+    const p = this.play;
+    if (!(p?.active && p.call === 'sombra') && this.thenPlay !== 'sombra') return false;
+    const ten = this.m.user.find((q) => q.pos === 10 && q.canAct && q.state !== 'bound');
+    if (!ten || ref === e) return false;
+    const s = this.form.side;
+    if (!dc.cut) {
+      // su calle: plano, por fuera del 12, a la altura que le toca respecto al 10
+      const sx = ten.x + e.offX - ten.offX, sy = clamp(ten.y + e.offY - ten.offY, 1, 69);
+      // si aún no ha llegado (la línea venía de otra forma), a la carrera
+      if (dc.t < 0.6 && (Math.abs(sy - e.y) > 2 || Math.abs(sx - e.x) > 3)) { e.hustle(sx, sy, dt); return true; }
+      // recto por su calle hasta ir lanzado (sin pasarse de la altura del balón)
+      if (dc.t < SOMBRA_STRAIGHT || (e.vx < e.maxSpeed * 0.8 && dc.t < 0.6)) {
+        const vx = e.x > ref.x - 1 ? Math.min(sp, Math.max(0, ref.vx)) : sp;
+        e.steer(vx, clamp((sy - e.y) * 2, -2, 2), dt, 22);
+        return true;
+      }
+      // y se lanza: aquí empieza el engaño
+      dc.cut = true;
+    }
+    // a las manos del 10: al hombro de fuera, a su altura (un poco por delante de donde estará)
+    const tx = ten.x + ten.vx * 0.3 - 0.4, ty = clamp(ten.y + ten.vy * 0.3 + s * 1.7, 1, 69);
+    const dx = tx - e.x, dy = ty - e.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 1.3) {
+      // pegado a él: a su ritmo, como si fuera a por el balón
+      e.steer(ten.vx + dx * 3, ten.vy + dy * 3, dt, 26);
+      return true;
+    }
+    // la curva: el rumbo gira poco a poco hacia él (nunca hacia atrás)
+    const want = clamp(Math.atan2(dy, dx), -1.75, 1.75);
+    const cur = Math.atan2(e.vy, Math.max(0.5, e.vx));
+    let da = want - cur;
+    if (da > Math.PI) da -= Math.PI * 2;
+    if (da < -Math.PI) da += Math.PI * 2;
+    const a = cur + clamp(da, -SOMBRA_TURN * dt, SOMBRA_TURN * dt);
+    const v = Math.min(sp, Math.max(e.maxSpeed * 0.6, d * 3));
+    e.steer(Math.cos(a) * v, Math.sin(a) * v, dt, 26);
+    return true;
   }
 
   /** Quién hace de señuelo: el 13 en la sombra y el delantero de fuera en el negro. */
@@ -789,9 +862,8 @@ export class OpenPlay implements Mode {
       if (ref.pos === 10 && p.looped && e.pos === 13) return { x: ref.x - 3, y: ref.y + s * 5.5 };
     }
     if (p.call === 'sombra' && ref.pos === 10) {
-      // el 13 se cruza desde fuera, plano, hasta pegarse al 10, como si fuera a quitarle el balón de las manos (señuelo;
-      // se lleva a su defensor y al del 12 hacia dentro); el 12, hondo, la recibe por su espalda
-      if (e.pos === 13) return { x: ref.x - 0.4, y: ref.y + s * 1.8 };
+      // el 12 se queda detrás, hondo, y se abre un poco: el 13 se cruza por delante de él (sombraDecoy) y el 12 la
+      // recibe por su espalda
       if (e.pos === 12) return { x: ref.x - 4.2, y: ref.y + s * 6.8 };
     }
     if (p.call === 'zaguero') {
@@ -890,7 +962,12 @@ export class OpenPlay implements Mode {
       const lure = this.lures.get(d);
       if (lure) {
         // ha picado: a por quien no lleva el balón, o clavado en el sitio dudando
-        if (lure.to && lure.to.canAct) d.moveTo(lure.to.x + 0.9, lure.to.y, Math.min(sp, lineSpeed), dt); else d.steer(-0.5, 0, dt, 12);
+        if (lure.fast && lure.to?.canAct) {
+          // sombra: se tira a tope a donde el 13 se junta con el 10 (por delante de su hombro de fuera)
+          const ten = m.user.find((e) => e.pos === 10 && e.canAct);
+          const at = ten ?? lure.to;
+          d.moveTo(at.x + 1.6, at.y + this.form.side * 2.4, sp, dt);
+        } else if (lure.to && lure.to.canAct) d.moveTo(lure.to.x + 0.9, lure.to.y, Math.min(sp, lineSpeed), dt); else d.steer(-0.5, 0, dt, 12);
         continue;
       }
       if (b.state === 'pass' && b.pass) {
@@ -936,8 +1013,8 @@ export class OpenPlay implements Mode {
 
   /**
    * Engaño de la jugada en marcha. Rojo: van a por la punta. Negro: van a por la punta y a por el de fuera, que se lanza.
-   * Fuenlabrada: el 10 deja clavados a los de la tripleta. Sombra: el del 12 (y a veces el del 10) se va con el 13, que
-   * se cruza hasta pegarse al 10. Cruz: cuando el 12 la recibe y se lanza hacia dentro, se van a por él los del 12 y del
+   * Fuenlabrada: el 10 deja clavados a los de la tripleta. Sombra: cuando el 13 se lanza hacia el 10 se van con él el
+   * del 12, el suyo (casi siempre) y a veces el del 10. Cruz: cuando el 12 la recibe y se lanza hacia dentro, se van a por él los del 12 y del
    * 10, y el del 13 (a veces) se va a por el 10 que sale del redoble y deja solo al 13. Zaguero: los centros fijan a los
    * suyos y se llevan al del 15. Cuanto mejor defiende el rival, menos pica.
    */
@@ -948,13 +1025,18 @@ export class OpenPlay implements Mode {
     const m = this.m, pod = this.pods[0];
     // cruz: se van a por el 12 cuando le llega el balón y se lanza hacia dentro
     if (p.call === 'cruz' && this.carrier?.pos !== 12 && !(m.ball.state === 'pass' && m.ball.pass?.to.pos === 12)) return;
+    // sombra: pican cuando el 13, ya lanzado, se mete por dentro del 12 camino del 10
+    if (p.call === 'sombra') {
+      const d13 = m.user.find((e) => e.pos === 13), d12 = m.user.find((e) => e.pos === 12), s = this.form.side;
+      if (!this.decoy?.cut || !d13 || (d12 && (d13.y - d12.y) * s > 0)) return;
+    }
     this.lured = p;
     const get = (n: number) => m.user.find((e) => e.pos === n && e.canAct) ?? null;
     const chance = clamp(0.92 - this.L * 0.05, 0.4 - 0.2 * m.edge, 0.85);
     const fool = (k: number, to: ((a: Ent) => Ent | null) | null, ...marked: (Ent | null | undefined)[]) => {
-      for (const a of marked) for (const d of m.opp) if (a && d.mark === a && m.rng.chance(chance * k)) this.lures.set(d, { to: to && to(a), t: Infinity, by: p });
+      for (const a of marked) for (const d of m.opp) if (a && d.mark === a && m.rng.chance(chance * k)) this.lures.set(d, { to: to && to(a), t: Infinity, by: p, fast: p.call === 'sombra' });
     };
-    if (p.call === 'sombra') { fool(1, () => get(13), get(12)); fool(0.5, () => get(13), get(10)); }
+    if (p.call === 'sombra') { fool(1, () => get(13), get(12), get(13)); fool(0.5, () => get(13), get(10)); }
     else if (p.call === 'cruz') { fool(1, () => get(12), get(12), get(10)); fool(0.7, () => get(10), get(13)); }
     else if (p.call === 'zaguero') { fool(0.7, null, get(12), get(13)); fool(0.6, () => get(13), get(15)); }
     else if (!pod) return;
@@ -1034,8 +1116,10 @@ export class OpenPlay implements Mode {
     const defRun = m.opp.filter((e) => e !== tackler && e.canAct).sort((a, b) => a.dist(x, y) - b.dist(x, y)).slice(0, 1);
     // los demás se colocan ya para la fase siguiente (la misma forma que tendrán al salir el balón). En el primer ruck
     // de la posesión, primero se gana y luego se eligen las dos jugadas; en los siguientes (y en el que sigue a una
-    // tripleta de la touch reducida) sale la de la línea que ya estaba pedida
-    const form = formation(m.user, m.opp, x, y, 1, 'ruck', m.lastSide, shapeFor(this.thenPlay));
+    // tripleta de la touch reducida) sale la de la línea que ya estaba pedida. Si la última fue la SOMBRA, mientras se
+    // elige los centros ya se ponen para ella (si se repite, el 13 sale desde su calle y se ve su carrera en banana)
+    const again = this.rucks === 0 && !m.noPlays && !this.thenPlay && m.lineCall === 'sombra';
+    const form = formation(m.user, m.opp, x, y, 1, 'ruck', m.lastSide, again ? shapeFor(m.podCall, 'sombra') : shapeFor(this.thenPlay));
     this.ruck = {
       t: 0, x, y, attFirst: null, defFirst: null, boost: 0, attRun, defRun, tackled, tackler, power: 0.55, taps: 0, flash: 0,
       form, choose: null, picked: null,
@@ -1067,7 +1151,7 @@ export class OpenPlay implements Mode {
     const r = this.ruck, ch = r?.choose;
     if (!r || !ch) return;
     if (isPodPlay(call)) ch.pod = call; else ch.line = call;
-    r.form = formation(this.m.user, this.m.opp, r.x, r.y, 1, 'ruck', this.m.lastSide, shapeFor(ch.pod, ch.line));
+    r.form = formation(this.m.user, this.m.opp, r.x, r.y, 1, 'ruck', this.m.lastSide, shapeFor(ch.pod, ch.line ?? (this.m.lineCall === 'sombra' ? 'sombra' : null)));
     sfx.click();
     if (ch.pod && ch.line) this.closeChoice();
   }

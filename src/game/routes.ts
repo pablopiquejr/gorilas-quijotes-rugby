@@ -67,10 +67,13 @@ export function playRoutes(call: PlayCall, f: RouteFrom): Route[] {
       run(14, wings[0], 'run', [3.8, 0]);
       break;
     case 'sombra':
-      // el 13 se cruza desde fuera hasta pegarse al 10, como si fuera a quitarle el balón (señuelo); el 12, hondo, la
-      // recibe por su espalda
+      // el 13 corre recto un poco y luego se lanza en curva (banana) hasta las manos del 10, como si fuera a quitarle el
+      // balón (señuelo); el 12, hondo, detrás de él, la recibe por su espalda
       run(10, p10, 'run', [2.6, 0]);
-      near(13, p13, p10, 'decoy', [2.4, 1.8], [5, 1.8]);
+      if (p13 && p10) {
+        const a = { x: p13.x + 2.2, y: p13.y }, b = { x: p13.x + 3.8, y: p13.y - 1.2 * s };
+        out.push({ n: 13, role: 'decoy', pod, pts: [p13, a, b, { x: p10.x + 3.4, y: p10.y + 3.4 * s }, { x: p10.x + 4.4, y: p10.y + 1.8 * s }] });
+      }
       near(12, p12, p10, 'ball', [-1.4, 6.8], [3.4, 7.2]);
       break;
     case 'zaguero':
