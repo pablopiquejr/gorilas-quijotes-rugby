@@ -38,7 +38,7 @@ export function measure(ctx: CanvasRenderingContext2D, s: string, big = false) {
   return ctx.measureText(s).width;
 }
 
-export interface Button { id: string; x: number; y: number; w: number; h: number; label: string; color?: string; disabled?: boolean }
+export interface Button { id: string; x: number; y: number; w: number; h: number; label: string; color?: string; disabled?: boolean; /** Texto oscuro (botón claro). */ ink?: string }
 
 export function drawButton(ctx: CanvasRenderingContext2D, b: Button, pressed = false) {
   const c = b.disabled ? '#555' : b.color || '#FF4FA3';
@@ -50,7 +50,7 @@ export function drawButton(ctx: CanvasRenderingContext2D, b: Button, pressed = f
   ctx.fillRect(b.x, b.y + (pressed ? 1 : 0), b.w, 1);
   ctx.fillStyle = 'rgba(0,0,0,0.3)';
   if (!pressed) ctx.fillRect(b.x, b.y + b.h, b.w, 1);
-  text(ctx, b.label, b.x + b.w / 2, b.y + (b.h - 8) / 2 + (pressed ? 1 : 0), b.disabled ? '#999' : '#FFF', 'center');
+  text(ctx, b.label, b.x + b.w / 2, b.y + (b.h - 8) / 2 + (pressed ? 1 : 0), b.disabled ? '#999' : b.ink ?? '#FFF', 'center');
 }
 
 export function hit(b: Button, x: number, y: number, pad = 4) {

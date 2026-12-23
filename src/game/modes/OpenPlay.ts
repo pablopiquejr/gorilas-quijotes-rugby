@@ -81,8 +81,10 @@ const MAUL_TAIL = 2.9;
 const SOMBRA_STRAIGHT = 0.3, SOMBRA_TURN = 4.2, SOMBRA_FOLLOW = 0.6;
 /** Quien va a placar no frena al llegar al portador (moveTo frena a 3,2 × la distancia): entra a tope. */
 const CHASE_ARRIVE = 40;
-/** Color de los botones de pase (la patada va en verde). */
-const PASS_COLOR = '#E0821E';
+/** Colores de los botones de pase: izquierda rosa, derecha blanco (la patada va en verde). */
+const PASS_L = '#FF4FA3', PASS_R = '#F2F2F2';
+/** La patada, separada 14 px a la izquierda de los de pase. */
+const KICK_X = 128;
 /** Metros a la banda en los que un placaje hacia fuera saca al placado del campo. */
 const TOUCH_PUSH = 2.5;
 
@@ -130,12 +132,13 @@ export class OpenPlay implements Mode {
   kickX = 0; kickY = 0;
   looseT = 0;
   gatherT = 0;
-  kickBtn: Button = { id: 'kick', x: VIEW_W - 118, y: 210, w: 50, h: 42, label: 'PATADA' };
+  kickBtn: Button = { id: 'kick', x: VIEW_W - KICK_X, y: 212, w: 50, h: 42, label: 'PATADA' };
   // izquierda del portador = hacia arriba en pantalla (ataca hacia la derecha)
   // Lado derecho: pases y patada. El lado izquierdo es para el joystick.
-  // pase: más grandes que antes (eran de 48x18) y en naranja, para no confundirlos con la patada (verde)
-  passL: Button = { id: 'passL', x: VIEW_W - 64, y: 194, w: 60, h: 28, label: '  IZQ', color: PASS_COLOR };
-  passR: Button = { id: 'passR', x: VIEW_W - 64, y: 226, w: 60, h: 28, label: '  DCHA', color: PASS_COLOR };
+  // pase: grandes, cada uno de un color (izquierda rosa, derecha blanco; la patada, verde) y separados entre sí y de la
+  // patada, para no pulsar uno por otro
+  passL: Button = { id: 'passL', x: VIEW_W - 64, y: 186, w: 60, h: 28, label: '  IZQ', color: PASS_L };
+  passR: Button = { id: 'passR', x: VIEW_W - 64, y: 226, w: 60, h: 28, label: '  DCHA', color: PASS_R, ink: '#1A1A1A' };
   /** Cuadro de controles al empezar (solo con «Mostrar controles» en Ajustes). */
   hintT: number;
   lastBallX = 0;
@@ -2042,7 +2045,7 @@ export class OpenPlay implements Mode {
   renderOverlay(ctx: CanvasRenderingContext2D) {
     const m = this.m;
     // botones pegados al borde derecho (la vista puede ensancharse)
-    this.kickBtn.x = VIEW_W - 118; this.passL.x = VIEW_W - 64; this.passR.x = VIEW_W - 64;
+    this.kickBtn.x = VIEW_W - KICK_X; this.passL.x = VIEW_W - 64; this.passR.x = VIEW_W - 64;
     if (this.sub === 'live' && (this.holding || this.joy)) this.drawJoystick(ctx);
     if (this.holding) {
       this.kickBtn.label = this.maul ? 'EMPUJA' : this.kickAim ? 'CANCELAR' : 'PATADA';
@@ -2052,10 +2055,11 @@ export class OpenPlay implements Mode {
       if (!this.kickAim) {
         for (const [btn, side] of [[this.passL, -1], [this.passR, 1]] as const) {
           const ok = !!this.bestOption(side);
-          btn.color = ok ? PASS_COLOR : '#3A3A44';
+          btn.color = ok ? (side < 0 ? PASS_L : PASS_R) : '#3A3A44';
+          btn.ink = ok && side > 0 ? '#1A1A1A' : undefined;
           drawButton(ctx, btn);
           // flecha pixel (arriba = izquierda del portador)
-          ctx.fillStyle = ok ? '#FFFFFF' : '#888888';
+          ctx.fillStyle = ok ? btn.ink ?? '#FFFFFF' : '#888888';
           const ax = btn.x + 7, ay = btn.y + btn.h / 2;
           for (let i = 0; i < 4; i++) ctx.fillRect(ax - i, Math.round(ay + (side < 0 ? -2 + i : 2 - i)), i * 2 + 1, 1);
         }

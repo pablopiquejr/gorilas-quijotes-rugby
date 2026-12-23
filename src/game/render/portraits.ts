@@ -16,6 +16,7 @@ interface Bust {
   smile: boolean;
 }
 
+/** club: el equipo en el que juega (dicho como equipo: «Stade» parecía un estadio). */
 export interface Star { name: string; role: string; club: string; bust: Bust }
 
 const WIDE = [5, 7, 8, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 9, 8, 7, 5];
@@ -23,21 +24,21 @@ const LONG = [4, 6, 7, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7, 7, 6, 6, 5, 3];
 
 export const STARS: Star[] = [
   {
-    name: 'Jon Zabala', role: 'CAPITÁN DE ESPAÑA · PILAR', club: 'SECTION PALOISE (PAU)',
+    name: 'Jon Zabala', role: 'CAPITÁN DE ESPAÑA · PILAR', club: 'EQUIPO: PAU · TOP 14',
     bust: {
       head: WIDE, skin: ['#F0C6A4', '#E0AC88', '#BC8563'], neck: 8, shoulders: 15, brow: '#2A1C16', browW: 4,
       hair: { color: '#4A372D', light: '#6B5345', rows: 3, side: 8, up: 0 }, beard: { color: '#3A2820', light: '#5A4032', from: 13, moustache: true }, smile: true,
     },
   },
   {
-    name: 'Joel Merkler', role: 'PILAR DE ESPAÑA', club: 'STADE TOULOUSAIN',
+    name: 'Joel Merkler', role: 'PILAR DE ESPAÑA', club: 'EQUIPO: TOULOUSE · TOP 14',
     bust: {
       head: WIDE, skin: ['#FBE0D0', '#F0C3AE', '#CF9882'], neck: 9, shoulders: 15, brow: '#C79A62', browW: 3,
       beard: { color: '#C08A4E', light: '#DDB377', from: 14, moustache: true }, smile: false,
     },
   },
   {
-    name: 'Samuel Ezeala', role: 'TRES CUARTOS DE ESPAÑA', club: 'STADE FRANÇAIS',
+    name: 'Samuel Ezeala', role: 'TRES CUARTOS DE ESPAÑA', club: 'EQUIPO: STADE FRANÇAIS (PARÍS) · TOP 14',
     bust: {
       head: LONG, skin: ['#8A5A3E', '#6E452E', '#4C2D1D'], neck: 5, shoulders: 13, brow: '#17110E', browW: 3,
       hair: { color: '#17110E', light: '#33261F', rows: 4, side: 7, up: 2 }, smile: true,

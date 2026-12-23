@@ -83,6 +83,15 @@ export class OppDrive implements Mode {
   }
 
   get L() { return this.m.oppLevel; }
+  /**
+   * Cuánto aprieta el rival en ataque: según la dificultad (fácil casi no puntúa; normal disputa el partido; difícil
+   * obliga a defender bien) y según lo que nos saca de media (un rival mejor puede hacer 2 o 3 ensayos).
+   */
+  get push2(): number {
+    const dk = ({ facil: 0.45, normal: 1, dificil: 1.35 } as const)[this.m.cfg.settings.difficulty] ?? 1;
+    const sup = clamp(this.L - this.m.userLevel, -3, 6);
+    return dk * clamp(1 + sup * 0.12, 0.6, 1.8);
+  }
 
   focus() { return { x: this.m.ball.x, y: this.m.ball.y, lead: this.chase ? -40 : -70 }; }
   hudRight() { return this.loose ? '¡BALÓN SUELTO!' : this.chase ? (this.chaseFromKick ? '¡A POR ÉL!' : '¡LÍNEA ROTA!') : `DEFENSA | ${this.tla} A ${Math.round(this.x)}M`; }
@@ -546,12 +555,13 @@ export class OppDrive implements Mode {
     const ERR: Record<OppPlay, number> = { carga: 0.8, mano: 1.4, cruce: 1.1, zaguero: 1.2 };
     // un rival de otra categoría (edge > 0) rompe más, regala menos y casi no patea
     const edge = m.edge;
-    const pTurn = clamp(0.08 - diff * 0.022, 0.04 - 0.03 * edge, 0.28);
+    const A = this.push2;
+    const pTurn = clamp((0.08 - diff * 0.022) / A, 0.03 - 0.02 * edge, 0.3);
     const pPenUser = 0.05 - 0.02 * edge;
     const pPenOpp = clamp(0.045 + diff * 0.01, 0.02, 0.09);
-    const pBreak = clamp(0.11 + diff * 0.022, 0.03, 0.25 + 0.16 * edge) * BREAK[call.play];
+    const pBreak = clamp((0.11 + diff * 0.022) * A, 0.02, 0.3 + 0.16 * edge) * BREAK[call.play];
     const pKick = (x > 62 ? 0.24 : x > 40 ? 0.06 : 0) * (1 - 0.6 * edge);
-    const pErr = clamp(0.05 - diff * 0.006, 0.02, 0.09) * ERR[call.play];
+    const pErr = clamp((0.05 - diff * 0.006) / Math.sqrt(A), 0.015, 0.1) * ERR[call.play];
     const label = oppPlayLabel(call.play, isHouse(this.tla));
     let r = rng.next();
     const tackler = this.userTackler();
@@ -622,7 +632,7 @@ export class OppDrive implements Mode {
       return;
     }
     // Fase normal: la carga gana poco y segura; las jugadas por fuera, más o nada
-    const base = rng.range(-1, 3 + L * 0.72) - (D - 6) * 0.35;
+    const base = (rng.range(-1, 3 + L * 0.72) - (D - 6) * 0.35) * Math.sqrt(this.push2);
     const gain = call.play === 'carga' ? base * 0.8 : call.play === 'mano' ? base * 1.25 + rng.range(-1.5, 1.5) : base * 1.1;
     this.animateGain(gain, false, call);
     this.announce(label);
@@ -684,7 +694,7 @@ export class OppDrive implements Mode {
         this.x = clamp(runner.x, 1, 99); this.y = clamp(runner.y, 4, 66);
       }
       m.stats.tacklesMade++;
-      if (q.result === 'perfect' && rng.chance((q.source === 'routine' ? 0.6 : 1) * (1 - 0.6 * m.edge))) {
+      if (q.result === 'perfect' && runner && rng.chance(this.stealChance(q.tackler, runner, q.source))) {
         m.stats.turnoversWon++;
         this.push(`¡Placaje y robo de ${name}!`);
         sfx.good();
@@ -732,21 +742,34 @@ export class OppDrive implements Mode {
   }
 
   /**
+   * Robo tras un placaje perfecto: no es automático. Depende de la media del placador (placaje y fuerza), de lo fuerte
+   * que es el portador, de cuántos apoyos suyos llegan al ruck y de la diferencia de nivel; en una persecución (va solo)
+   * es más fácil.
+   */
+  private stealChance(tk: Ent, r: Ent, source: 'break' | 'routine' | 'cover'): number {
+    const sup = this.m.opp.filter((e) => e !== r && e.canAct && e.dist(r.x, r.y) < 5).length;
+    const own = (tk.attr.tackling + tk.attr.strength) / 2;
+    const p = 0.1 + (own - 6) * 0.06 - (r.attr.strength - 6) * 0.03 - sup * 0.06 + (source === 'routine' ? 0 : 0.12)
+      - clamp(this.L - this.m.userLevel, -3, 6) * 0.03;
+    return clamp(p / Math.sqrt(this.push2), 0.04, 0.6);
+  }
+
+  /**
    * Aunque el anillo salga bien, un rival bueno a veces gana igual: pegado a la línea la posa con la inercia del
    * placaje, y con un placaje solo bueno (no perfecto) puede descargar a un compañero que llega lanzado.
    */
   private beatTackle(r: Ent, tk: Ent, perfect: boolean): boolean {
     const m = this.m;
     const rng = m.rng;
-    const L = this.L;
-    if (r.x <= 3 && rng.chance(clamp((perfect ? 0.2 : 0.5) + (L - 6) * 0.05, 0.1, 0.85))) {
+    const A = this.push2;
+    if (r.x <= 3 && rng.chance(clamp(((perfect ? 0.2 : 0.5) + (this.L - 6) * 0.04) * A, 0.05, 0.9))) {
       tk.state = 'down'; tk.timer = 0.8;
       r.x = Math.min(r.x, -0.4); r.state = 'down'; r.timer = 0.8; r.vx = r.vy = 0;
       this.push(`¡${shortName(r.p)} la posa con el placaje encima!`);
       this.oppTry();
       return true;
     }
-    if (perfect || !rng.chance(clamp(0.1 + (L - 6) * 0.035, 0.05, 0.4))) return false;
+    if (!rng.chance(clamp((perfect ? 0.04 : 0.1) * A + (this.L - 6) * 0.03, 0.02, 0.45))) return false;
     const sup = m.opp.filter((e) => e !== r && e.canAct && e.dist(r.x, r.y) < 5).sort((a, b) => a.dist(r.x, r.y) - b.dist(r.x, r.y))[0];
     if (!sup) return false;
     tk.state = 'down'; tk.timer = 1.0;
