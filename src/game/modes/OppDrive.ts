@@ -560,7 +560,9 @@ export class OppDrive implements Mode {
     const pPenUser = 0.05 - 0.02 * edge;
     const pPenOpp = clamp(0.045 + diff * 0.01, 0.02, 0.09);
     const pBreak = clamp((0.11 + diff * 0.022) * A, 0.02, 0.3 + 0.16 * edge) * BREAK[call.play];
-    const pKick = (x > 62 ? 0.24 : x > 40 ? 0.06 : 0) * (1 - 0.6 * edge);
+    // patada táctica: desde su 22 casi siempre (para salir), en su campo a menudo (para ganar metros) y en el nuestro de
+    // vez en cuando (a la espalda); un rival de otra categoría patea algo menos, prefiere jugarla
+    const pKick = (x > 78 ? (this.phase <= 2 ? 0.6 : 0.4) : x > 55 ? 0.22 : x > 30 ? 0.08 : 0) * (1 - 0.35 * edge);
     const pErr = clamp((0.05 - diff * 0.006) / Math.sqrt(A), 0.015, 0.1) * ERR[call.play];
     const label = oppPlayLabel(call.play, isHouse(this.tla));
     let r = rng.next();
@@ -607,7 +609,8 @@ export class OppDrive implements Mode {
     if ((r -= pKick) < 0) {
       const land = clamp(x - rng.range(22, 30 + Math.min(L, 12) * 2), 8, 96);
       this.push(`${this.tla} patea en largo`);
-      const toTouch = rng.chance(0.5);
+      // desde su 22, mejor a touch (sale seguro); más adelante, en largo para que la persigan
+      const toTouch = rng.chance(x > 78 ? 0.7 : 0.45);
       const side: 'top' | 'bottom' = rng.chance(0.5) ? 'top' : 'bottom';
       const ly = toTouch ? (side === 'top' ? 0 : 70) : clamp(35 + rng.range(-20, 20), 8, 62);
       this.kickTo(land, ly, () => {
