@@ -65,11 +65,16 @@ export class OppDrive implements Mode {
   pending: (() => void) | null = null;
   pendingT = 0;
   /**
-   * Ataque con guion: en algunas posesiones (lo decide la máquina al empezar) el rival encadena fases normales sin que
-   * salga el anillo de placaje y acaba ensayando de forma corriente (pick and go junto a la línea o un hueco por fuera).
-   * Como en el rugby de verdad, a veces no se puede hacer nada. null = posesión normal; se decide en la primera fase.
+   * Ataque con guion: en algunas posesiones (lo decide la máquina al empezar) el rival encadena fases normales (con el
+   * anillo de placaje en muchas, como siempre, pero sin robos) y acaba ensayando de forma corriente en una fase sin
+   * anillo. Como en el rugby de verdad, a veces no se puede hacer nada. undefined = aún no se ha decidido (primera fase).
    */
   scripted: boolean | undefined = undefined;
+  /** Guion: ya ha habido la carga parada junto a la línea antes del pick and go. */
+  private lineRing = false;
+  /** Guion: el nuestro que sale al paso en el hueco y se tira sin llegar (y adónde va). */
+  private diver: Ent | null = null;
+  private diveAt = { x: 0, y: 0 };
 
   constructor(m: Match, x: number, reason: string, opts: OppBallOpts = {}) {
     this.m = m;
@@ -97,7 +102,7 @@ export class OppDrive implements Mode {
    * obliga a defender bien) y según lo que nos saca de media (un rival mejor puede hacer 2 o 3 ensayos).
    */
   get push2(): number {
-    const dk = ({ facil: 0.45, normal: 1, dificil: 1.35 } as const)[this.m.cfg.settings.difficulty] ?? 1;
+    const dk = ({ facil: 0.5, normal: 1.15, dificil: 1.5 } as const)[this.m.cfg.settings.difficulty] ?? 1.15;
     const sup = clamp(this.L - this.m.userLevel, -3, 6);
     return dk * clamp(1 + sup * 0.12, 0.6, 1.8) * (1 + this.band * 0.02);
   }
@@ -115,7 +120,7 @@ export class OppDrive implements Mode {
     // de igual a igual también ensayan (el usuario es mejor jugador que la máquina): la base es la del partido igualado y
     // contra rivales mejores sube algo menos por punto, para que esos queden como estaban
     const lvl = sup >= 0 ? 1 + sup * 0.17 : Math.max(0.3, 1 + sup * 0.18);
-    // nunca dos seguidas ni justo después de que ensayemos (la goma no se tiene que notar)
+    // nunca dos seguidas (la goma no se tiene que notar)
     if (this.m.scriptCool > 0) return 0;
     return clamp(base * lvl * (1 + this.band * 0.12) * (1 + this.m.edge), 0.01, 0.7);
   }
@@ -168,6 +173,17 @@ export class OppDrive implements Mode {
       if (e === r && (running || this.qte)) { if (!running) e.steer(0, 0, d, 20); continue; }
       if (e === this.qte?.tackler) continue;
       if (e === rt && running) continue;
+      if (e === this.diver && running && r) {
+        // le sale al paso uno de los nuestros, que llega justo y se tira sin poder agarrarle
+        e.moveTo(this.diveAt.x, this.diveAt.y, e.maxSpeed * 0.95, d);
+        if (e.dist(r.x, r.y) < 1.7) {
+          e.state = 'down'; e.timer = 1.0; this.diver = null;
+          m.float('¡SE ESCAPA!', r.x, r.y, '#FF7043');
+          this.push(`¡Se le escapa a ${shortName(e.p)}!`);
+          sfx.ooh(0.6);
+        }
+        continue;
+      }
       if (e.team === 0 && running && r) {
         const hi = helpers.indexOf(e);
         if (hi >= 0) { e.moveTo(this.runTo.x - 1.0, this.runTo.y + (hi ? 1.4 : -1.4), e.maxSpeed * 0.95, d); continue; }
@@ -223,6 +239,7 @@ export class OppDrive implements Mode {
     const m = this.m;
     const r = this.runner!;
     r.vx = 0; r.vy = 0;
+    this.diver = null;
     if (this.feed) { this.feed = null; m.ball.state = 'held'; m.ball.holder = r; }
     if (this.contactQte) {
       const tk = this.runTackler && this.runTackler.canAct ? this.runTackler : this.nearestDefender(r);
@@ -526,6 +543,7 @@ export class OppDrive implements Mode {
     const r = keepRunner && this.runner && this.runner.canAct ? this.runner : call?.runner && call.runner.canAct ? call.runner : this.pickRunner();
     const b = m.ball;
     this.runner = r;
+    this.diver = null;
     // sale desde donde está (recibe el pase del 9), no desde el punto del balón
     this.runFrom = { x: r.x, y: r.y };
     this.x = clamp(this.x - gain, -2, 99);
@@ -738,7 +756,8 @@ export class OppDrive implements Mode {
         this.x = clamp(runner.x, 1, 99); this.y = clamp(runner.y, 4, 66);
       }
       m.stats.tacklesMade++;
-      if (q.result === 'perfect' && runner && rng.chance(this.stealChance(q.tackler, runner, q.source))) {
+      // (en un ataque con guion el placaje les para, pero no se roba)
+      if (q.result === 'perfect' && runner && !this.scripted && rng.chance(this.stealChance(q.tackler, runner, q.source))) {
         m.stats.turnoversWon++;
         this.push(`¡Placaje y robo de ${name}!`);
         sfx.good();
@@ -765,9 +784,11 @@ export class OppDrive implements Mode {
   }
 
   /**
-   * Fase del ataque con guion: avance normal (de 3 a 8 m; a veces una ruptura de 12 a 20 m que acaba placando uno de los
-   * nuestros que llega), sin anillo ni pérdidas. Cerca de la línea, pick and go y ensayo; a menos de 22 m, a veces un
-   * hueco por fuera hasta la marca.
+   * Fase del ataque con guion, que se ve como cualquier otra: avance normal (de 3 a 8 m, con el anillo de placaje tantas
+   * veces como en una posesión normal; a veces una ruptura de 12 a 20 m que acaba placando uno de los nuestros que
+   * llega). Placar bien les para (el perfecto les tira), pero en estas posesiones no se roba. Cerca de la línea ensayan
+   * de forma corriente, en una fase sin anillo: pick and go (a veces tras una carga que se para junto a la línea), un
+   * hueco por fuera o el 9 por el lado cerrado (en los huecos, uno de los nuestros sale al paso y se le escapa).
    */
   private scriptStep() {
     const m = this.m;
@@ -777,6 +798,14 @@ export class OppDrive implements Mode {
     const label = oppPlayLabel(call.play, isHouse(this.tla));
     const left = this.x;
     if (left <= 5) {
+      // a veces, antes, una carga que paramos con el anillo a un paso de la línea
+      if (!this.lineRing && this.phase > 1 && rng.chance(0.45)) {
+        this.lineRing = true;
+        this.animateGain(Math.max(0.5, left - rng.range(1.2, 2.4)), false, { runner: null, via: [], ty: this.y });
+        this.push(`Fase ${this.phase} · carga junto a la línea`);
+        this.contactQte = 'routine';
+        return;
+      }
       // pick and go: se tira por encima del ruck y la posa
       this.animateGain(left + 0.8, false, { runner: null, via: [], ty: this.y });
       this.push(`Fase ${this.phase} · pick and go junto a la línea`);
@@ -784,13 +813,25 @@ export class OppDrive implements Mode {
       this.tryOnArrival = true;
       return;
     }
-    if (left <= 22 && this.phase > 1 && rng.chance(0.35)) {
+    const nine = m.opp.find((e) => e.pos === 9 && e.canAct);
+    if (nine && left <= 15 && this.phase > 1 && rng.chance(0.25)) {
+      // el 9 sale solo por el lado cerrado, pegado al ruck
+      const closed = this.y < 35 ? -1 : 1;
+      this.animateGain(left + 0.8, false, { runner: nine, via: [], ty: clamp(this.y + closed * rng.range(3, 7), 6, 64) });
+      this.push(`¡${shortName(nine.p)} se cuela por el lado cerrado!`);
+      this.runTackler = null;
+      this.tryOnArrival = true;
+      this.setDiver();
+      return;
+    }
+    if (left <= 22 && this.phase > 1 && rng.chance(0.28)) {
       // la mueven a la mano y aparece un hueco por fuera: el ala entra sin que le lleguen
       this.animateGain(left + 0.8, false, call);
       this.announce(label);
       this.push(`${label}: ¡hueco por fuera de ${shortName(this.runner!.p)}!`);
       this.runTackler = null;
       this.tryOnArrival = true;
+      this.setDiver();
       return;
     }
     const brk = left > 25 && rng.chance(0.18);
@@ -798,6 +839,24 @@ export class OppDrive implements Mode {
     this.animateGain(gain, false, call);
     this.announce(label);
     this.push(brk ? `${label}: ¡rompe ${shortName(this.runner!.p)}! le para el que cubre (+${Math.round(gain)} m)` : `Fase ${this.phase} · ${label}: +${Math.round(gain)} m`);
+    // como en cualquier posesión, muchos placajes se juegan con el anillo
+    if (!brk && rng.chance(this.qteCount < 4 ? 0.5 : 0.3)) this.contactQte = 'routine';
+  }
+
+  /** Hueco del guion: el nuestro más cercano a la carrera (si lo hay cerca) sale al paso y se tira sin llegar. */
+  private setDiver() {
+    const F = this.runFrom, T = this.runTo;
+    const vx = T.x - F.x, vy = T.y - F.y, l2 = vx * vx + vy * vy || 1;
+    let best: Ent | null = null, bd = 9;
+    for (const e of this.m.user) {
+      if (!e.canAct) continue;
+      const s = clamp(((e.x - F.x) * vx + (e.y - F.y) * vy) / l2, 0.3, 0.85);
+      const px = F.x + vx * s, py = F.y + vy * s;
+      const dd = e.dist(px, py);
+      // llega por un lado de la carrera, no se planta delante
+      if (dd < bd) { bd = dd; best = e; this.diveAt = { x: px, y: py + (Math.sign(e.y - py) || 1) * 1.2 }; }
+    }
+    this.diver = best;
   }
 
   /**

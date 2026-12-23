@@ -48,6 +48,11 @@ interface Ruck {
 
 /** Duración del ruck (tiempo de juego): corto, para que el juego no se pare. */
 const RUCK_T = 1.5;
+/**
+ * Ataque atascado: si en este rato de juego (s) el balón no gana estos metros, el jackal rival empieza a llegar a los
+ * rucks aunque se gane el pulso (sale como un robo más; no se avisa de por qué).
+ */
+const STALL_T = 20, STALL_M = 10;
 /** Tiempo para elegir las jugadas al ganar el primer ruck (luego salen las últimas elegidas). */
 const CHOOSE_T = 4.5;
 /** Panel de jugadas del primer ruck (arriba y centrado, lejos de los botones y del joystick). */
@@ -190,6 +195,8 @@ export class OpenPlay implements Mode {
   private broke = false;
   /** Rucks ganados ya en esta posesión: en el primero se eligen las dos jugadas. */
   rucks = 0;
+  /** Hasta dónde ha llegado el balón en esta posesión y cuánto rato de juego lleva sin ganar STALL_M metros más. */
+  private prog: { x: number; t: number };
   choiceBtns: { b: Button; call: PlayCall; row: 0 | 1 }[] = [];
   /** Punta de la tripleta que acaba de recibir del 9: decide en un momento (rojo, negro o chocar). */
   podAuto: { tip: Ent; pod: Pod; t: number } | null = null;
@@ -229,6 +236,7 @@ export class OpenPlay implements Mode {
     if (opts.play) this.play = { call: opts.play, active: true };
     this.thenPlay = opts.then ?? null;
     this.rucks = opts.rucks ?? 0;
+    this.prog = opts.prog ? { ...opts.prog } : { x: this.bx, t: 0 };
     this.hintT = m.firstPossession && m.cfg.settings.showHints ? 7 : 0;
     m.firstPossession = false;
     m.stats.phases++;
@@ -279,6 +287,11 @@ export class OpenPlay implements Mode {
     const m = this.m;
     this.stepDt = dt;
     if (this.hintT > 0) this.hintT -= dt;
+    // rato de juego sin ganar metros (se cuenta en juego y en el ruck, no mientras se eligen jugadas)
+    if (this.sub === 'live' || (this.sub === 'ruck' && !this.ruck?.choose)) {
+      this.prog.t += dt;
+      if (m.ball.x >= this.prog.x + STALL_M) { this.prog.x = m.ball.x; this.prog.t = 0; }
+    }
     if (this.sub === 'setup') this.updateSetup(dt);
     else if (this.sub === 'live') this.updateLive(dt);
     else if (this.sub === 'ruck') this.updateRuck(dt);
@@ -962,7 +975,9 @@ export class OpenPlay implements Mode {
     if (this.chaseT <= 0) {
       this.chaseT = 0.2;
       this.remark();
-      const n = m.director?.hunt ? 5 : L >= 14 ? 3 : L >= 8 ? 2 : 1;
+      // en las fases sin jugada pedida (carrera improvisada) sale otro más a por el portador desde nivel 6; con jugada,
+      // como siempre, para que el engaño siga funcionando
+      const n = m.director?.hunt ? 5 : L >= 13 ? 3 : L >= 8 || (L >= 6 && !this.play) ? 2 : 1;
       const near = m.opp.filter((d) => d.canAct && d.state !== 'bound' && !this.lures.has(d)).sort((a, c) => a.dist(focusX, focusY) - c.dist(focusX, focusY));
       // 1 contra 1: placa primero el defensor que marca al portador; los demás siguen a su hombre
       const own = target ? near.find((d) => d.mark === target && d.dist(target.x, target.y) < 14) : undefined;
@@ -1089,7 +1104,7 @@ export class OpenPlay implements Mode {
     const m = this.m;
     const rng = m.rng;
     if (this.evadeT > 0) {
-      const p = clamp(0.66 + (c.attr.speed - d.attr.tackling) * 0.04 - (this.L - 5) * 0.015, 0.35 - 0.15 * m.edge, 0.92);
+      const p = clamp(0.62 + (c.attr.speed - d.attr.tackling) * 0.04 - (this.L - 5) * 0.015, 0.35 - 0.15 * m.edge, 0.92);
       if (rng.chance(p)) {
         d.state = 'stunned'; d.timer = 0.9;
         m.float('¡FINTA!', c.x, c.y, '#7CFC6A');
@@ -1099,7 +1114,7 @@ export class OpenPlay implements Mode {
         return;
       }
     }
-    const pT = clamp(0.6 + (d.attr.tackling - c.attr.strength) * 0.05 + (this.L - 5) * 0.025 - (c.attr.speed - 6) * 0.015, m.director?.hunt ? 0.8 : 0.22, 0.93 + 0.04 * m.edge);
+    const pT = clamp(0.67 + (d.attr.tackling - c.attr.strength) * 0.05 + (this.L - 5) * 0.025 - (c.attr.speed - 6) * 0.015, m.director?.hunt ? 0.8 : 0.22, 0.93 + 0.04 * m.edge);
     if (rng.chance(pT)) {
       // pegado a la banda y yendo hacia fuera (o placado desde dentro): el placaje le saca del campo
       const near = Math.min(c.y, 70 - c.y), out = c.y < 35 ? -1 : 1;
@@ -1210,7 +1225,7 @@ export class OpenPlay implements Mode {
     this.sub = 'dead';
     this.ruck = null;
     // la línea que viene de la touch reducida no gasta el primer ruck: el panel sale en el siguiente
-    const next: UserBallOpts = { rucks: this.rucks + (this.rucks === 0 && !r.picked && this.thenPlay ? 0 : 1) };
+    const next: UserBallOpts = { rucks: this.rucks + (this.rucks === 0 && !r.picked && this.thenPlay ? 0 : 1), prog: this.prog };
     if (r.picked) { next.play = r.picked.pod; next.then = r.picked.line; }
     else if (this.thenPlay) next.play = this.thenPlay;
     this.m.userBall(r.x, r.y, 'ruck', false, next);
@@ -1290,16 +1305,21 @@ export class OpenPlay implements Mode {
     const attIn = r.attFirst !== null ? 1 : 0;
     const jackal = r.defRun[0];
     const jk = jackal ? ((jackal.attr.tackling + jackal.attr.strength) / 2 - r.tackled.attr.strength) * 0.01 : 0;
-    r.power = clamp(r.power - (0.05 + L * 0.016 + jk) * 2 * defIn * dt + 0.09 * attIn * dt, 0, 1);
+    r.power = clamp(r.power - (0.06 + L * 0.019 + jk) * 2 * defIn * dt + 0.09 * attIn * dt, 0, 1);
     if (r.t < RUCK_T) return;
 
     // Resolución del ruck
     const rng = m.rng;
     const p = r.power;
-    const pTurn = p >= 0.5 ? 0 : p < 0.3 ? 0.75 : 0.25;
+    // ganado por poco (el balón sale lento), a veces el jackal llega igual
+    const pTurn = p >= 0.55 ? 0 : p >= 0.5 ? 0.12 : p < 0.3 ? 0.75 : 0.25;
     const defWins = p < 0.5;
     const pPenFor = p >= 0.75 ? 0.06 : 0.02;
     const pPenAgainst = defWins ? 0.3 : 0.005;
+    // ataque atascado: si en un buen rato no se han ganado metros, el jackal acaba llegando aunque se gane el pulso
+    const stalled = !m.director && this.prog.t > STALL_T
+      && rng.chance(clamp(0.3 + (this.prog.t - STALL_T) * 0.03, 0.3, 0.7) * clamp(0.75 + this.L * 0.035, 0.8, 1.2));
+    const thief = r.defFirst !== null && r.defRun[0] ? r.defRun[0] : r.tackler;
     const roll = rng.next();
     this.sub = 'dead';
     this.ruck = null;
@@ -1312,11 +1332,11 @@ export class OpenPlay implements Mode {
         m.stats.turnoversLost++;
         m.banner('GOLPE EN CONTRA', 'No soltar el balón', 1.4, '#FF7043', () => m.oppBall(r.x, 'penalty', true));
       });
-    } else if (rng.chance(pTurn)) {
+    } else if (stalled || rng.chance(pTurn)) {
       m.stats.turnoversLost++;
       m.log.rucksLost++;
       sfx.bad();
-      this.endPlay(0.2, () => m.banner('¡BALÓN PERDIDO!', `Jackal de ${shortName(r.defRun[0]?.p ?? r.tackled.p)}`, 1.3, '#FF7043', () => m.oppBall(r.x, 'turnover')));
+      this.endPlay(0.2, () => m.banner('¡BALÓN PERDIDO!', `Jackal de ${shortName(thief.p)}`, 1.3, '#FF7043', () => m.oppBall(r.x, 'turnover')));
     } else {
       m.phase++;
       m.log.rucksWon++;
@@ -1873,7 +1893,7 @@ export class OpenPlay implements Mode {
   private ruckTap() {
     const r = this.ruck!;
     r.taps++;
-    r.power = Math.min(1, r.power + 0.08);
+    r.power = Math.min(1, r.power + 0.068);
     r.boost = Math.min(0.7, r.boost + 0.08);
     r.flash = 1;
     sfx.beat();

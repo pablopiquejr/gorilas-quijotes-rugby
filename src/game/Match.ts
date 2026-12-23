@@ -96,9 +96,10 @@ export interface Director {
  * Opciones para dar el balón al usuario sin pausa (juego continuo).
  * play: jugada con la que sale esta fase; then: jugada de la línea que va detrás (tripleta y luego línea);
  * rucks: rucks ganados ya en esta posesión (en el primero se eligen las dos jugadas);
- * pod: tripleta ya montada, [punta, interior, fuera] (los que sobran en la touch reducida).
+ * pod: tripleta ya montada, [punta, interior, fuera] (los que sobran en la touch reducida);
+ * prog: hasta dónde ha llegado el balón en la posesión y el rato de juego que lleva sin ganar metros.
  */
-export interface UserBallOpts { continuous?: boolean; carrier?: Ent; play?: PlayCall; then?: PlayCall; rucks?: number; pod?: Ent[] }
+export interface UserBallOpts { continuous?: boolean; carrier?: Ent; play?: PlayCall; then?: PlayCall; rucks?: number; pod?: Ent[]; prog?: { x: number; t: number } }
 export interface OppBallOpts { continuous?: boolean; y?: number; carrier?: Ent }
 
 /** Botón de pausa: grande y algo más abajo que el marcador (lejos del borde y de las notificaciones). */
@@ -230,7 +231,7 @@ export class Match {
   cam = { x: 0, y: 0 };
   /** Aumento de la cámara (1 normal; menos, alejada). */
   camK = 1;
-  /** Posesiones rivales sin ataque con guion que faltan (tras uno o tras ensayar nosotros). */
+  /** Posesiones rivales sin ataque con guion que faltan (tras uno, nunca dos seguidos). */
   scriptCool = 0;
   /** Dibujando el mundo (ya escalado por camK): toScreen da píxeles sin escalar. */
   private worldPass = false;
@@ -523,8 +524,6 @@ export class Match {
     this.score[team] += pts;
     const idx = team;
     if (kind === 'try') this.stats.tries[idx]++;
-    // tras un ensayo nuestro, la posesión rival siguiente no trae ataque con guion
-    if (kind === 'try' && team === 0) this.scriptCool = Math.max(this.scriptCool, 1);
     if (kind === 'conv') this.stats.conversions[idx]++;
     if (kind === 'pen') this.stats.penalties[idx]++;
     if (kind === 'drop') this.stats.dropGoals[idx]++;
