@@ -31,8 +31,10 @@ function FitBadge({ p, save }: { p: Player; save: SeasonSave }) {
   return <span className={'small ' + f.cls} title={f.label} style={{ width: 44, textAlign: 'right' }}>{f.short}</span>;
 }
 
-export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
+export function PreMatch({ pack, save, fixture, settings, onBack, onStart, onSim }: {
   pack: Pack; save: SeasonSave; fixture: Fixture; settings: Settings; onBack: () => void; onStart: (s: MatchSetup) => void;
+  /** Viene de «Simular»: se elige la alineación y se simula con ella en lugar de jugar. */
+  onSim?: () => void;
 }) {
   const meId = save.controlledTeamId;
   const home = fixture.homeTeamId === meId;
@@ -194,7 +196,9 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart }: {
                   {report.map((t, i) => <div key={i} className="small">• {t}</div>)}
                 </div>
                 </div>
-                <button className="green" disabled={!startersOk} onClick={() => { sfx.click(); setStep('toss'); }}>Sorteo y al campo</button>
+                {onSim
+                  ? <button className="green" disabled={!startersOk} onClick={() => { sfx.click(); saveLineup(pack.meta.id, meId, lineup); onSim(); }}>Simular con esta alineación</button>
+                  : <button className="green" disabled={!startersOk} onClick={() => { sfx.click(); setStep('toss'); }}>Sorteo y al campo</button>}
               </>
             ) : (
               <>

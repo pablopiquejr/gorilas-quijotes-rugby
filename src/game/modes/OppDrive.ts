@@ -260,7 +260,8 @@ export class OppDrive implements Mode {
       if (e === tk) { e.moveTo(r.x - 0.5, r.y, e.maxSpeed * 1.2, d, 24); continue; }
       const dist = e.dist(r.x, r.y);
       const t = clamp(dist / Math.max(1, e.maxSpeed), 0, 1.6);
-      e.moveTo(r.x + r.vx * t, clamp(r.y + r.vy * t, 1, 69), e.maxSpeed, d, 20);
+      // sin frenar al llegar: si corre más, le alcanza (antes se quedaba a un metro, a su ritmo)
+      e.moveTo(r.x + r.vx * t, clamp(r.y + r.vy * t, 1, 69), e.maxSpeed, d, 20, 40);
     }
     // apoyos del portador: los tres más cercanos le siguen por detrás; el resto, al trote
     const sup = m.opp.filter((e) => e !== r && e.canAct).sort((a, b) => a.dist(r.x, r.y) - b.dist(r.x, r.y));
@@ -545,10 +546,10 @@ export class OppDrive implements Mode {
     const ERR: Record<OppPlay, number> = { carga: 0.8, mano: 1.4, cruce: 1.1, zaguero: 1.2 };
     // un rival de otra categoría (edge > 0) rompe más, regala menos y casi no patea
     const edge = m.edge;
-    const pTurn = clamp(0.1 - diff * 0.022, 0.05 - 0.035 * edge, 0.3);
+    const pTurn = clamp(0.08 - diff * 0.022, 0.04 - 0.03 * edge, 0.28);
     const pPenUser = 0.05 - 0.02 * edge;
     const pPenOpp = clamp(0.045 + diff * 0.01, 0.02, 0.09);
-    const pBreak = clamp(0.08 + diff * 0.022, 0.015, 0.22 + 0.16 * edge) * BREAK[call.play];
+    const pBreak = clamp(0.11 + diff * 0.022, 0.03, 0.25 + 0.16 * edge) * BREAK[call.play];
     const pKick = (x > 62 ? 0.24 : x > 40 ? 0.06 : 0) * (1 - 0.6 * edge);
     const pErr = clamp(0.05 - diff * 0.006, 0.02, 0.09) * ERR[call.play];
     const label = oppPlayLabel(call.play, isHouse(this.tla));
@@ -621,7 +622,7 @@ export class OppDrive implements Mode {
       return;
     }
     // Fase normal: la carga gana poco y segura; las jugadas por fuera, más o nada
-    const base = rng.range(-1, 2.5 + L * 0.65) - (D - 6) * 0.35;
+    const base = rng.range(-1, 3 + L * 0.72) - (D - 6) * 0.35;
     const gain = call.play === 'carga' ? base * 0.8 : call.play === 'mano' ? base * 1.25 + rng.range(-1.5, 1.5) : base * 1.1;
     this.animateGain(gain, false, call);
     this.announce(label);
@@ -671,6 +672,9 @@ export class OppDrive implements Mode {
     const name = displayName(q.tackler.p);
     const runner = this.runner;
     if (q.result !== 'miss') {
+      // pegado a la banda y yendo hacia fuera: el placaje le saca del campo y el saque es nuestro
+      if (runner && this.pushOut(runner, q.tackler, q.result === 'perfect')) return;
+      if (runner && this.beatTackle(runner, q.tackler, q.result === 'perfect')) return;
       // placaje de verdad: el placador está encima del portador y caen los dos; ahí se forma el ruck
       this.chase = null;
       if (runner) {
@@ -704,6 +708,54 @@ export class OppDrive implements Mode {
     }
     this.place();
     this.stepT = 0.8;
+  }
+
+  /**
+   * Placaje junto a la banda (a menos de 3 m) con el portador yendo hacia fuera (o placado desde dentro): con buena
+   * probabilidad (más si el anillo ha sido perfecto) le saca del campo. Touch nuestra.
+   */
+  private pushOut(r: Ent, tk: Ent, perfect: boolean): boolean {
+    const m = this.m;
+    const near = Math.min(r.y, 70 - r.y), out = r.y < 35 ? -1 : 1;
+    const dir = this.chase ? r.vy : this.runTo.y - this.runFrom.y;
+    if (near >= 3 || !(dir * out > 0.2 || (tk.y - r.y) * out < -0.3)) return false;
+    if (!m.rng.chance(clamp((perfect ? 0.75 : 0.5) + (tk.attr.strength - r.attr.strength) * 0.05 + (1 - near / 3) * 0.2, 0.3, 0.95))) return false;
+    this.chase = null;
+    r.state = 'down'; r.timer = 0.8; r.vx = r.vy = 0; r.y = out < 0 ? -0.6 : 70.6;
+    tk.state = 'down'; tk.timer = 0.8; tk.x = r.x - 0.4; tk.y = r.y - out * 0.7;
+    m.stats.tacklesMade++;
+    sfx.tackle(); sfx.good();
+    m.float('¡FUERA!', r.x, r.y, '#7CFC6A');
+    this.push(`¡${shortName(tk.p)} le saca del campo!`);
+    this.end(() => m.banner('¡A TOUCH!', `${displayName(tk.p)} le saca por la banda · saque nuestro`, 1.3, '#7CFC6A', () => m.lineout(clamp(r.x, 1, 99), out < 0 ? 'top' : 'bottom', true)));
+    return true;
+  }
+
+  /**
+   * Aunque el anillo salga bien, un rival bueno a veces gana igual: pegado a la línea la posa con la inercia del
+   * placaje, y con un placaje solo bueno (no perfecto) puede descargar a un compañero que llega lanzado.
+   */
+  private beatTackle(r: Ent, tk: Ent, perfect: boolean): boolean {
+    const m = this.m;
+    const rng = m.rng;
+    const L = this.L;
+    if (r.x <= 3 && rng.chance(clamp((perfect ? 0.2 : 0.5) + (L - 6) * 0.05, 0.1, 0.85))) {
+      tk.state = 'down'; tk.timer = 0.8;
+      r.x = Math.min(r.x, -0.4); r.state = 'down'; r.timer = 0.8; r.vx = r.vy = 0;
+      this.push(`¡${shortName(r.p)} la posa con el placaje encima!`);
+      this.oppTry();
+      return true;
+    }
+    if (perfect || !rng.chance(clamp(0.1 + (L - 6) * 0.035, 0.05, 0.4))) return false;
+    const sup = m.opp.filter((e) => e !== r && e.canAct && e.dist(r.x, r.y) < 5).sort((a, b) => a.dist(r.x, r.y) - b.dist(r.x, r.y))[0];
+    if (!sup) return false;
+    tk.state = 'down'; tk.timer = 1.0;
+    r.state = 'down'; r.timer = 0.6; r.vx = r.vy = 0;
+    this.chase = null;
+    this.push(`¡Offload de ${shortName(r.p)}!`);
+    m.float('¡OFFLOAD!', r.x, r.y, '#FF7043');
+    this.startChase(sup);
+    return true;
   }
 
   private oppTry() {

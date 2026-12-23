@@ -79,6 +79,10 @@ const MAUL_TAIL = 2.9;
  * la línea.
  */
 const SOMBRA_STRAIGHT = 0.3, SOMBRA_TURN = 4.2, SOMBRA_FOLLOW = 0.6;
+/** Quien va a placar no frena al llegar al portador (moveTo frena a 3,2 × la distancia): entra a tope. */
+const CHASE_ARRIVE = 40;
+/** Metros a la banda en los que un placaje hacia fuera saca al placado del campo. */
+const TOUCH_PUSH = 2.5;
 
 /** Cómo se coloca el ataque según lo pedido: la línea se pone ya para su jugada, aunque antes choque la tripleta. */
 const shapeFor = (play?: PlayCall | null, then?: PlayCall | null, pod?: Ent[]): FormOpts => ({
@@ -985,14 +989,15 @@ export class OpenPlay implements Mode {
       }
       if (!target) { d.moveTo(d.x, d.y, sp * 0.3, dt); continue; }
       if (this.chasers.includes(d)) {
+        // a por él sin frenar al llegar (si no, por detrás se quedaba a un metro a su ritmo y nunca le placaba)
         const t = clamp(d.dist(target.x, target.y) / sp, 0, 0.7);
-        d.moveTo(target.x + target.vx * t, target.y + target.vy * t, sp, dt);
+        d.moveTo(target.x + target.vx * t, target.y + target.vy * t, sp, dt, 14, CHASE_ARRIVE);
       } else if (d.pos === 15) {
         // zaguero: si rompen la línea (o el balón ya está cerca) sale a placar con ángulo de cierre
         const beaten = !m.opp.some((o) => o !== d && o.canAct && o.x > target.x + 0.3 && Math.abs(o.y - target.y) < 10);
         if (beaten || d.x - target.x < 16) {
           const t = clamp(d.dist(target.x, target.y) / (sp * 1.05), 0, 1.0);
-          d.moveTo(target.x + target.vx * t, target.y + target.vy * t, sp * 1.05, dt);
+          d.moveTo(target.x + target.vx * t, target.y + target.vy * t, sp * 1.05, dt, 14, CHASE_ARRIVE);
         } else {
           d.moveTo(Math.min(108, Math.max(target.x + 13, d.x - 3)), target.y * 0.65 + 35 * 0.35, sp * 0.85, dt);
         }
@@ -1080,6 +1085,18 @@ export class OpenPlay implements Mode {
     }
     const pT = clamp(0.6 + (d.attr.tackling - c.attr.strength) * 0.05 + (this.L - 5) * 0.025 - (c.attr.speed - 6) * 0.015, m.director?.hunt ? 0.8 : 0.22, 0.93 + 0.04 * m.edge);
     if (rng.chance(pT)) {
+      // pegado a la banda y yendo hacia fuera (o placado desde dentro): el placaje le saca del campo
+      const near = Math.min(c.y, 70 - c.y), out = c.y < 35 ? -1 : 1;
+      const outward = c.vy * out > 0.5 || (d.y - c.y) * out < -0.3;
+      if (near < TOUCH_PUSH && outward && rng.chance(clamp(0.55 + (d.attr.strength - c.attr.strength) * 0.05 + (1 - near / TOUCH_PUSH) * 0.3, 0.3, 0.92))) {
+        c.state = 'down'; c.timer = 1.2; c.y = out < 0 ? -0.6 : 70.6; c.vx *= 0.3; c.vy = 0;
+        d.state = 'down'; d.timer = 0.9; d.y = c.y - out * 0.7;
+        sfx.tackle();
+        m.float('¡FUERA!', c.x, c.y, '#FFFFFF');
+        m.log.tackled++;
+        this.touchOut(c.x, out < 0 ? 'top' : 'bottom', false);
+        return;
+      }
       c.state = 'down'; c.timer = 2.3; c.vx *= 0.3;
       d.state = 'down'; d.timer = 0.9;
       sfx.tackle();

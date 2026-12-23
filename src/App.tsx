@@ -7,7 +7,7 @@ import { CAMPAIGN_PACK, ME, composeCampaignPack, computeSeasonResult, goalReache
 import { Cinematic, type CineKind } from './ui/screens/Cinematic';
 import { Menu } from './ui/screens/Menu';
 import { PackSelect } from './ui/screens/PackSelect';
-import { SeasonHub } from './ui/screens/SeasonHub';
+import { SeasonHub, simulateFixture } from './ui/screens/SeasonHub';
 import { PreMatch, type MatchSetup } from './ui/screens/PreMatch';
 import { MatchScreen } from './ui/screens/MatchScreen';
 import { SettingsScreen } from './ui/screens/SettingsScreen';
@@ -45,6 +45,8 @@ export default function App() {
   const [pack, setPack] = useState<Pack | null>(null);
   const [save, setSave] = useState<SeasonSave | null>(null);
   const [fixture, setFixture] = useState<Fixture | null>(null);
+  /** La alineación que se elige es para simular el partido, no para jugarlo. */
+  const [simming, setSimming] = useState(false);
   const [setup, setSetup] = useState<MatchSetup | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -239,7 +241,8 @@ export default function App() {
           onSettings={setSettings}
           onSave={(s) => { const go = updateSave(s); if (go) playCine(go); }}
           onReloadPack={() => packFor(save)}
-          onPlay={(f) => { setFixture(f); setScreen('PRE_MATCH'); }}
+          onPlay={(f) => { setFixture(f); setSimming(false); setScreen('PRE_MATCH'); }}
+          onSimulate={(f) => { setFixture(f); setSimming(true); setScreen('PRE_MATCH'); }}
           onMenu={() => setScreen('MENU')}
           onNewSeason={() => {
             if (save.campaign?.result) openSeason(CAMPAIGN_PACK, save.seasonIndex + 1, ME, true, nextCampaignState(save.campaign));
@@ -263,6 +266,12 @@ export default function App() {
           pack={mPack} save={mSave} fixture={mFixture} settings={settings}
           onBack={() => setScreen(quick ? 'QUICK' : 'SEASON_HUB')}
           onStart={(s) => { setSetup(s); setScreen('MATCH'); }}
+          onSim={simming && !quick ? () => {
+            const r = simulateFixture(mPack, mSave, mFixture, settings);
+            setSimming(false);
+            setToast(r.msg);
+            const go = updateSave(r.save); if (go) playCine(go); else setScreen('SEASON_HUB');
+          } : undefined}
         />
       )}
       {screen === 'MATCH' && mPack && mSave && mFixture && setup && (

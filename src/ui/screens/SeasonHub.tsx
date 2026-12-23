@@ -15,11 +15,36 @@ import { setTutorialSeen, tutorialSeen } from '../../save/storage';
 
 type Tab = 'match' | 'table' | 'calendar' | 'roster' | 'club';
 
+/**
+ * Simula el partido de los nuestros con la alineación guardada (la que se acaba de elegir): resultado, avance de la
+ * temporada y lesiones de quien ya iba quemado. Devuelve la temporada nueva y el aviso para enseñar.
+ */
+export function simulateFixture(pack: Pack, save: SeasonSave, f: Fixture, settings: Settings): { save: SeasonSave; msg: string } {
+  const meId = save.controlledTeamId;
+  const home = f.homeTeamId === meId;
+  // el rival, con lo que suma su categoría por detrás (en 2ª y 1ª, y la selección de la final)
+  const oid = home ? f.awayTeamId! : f.homeTeamId;
+  const lu = teamLevel(pack, meId), lo = teamLevel(pack, oid, settings) + (pack.teams.find((t) => t.teamId === oid)?.gap ?? 0);
+  const r0 = simulateScore(home ? lu : lo, home ? lo : lu, seedFor(save.createdAt, f.id, 'sim'));
+  const r = save.campaign?.peaceful ? forceWin(r0, home) : r0;
+  const s = { ...save, fixtures: { ...save.fixtures } };
+  const xv = matchdayXV(pack, save);
+  recordAndAdvance(pack, s, f.id, r, settings);
+  skipByeRounds(pack, s, settings);
+  const inj = applyAfterMatch(pack, s, xv).map(displayName);
+  s.lastInjured = inj;
+  const fr = s.fixtures[f.id] ?? r; // en una eliminatoria, con la prórroga si hubo empate
+  return { save: s, msg: `Resultado: ${fr.homeScore} - ${fr.awayScore}${fr.decider === 'extra' ? ' (tras prórroga)' : ''}` + (inj.length ? ` · Lesionados: ${inj.join(', ')}` : '') };
+}
+
 export function SeasonHub(props: {
   pack: Pack; save: SeasonSave; settings: Settings;
   onSettings?: (s: Settings) => void;
   onSave: (s: SeasonSave) => void; onReloadPack: () => Promise<Pack>;
-  onPlay: (f: Fixture) => void; onMenu: () => void; onNewSeason: () => void; onToast: (s: string) => void;
+  onPlay: (f: Fixture) => void;
+  /** Simular: abre la alineación y, al confirmarla, se simula con ella (simulateFixture). */
+  onSimulate: (f: Fixture) => void;
+  onMenu: () => void; onNewSeason: () => void; onToast: (s: string) => void;
   onNewCampaign?: () => void; onCinematic?: (k: CineKind) => void; onTutorial?: () => void;
 }) {
   const { pack, save, settings } = props;
@@ -56,24 +81,8 @@ export function SeasonHub(props: {
     props.onSave({ ...save, campaign: { ...camp!, peaceful: !camp!.peaceful } });
   };
 
-  const simulate = (f: Fixture) => {
-    if (!confirm('¿Simular este partido sin jugarlo?')) return;
-    const home = f.homeTeamId === me.teamId;
-    // el rival, con lo que suma su categoría por detrás (en 2ª y 1ª, y la selección de la final)
-    const oid = home ? f.awayTeamId! : f.homeTeamId;
-    const lu = teamLevel(pack, me.teamId), lo = teamLevel(pack, oid, settings) + (pack.teams.find((t) => t.teamId === oid)?.gap ?? 0);
-    const r0 = simulateScore(home ? lu : lo, home ? lo : lu, seedFor(save.createdAt, f.id, 'sim'));
-    const r = camp?.peaceful ? forceWin(r0, home) : r0;
-    const s = { ...save, fixtures: { ...save.fixtures } };
-    const xv = matchdayXV(pack, save);
-    recordAndAdvance(pack, s, f.id, r, settings);
-    skipByeRounds(pack, s, settings);
-    const inj = applyAfterMatch(pack, s, xv).map(displayName);
-    s.lastInjured = inj;
-    props.onSave(s);
-    const fr = s.fixtures[f.id] ?? r; // en una eliminatoria, con la prórroga si hubo empate
-    props.onToast(`Resultado: ${fr.homeScore} - ${fr.awayScore}${fr.decider === 'extra' ? ' (tras prórroga)' : ''}` + (inj.length ? ` · Lesionados: ${inj.join(', ')}` : ''));
-  };
+  // simular: primero se elige la alineación (como para jugarlo), para poder dar descanso y no quemar a nadie
+  const simulate = (f: Fixture) => { sfx.click(); props.onSimulate(f); };
 
   return (
     <div className="screen">
