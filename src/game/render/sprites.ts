@@ -94,6 +94,11 @@ function drawBody(ctx: CanvasRenderingContext2D, ap: Appearance, kit: Kit, frame
       px(rx + rd, y, rc, 2, 1);
     }
   }
+  // Rodilleras negras (solo quien las lleva en su ficha): justo bajo el muslo
+  if (ap.kneePads && legLen > 2) {
+    px(lx, legTop + 1, '#151515', 2, 1);
+    px(rx, legTop + 1, '#151515', 2, 1);
+  }
   px(lx + lOff - (lOff < 0 ? 0 : 0), bootY, '#141414', 2, 1);
   px(rx + rOff, bootY, '#141414', 2, 1);
 

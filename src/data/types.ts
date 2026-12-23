@@ -27,6 +27,7 @@ export interface Appearance {
   eyes?: 'dark' | 'blue' | 'green';
   headgear?: { color: string; chance: number } | null;
   teeColor?: string;
+  kneePads?: boolean;
 }
 
 export interface Player {

@@ -412,7 +412,8 @@
     "appearance": {
       "height": "medium",
       "build": "heavy",
-      "skinTone": "medium",
+      "skinTone": "light-medium",
+      "kneePads": true,
       "hair": {
         "style": "short",
         "color": "salt-pepper"
