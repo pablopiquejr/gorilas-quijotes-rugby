@@ -49,6 +49,11 @@ export interface Player {
   custom?: boolean;
   /** Estadísticas sin la mejora de la campaña (solo en la temporada de campaña ya montada). */
   baseAttributes?: Record<AttrKey, number>;
+  /**
+   * Valoración de verdad por detrás, que puede pasar de 10 (hasta 13): es con la que juega. Lo que se enseña sigue
+   * siendo `attributes` (como mucho 10). Solo la llevan los equipos por encima de la escala (el Gorilas All Star).
+   */
+  hiddenAttributes?: Record<AttrKey, number>;
 }
 
 export interface TeamColors {

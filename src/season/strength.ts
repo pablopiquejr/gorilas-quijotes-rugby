@@ -64,8 +64,11 @@ export function liftDivision(pack: Pack, div: 1 | 2 | 3): Pack {
   return { ...pack, roster: pack.roster.map((p) => lifted.get(p.id) ?? p) };
 }
 
-/** Nivel oculto de una selección según su nivel de ranking (5,3 la más floja, 9,4 la mejor): de 11 a 13. */
-export const nationHidden = (level: number) => Math.max(11, Math.min(HIDDEN_MAX, 11 + ((level - 5.3) / (9.4 - 5.3)) * 2));
+/** Techo de las selecciones: por debajo del Gorilas All Star (13), que es el mejor equipo del juego. */
+export const NATION_MAX = 12.5;
+
+/** Nivel oculto de una selección según su nivel de ranking (5,3 la más floja, 9,4 la mejor): de 11 a 12,5. */
+export const nationHidden = (level: number) => Math.max(11, Math.min(NATION_MAX, 11 + ((level - 5.3) / (9.4 - 5.3)) * (NATION_MAX - 11)));
 
 /** Nivel de ranking de España entre las selecciones (Rugby Europe): el de la final de la campaña. */
 export const SPAIN_RANK = 6.8;

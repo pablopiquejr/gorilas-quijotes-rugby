@@ -40,22 +40,23 @@ export class Ent {
     this.p = p; this.team = team; this.pos = pos;
     this.headgear = headgear;
     this.sprite = makeSprite(spriteKey(p.id, kit, headgear), p.appearance, kit, headgear);
-    this.maxSpeed = 4.6 + p.attributes.speed * 0.36; // m/s
+    this.maxSpeed = 4.6 + this.attr.speed * 0.36; // m/s
     this.facing = team === 0 ? 1 : -1;
   }
 
-  get attr() { return this.p.attributes; }
+  /** Con lo que juega: su valoración de verdad (la oculta, que puede pasar de 10, si la tiene). */
+  get attr() { return this.p.hiddenAttributes ?? this.p.attributes; }
   /** Metros que aguanta a tope antes de empezar a frenarse, según su Resistencia. */
-  get runFresh() { return (10 + this.p.attributes.stamina * 3) * this.breathMul; }
+  get runFresh() { return (10 + this.attr.stamina * 3) * this.breathMul; }
   /**
    * Multiplicador de velocidad por carrera larga: con poca Resistencia se frena antes, más deprisa
    * y hasta más abajo; con mucha apenas lo nota.
    */
   get runMul() {
-    const st = this.p.attributes.stamina;
+    const st = this.attr.stamina;
     const over = this.runM - this.runFresh;
     if (over <= 0) return 1;
-    return Math.max(0.5 + st * 0.03, 1 - over * (11 - st) * 0.004);
+    return Math.min(1, Math.max(0.5 + st * 0.03, 1 - over * Math.max(0, 11 - st) * 0.004));
   }
   get canAct() { return this.state !== 'down' && this.state !== 'stunned' && this.state !== 'out'; }
 

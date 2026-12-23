@@ -607,6 +607,10 @@ export class OpenPlay implements Mode {
       if (b.holder !== pa.tip || this.carrier !== pa.tip || !pa.tip.canAct) this.podAuto = null;
       else if ((pa.t -= dt) <= 0) { this.podAuto = null; this.podCall(pa.tip, pa.pod); }
     }
+    // la tripleta se ha deshecho (la punta en el suelo o atada) antes de recibir: fuera rojo y negro
+    const tip0 = this.pods[0]?.tip;
+    if (this.play?.active && (this.play.call === 'rojo' || this.play.call === 'negro') && b.holder !== tip0
+      && !(b.state === 'pass' && b.pass?.to === tip0) && (!tip0 || !tip0.canAct || tip0.state === 'bound')) this.dropPodPlay();
     if (this.tenAuto) {
       const ta = this.tenAuto, tip = this.pods[0]?.tip;
       if (b.holder !== ta.ten || this.carrier !== ta.ten || !tip?.canAct) this.tenAuto = null;
@@ -929,11 +933,29 @@ export class OpenPlay implements Mode {
     const pod = this.pods[0];
     // desde la base (el 9, o el saltador y el maul, que se la dan a él): a la punta o al 10
     if (c.pos === 9 || c === this.jumper) return p.call === 'rojo' || p.call === 'negro' ? pod?.tip ?? null : get(10);
-    if (c === pod?.tip) return p.call === 'negro' ? get(10) : p.call === 'rojo' ? pod.outside ?? pod.inside : null;
+    if (c === pod?.tip) return p.call === 'negro' ? get(10) : p.call === 'rojo' ? this.podOut(pod) : null;
     if (c.pos === 10) return p.call === 'fuenlabrada' ? pod?.tip ?? null : p.call === 'cruz' ? get(p.looped ? 13 : 12) : isPodPlay(p.call) ? null : get(12);
     if (c.pos === 12) return p.call === 'zaguero' ? get(15) : p.call === 'heineken' ? (get(13) || this.openWing(c)) : p.call === 'cruz' && !p.looped ? get(10) : null;
     if ((c.pos === 13 || c.pos === 15) && p.call === 'heineken') return this.openWing(c);
     return null;
+  }
+
+  /**
+   * El de fuera de la tripleta, si sigue ahí para el rojo: de pie, hacia fuera de la punta (nunca hacia donde vino el
+   * balón), sin pase adelantado y cerca. Si no, no hay rojo.
+   */
+  private podOut(pod: Pod, near = 8): Ent | null {
+    const o = pod.outside, tip = pod.tip;
+    return o && o.canAct && o.state !== 'bound' && (o.y - tip.y) * pod.out > 0.3 && !this.isForward(tip, o) && o.dist(tip.x, tip.y) < near ? o : null;
+  }
+
+  /** Jugada de delanteros (rojo o negro) que ya no se juega: se olvida y queda solo la de la línea, si la había. */
+  private dropPodPlay() {
+    const p = this.play;
+    if (!p?.active || (p.call !== 'rojo' && p.call !== 'negro')) return;
+    p.active = false;
+    this.podAuto = null;
+    this.wakeLures();
   }
 
   /** La punta de la tripleta: rojo (al de fuera, que entra lanzado), negro (por detrás al 10) o, si ya le tienen, choca. */
@@ -950,7 +972,8 @@ export class OpenPlay implements Mode {
       const ten = m.user.find((e) => e.pos === 10 && e.canAct);
       if (ten && !this.isForward(tip, ten) && ten.dist(tip.x, tip.y) < 14) to = ten;
     }
-    if (!to) to = [pod.outside, pod.inside].find((e) => !!e && e.canAct && !this.isForward(tip, e) && e.dist(tip.x, tip.y) < 8) || null;
+    // rojo: siempre hacia fuera; si no hay nadie fuera, no hay pase (y nunca al de dentro)
+    if (!to) to = this.podOut(pod);
     if (!to) { m.float('¡SE CHOCA!', tip.x, tip.y, '#FFD54F'); return; }
     const used: PlayCall = to.pos === 10 ? 'negro' : 'rojo';
     m.float(playLabel(used, this.gqj), tip.x, tip.y, used === 'negro' ? '#DDDDDD' : '#FF5252');
@@ -1485,6 +1508,10 @@ export class OpenPlay implements Mode {
       sfx.bad();
       return;
     }
+    // rojo / negro: solo siguen si el balón va de la base a la punta (o del saltador al 9); si sale por otro lado o la
+    // punta la suelta, la jugada de delanteros se olvida y queda la de la línea
+    const pod0 = this.pods[0];
+    if (!(target === pod0?.tip && c !== pod0.tip) && !(toBase && target.pos === 9)) this.dropPodPlay();
     this.release();
     this.loseCarrier();
     this.cancelAuto(); this.autoPass = null;
@@ -1572,7 +1599,7 @@ export class OpenPlay implements Mode {
     const pressure = m.opp.some((d) => d.canAct && d.dist(r.x, r.y) < 2.2);
     const dist = Math.hypot(pf.sx - r.x, pf.sy - r.y);
     // se cae poco: un pase normal casi nunca; uno largo, forzado o con el rival encima, algo más (y peor con malas manos)
-    const pDrop = (0.004 + (dist / 28) * 0.028 * (((11 - pf.from.attr.passing) + (11 - r.attr.catching)) / 6) + (pressure ? 0.022 : 0)) * m.wfx.drop;
+    const pDrop = (0.004 + (dist / 28) * 0.028 * Math.max(0, ((11 - pf.from.attr.passing) + (11 - r.attr.catching)) / 6) + (pressure ? 0.022 : 0)) * m.wfx.drop;
     if (!r.canAct || m.rng.chance(pDrop)) {
       // Avant: se le cae al receptor
       sfx.whistle(); sfx.groan(0.5);

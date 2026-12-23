@@ -321,7 +321,7 @@ export class Match {
     this.weather = new WeatherLayer(cfg.weather || 'clear', cfg.seed);
     this.wfx = WEATHER_FX[cfg.weather || 'clear'];
     for (const e of this.all) { e.maxSpeed *= this.wfx.speed; e.breathMul = this.wfx.breath; }
-    const avg = (k: keyof Player['attributes']) => cfg.userXV.reduce((s, p) => s + p.attributes[k], 0) / cfg.userXV.length;
+    const avg = (k: keyof Player['attributes']) => cfg.userXV.reduce((s, p) => s + (p.hiddenAttributes ?? p.attributes)[k], 0) / cfg.userXV.length;
     this.userLevel = (avg('tackling') + avg('speed') + avg('strength') + avg('passing')) / 4;
     this.kicker = this.user.find((e) => e.p.id === cfg.kickerId) || [...this.user].sort((a, b) => b.attr.kicking - a.attr.kicking)[0];
     this.stats = {

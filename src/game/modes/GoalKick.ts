@@ -134,7 +134,7 @@ export class GoalKick implements Mode {
     const range = power * maxRange;
     const angle = (35 * Math.PI) / 180;
     const v = Math.sqrt((range * G) / Math.sin(2 * angle));
-    const aim = Math.atan2(this.aimL(dx, dy), this.dist) + (noise ? this.m.rng.normal(0, 0.01 + (11 - k) * 0.005) : 0);
+    const aim = Math.atan2(this.aimL(dx, dy), this.dist) + (noise ? this.m.rng.normal(0, Math.max(0.004, 0.01 + (11 - k) * 0.005)) : 0);
     return { d: v * Math.cos(angle) * Math.cos(aim), l: v * Math.cos(angle) * Math.sin(aim), h: v * Math.sin(angle) };
   }
 
