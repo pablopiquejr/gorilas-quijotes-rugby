@@ -108,6 +108,8 @@ export class OpenPlay implements Mode {
   /** Tripletas de delanteros de esta fase. */
   pods: Pod[] = [];
   setupT = 0;
+  /** Paso de simulación del último fotograma (para prever dónde recibe quien va a coger un pase). */
+  private stepDt = 1 / 60;
   carrier: Ent | null = null;
   lastPasser: Ent | null = null;
   jogT = 0;
@@ -275,6 +277,7 @@ export class OpenPlay implements Mode {
   // ------------------------------------------------------------------ update
   update(dt: number) {
     const m = this.m;
+    this.stepDt = dt;
     if (this.hintT > 0) this.hintT -= dt;
     if (this.sub === 'setup') this.updateSetup(dt);
     else if (this.sub === 'live') this.updateLive(dt);
@@ -1387,13 +1390,32 @@ export class OpenPlay implements Mode {
     b.state = 'pass';
     b.holder = null;
     const dur = clamp(dist / PASS_V, 0.14, 0.9);
-    // el balón va recto a donde estará el receptor a su ritmo de ahora; si acelera, no le persigue haciendo la curva
-    const ex = toBase ? target.x : target.x + target.vx * dur, ey = toBase ? target.y : clamp(target.y + target.vy * dur, -2, 72);
+    // el balón va recto a donde va a coger el pase el receptor (su carrera mientras vuela es fija: se prevé entera), así
+    // no hace la curva persiguiéndole cuando acelera
+    const { x: ex, y: ey } = toBase ? { x: target.x, y: target.y } : this.catchPoint(target, b.x, dur);
     b.pass = { from: c, to: target, t: 0, dur, sx: b.x, sy: b.y, ex, ey, forward, toBase, tight: m.opp.some((d) => d.canAct && d.dist(c.x, c.y) < 2) };
     this.passChecked.clear();
     this.jogT = 0;
     this.steerY = null;
     sfx.pass();
+  }
+
+  /**
+   * Dónde coge el pase el receptor: repite paso a paso la carrera que hace mientras vuela el balón (la del receptor en
+   * updateLive: acelera hacia delante sin pasarse mucho de donde se soltó, y lo de lado se le va apagando).
+   */
+  private catchPoint(e: Ent, sx: number, dur: number) {
+    const h = Math.max(1 / 240, this.stepDt);
+    let x = e.x, y = e.y, vx = e.vx, vy = e.vy;
+    const min = e.maxSpeed * (dur > 0.6 ? RECEIVE_MIN - 0.1 : RECEIVE_MIN), acc = 18 * h;
+    for (let t = 0; t < dur - 1e-6; t += h) {
+      const left = Math.max(0.05, dur - t);
+      const dvx = Math.min(e.maxSpeed, Math.max((sx - x) / left, min)), dvy = vy * 0.85;
+      const ax = dvx - vx, ay = dvy - vy, a = Math.hypot(ax, ay);
+      if (a > acc) { vx += (ax / a) * acc; vy += (ay / a) * acc; } else { vx = dvx; vy = dvy; }
+      x += vx * h; y += vy * h;
+    }
+    return { x, y: clamp(y, -6, 76) };
   }
 
   private updatePass(dt: number) {
@@ -1404,7 +1426,7 @@ export class OpenPlay implements Mode {
     const k = Math.min(1, pf.t / pf.dur);
     // recto al punto fijado y, en el último tramo, a las manos del receptor
     const rc = pf.to, hx = rc.x + rc.facing * 0.2, fx = pf.ex + rc.facing * 0.2;
-    const blend = k > 0.7 ? (k - 0.7) / 0.3 : 0;
+    const blend = k > 0.85 ? (k - 0.85) / 0.15 : 0;
     b.x = pf.sx + (fx - pf.sx) * k + (hx - fx) * blend * k;
     b.y = pf.sy + (pf.ey - pf.sy) * k + (rc.y - pf.ey) * blend * k;
     b.z = 0.9 + Math.sin(k * Math.PI) * Math.min(1.6, pf.dur * 2.4);
@@ -1416,7 +1438,8 @@ export class OpenPlay implements Mode {
         // quien está encima del que pasa, o llega a la vez que el balón al que recibe, viene a placar: casi nunca la corta
         // (igual que quien ha picado con el señuelo: va lanzado a placar a otro)
         const tackling = k < 0.2 || k > 0.8 || this.lures.has(d) ? 0.25 : 1;
-        if (m.rng.chance(clamp(0.1 + (this.L - 5) * 0.025 + (d.attr.catching - 5) * 0.02, 0.04, 0.35) * tackling)) {
+        // (el balón va recto por delante del receptor, más cerca de la defensa que cuando le perseguía: se corta algo menos)
+        if (m.rng.chance(clamp(0.1 + (this.L - 5) * 0.025 + (d.attr.catching - 5) * 0.02, 0.04, 0.35) * tackling * 0.7)) {
           b.state = 'held'; b.holder = d;
           m.stats.turnoversLost++;
           sfx.bad();

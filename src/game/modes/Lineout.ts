@@ -95,8 +95,9 @@ export class LineoutMode implements Mode {
     for (const e of m.all) {
       const t = f.targets.get(e);
       if (!t || set.has(e)) continue;
+      // la formación ya los pone a los 10 m (los mismos sitios que tendrán al ganar la touch: no se recolocan)
       const back = Math.abs(t.x - this.x), own = att.includes(e);
-      const deep = e.pos === 9 ? back : Math.max(10, back + (own ? (this.short ? 5.4 : 4.4) : 0));
+      const deep = e.pos === 9 ? back : Math.max(10, back);
       e.tx = this.x + (own ? -dir : dir) * deep;
       e.ty = clamp(t.y, 2, 68);
     }
