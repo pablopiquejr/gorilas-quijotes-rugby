@@ -111,7 +111,7 @@ export class OppDrive implements Mode {
    * nivel; más si es mejor que nosotros (y mucho más si es de otra categoría) y más cuanto más ganemos.
    */
   private get doomChance() {
-    const base = ({ facil: 0.07, normal: 0.14, dificil: 0.2 } as const)[this.m.cfg.settings.difficulty] ?? 0.14;
+    const base = ({ facil: 0.055, normal: 0.11, dificil: 0.16 } as const)[this.m.cfg.settings.difficulty] ?? 0.11;
     const sup = clamp(this.L - this.m.userLevel, -4, 8);
     const lvl = sup >= 0 ? 1 + sup * 0.22 : Math.max(0.3, 1 + sup * 0.18);
     // nunca dos seguidas ni justo después de que ensayemos (la goma no se tiene que notar)
@@ -280,7 +280,7 @@ export class OppDrive implements Mode {
     // portador: hacia la línea de ensayo, un poco hacia los palos y apartándose del que le viene de frente
     r.runM += Math.hypot(r.vx, r.vy) * d;
     // en la racha imparable corre más que nadie (no se cansa)
-    const speed = this.doom ? r.maxSpeed * 1.15 : r.maxSpeed * r.runMul * 0.98;
+    const speed = this.doom ? r.maxSpeed * 1.06 : r.maxSpeed * r.runMul * 0.98;
     let vy = clamp((35 - r.y) * 0.06, -1.2, 1.2);
     const front = m.user.filter((e) => e.canAct && e.x < r.x + 0.5 && e.x > r.x - 9).sort((a, b) => a.dist(r.x, r.y) - b.dist(r.x, r.y))[0];
     if (front) vy += (Math.sign(r.y - front.y) || 1) * clamp(4 - Math.abs(r.y - front.y), 0, 4) * 0.8;
@@ -298,7 +298,7 @@ export class OppDrive implements Mode {
       const dist = e.dist(r.x, r.y);
       const t = clamp(dist / Math.max(1, e.maxSpeed), 0, 1.6);
       // sin frenar al llegar: si corre más, le alcanza (antes se quedaba a un metro, a su ritmo)
-      e.moveTo(r.x + r.vx * t, clamp(r.y + r.vy * t, 1, 69), e.maxSpeed * (this.doom ? 0.85 : 1), d, 20, 40);
+      e.moveTo(r.x + r.vx * t, clamp(r.y + r.vy * t, 1, 69), e.maxSpeed * (this.doom ? 0.93 : 1), d, 20, 40);
     }
     // apoyos del portador: los tres más cercanos le siguen por detrás; el resto, al trote
     const sup = m.opp.filter((e) => e !== r && e.canAct).sort((a, b) => a.dist(r.x, r.y) - b.dist(r.x, r.y));
@@ -630,9 +630,12 @@ export class OppDrive implements Mode {
     }
     if ((r -= pPenOpp) < 0) {
       sfx.whistle(); sfx.boo();
+      // el golpe se pita por algo nuestro: se dice por qué (si no, parece que patean a touch y sacan ellos sin más)
+      const why = rng.pick(['fuera de juego nuestro', 'manos en el ruck', 'placaje alto', 'no soltar tras el placaje']);
+      m.float('¡GOLPE!', x, this.y, '#FF7043');
       if (x < 42 && L >= 3 && rng.chance(0.75)) {
         const p = clamp(0.4 + L * 0.05 - x * 0.006, 0.2, 0.92);
-        this.push(`Golpe para ${this.tla}: ¡a palos!`);
+        this.push(`Golpe para ${this.tla} (${why}): ¡a palos!`);
         if (rng.chance(p)) {
           this.push('¡Dentro! +3');
           m.addScore(1, 3, 'pen');
@@ -648,8 +651,11 @@ export class OppDrive implements Mode {
       // patada a touch y touch suya más adelante
       const tx = clamp(x - rng.range(12, 25), 6, 94);
       const side: 'top' | 'bottom' = this.y < 35 ? 'top' : 'bottom';
-      this.push(`Golpe para ${this.tla}: patada a touch`);
-      this.kickTo(tx, side === 'top' ? 0 : 70, () => { m.flagUp = 2; this.end(() => m.lineout(tx, side, false)); });
+      this.push(`Golpe para ${this.tla} (${why}): patada a touch`);
+      this.kickTo(tx, side === 'top' ? 0 : 70, () => {
+        m.flagUp = 2;
+        this.end(() => m.banner(`GOLPE ${this.tla}`, `Por ${why} · patean a touch y el saque es suyo`, 1.6, '#FF7043', () => m.lineout(tx, side, false)));
+      });
       return;
     }
     if ((r -= pKick) < 0) {
@@ -776,6 +782,8 @@ export class OppDrive implements Mode {
    */
   private unstoppable(r: Ent, tk: Ent, perfect: boolean): boolean {
     const m = this.m;
+    // placaje perfecto a uno de media parecida: le tira siempre (lo que se juega a cara o cruz es el robo)
+    if (perfect && this.L - m.userLevel <= 1.5) { this.doom = null; return false; }
     const d = m.cfg.settings.difficulty;
     const stop = perfect ? ({ facil: 0.85, normal: 0.65, dificil: 0.5 } as const)[d] ?? 0.72 : ({ facil: 0.45, normal: 0.28, dificil: 0.15 } as const)[d] ?? 0.3;
     if (m.rng.chance(clamp(stop / (1 + m.edge * 0.6) + this.doomShrugs * 0.25, 0, 0.95))) { this.doom = null; return false; }
@@ -831,6 +839,8 @@ export class OppDrive implements Mode {
     const m = this.m;
     const rng = m.rng;
     const A = this.push2;
+    // placaje perfecto a uno de media parecida: no se zafa ni la posa (solo uno claramente mejor puede)
+    if (perfect && this.L - m.userLevel <= 1.5) return false;
     if (r.x <= 3 && rng.chance(clamp(((perfect ? 0.2 : 0.5) + (this.L - 6) * 0.04) * A, 0.05, 0.9))) {
       tk.state = 'down'; tk.timer = 0.8;
       r.x = Math.min(r.x, -0.4); r.state = 'down'; r.timer = 0.8; r.vx = r.vy = 0;

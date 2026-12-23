@@ -181,10 +181,10 @@ const WING_MAX = 11.5;
  * redoble.
  */
 const LINE_SET: Partial<Record<PlayCall, { lat: [number, number]; dep: [number, number] }>> = {
-  heineken: { lat: [9, 18], dep: [0, 0] },
-  cruz: { lat: [4.5, 11], dep: [-0.5, -1.5] },
-  sombra: { lat: [7.5, 11.5], dep: [-1.8, 1.5] },
-  zaguero: { lat: [6.5, 13.5], dep: [0, 0] },
+  heineken: { lat: [11.5, 23], dep: [0, 0] },
+  cruz: { lat: [5, 14], dep: [-0.5, -1.5] },
+  sombra: { lat: [9.5, 14.5], dep: [-1.8, 1.5] },
+  zaguero: { lat: [8.5, 17.5], dep: [0, 0] },
 };
 
 /**
@@ -227,9 +227,9 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
   const lat10 = o.tenFirst ? near10 : lined ? Math.min(9, Math.max(6, openW * 0.2)) : podALat + 0.8;
   const set = o.line ? LINE_SET[o.line] : undefined;
   const lat12 = set ? Math.min(openW * 0.78, lat10 + set.lat[0])
-    : lined ? openW * 0.42 : Math.min(openW * 0.78, Math.max(podALat + 8, blindPod || o.pod ? 0 : podBLat + 7.5, openW * 0.45));
+    : lined ? openW * 0.46 : Math.min(openW * 0.78, Math.max(podALat + 9, blindPod || o.pod ? 0 : podBLat + 7.5, openW * 0.5));
   const lat13 = set ? Math.min(openW * 0.88, lat10 + set.lat[1])
-    : lined ? openW * 0.64 : Math.min(openW * 0.88, Math.max(lat12 + 7, openW * 0.68));
+    : lined ? openW * 0.7 : Math.min(openW * 0.88, Math.max(lat12 + 8, openW * 0.75));
   /** El centro más abierto: el ala se pone por fuera de él. */
   const latOut = Math.max(lat12, lat13);
   const latW = set ? Math.min(openW * 0.95, latOut + 14) : openW * (lined ? 0.94 : 0.95);

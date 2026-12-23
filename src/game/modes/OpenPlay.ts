@@ -632,7 +632,9 @@ export class OpenPlay implements Mode {
       // carrera larga: se va frenando según su Resistencia
       cc.runM += Math.hypot(cc.vx, cc.vy) * dt;
       const tired = cc.runMul;
-      const speed = cc.maxSpeed * tired * (this.jogT > 0 ? 0.62 : 1) * (this.slowT > 0 ? 0.6 : 1);
+      // cruz: el 12 se lanza de cabeza hacia delante para que el 10 le pase por la espalda
+      const surge = this.play?.active && this.play.call === 'cruz' && !this.play.looped && cc.pos === 12 ? 1.15 : 1;
+      const speed = cc.maxSpeed * tired * surge * (this.jogT > 0 ? 0.62 : 1) * (this.slowT > 0 ? 0.6 : 1);
       let vy = 0, vx: number;
       const j = this.joy;
       const jOn = !!j && (Math.abs(j.nx) > 0.15 || Math.abs(j.ny) > 0.15);
@@ -716,6 +718,11 @@ export class OpenPlay implements Mode {
     if (e.x > ref.x - 0.2 && ref.vx < 2.5 && !(run && run.x > ref.x)) {
       e.moveTo(sp.x, sp.y, e.maxSpeed * 0.75, dt);
       return;
+    }
+    // cruz: el 10 se redobla por la espalda del 12 (también hacia atrás si se ha quedado por delante: si no, el pase de
+    // vuelta sale adelantado)
+    if (run && e.pos === 10 && this.play?.active && this.play.call === 'cruz' && !this.play.looped && ref.pos === 12) {
+      e.moveTo(sp.x, sp.y, e.maxSpeed * 1.2, dt, 26, 4); return;
     }
     if (run && e.x <= sp.x) { e.moveTo(sp.x, sp.y, e.maxSpeed * 1.2, dt, 24, 4); return; }
     // hondura que le toca y sitio que le queda por detrás del balón: mientras quede, no se para aunque el de delante frene
@@ -866,7 +873,7 @@ export class OpenPlay implements Mode {
       // (antes, el 12 viene algo hondo y cerca del 10: pases cortos, que el redoble sea rápido antes de que suba la defensa)
       if (ref.pos === 10 && !p.looped && e.pos === 12) return { x: ref.x - 2.2, y: ref.y + s * 4.5 };
       if (ref.pos === 12 && !p.looped) {
-        if (e.pos === 10) return { x: ref.x - 1.5, y: ref.y + s * 2.2 };
+        if (e.pos === 10) return { x: ref.x - 2.4, y: ref.y + s * 2.2 };
         if (e.pos === 13) return { x: ref.x - 4, y: ref.y + s * 7.5 };
       }
       if (ref.pos === 10 && p.looped && e.pos === 13) return { x: ref.x - 3, y: ref.y + s * 5.5 };
@@ -1356,7 +1363,7 @@ export class OpenPlay implements Mode {
     const forward = this.isForward(c, target);
     // cruz: si el 10 aún no ha pasado por detrás del 12, el pase sale en cuanto pase (como mucho, un segundo)
     if (forward && this.play?.active && this.play.call === 'cruz' && !this.play.looped && c.pos === 12 && target.pos === 10) {
-      this.loopWait = { to: target, t: 1 };
+      this.loopWait = { to: target, t: 1.5 };
       return;
     }
     if (forward && m.cfg.settings.forwardPassRule === 'block') {
