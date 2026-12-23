@@ -123,10 +123,11 @@ export function rivalReport(opp: Player[], mine: Player[]): string[] {
   // puntos débiles: quien peor placa en su línea de tres cuartos y quien peor recibe atrás
   const backs = opp.map((p, i) => ({ p, i })).filter((x) => x.i >= 8);
   const softT = [...backs].sort((a, b) => a.p.attributes.tackling - b.p.attributes.tackling)[0];
-  if (softT && softT.p.attributes.tackling <= 6) out.push(`Su ${posName(softT.i).toLowerCase()}, ${displayName(softT.p)}, placa mal: atacá por su canal.`);
+  // (las debilidades, por puesto y dorsal: se ve en el campo sin tener que saberse sus nombres)
+  if (softT && softT.p.attributes.tackling <= 6) out.push(`Su ${posName(softT.i).toLowerCase()}, el ${softT.i + 1}, placa mal: atacá por su canal.`);
   const back3 = backs.filter((x) => [10, 13, 14].includes(x.i));
   const softC = [...back3].sort((a, b) => a.p.attributes.catching - b.p.attributes.catching)[0];
-  if (softC && softC.p.attributes.catching <= 6) out.push(`${displayName(softC.p)} (${posName(softC.i).toLowerCase()}) recibe mal en el aire: patadas altas a buscarlo.`);
+  if (softC && softC.p.attributes.catching <= 6) out.push(`Su ${posName(softC.i).toLowerCase()}, el ${softC.i + 1}, recibe mal en el aire: patadas altas a buscarlo.`);
   // comparación de bloques
   const pack = (xs: Player[]) => avgOf(xs.slice(0, 8), (p) => (p.attributes.scrum + p.attributes.strength) / 2);
   const pace = (xs: Player[]) => avgOf(xs.slice(8), (p) => p.attributes.speed);

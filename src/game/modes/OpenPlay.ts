@@ -81,6 +81,8 @@ const MAUL_TAIL = 2.9;
 const SOMBRA_STRAIGHT = 0.3, SOMBRA_TURN = 4.2, SOMBRA_FOLLOW = 0.6;
 /** Quien va a placar no frena al llegar al portador (moveTo frena a 3,2 × la distancia): entra a tope. */
 const CHASE_ARRIVE = 40;
+/** Color de los botones de pase (la patada va en verde). */
+const PASS_COLOR = '#E0821E';
 /** Metros a la banda en los que un placaje hacia fuera saca al placado del campo. */
 const TOUCH_PUSH = 2.5;
 
@@ -128,11 +130,12 @@ export class OpenPlay implements Mode {
   kickX = 0; kickY = 0;
   looseT = 0;
   gatherT = 0;
-  kickBtn: Button = { id: 'kick', x: VIEW_W - 108, y: 208, w: 48, h: 40, label: 'PATADA' };
+  kickBtn: Button = { id: 'kick', x: VIEW_W - 118, y: 210, w: 50, h: 42, label: 'PATADA' };
   // izquierda del portador = hacia arriba en pantalla (ataca hacia la derecha)
   // Lado derecho: pases y patada. El lado izquierdo es para el joystick.
-  passL: Button = { id: 'passL', x: VIEW_W - 54, y: 208, w: 48, h: 18, label: '  IZQ', color: '#3949AB' };
-  passR: Button = { id: 'passR', x: VIEW_W - 54, y: 230, w: 48, h: 18, label: '  DCHA', color: '#3949AB' };
+  // pase: más grandes que antes (eran de 48x18) y en naranja, para no confundirlos con la patada (verde)
+  passL: Button = { id: 'passL', x: VIEW_W - 64, y: 194, w: 60, h: 28, label: '  IZQ', color: PASS_COLOR };
+  passR: Button = { id: 'passR', x: VIEW_W - 64, y: 226, w: 60, h: 28, label: '  DCHA', color: PASS_COLOR };
   /** Cuadro de controles al empezar (solo con «Mostrar controles» en Ajustes). */
   hintT: number;
   lastBallX = 0;
@@ -2039,7 +2042,7 @@ export class OpenPlay implements Mode {
   renderOverlay(ctx: CanvasRenderingContext2D) {
     const m = this.m;
     // botones pegados al borde derecho (la vista puede ensancharse)
-    this.kickBtn.x = VIEW_W - 108; this.passL.x = VIEW_W - 54; this.passR.x = VIEW_W - 54;
+    this.kickBtn.x = VIEW_W - 118; this.passL.x = VIEW_W - 64; this.passR.x = VIEW_W - 64;
     if (this.sub === 'live' && (this.holding || this.joy)) this.drawJoystick(ctx);
     if (this.holding) {
       this.kickBtn.label = this.maul ? 'EMPUJA' : this.kickAim ? 'CANCELAR' : 'PATADA';
@@ -2049,7 +2052,7 @@ export class OpenPlay implements Mode {
       if (!this.kickAim) {
         for (const [btn, side] of [[this.passL, -1], [this.passR, 1]] as const) {
           const ok = !!this.bestOption(side);
-          btn.color = ok ? '#3949AB' : '#3A3A44';
+          btn.color = ok ? PASS_COLOR : '#3A3A44';
           drawButton(ctx, btn);
           // flecha pixel (arriba = izquierda del portador)
           ctx.fillStyle = ok ? '#FFFFFF' : '#888888';
