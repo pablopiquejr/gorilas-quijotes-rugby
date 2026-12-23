@@ -11,7 +11,8 @@ class Sfx {
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       try { if (AC) this.ctx = new AC(); } catch { this.ctx = null; /* sin audio: se juega en silencio */ }
     }
-    if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
+    // 'suspended' o, en el iPhone tras una llamada o al volver a la app, 'interrupted': hay que reanudarlo con un toque
+    if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') this.ctx.resume().catch(() => {});
     if (this.ctx) this.onUnlock?.();
   }
 
@@ -150,7 +151,7 @@ class Crowd {
   private play(size: number, kind: CrowdKind) {
     const ctx = sfx.audioCtx();
     if (!ctx || this.src || !sfx.enabled) return;
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {});
     const files = CROWD_FILES[kind];
     const bed = this.ready.get(files.bed);
     if (!bed) {

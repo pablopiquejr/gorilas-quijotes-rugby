@@ -45,6 +45,29 @@ export async function loadGameFont() {
   } catch { /* sigue con la letra del sistema */ }
 }
 
+/**
+ * Pausa sola: al salir de la app (llamada, cambiar de app, bloquear el móvil, el «atrás» de Android) o al girar el móvil
+ * en vertical, el partido se para y sale la pausa, en vez de seguir a ciegas debajo del aviso de girar. Devuelve la
+ * limpieza, para useEffect.
+ */
+export function autoPause(get: () => { paused: boolean; finished: boolean } | null, open: () => void) {
+  const portrait = window.matchMedia('(orientation: portrait) and (max-width: 900px)');
+  const check = () => {
+    const m = get();
+    if (!m || m.paused || m.finished) return;
+    if (document.visibilityState === 'hidden' || portrait.matches) { m.paused = true; open(); }
+  };
+  document.addEventListener('visibilitychange', check);
+  portrait.addEventListener?.('change', check);
+  // si el partido empieza con el móvil en vertical (el partido se crea un momento después de entrar)
+  const t = setTimeout(check, 1500);
+  return () => {
+    clearTimeout(t);
+    document.removeEventListener('visibilitychange', check);
+    portrait.removeEventListener?.('change', check);
+  };
+}
+
 export async function goFullscreen() {
   try {
     const el = document.documentElement;

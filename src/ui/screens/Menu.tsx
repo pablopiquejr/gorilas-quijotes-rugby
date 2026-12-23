@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { dataSyncLabel } from '../../data/DataManager';
-import { latestCampaignIndex, loadSeason } from '../../save/storage';
+import { latestCampaignIndex, loadSeason, tutorialSeen } from '../../save/storage';
 import { DIVISIONS, seasonLabel } from '../../season/campaign';
 import { sfx } from '../../game/audio';
 import { InstallPop } from '../InstallPop';
@@ -20,6 +20,7 @@ export function Menu(props: {
   const [askNew, setAskNew] = useState(false);
   // aviso de descarga: sale solo al entrar en el navegador; luego queda el botón de debajo del escudo
   const [pop, setPop] = useState(popPending);
+  const firstTime = useMemo(() => !tutorialSeen(), []);
 
   // dónde va la campaña: división y temporada de la última partida
   const where = useMemo(() => {
@@ -53,7 +54,8 @@ export function Menu(props: {
           <button className="dark grow" onClick={() => { sfx.unlock(); sfx.click(); props.onTournament(); }}>Torneos</button>
         </div>
         <div className="row" style={{ gap: 9 }}>
-          <button className="dark grow" onClick={() => { sfx.unlock(); sfx.click(); props.onTutorial(); }}>Tutorial</button>
+          {/* sin carteles de controles en el partido: a quien no lo ha hecho nunca, el tutorial se le ve el primero */}
+          <button className={(firstTime ? 'green' : 'dark') + ' grow'} onClick={() => { sfx.unlock(); sfx.click(); props.onTutorial(); }}>{firstTime ? '¿Primera vez? Tutorial' : 'Tutorial'}</button>
           <button className="dark grow" onClick={() => { sfx.unlock(); sfx.click(); props.onSettings(); }}>Ajustes</button>
         </div>
         {props.error && <div className="panel red small">Error: {props.error}</div>}

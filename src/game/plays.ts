@@ -33,14 +33,19 @@ export const isPodPlay = (c: PlayCall) => POD_PLAYS.includes(c);
 const GQJ: Record<PlayCall, string> = { rojo: 'ROJO', negro: 'NEGRO', fuenlabrada: 'FUENLABRADA', heineken: 'HEINEKEN', cruz: 'CRUZ', sombra: 'SOMBRA', zaguero: 'ZAGUERO' };
 const GENERIC: Record<PlayCall, string> = { rojo: 'TRIPLETA', negro: 'DETRÁS', fuenlabrada: '10 Y TRIPLETA', heineken: 'A LA MANO', cruz: 'REDOBLE', sombra: 'SEÑUELO', zaguero: 'ENTRA EL 15' };
 
+/**
+ * Qué hace cada jugada y, en las de la línea, lo que se arriesga: HEINEKEN es con diferencia la que más ensayos da; ZAGUERO
+ * mete un hombre más; CRUZ y SOMBRA salen menos veces (el 10 y el 12 reciben con la defensa encima). Cabe en el panel
+ * del primer ruck (340 px).
+ */
 const HELP: Record<PlayCall, string> = {
   rojo: 'La punta se la da al gordo de fuera, que entra a chocar',
   negro: 'La punta la suelta por detrás al 10 y juega la línea',
   fuenlabrada: 'Del 9 al 10 y del 10 a la tripleta, que carga por fuera',
-  heineken: 'A la mano: de mano en mano hasta el ala',
-  cruz: 'Al 12, que va hacia dentro, y vuelta al 10, que se redobla',
-  sombra: 'El 13 recto y en curva al 10; el 12 la recibe por detrás',
-  zaguero: 'A la mano hasta el 12: ahí se lanza el zaguero y la recibe',
+  heineken: 'A la mano: de mano en mano hasta el ala · la más segura',
+  cruz: 'Al 12, que va hacia dentro, y vuelta al 10 · arriesgada',
+  sombra: 'El 13 recto y en curva al 10; el 12 por detrás · arriesgada',
+  zaguero: 'A la mano hasta el 12 y entra el zaguero · un hombre más',
 };
 
 export const playLabel = (c: PlayCall, gqj: boolean) => (gqj ? GQJ : GENERIC)[c];

@@ -111,14 +111,21 @@ export function arrow(ctx: CanvasRenderingContext2D, pts: { x: number; y: number
   for (const [x, y] of px) ctx.fillRect(x, y, 1, 1);
 }
 
-/** Zonas de mandos (joystick y botones) que los bocadillos no deben tapar. */
-export const CONTROL_ZONES = [
-  { x: 360, y: 200, w: 120, h: 70 },
-  { x: 0, y: 160, w: 112, h: 110 },
-];
+/**
+ * Zonas que los bocadillos no deben tapar: los paneles de abajo en el centro (ruck, maul, melé, touch, golpe y el nombre
+ * del portador), el joystick y los botones de pase y patada, pegados al borde derecho (la vista se ensancha en los móviles
+ * alargados: con una zona fija, los bocadillos tapaban los botones).
+ */
+export function controlZones() {
+  return [
+    { x: Math.round(VIEW_W / 2 - 112), y: 192, w: 224, h: 78 },
+    { x: 0, y: 160, w: 112, h: 110 },
+    { x: VIEW_W - 134, y: 180, w: 134, h: 90 },
+  ];
+}
 
 /** Bocadillo con el pico en (x, y). `align`: hacia dónde crece respecto al pico (centrado, a la derecha o a la izquierda). */
-export function bubble(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, maxW = 140, avoid: { x: number; y: number; w: number; h: number }[] = CONTROL_ZONES, align: 'center' | 'left' | 'right' = 'center') {
+export function bubble(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, maxW = 140, avoid: { x: number; y: number; w: number; h: number }[] = controlZones(), align: 'center' | 'left' | 'right' = 'center') {
   ctx.font = FONT;
   const words = s.split(' ');
   const lines: string[] = [];
@@ -132,8 +139,8 @@ export function bubble(ctx: CanvasRenderingContext2D, s: string, x: number, y: n
   const h = lines.length * 9 + 4;
   let bx = Math.round(align === 'left' ? x - 8 : align === 'right' ? x + 8 - w : x - w / 2), by = Math.round(y - h - 5);
   bx = Math.max(2, Math.min(VIEW_W - w - 2, bx));
-  // si tapa los mandos, sube por encima de ellos
-  for (const z of avoid) {
+  // si tapa los mandos o un panel, sube por encima (dos vueltas: al subir puede caer encima de otra zona)
+  for (let pass = 0; pass < 2; pass++) for (const z of avoid) {
     if (bx < z.x + z.w && bx + w > z.x && by < z.y + z.h && by + h + 3 > z.y) by = z.y - h - 6;
   }
   by = Math.max(20, by);

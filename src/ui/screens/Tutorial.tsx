@@ -7,7 +7,7 @@ import { fitViewTo, resetViewWidth } from '../../game/constants';
 import { REF_KIT, TUTORIAL_LEVEL, TUTORIAL_RIVAL, TutorialDirector, polloLook, pollosXV, refereePlayer } from '../../game/tutorial';
 import { autoLineup } from '../../data/positions';
 import { loadLineup } from '../../save/storage';
-import { goFullscreen, loadGameFont } from '../common';
+import { autoPause, goFullscreen, loadGameFont } from '../common';
 import { crowd, sfx } from '../../game/audio';
 
 type Overlay = null | 'pause' | 'halftime' | 'fulltime';
@@ -86,6 +86,9 @@ export function TutorialScreen({ pack, settings, onSettings, onDone }: {
     if (!mm) return;
     if (overlay) crowd.stop(); else crowd.start(mm.crowdSize, mm.crowdKind);
   }, [overlay]);
+
+  // al salir de la app o girar el móvil en vertical, a la pausa
+  useEffect(() => autoPause(() => matchRef.current, () => setOverlay((o) => o ?? 'pause')), []);
 
   const resume = () => { if (m) { m.paused = false; setOverlay(null); goFullscreen(); sfx.click(); } };
 

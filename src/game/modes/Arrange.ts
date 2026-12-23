@@ -122,8 +122,11 @@ export class ArrangeMode implements Mode {
     if (far < 0.8) this.settledT += dt; else this.settledT = 0;
     // listo cuando todos están en su sitio (o pasado un máximo prudente)
     if (this.readyT < 0 && (this.settledT > 0.15 || this.t > 3.4)) { this.readyT = this.t; sfx.beat(); }
-    if (this.readyT >= 0 && this.t - this.readyT > (this.rows.length ? 5 : 2.6)) this.go();
+    if (this.readyT >= 0 && this.t - this.readyT > this.wait) this.go();
   }
+
+  /** Lo que se espera, ya colocados, antes de jugar solo (con opciones que elegir, más). */
+  private get wait() { return this.rows.length ? 5 : 2.6; }
 
   private go() {
     if (this.m.mode !== this) return;
@@ -166,7 +169,9 @@ export class ArrangeMode implements Mode {
     ctx.fillRect(x0, y0, w, 52);
     ctx.fillStyle = this.color;
     ctx.fillRect(x0, y0, w, 2);
-    ctx.fillRect(x0, y0 + 50, w, 2);
+    // la raya de abajo se gasta hasta que se juega solo
+    const left = this.readyT >= 0 ? Math.max(0, 1 - (this.t - this.readyT) / this.wait) : 1;
+    ctx.fillRect(x0, y0 + 50, Math.round(w * left), 2);
     textOutline(ctx, this.title, VIEW_W / 2, y0 + 6, this.color);
     text(ctx, this.sub, VIEW_W / 2, y0 + 26, '#FFFFFF', 'center');
     this.drawStatus(ctx, 'TOCA PARA JUGAR', VIEW_W / 2, y0 + 38, 'center');
@@ -197,5 +202,11 @@ export class ArrangeMode implements Mode {
       }
     }
     text(ctx, this.help, VIEW_W / 2, p.y + p.h - 12, '#FFFFFF', 'center');
+    // se juega solo pasado un rato: la raya de abajo se va gastando (como en el panel del primer ruck)
+    if (this.readyT >= 0) {
+      const left = Math.max(0, 1 - (this.t - this.readyT) / this.wait);
+      ctx.fillStyle = '#FFD54F';
+      ctx.fillRect(p.x, p.y + p.h - 2, Math.round(p.w * left), 2);
+    }
   }
 }

@@ -8,7 +8,7 @@ import type { MatchSetup } from './PreMatch';
 import { KO_LABEL, cupFormat, isKo, koWinnerId, recordAndAdvance, resolveKoDraw, seedFor, skipByeRounds, teamById } from '../../season/season';
 import { applyAfterMatch } from '../../season/fatigue';
 import { displayName } from '../../data/positions';
-import { goFullscreen, loadGameFont } from '../common';
+import { autoPause, goFullscreen, loadGameFont } from '../common';
 import { crowd, sfx } from '../../game/audio';
 import { coachTalk } from '../../game/coach';
 
@@ -72,6 +72,10 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
     if (overlay) crowd.stop(); else crowd.start(mm.crowdSize, mm.crowdKind);
   }, [overlay]);
 
+  // se sale de la app (llamada, otra app, bloqueo) o se gira el móvil en vertical: el partido se para en la pausa, en vez
+  // de seguir a ciegas (y sin grada sonando de fondo)
+  useEffect(() => autoPause(() => matchRef.current, () => setOverlay((o) => o ?? 'pause')), []);
+
   const resume = () => { if (m) { m.paused = false; setOverlay(null); goFullscreen(); sfx.click(); } };
 
   /** Resultado a los 80 minutos, en el orden local-visitante del calendario. */
@@ -125,7 +129,13 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
               <button className="dark grow sm" onClick={() => onSettings({ ...settings, sound: !settings.sound })}>Sonido: {settings.sound ? 'Sí' : 'No'}</button>
             </div>
             {m.pollo && !m.polloGone && (
-              <button className="gold" onClick={() => { m.shutPollo(); resume(); }}>Que Pollo cierre la boca</button>
+              <div className="col" style={{ gap: 2 }}>
+                <button className="gold" onClick={() => { m.shutPollo(); resume(); }}>Que Pollo cierre la boca</button>
+                {/* lo que cuesta, antes de tocarlo: en el campo es una roja y se juega con 14 */}
+                <div className="small muted" style={{ textAlign: 'center' }}>
+                  {m.polloWhere === 'campo' ? 'Está jugando: le sacan roja y os quedáis con 14' : m.polloWhere === 'grada' ? 'Está en la grada: se va al bar' : 'Está en el banquillo: se va a casa'}
+                </div>
+              </div>
             )}
             <button className="dark" onClick={() => { if (confirm('¿Simular el resto del partido?')) { m.simulateRest(); setOverlay('fulltime'); } }}>Simular resto</button>
             <button className="red" onClick={() => { if (confirm('¿Abandonar? El partido no contará.')) onDone(null); }}>Abandonar</button>

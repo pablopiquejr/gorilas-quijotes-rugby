@@ -578,8 +578,28 @@ export class Match {
     // en el equipo de los Pollos, cualquiera de los que están en el campo
     const on = this.polloEnt ? this.user.filter((e) => isPollo(e.p) && e.state !== 'out') : [];
     const who: Ent | 'bench' | 'fan' = on.length > 1 ? this.rng.pick(on) : this.polloEnt || (this.polloFan ? 'fan' : 'bench');
-    this.bubbles = [...this.bubbles.filter((b) => b.who === 'coach'), { text: line || this.polloLine(), t: 3.2, who }];
+    // la primera vez que habla solo (una vez por móvil), cuenta él mismo cómo callarle y lo que cuesta
+    const t = line || this.polloPauseLine() || this.polloLine();
+    // lo que se tarda en leerlo jugando: las pullas largas duraban lo mismo que las cortas
+    this.bubbles = [...this.bubbles.filter((b) => b.who === 'coach'), { text: t, t: clamp(t.length * 0.06, 3.2, 6.5), who }];
     this.bubbleT = this.rng.range(10, 18);
+  }
+
+  /** Dónde está Pollo ahora (lo que pasa si se le manda callar): en el campo, en el banquillo, en la grada o ya callado. */
+  get polloWhere(): 'campo' | 'banquillo' | 'grada' | null {
+    if (this.referee || !this.pollo || this.polloGone) return null;
+    if (this.polloFan) return 'grada';
+    return this.polloEnt && this.polloEnt.state !== 'out' ? 'campo' : 'banquillo';
+  }
+
+  /** Frase con la que Pollo explica que se le calla desde la pausa (solo la primera vez en este móvil). */
+  private polloPauseLine(): string | null {
+    const KEY = 'gqj_pollo_pausa';
+    try { if (localStorage.getItem(KEY)) return null; localStorage.setItem(KEY, '1'); } catch { return null; }
+    const w = this.polloWhere;
+    return w === 'campo' ? '¿Que hablo mucho? Pues dadle a la pausa y mandadme callar. Eso sí: me sacan roja y jugáis con catorce.'
+      : w === 'grada' ? '¿Que hablo mucho? Pues dadle a la pausa y mandadme callar... y me voy al bar.'
+      : '¿Que hablo mucho? Pues dadle a la pausa y mandadme callar... y me voy a casa, ¿eh?';
   }
 
   /** Frase al azar: la mitad de las veces se mete con alguien que está en el campo. */

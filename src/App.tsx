@@ -79,9 +79,10 @@ export default function App() {
   // Música 8 bits solo en los menús (el navegador exige un primer toque para sonar)
   const [audioReady, setAudioReady] = useState(false);
   useEffect(() => {
+    // en cada toque, no solo el primero: tras una llamada o al volver a la app, el iPhone deja el audio interrumpido
     const unlock = () => { sfx.unlock(); setAudioReady(true); };
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
     return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); };
   }, []);
   useEffect(() => {

@@ -236,6 +236,8 @@ const BOBO = {
 const MAX_TRIES = 3;
 /** Tiempo máximo de cada intento (s): si no se ha hecho lo que se pide, bronca y otra vez desde el principio. */
 const ATTEMPT_T = 35;
+/** Segundos finales del intento en los que la tira de arriba avisa con la cuenta atrás. */
+const ATTEMPT_WARN = 10;
 
 /** Entre lección y lección: todos quietos mientras habla el árbitro. */
 class TalkMode implements Mode {
@@ -699,16 +701,21 @@ export class TutorialDirector implements Director {
     const m = this.m;
     const prog = Math.max(0, Math.min(L.need, this.prog));
     const count = L.id === 'move' ? ` (${prog}/${L.need} M)` : L.need > 1 ? ` (${prog}/${L.need})` : '';
-    const label = `${this.li + 1}/${LESSONS.length} · ${L.title}: ${L.goal}${count}`;
+    // el límite del intento se ve venir: en los últimos segundos, cuenta atrás (si no, la bronca pillaba por sorpresa)
+    const left = ATTEMPT_T - this.attemptT;
+    const hurry = this.stage === 'play' && L.id !== 'goal' && left <= ATTEMPT_WARN;
+    const label = `${this.li + 1}/${LESSONS.length} · ${L.title}: ${L.goal}${count}${hurry ? ` · ¡${Math.max(0, Math.ceil(left))} S!` : ''}`;
     ctx.font = FONT;
     const w = Math.ceil(ctx.measureText(label).width) + 14;
     const atBottom = m.mode instanceof GoalKick;
     const x = Math.round(VIEW_W / 2 + 14 - w / 2), y = atBottom ? VIEW_H - 15 : HUD_H + 1;
     ctx.fillStyle = 'rgba(5,5,5,0.85)';
     ctx.fillRect(x, y, w, 11);
-    ctx.fillStyle = this.stage === 'praise' ? '#7CFC6A' : this.stage === 'retry' ? '#FF7043' : '#FFD54F';
-    ctx.fillRect(x, atBottom ? y : y + 10, w, 1);
-    text(ctx, label, x + 7, y + 2, this.stage === 'praise' ? '#7CFC6A' : '#FFFFFF');
+    ctx.fillStyle = this.stage === 'praise' ? '#7CFC6A' : this.stage === 'retry' || hurry ? '#FF7043' : '#FFD54F';
+    // la raya de abajo es el tiempo que queda del intento (entera fuera de la práctica y en la de palos, que no tiene límite)
+    const frac = this.stage === 'play' && L.id !== 'goal' ? Math.max(0, Math.min(1, left / ATTEMPT_T)) : 1;
+    ctx.fillRect(x, atBottom ? y : y + 10, Math.round(w * frac), 1);
+    text(ctx, label, x + 7, y + 2, this.stage === 'praise' ? '#7CFC6A' : hurry && Math.floor(m.t * 2.5) % 2 === 0 ? '#FF7043' : '#FFFFFF');
   }
 }
 
