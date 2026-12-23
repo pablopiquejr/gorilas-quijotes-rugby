@@ -61,6 +61,14 @@ export class OppDrive implements Mode {
   chaseFromKick = false;
   pending: (() => void) | null = null;
   pendingT = 0;
+  /**
+   * Racha imparable (como en los juegos arcade): en algunas posesiones el rival rompe la línea en la fase `at` y se va
+   * hasta la marca. Corre más que los nuestros y un placaje bueno no le para (uno perfecto, a veces). null = posesión
+   * normal; se decide en la primera fase.
+   */
+  doom: { at: number } | null | undefined = undefined;
+  /** La carrera de esta fase acaba rompiendo la línea (sin anillo ni placaje). */
+  doomBreak = false;
 
   constructor(m: Match, x: number, reason: string, opts: OppBallOpts = {}) {
     this.m = m;
@@ -90,7 +98,21 @@ export class OppDrive implements Mode {
   get push2(): number {
     const dk = ({ facil: 0.45, normal: 1, dificil: 1.35 } as const)[this.m.cfg.settings.difficulty] ?? 1;
     const sup = clamp(this.L - this.m.userLevel, -3, 6);
-    return dk * clamp(1 + sup * 0.12, 0.6, 1.8);
+    return dk * clamp(1 + sup * 0.12, 0.6, 1.8) * (1 + this.band * 0.12);
+  }
+
+  /** Goma elástica: ensayos (en puntos) que les llevamos de ventaja, de 0 a 3. Si vamos ganando, aprietan más. */
+  get band() { return clamp((this.m.score[0] - this.m.score[1]) / 7, 0, 3); }
+
+  /**
+   * Probabilidad de racha imparable en esta posesión: difícil 20 %, normal 14 %, fácil 7 % contra un rival de nuestro
+   * nivel; más si es mejor que nosotros (y mucho más si es de otra categoría) y más cuanto más ganemos.
+   */
+  private get doomChance() {
+    const base = ({ facil: 0.07, normal: 0.14, dificil: 0.2 } as const)[this.m.cfg.settings.difficulty] ?? 0.14;
+    const sup = clamp(this.L - this.m.userLevel, -4, 8);
+    const lvl = sup >= 0 ? 1 + sup * 0.22 : Math.max(0.3, 1 + sup * 0.18);
+    return clamp(base * lvl * (1 + this.band * 0.45) * (1 + this.m.edge), 0.02, 0.7);
   }
 
   focus() { return { x: this.m.ball.x, y: this.m.ball.y, lead: this.chase ? -40 : -70 }; }
@@ -196,6 +218,7 @@ export class OppDrive implements Mode {
     const r = this.runner!;
     r.vx = 0; r.vy = 0;
     if (this.feed) { this.feed = null; m.ball.state = 'held'; m.ball.holder = r; }
+    if (this.doomBreak) { this.doomBreak = false; this.startChase(r); return; }
     if (this.contactQte) {
       const tk = this.runTackler && this.runTackler.canAct ? this.runTackler : this.nearestDefender(r);
       if (tk) { this.contact(tk); return; }
@@ -252,7 +275,8 @@ export class OppDrive implements Mode {
     if (!r.canAct) { this.chase = null; this.x = clamp(r.x, 1, 99); this.y = r.y; this.place(); this.stepT = 0.8; return; }
     // portador: hacia la línea de ensayo, un poco hacia los palos y apartándose del que le viene de frente
     r.runM += Math.hypot(r.vx, r.vy) * d;
-    const speed = r.maxSpeed * r.runMul * 0.98;
+    // en la racha imparable corre más que nadie (no se cansa)
+    const speed = this.doom ? r.maxSpeed * 1.15 : r.maxSpeed * r.runMul * 0.98;
     let vy = clamp((35 - r.y) * 0.06, -1.2, 1.2);
     const front = m.user.filter((e) => e.canAct && e.x < r.x + 0.5 && e.x > r.x - 9).sort((a, b) => a.dist(r.x, r.y) - b.dist(r.x, r.y))[0];
     if (front) vy += (Math.sign(r.y - front.y) || 1) * clamp(4 - Math.abs(r.y - front.y), 0, 4) * 0.8;
@@ -270,7 +294,7 @@ export class OppDrive implements Mode {
       const dist = e.dist(r.x, r.y);
       const t = clamp(dist / Math.max(1, e.maxSpeed), 0, 1.6);
       // sin frenar al llegar: si corre más, le alcanza (antes se quedaba a un metro, a su ritmo)
-      e.moveTo(r.x + r.vx * t, clamp(r.y + r.vy * t, 1, 69), e.maxSpeed, d, 20, 40);
+      e.moveTo(r.x + r.vx * t, clamp(r.y + r.vy * t, 1, 69), e.maxSpeed * (this.doom ? 0.85 : 1), d, 20, 40);
     }
     // apoyos del portador: los tres más cercanos le siguen por detrás; el resto, al trote
     const sup = m.opp.filter((e) => e !== r && e.canAct).sort((a, b) => a.dist(r.x, r.y) - b.dist(r.x, r.y));
@@ -548,6 +572,21 @@ export class OppDrive implements Mode {
       return;
     }
 
+    if (this.doom === undefined) this.doom = rng.chance(this.doomChance) ? { at: this.phase + rng.int(0, 2) } : null;
+    if (this.doom) {
+      // racha imparable: un par de fases de carga sin fallos y luego rompe la línea
+      const call = this.callPlay();
+      this.play = call.play;
+      const label = oppPlayLabel(call.play, isHouse(this.tla));
+      this.animateGain(this.phase >= this.doom.at ? rng.range(2, 4) : rng.range(2, 5), false, call);
+      this.announce(label);
+      this.runTackler = null;
+      if (this.x <= 0) { this.tryOnArrival = true; return; }
+      if (this.phase >= this.doom.at) this.doomBreak = true;
+      else this.push(`Fase ${this.phase} · ${label}: +${Math.round(this.runFrom.x - this.x)} m`);
+      return;
+    }
+
     // jugada de la fase: a la mano y la entrada del 15 rompen más pero se equivocan más; la carga, al revés
     const call = this.callPlay();
     this.play = call.play;
@@ -684,6 +723,7 @@ export class OppDrive implements Mode {
     m.timeScale = 1;
     const name = displayName(q.tackler.p);
     const runner = this.runner;
+    if (q.result !== 'miss' && runner && this.doom && this.unstoppable(runner, q.tackler, q.result === 'perfect')) return;
     if (q.result !== 'miss') {
       // pegado a la banda y yendo hacia fuera: el placaje le saca del campo y el saque es nuestro
       if (runner && this.pushOut(runner, q.tackler, q.result === 'perfect')) return;
@@ -721,6 +761,23 @@ export class OppDrive implements Mode {
     }
     this.place();
     this.stepT = 0.8;
+  }
+
+  /**
+   * Racha imparable: un placaje bueno no le tira (se lo quita de encima y sigue); uno perfecto le para a veces, más en
+   * fácil. Si le para, la racha se acaba y la posesión sigue normal.
+   */
+  private unstoppable(r: Ent, tk: Ent, perfect: boolean): boolean {
+    const m = this.m;
+    const stop = ({ facil: 0.45, normal: 0.28, dificil: 0.15 } as const)[m.cfg.settings.difficulty] ?? 0.28;
+    if (perfect && m.rng.chance(stop / (1 + m.edge) / (1 + this.band * 0.3))) { this.doom = null; return false; }
+    tk.state = 'down'; tk.timer = 1.0;
+    m.log.tacklesMissed++;
+    m.float('¡SE ZAFA!', r.x, r.y, '#FF7043');
+    this.push(`¡${shortName(r.p)} se quita de encima a ${shortName(tk.p)}!`);
+    sfx.ooh(0.7);
+    if (this.chase) this.chase.t = 0; else this.startChase(r);
+    return true;
   }
 
   /**
