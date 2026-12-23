@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Fixture, Pack, PackIndexEntry, Player, SeasonSave, Settings, Team } from '../../data/types';
 import { SCHEMA_VERSION } from '../../data/types';
 import { DataManager } from '../../data/DataManager';
-import { latestCampaignIndex, loadCustomPack, loadQuickMemo, loadSeason, newSeason, saveQuickMemo } from '../../save/storage';
-import { CAMPAIGN_PACK, ME, campaignGrowth, grownPlayer } from '../../season/campaign';
+import { loadCustomPack, loadQuickMemo, newSeason, saveQuickMemo } from '../../save/storage';
+import { CAMPAIGN_PACK, ME } from '../../season/campaign';
+import { DIVISION_GAP, HIDDEN_MAX, nationHidden } from '../../season/strength';
 import { DIFF_OFFSET, cupFormat, teamLevel, xvAverage } from '../../season/season';
 import { ALL_STAR_TEAM, POLLOS_TEAM, allStarSquad, pollosSquad } from '../../data/special';
 import { MAX_STAT, clampStat, playerAverage } from '../../data/positions';
@@ -11,33 +12,28 @@ import { Crest } from '../common';
 import { sfx } from '../../game/audio';
 
 const SPECIAL = 'Especiales';
-/** Lo que suma un club de 1ª División. */
-const TOP_CLUB = 5;
 
 /** Partido suelto listo para jugar: paquete de dos equipos, temporada en memoria y el partido. */
 export interface QuickGame { pack: Pack; save: SeasonSave; fixture: Fixture }
 
 /**
- * Cada competición tiene su escala de nivel (el mejor club de cada división tiene 10). Para poder cruzar
- * categorías, cada una suma lo que le corresponde y sale la fuerza de cada equipo en una escala común: entre
- * equipos de la misma categoría la dificultad es la de su temporada, y un equipo de 3ª contra una selección
- * se lleva una paliza.
+ * Cada competición tiene su escala de nivel (el mejor club de cada grupo tiene 10). Para cruzar categorías, cada
+ * equipo juega con su nivel oculto (season/strength): los clubes, el de su clasificación más lo que suma su división;
+ * las selecciones, de 11 a 13. Lo que se enseña, la media de la plantilla, nunca pasa de 10.
  */
-const CATS: { label: string; off: number }[] = [
-  { label: 'Selecciones', off: 12 },
-  { label: '1ª División', off: TOP_CLUB },
-  { label: '2ª División', off: 2.5 },
-  { label: '3ª Regional', off: 0 },
-  { label: SPECIAL, off: 0 },
-  { label: 'Liga personalizada', off: 0 },
+const CATS: { label: string; gap: number }[] = [
+  { label: 'Selecciones', gap: 0 },
+  { label: '1ª División', gap: DIVISION_GAP[1] },
+  { label: '2ª División', gap: DIVISION_GAP[2] },
+  { label: '3ª Regional', gap: DIVISION_GAP[3] },
+  { label: SPECIAL, gap: 0 },
+  { label: 'Liga personalizada', gap: 0 },
 ];
 /**
- * Fuerza de los equipos especiales: los All Star, por encima de cualquier selección; los Pollos, por debajo de su
- * media (con un 3 de velocidad en la línea, rinden menos de lo que dice).
+ * Fuerza de los equipos especiales: los All Star, como la mejor selección (13); los Pollos, por debajo de su media (con
+ * un 3 de velocidad en la línea, rinden menos de lo que dice).
  */
-const ALL_STAR_POWER = 24, POLLOS_POWER = 5;
-/** La mayor superioridad que se aplica (una selección contra un equipo de 3ª). */
-const MAX_GAP = 12;
+const ALL_STAR_POWER = HIDDEN_MAX, POLLOS_POWER = 5;
 const catOf = (e: PackIndexEntry) =>
   e.kind === 'nations' ? 'Selecciones' : e.id === 'madrid-1div' ? '1ª División' : e.id === 'madrid-2div' ? '2ª División'
   : e.id === CAMPAIGN_PACK ? '3ª Regional' : e.id === 'custom' ? 'Liga personalizada' : e.name;
@@ -49,24 +45,25 @@ interface Entry {
   roster: Player[];
   /** Media original de su plantilla (la que se ve en la lista). */
   avg: number;
-  /** Lo que ya rinden los nuestros en el campo con sus estadísticas: la media de su mejor quince. */
-  own: number;
-  /** Fuerza en la escala común a todas las categorías. */
+  /** Nivel oculto con el que juega (escala común a todas las categorías, hasta 13). */
   power: number;
 }
 
 const squadAverage = (roster: Player[]) => roster.reduce((s, p) => s + playerAverage(p), 0) / roster.length;
-const entryOf = (cat: string, team: Team, roster: Player[], power: number, own = xvAverage(roster)): Entry =>
-  ({ key: `${cat}:${team.teamId}`, cat, team, roster, avg: squadAverage(roster), own, power });
+const entryOf = (cat: string, team: Team, roster: Player[], power: number): Entry =>
+  ({ key: `${cat}:${team.teamId}`, cat, team, roster, avg: squadAverage(roster), power });
 
 /**
- * Con qué nivel jugará el rival (antes de la dificultad elegida en Ajustes): el de los nuestros más lo que nos saca.
- * El tope es 10, como el de cualquier media: si es de otra categoría, lo que sobra va aparte, como superioridad.
+ * Con qué nivel jugará el rival (antes de la dificultad elegida en Ajustes): el suyo oculto. El nivel enseñado se queda
+ * en 10 como mucho; lo que pasa de 10 (2ª y 1ª arriba, selecciones, All Star) va aparte, como superioridad.
  */
-function rivalLevel(mine: Entry, rival: Entry): { aiLevel: number; gap: number } {
-  const v = mine.own + rival.power - mine.power;
-  return { aiLevel: clampStat(v), gap: Math.min(MAX_GAP, Math.max(0, v - MAX_STAT)) };
+function rivalLevel(rival: Entry): { aiLevel: number; gap: number } {
+  const v = Math.min(HIDDEN_MAX, rival.power);
+  return { aiLevel: clampStat(v), gap: Math.max(0, v - MAX_STAT) };
 }
+
+/** Selecciones y All Star: otra categoría para cualquier club. */
+const elite = (e: Entry) => e.cat === 'Selecciones' || e.team.teamId === ALL_STAR_TEAM.teamId;
 
 /** Divisiones de clubes, de más a menos. */
 const CLUBS = ['1ª División', '2ª División', '3ª Regional'];
@@ -74,7 +71,9 @@ const CLUBS = ['1ª División', '2ª División', '3ª Regional'];
 /** Pronóstico según lo que somos mejores (o peores) que el rival; `offset` es la dificultad elegida en Ajustes. */
 function forecast(a: Entry, b: Entry, offset: number): { text: string; cls: string } {
   const d = a.power - b.power - offset;
-  // entre clubes la media es casi la misma en todas las divisiones: lo que pesa es la categoría, y se dice
+  if (elite(b) && !elite(a) && b.team.teamId !== POLLOS_TEAM.teamId) return { text: 'Paliza segura: son de otra categoría', cls: 'red' };
+  if (elite(a) && !elite(b)) return { text: 'Paliza a favor: no hay color', cls: 'lime' };
+  // entre clubes de distinta división se dice en qué categoría juega el de arriba
   const ia = CLUBS.indexOf(a.cat), ib = CLUBS.indexOf(b.cat), clubs = ia >= 0 && ib >= 0;
   const they = clubs && ib < ia ? `: juegan en ${b.cat}` : '', we = clubs && ia < ib ? `: jugamos en ${a.cat}` : '';
   if (d <= -9) return { text: 'Paliza segura: son de otra categoría', cls: 'red' };
@@ -93,7 +92,7 @@ export function buildQuickGame(mine: Entry, rival: Entry, userHome: boolean, ven
   const { group: _g1, ...a } = mine.team;
   const { group: _g2, levelRef: _r, ...b } = rival.team;
   const me: Team = { ...a, isPlayerControlled: true };
-  const opp: Team = { ...b, teamId: rid, isPlayerControlled: false, ...rivalLevel(mine, rival) };
+  const opp: Team = { ...b, teamId: rid, isPlayerControlled: false, ...rivalLevel(rival) };
   const home = userHome ? me : opp;
   if (venue) home.stadium = venue; // el campo elegido es el del local (y decide la grada del Ceferino)
   const roster = [...mine.roster, ...(clash ? rival.roster.map((p) => ({ ...p, id: 'r-' + p.id, teamId: rid })) : rival.roster)];
@@ -113,29 +112,26 @@ export function buildQuickGame(mine: Entry, rival: Entry, userHome: boolean, ven
 async function loadAll(): Promise<{ entries: Entry[]; venues: [string, string][] }> {
   const idx = await DataManager.getIndex();
   const packs = await Promise.all(idx.packs.map(async (e) => ({ e, p: await DataManager.getPack(e.id).catch(() => null) })));
-  // los Gorilas de la campaña, con lo que han mejorado en las temporadas jugadas
-  const n = latestCampaignIndex();
-  const growth = campaignGrowth(n == null ? undefined : loadSeason(CAMPAIGN_PACK, n)?.campaign);
+  // (los Gorilas, con su plantilla de siempre: lo que mejoran en la campaña no cuenta aquí)
   const entries: Entry[] = [];
   const seen = new Set<string>();
   const venues = new Map<string, string>();
   for (const { e, p } of packs) {
     if (!p) continue;
     const cat = catOf(e);
-    const off = CATS.find((c) => c.label === cat)?.off ?? 0;
+    const gap = CATS.find((c) => c.label === cat)?.gap ?? 0;
     for (const t of p.teams) {
       if (t.guest) continue;
       const key = `${cat}:${t.teamId}`;
       if (seen.has(key)) continue;
-      let roster = p.roster.filter((x) => x.teamId === t.teamId);
+      const roster = p.roster.filter((x) => x.teamId === t.teamId);
       if (roster.length < 15) continue;
       seen.add(key);
       const gorilas = t.teamId === ME && e.id === CAMPAIGN_PACK;
-      if (gorilas) roster = roster.map((x) => grownPlayer(x, growth));
       const solo: Pack = { meta: { ...p.meta, controlledTeamId: null }, teams: [t], roster, schedule: [] };
       const rel = teamLevel(solo, t.teamId);
-      // los Gorilas van subiendo de categoría con la campaña: con un punto de mejora ya son un club de 1ª
-      entries.push(entryOf(cat, t, roster, rel + (gorilas ? Math.min(TOP_CLUB, growth * TOP_CLUB) : off)));
+      // los Gorilas, por su mejor quince (su 7); los clubes, su nivel más lo de su división; las selecciones, de 11 a 13
+      entries.push(entryOf(cat, t, roster, gorilas ? xvAverage(roster) : cat === 'Selecciones' ? nationHidden(rel) : rel + gap));
       // los campos de la liga personalizada solo si se ha editado (si no, son «Estadio A», «Estadio B»…)
       if (t.stadium && (e.id !== 'custom' || loadCustomPack())) venues.set(t.stadium, t.city || '');
     }
@@ -149,7 +145,7 @@ async function loadAll(): Promise<{ entries: Entry[]; venues: [string, string][]
   const club = packs.find((x) => x.e.id === CAMPAIGN_PACK)?.p?.roster.filter((x) => x.teamId === ME) ?? [];
   const pollo = (await DataManager.getBasePack(CAMPAIGN_PACK).catch(() => null))?.roster.find((x) => x.teamId === ME && x.traits?.includes('complainer'));
   if (club.length >= 15) entries.push(entryOf(SPECIAL, ALL_STAR_TEAM, allStarSquad(club), ALL_STAR_POWER));
-  if (pollo) entries.push(entryOf(SPECIAL, POLLOS_TEAM, pollosSquad(pollo), POLLOS_POWER, POLLOS_POWER));
+  if (pollo) entries.push(entryOf(SPECIAL, POLLOS_TEAM, pollosSquad(pollo), POLLOS_POWER));
   const sorted = [...venues.entries()].sort((x, y) => x[0].localeCompare(y[0], 'es'));
   return { entries, venues: sorted };
 }

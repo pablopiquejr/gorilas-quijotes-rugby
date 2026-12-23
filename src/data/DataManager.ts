@@ -2,6 +2,7 @@ import type { Fixture, Pack, PackIndex, PackMeta, Player, Team } from './types';
 import { loadCustomPack, loadRosterOverride } from '../save/storage';
 import { capPlayer } from './positions';
 import { DIVISIONS, type CampaignBase } from '../season/campaign';
+import { DIVISION_PACK, liftDivision } from '../season/strength';
 
 const BUILD_HASH: string = (import.meta.env.VITE_COMMIT_SHA as string | undefined) || __BUILD_TIME__;
 const BASE = import.meta.env.BASE_URL;
@@ -35,7 +36,9 @@ class DataManagerImpl {
       getJson<Player[]>(`${p}/roster.json`),
       getJson<Fixture[]>(`${p}/schedule.json`),
     ]);
-    const pack = { meta, teams, roster, schedule };
+    // 2ª y 1ª: plantillas con la media de su categoría (por encima de la 3ª), según su clasificación
+    const div = DIVISION_PACK[packId];
+    const pack = div ? liftDivision({ meta, teams, roster, schedule }, div) : { meta, teams, roster, schedule };
     this.packs.set(packId, pack);
     return pack;
   }

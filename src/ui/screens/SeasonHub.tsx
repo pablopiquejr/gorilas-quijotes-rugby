@@ -59,7 +59,9 @@ export function SeasonHub(props: {
   const simulate = (f: Fixture) => {
     if (!confirm('¿Simular este partido sin jugarlo?')) return;
     const home = f.homeTeamId === me.teamId;
-    const lu = teamLevel(pack, me.teamId), lo = teamLevel(pack, home ? f.awayTeamId! : f.homeTeamId, settings);
+    // el rival, con lo que suma su categoría por detrás (en 2ª y 1ª, y la selección de la final)
+    const oid = home ? f.awayTeamId! : f.homeTeamId;
+    const lu = teamLevel(pack, me.teamId), lo = teamLevel(pack, oid, settings) + (pack.teams.find((t) => t.teamId === oid)?.gap ?? 0);
     const r0 = simulateScore(home ? lu : lo, home ? lo : lu, seedFor(save.createdAt, f.id, 'sim'));
     const r = camp?.peaceful ? forceWin(r0, home) : r0;
     const s = { ...save, fixtures: { ...save.fixtures } };

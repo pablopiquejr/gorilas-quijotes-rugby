@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS, SCHEMA_VERSION } from '../data/types';
 import { clampStat } from '../data/positions';
 import { hashStr, mulberry32 } from '../game/rng';
 import { allFixtures, simulateRoundsUpTo, standings, type TableKey } from './season';
+import { DIVISION_GAP, SPAIN_RANK, nationHidden } from './strength';
 
 /**
  * Modo Campaña: los Gorilas suben y bajan entre 3ª Regional, 2ª División y 1ª División.
@@ -187,10 +188,13 @@ export function composeCampaignPack(base: CampaignBase, save: SeasonSave): Pack 
       const t = idx.teams.get(id);
       if (!t) continue;
       const { group: _old, ...rest } = t;
-      teams.push(d.format ? { ...rest, group: g } : rest);
+      // por detrás, cada categoría juega con algo más de nivel que la de abajo (los Gorilas, por su plantilla)
+      const gap = id === ME ? 0 : DIVISION_GAP[c.division];
+      teams.push(d.format ? { ...rest, group: g, gap } : { ...rest, gap });
     }
   }
-  const guests = base[3].teams.filter((t) => t.guest);
+  // la Selección Española de la final: como selección, por detrás juega por encima de 10 (con su nivel de ranking)
+  const guests = base[3].teams.filter((t) => t.guest).map((t) => ({ ...t, gap: Math.max(0, nationHidden(SPAIN_RANK) - Math.min(10, t.aiLevel ?? 10)) }));
   const all = [...teams, ...guests];
   const ids = new Set(all.map((t) => t.teamId));
   const seen = new Set<string>();

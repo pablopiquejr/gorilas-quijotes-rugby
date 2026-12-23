@@ -142,9 +142,10 @@ export function rivalReport(opp: Player[], mine: Player[]): string[] {
 
 /** Valoración de Emma de la dificultad del rival (sin números: el jugador no ve sus estadísticas). */
 export function rivalVerdict(level: number, gap = 0): string {
-  // rivales de otra categoría (partido rápido)
-  if (gap >= 6) return 'Son de otra categoría: a placar todo lo que se mueva y a disfrutar';
-  if (gap >= 2) return 'Muy superiores: hace falta el partido de nuestra vida';
+  // con lo que suma su categoría por detrás (selecciones y All Star hasta 13, clubes de 2ª y 1ª algo más que su nivel)
+  const all = level + gap;
+  if (all >= 12) return 'Son de otra categoría: a placar todo lo que se mueva y a disfrutar';
+  if (all >= 10.5) return 'Muy superiores: hace falta el partido de nuestra vida';
   if (level >= 9) return 'Rival muy duro, de lo mejor de la liga';
   if (level >= 7.5) return 'Rival fuerte: hay que estar finos';
   if (level >= 6) return 'Partido parejo';
