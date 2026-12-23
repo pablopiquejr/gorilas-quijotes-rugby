@@ -157,7 +157,7 @@ const POLLO_JABS: Record<string, string[]> = {
 };
 /** En los equipos especiales, además, estas. */
 const POLLO_TEAM_LINES: Record<string, string[]> = {
-  GAS: ['¡Un diez en todo! Ya era hora de que alguien lo reconociera', '¿Diez en velocidad? Pues pienso seguir llegando el último', 'Hoy hasta los tres cuartos placan. Esto es ciencia ficción',
+  ALL: ['¡Un diez en todo! Ya era hora de que alguien lo reconociera', '¿Diez en velocidad? Pues pienso seguir llegando el último', 'Hoy hasta los tres cuartos placan. Esto es ciencia ficción',
     'Camiseta de oro... y el asado lo sigue pagando el mismo'],
   POL: ['¡Quince Pollos! Por fin un equipo como Dios manda', '¿Quién ha puesto a Pollo de ala? ¡Si no llego ni al ruck!', '¡Pásamela, Pollo! No, tú no, el otro Pollo',
     '¡Pollo, eso lo hago yo mejor que tú!', 'Aquí no hay tres cuartos: hay delanteros mal colocados', 'Somos quince y nos quejamos por treinta'],

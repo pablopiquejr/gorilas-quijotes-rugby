@@ -6,7 +6,7 @@ import { MAX_STAT, POSITIONS, UNIQUE_POSITIONS } from './positions';
  *  - Gorilas All Star: todos los Gorilas con un 10 en todo y capaces de jugar en cualquier puesto.
  *  - Los Pollos: Pollo en los veintitrés puestos, con sus estadísticas originales (también son el rival del tutorial).
  */
-const CLUB_ID = 'GQJ', ALL_STAR_ID = 'GAS', POLLOS_ID = 'POL';
+const CLUB_ID = 'GQJ', ALL_STAR_ID = 'ALL', POLLOS_ID = 'POL';
 
 /** Equipos de la casa: llaman a las jugadas por su nombre del club, los lleva Emma y celebran con los colores de los Gorilas. */
 export const isHouse = (teamId: string) => teamId === CLUB_ID || teamId === ALL_STAR_ID || teamId === POLLOS_ID;
