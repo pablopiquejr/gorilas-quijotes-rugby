@@ -100,7 +100,7 @@ export class OppDrive implements Mode {
   get push2(): number {
     const dk = ({ facil: 0.45, normal: 1, dificil: 1.35 } as const)[this.m.cfg.settings.difficulty] ?? 1;
     const sup = clamp(this.L - this.m.userLevel, -3, 6);
-    return dk * clamp(1 + sup * 0.12, 0.6, 1.8) * (1 + this.band * 0.05);
+    return dk * clamp(1 + sup * 0.12, 0.6, 1.8) * (1 + this.band * 0.02);
   }
 
   /** Goma elástica: ensayos (en puntos) que les llevamos de ventaja, de 0 a 3. Si vamos ganando, aprietan más. */
@@ -116,7 +116,7 @@ export class OppDrive implements Mode {
     const lvl = sup >= 0 ? 1 + sup * 0.22 : Math.max(0.3, 1 + sup * 0.18);
     // nunca dos seguidas ni justo después de que ensayemos (la goma no se tiene que notar)
     if (this.m.doomCool > 0) return 0;
-    return clamp(base * lvl * (1 + this.band * 0.15) * (1 + this.m.edge), 0.02, 0.6);
+    return clamp(base * lvl * (1 + this.band * 0.05) * (1 + this.m.edge), 0.02, 0.6);
   }
 
   focus() { return { x: this.m.ball.x, y: this.m.ball.y, lead: this.chase ? -40 : -70 }; }

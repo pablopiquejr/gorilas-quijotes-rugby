@@ -1438,7 +1438,8 @@ export class OpenPlay implements Mode {
     }
     const pressure = m.opp.some((d) => d.canAct && d.dist(r.x, r.y) < 2.2);
     const dist = Math.hypot(pf.sx - r.x, pf.sy - r.y);
-    const pDrop = (0.01 + (dist / 28) * 0.06 * (((11 - pf.from.attr.passing) + (11 - r.attr.catching)) / 6) + (pressure ? 0.05 : 0)) * m.wfx.drop;
+    // se cae poco: un pase normal casi nunca; uno largo, forzado o con el rival encima, algo más (y peor con malas manos)
+    const pDrop = (0.004 + (dist / 28) * 0.028 * (((11 - pf.from.attr.passing) + (11 - r.attr.catching)) / 6) + (pressure ? 0.022 : 0)) * m.wfx.drop;
     if (!r.canAct || m.rng.chance(pDrop)) {
       // Avant: se le cae al receptor
       sfx.whistle(); sfx.groan(0.5);

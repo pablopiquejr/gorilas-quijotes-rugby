@@ -204,7 +204,7 @@ export class KickOff implements Mode {
     const p0 = air ? (recvSide ? 0.66 + e.attr.catching * 0.03 - (contested ? 0.12 : 0) : 0.28 + e.attr.catching * 0.03) : 0.55 + e.attr.catching * 0.04;
     const p = 1 - (1 - Math.min(0.97, p0)) * m.wfx.drop;
     if (rng.chance(p)) { this.possession(e); return; }
-    if (air && rng.chance(0.45)) {
+    if (air && rng.chance(0.3)) {
       this.state = 'done';
       sfx.whistle();
       m.float('¡AVANT!', e.x, e.y, '#FF5252');
