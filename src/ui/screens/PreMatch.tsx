@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Fixture, KitChoice, KoStage, Lineup, Pack, Player, SeasonSave, Settings } from '../../data/types';
 import { kitOf } from '../../data/types';
+import { matchOppKit } from '../../data/kits';
 import { POSITIONS, POS_SHORT, autoLineup, displayName, playerAverage, positionFit, positionSuitability, bestKicker } from '../../data/positions';
 import { loadLineup, saveLineup } from '../../save/storage';
 import { KO_LABEL, isKo, teamById, teamLevel, seedFor } from '../../season/season';
@@ -55,6 +56,12 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart, onSim
     // El rival viste su primera equipación salvo choque de colores con la nuestra
     return colorDistance(myShirt, kitOf(opp, 'home').shirt) < 110 ? 'away' : 'home';
   }, [kit, me, opp, home]);
+  // la que llevará en el campo (si aun así se confunde con la nuestra, una de cambio lisa)
+  const [oppKit, oppKitSpare] = useMemo(() => {
+    const base = kitOf(opp, oppKitChoice);
+    const k = matchOppKit(kitOf(me, kit), base, kitOf(opp, 'away'));
+    return [k, k !== base] as const;
+  }, [me, kit, opp, oppKitChoice]);
 
   const assign = (p: Player) => {
     if (slot === null) return;
@@ -168,7 +175,7 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart, onSim
                       <button className={'sm dark ' + (kit === 'home' ? 'active' : '')} onClick={() => setKit('home')}><KitSwatch kit={kitOf(me, 'home')} /> Kit 1</button>
                       <button className={'sm dark ' + (kit === 'away' ? 'active' : '')} onClick={() => setKit('away')}><KitSwatch kit={kitOf(me, 'away')} /> Kit 2</button>
                     </div>
-                    <div className="small muted row">Rival: <KitSwatch kit={kitOf(opp, oppKitChoice)} /> {oppKitChoice === 'home' ? 'Kit 1' : 'Kit 2'}</div>
+                    <div className="small muted row">Rival: <KitSwatch kit={oppKit} /> {oppKitSpare ? 'Kit de cambio' : oppKitChoice === 'home' ? 'Kit 1' : 'Kit 2'}</div>
                     <h3>Pateador</h3>
                     <select value={lineup.kicker || ''} onChange={(e) => setLineup({ ...lineup, kicker: e.target.value })}>
                       {(lineup.starters.map(byId).filter(Boolean) as Player[]).sort((a, b) => b.attributes.kicking - a.attributes.kicking).map((p) => (

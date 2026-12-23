@@ -1,4 +1,5 @@
-import type { Kit, MatchStats, Player, Settings, Team } from '../data/types';
+import { kitOf, type Kit, type MatchStats, type Player, type Settings, type Team } from '../data/types';
+import { matchOppKit } from '../data/kits';
 import { displayName, shortName } from '../data/positions';
 import { isHouse } from '../data/special';
 import { COLORS, FIELD_W, FONT, HUD_H, PLAY_H, PX_Z, VIEW_H, VIEW_W, WORLD_H, WORLD_W, wx, wy, toMeters } from './constants';
@@ -286,6 +287,8 @@ export class Match {
   touchPod: PlayCall = 'rojo';
   /** Sin menú de jugadas (tutorial, salvo la lección de jugadas): ni en el primer ruck ni en melé y touch. */
   noPlays = false;
+  /** Jugadas pedidas con el botón de JUGADAS para el próximo ruck (se olvidan al perder el balón). */
+  askedPlays: { pod: PlayCall | null; line: PlayCall | null } | null = null;
   /** Veces que se han elegido las jugadas tras ganar el primer ruck (para el tutorial). */
   playsChosen = 0;
   /** Dedo principal (para los modos de un solo dedo). */
@@ -304,6 +307,8 @@ export class Match {
   hudLabel: string | null = null;
 
   constructor(cfg: MatchConfig) {
+    // si la equipación del rival se confunde con la nuestra, juega con una de cambio lisa
+    cfg = { ...cfg, oppKit: matchOppKit(cfg.userKit, cfg.oppKit, cfg.oppTeam?.colors ? kitOf(cfg.oppTeam, 'away') : undefined) };
     this.cfg = cfg;
     this.rng = new Rng(cfg.seed);
     this.oppLevel = cfg.oppLevel + (cfg.gap ?? 0);
@@ -487,6 +492,7 @@ export class Match {
     if (dead && this.stoppage()) return;
     this.timeScale = 1;
     this.phase = 1;
+    this.askedPlays = null;
     const o = this.cfg.oppTeam.teamId;
     if (opts.continuous) { this.mode = new OppDrive(this, x, reason, opts); return; }
     this.enter(() => new OppDrive(this, x, reason, opts), 'DEFENDEMOS', `Ataca ${o}: toca en el anillo para hacer el placaje`, '#FF7043');
