@@ -1,0 +1,362 @@
+[
+  {
+    "teamId": "GQJ",
+    "name": "Gorilas Quijotes",
+    "leagueName": "Quijote - Gorilas",
+    "shortName": "Gorilas",
+    "city": "Yuncos",
+    "stadium": "Ceferino Toribio de Yuncos",
+    "colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#FF4FA3",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#1E7F43",
+      "awaySecondary": "#D9F99D",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": true,
+    "aiLevel": null,
+    "logo": "GQJ.png",
+    "group": "A"
+  },
+  {
+    "teamId": "ALC",
+    "name": "Rugby Alcalá Rojo",
+    "leagueName": "Rugby Alcalá Rojo",
+    "shortName": "Alcalá",
+    "city": "Alcalá de Henares",
+    "stadium": "Campo de Rugby de Alcalá",
+    "colors": {
+      "primary": "#C8102E",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#C8102E",
+      "awayShorts": "#C8102E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 10,
+    "logo": "ALC.png",
+    "group": "A"
+  },
+  {
+    "teamId": "CAU",
+    "name": "CAU Madrid",
+    "leagueName": "CAU Madrid",
+    "shortName": "CAU",
+    "city": "Madrid",
+    "stadium": "Campo del CAU Madrid",
+    "colors": {
+      "primary": "#1E5B32",
+      "secondary": "#F2C94C",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#F2C94C",
+      "awaySecondary": "#1E5B32",
+      "awayShorts": "#1E5B32"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.5,
+    "logo": "CAU.png",
+    "group": "A"
+  },
+  {
+    "teamId": "CIS",
+    "name": "Complutense Cisneros Sixto",
+    "leagueName": "Complutense Cisneros Sixto",
+    "shortName": "Cisneros",
+    "city": "Madrid",
+    "stadium": "Campo Central Complutense",
+    "colors": {
+      "primary": "#1B2A4A",
+      "secondary": "#E2B23A",
+      "shorts": "#1B2A4A",
+      "awayPrimary": "#E2B23A",
+      "awaySecondary": "#1B2A4A",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8,
+    "logo": "CIS.png",
+    "group": "A"
+  },
+  {
+    "teamId": "SIL",
+    "name": "Silicius Alcobendas C",
+    "leagueName": "Silicius Alcobendas C",
+    "shortName": "Alcobendas",
+    "city": "Alcobendas",
+    "stadium": "Campo de Rugby de Alcobendas",
+    "colors": {
+      "primary": "#7A1F2B",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#7A1F2B",
+      "awayShorts": "#7A1F2B"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8,
+    "logo": "SIL.png",
+    "group": "A"
+  },
+  {
+    "teamId": "CAN",
+    "name": "Real Canoe N.C.",
+    "leagueName": "Real Canoe N.C.",
+    "shortName": "Canoe",
+    "city": "Madrid",
+    "stadium": "Campo del Real Canoe",
+    "colors": {
+      "primary": "#12306B",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#12306B",
+      "awayShorts": "#12306B"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8,
+    "logo": "CAN.png",
+    "group": "A"
+  },
+  {
+    "teamId": "VAL",
+    "name": "Ahorramas Vallecas R.U. Rojo",
+    "leagueName": "Ahorramas Vallecas R.U. Rojo",
+    "shortName": "Vallecas",
+    "city": "Madrid",
+    "stadium": "Campo de Vallecas",
+    "colors": {
+      "primary": "#D7262E",
+      "secondary": "#111111",
+      "shorts": "#111111",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#D7262E",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7,
+    "logo": "VAL.png",
+    "group": "A"
+  },
+  {
+    "teamId": "MAD",
+    "name": "MAD Boadilla - Rugby Alcorcón",
+    "leagueName": "MAD Boadilla - Rugby Alcorcón",
+    "shortName": "MAD",
+    "city": "Boadilla del Monte",
+    "stadium": "Campo de Boadilla",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#2E8B3D",
+      "shorts": "#111111",
+      "awayPrimary": "#2E8B3D",
+      "awaySecondary": "#111111",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6,
+    "logo": "MAD.png",
+    "group": "A"
+  },
+  {
+    "teamId": "OSO",
+    "name": "Osos del Pardo B",
+    "leagueName": "Osos del Pardo B",
+    "shortName": "Osos B",
+    "city": "El Pardo",
+    "stadium": "Campo de El Pardo",
+    "colors": {
+      "primary": "#F07D1A",
+      "secondary": "#1F3C88",
+      "shorts": "#1F3C88",
+      "awayPrimary": "#1F3C88",
+      "awaySecondary": "#F07D1A",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 4.5,
+    "logo": "OSO.png",
+    "group": "A"
+  },
+  {
+    "teamId": "POZ",
+    "name": "CRC Pozuelo",
+    "leagueName": "CRC Pozuelo",
+    "shortName": "Pozuelo",
+    "city": "Pozuelo de Alarcón",
+    "stadium": "Campo de Pozuelo",
+    "colors": {
+      "primary": "#1F3F9C",
+      "secondary": "#F2D21B",
+      "shorts": "#F2D21B",
+      "awayPrimary": "#F2D21B",
+      "awaySecondary": "#1F3F9C",
+      "awayShorts": "#1F3F9C"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 10,
+    "logo": "POZ.png",
+    "group": "B"
+  },
+  {
+    "teamId": "TOR",
+    "name": "Torrelodones - Arquitectura",
+    "leagueName": "Torrelodones - Arquitectura",
+    "shortName": "Torrelodones",
+    "city": "Torrelodones",
+    "stadium": "Campo de Torrelodones",
+    "colors": {
+      "primary": "#F7E000",
+      "secondary": "#111111",
+      "shorts": "#111111",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#F7E000",
+      "awayShorts": "#F7E000"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.2,
+    "logo": "TOR.png",
+    "group": "B"
+  },
+  {
+    "teamId": "BAR",
+    "name": "Barbarians Geo",
+    "leagueName": "Barbarians Geo",
+    "shortName": "Barbarians",
+    "city": "Madrid",
+    "stadium": "Campo de Barbarians",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#E83E8C",
+      "shorts": "#E83E8C",
+      "awayPrimary": "#E83E8C",
+      "awaySecondary": "#111111",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 10,
+    "logo": "BAR.png",
+    "group": "B"
+  },
+  {
+    "teamId": "GUA",
+    "name": "Rugby Guadalajara",
+    "leagueName": "Rugby Guadalajara",
+    "shortName": "Guadalajara",
+    "city": "Guadalajara",
+    "stadium": "Campo de Guadalajara",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#111111",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.6,
+    "logo": "GUA.png",
+    "group": "B"
+  },
+  {
+    "teamId": "SOT",
+    "name": "Soto Caminos",
+    "leagueName": "Soto Caminos",
+    "shortName": "Soto Caminos",
+    "city": "Madrid",
+    "stadium": "Campo de Soto Caminos",
+    "colors": {
+      "primary": "#C8102E",
+      "secondary": "#F2B705",
+      "shorts": "#F2B705",
+      "awayPrimary": "#F2B705",
+      "awaySecondary": "#C8102E",
+      "awayShorts": "#C8102E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.2,
+    "logo": "SOT.png",
+    "group": "B"
+  },
+  {
+    "teamId": "HOV",
+    "name": "XV Hortaleza Verde",
+    "leagueName": "XV Hortaleza Verde",
+    "shortName": "Hortaleza V.",
+    "city": "Madrid",
+    "stadium": "Campo de Hortaleza V.",
+    "colors": {
+      "primary": "#5B2A86",
+      "secondary": "#2E9E5B",
+      "shorts": "#2E9E5B",
+      "awayPrimary": "#2E9E5B",
+      "awaySecondary": "#5B2A86",
+      "awayShorts": "#5B2A86"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6.1,
+    "logo": "HOV.png",
+    "group": "B"
+  },
+  {
+    "teamId": "TIT",
+    "name": "Madrid Titanes CR",
+    "leagueName": "Madrid Titanes CR",
+    "shortName": "Titanes",
+    "city": "Madrid",
+    "stadium": "Campo de Titanes",
+    "colors": {
+      "primary": "#F5F5F5",
+      "secondary": "#111111",
+      "shorts": "#111111",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#F5F5F5",
+      "awayShorts": "#F5F5F5"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 5.4,
+    "logo": "TIT.png",
+    "group": "B"
+  },
+  {
+    "teamId": "IVI",
+    "name": "Industriales Villalba",
+    "leagueName": "Industriales Villalba",
+    "shortName": "Industriales",
+    "city": "Collado Villalba",
+    "stadium": "Campo de Industriales",
+    "colors": {
+      "primary": "#1E7F3C",
+      "secondary": "#F2D21B",
+      "shorts": "#F2D21B",
+      "awayPrimary": "#F2D21B",
+      "awaySecondary": "#1E7F3C",
+      "awayShorts": "#1E7F3C"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 4.9,
+    "logo": "IVI.png",
+    "group": "B"
+  },
+  {
+    "teamId": "ESP",
+    "name": "Selección Española",
+    "leagueName": "Selección Española",
+    "shortName": "España",
+    "city": "Madrid",
+    "stadium": "Estadio Nacional Complutense",
+    "colors": {
+      "primary": "#C8102E",
+      "secondary": "#F1BF00",
+      "shorts": "#1B2A5E",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#C8102E",
+      "awayShorts": "#1B2A5E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.5,
+    "logo": "ESP.png",
+    "guest": true
+  }
+]

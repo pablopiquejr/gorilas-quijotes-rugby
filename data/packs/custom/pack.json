@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "custom",
+  "name": "Liga Personalizada",
+  "season": "2027",
+  "competition": "Liga personalizada",
+  "mode": "tournament",
+  "controlledTeamId": null,
+  "editable": true,
+  "description": "Liga editable desde el Editor de Equipos. Exporta tu liga a JSON compatible con custom/."
+}

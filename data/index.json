@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "defaultPack": "madrid-gorilas",
+  "packs": [
+    {
+      "id": "madrid-gorilas",
+      "name": "Liga Regional - Gorilas Quijotes",
+      "description": "Modo Campaña: Gorilas Quijotes desde 3ª Regional hasta 1ª División.",
+      "path": "packs/madrid-gorilas",
+      "mode": "campaign"
+    },
+    {
+      "id": "madrid-1div",
+      "name": "Liga Regional - 1ª División",
+      "description": "Los 9 clubes de 1ª División de Madrid, con sus escudos. Liga a doble vuelta. Elige tu equipo.",
+      "path": "packs/madrid-1div",
+      "mode": "tournament"
+    },
+    {
+      "id": "madrid-2div",
+      "name": "Liga Regional - 2ª División",
+      "description": "Los 24 clubes de 2ª División de Madrid (Grupos A y B), con sus escudos. Elige tu equipo.",
+      "path": "packs/madrid-2div",
+      "mode": "tournament"
+    },
+    {
+      "id": "rugby-world-cup-2027",
+      "name": "Copa del Mundo 2027",
+      "description": "Selecciones: el Mundial de Australia con sus 24 equipos y jugadores reales. Grupos, octavos, cuartos, semis y final.",
+      "path": "packs/rugby-world-cup-2027",
+      "mode": "tournament",
+      "kind": "nations"
+    },
+    {
+      "id": "six-nations",
+      "name": "Seis Naciones",
+      "description": "Selecciones: Inglaterra, Francia, Irlanda, Escocia, Gales e Italia con sus jugadores reales.",
+      "path": "packs/six-nations",
+      "mode": "tournament",
+      "kind": "nations"
+    },
+    {
+      "id": "rugby-championship",
+      "name": "The Rugby Championship",
+      "description": "Selecciones: Nueva Zelanda, Sudáfrica, Australia y Argentina a doble vuelta, con sus jugadores reales.",
+      "path": "packs/rugby-championship",
+      "mode": "tournament",
+      "kind": "nations"
+    },
+    {
+      "id": "rugby-europe-championship",
+      "name": "Rugby Europe Championship",
+      "description": "Selecciones: España, Georgia, Portugal, Rumanía y las demás de Europa, con sus jugadores reales. Grupos, semis y final.",
+      "path": "packs/rugby-europe-championship",
+      "mode": "tournament",
+      "kind": "nations"
+    },
+    {
+      "id": "pacific-nations-cup",
+      "name": "Pacific Nations Cup",
+      "description": "Selecciones: Fiyi, Samoa, Tonga, Japón, Canadá y Estados Unidos, con sus jugadores reales. Grupos, semis y final.",
+      "path": "packs/pacific-nations-cup",
+      "mode": "tournament",
+      "kind": "nations"
+    },
+    {
+      "id": "custom",
+      "name": "Liga Personalizada",
+      "description": "Liga editable por el usuario (Editor de Equipos).",
+      "path": "packs/custom",
+      "mode": "tournament"
+    }
+  ]
+}

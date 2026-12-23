@@ -1,0 +1,74 @@
+[
+  {
+    "teamId": "AAA",
+    "name": "Club Ejemplo A",
+    "shortName": "Ejemplo A",
+    "city": "Ciudad A",
+    "stadium": "Estadio A",
+    "aiLevel": 6,
+    "colors": {
+      "primary": "#6A1B9A",
+      "secondary": "#FFD600",
+      "shorts": "#111111",
+      "awayPrimary": "#FFD600",
+      "awaySecondary": "#6A1B9A",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "logo": null
+  },
+  {
+    "teamId": "BBB",
+    "name": "Club Ejemplo B",
+    "shortName": "Ejemplo B",
+    "city": "Ciudad B",
+    "stadium": "Estadio B",
+    "aiLevel": 5,
+    "colors": {
+      "primary": "#00897B",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#00897B",
+      "awayShorts": "#00897B"
+    },
+    "isPlayerControlled": false,
+    "logo": null
+  },
+  {
+    "teamId": "CCC",
+    "name": "Club Ejemplo C",
+    "shortName": "Ejemplo C",
+    "city": "Ciudad C",
+    "stadium": "Estadio C",
+    "aiLevel": 4,
+    "colors": {
+      "primary": "#E65100",
+      "secondary": "#111111",
+      "shorts": "#111111",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#E65100",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "logo": null
+  },
+  {
+    "teamId": "DDD",
+    "name": "Club Ejemplo D",
+    "shortName": "Ejemplo D",
+    "city": "Ciudad D",
+    "stadium": "Estadio D",
+    "aiLevel": 7,
+    "colors": {
+      "primary": "#37474F",
+      "secondary": "#4FC3F7",
+      "shorts": "#37474F",
+      "awayPrimary": "#4FC3F7",
+      "awaySecondary": "#37474F",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "logo": null
+  }
+]

@@ -1,0 +1,482 @@
+[
+  {
+    "teamId": "CCI",
+    "name": "Complutense Cisneros Cinco",
+    "leagueName": "Complutense Cisneros Cinco",
+    "shortName": "Cisneros Cinco",
+    "city": "Madrid",
+    "stadium": "Campo de Cisneros Cinco",
+    "colors": {
+      "primary": "#1B2A4A",
+      "secondary": "#E2B23A",
+      "shorts": "#E2B23A",
+      "awayPrimary": "#E2B23A",
+      "awaySecondary": "#1B2A4A",
+      "awayShorts": "#1B2A4A"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 10,
+    "logo": "CCI.png",
+    "group": "A"
+  },
+  {
+    "teamId": "CRA",
+    "name": "Club Rugby Alcalá",
+    "leagueName": "Club Rugby Alcalá",
+    "shortName": "CR Alcalá",
+    "city": "Alcalá de Henares",
+    "stadium": "Campo de CR Alcalá",
+    "colors": {
+      "primary": "#C8102E",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#C8102E",
+      "awayShorts": "#C8102E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.6,
+    "logo": "CRA.png",
+    "group": "A"
+  },
+  {
+    "teamId": "IIR",
+    "name": "Ingenieros Industriales Las Rozas",
+    "leagueName": "Ingenieros Industriales Las Rozas",
+    "shortName": "Las Rozas",
+    "city": "Las Rozas",
+    "stadium": "Campo de Las Rozas",
+    "colors": {
+      "primary": "#1D4F91",
+      "secondary": "#F2C230",
+      "shorts": "#F2C230",
+      "awayPrimary": "#F2C230",
+      "awaySecondary": "#1D4F91",
+      "awayShorts": "#1D4F91"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.1,
+    "logo": "IIR.png",
+    "group": "A"
+  },
+  {
+    "teamId": "SIT",
+    "name": "San Isidro Tres Olivos",
+    "leagueName": "San Isidro Tres Olivos",
+    "shortName": "San Isidro",
+    "city": "Madrid",
+    "stadium": "Campo de San Isidro",
+    "colors": {
+      "primary": "#4A90C2",
+      "secondary": "#8B1E3F",
+      "shorts": "#8B1E3F",
+      "awayPrimary": "#8B1E3F",
+      "awaySecondary": "#4A90C2",
+      "awayShorts": "#4A90C2"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.9,
+    "logo": "SIT.png",
+    "group": "A"
+  },
+  {
+    "teamId": "TAS",
+    "name": "Tasman Rugby Boadilla",
+    "leagueName": "Tasman Rugby Boadilla",
+    "shortName": "Tasman",
+    "city": "Boadilla del Monte",
+    "stadium": "Campo de Tasman",
+    "colors": {
+      "primary": "#0B6E4F",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#0B6E4F",
+      "awayShorts": "#0B6E4F"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.8,
+    "logo": "TAS.png",
+    "group": "A"
+  },
+  {
+    "teamId": "AER",
+    "name": "Aeronáuticos Barrio del Pilar",
+    "leagueName": "Aeronáuticos Barrio del Pilar",
+    "shortName": "Aeronáuticos",
+    "city": "Madrid",
+    "stadium": "Campo de Aeronáuticos",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#111111",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.3,
+    "logo": "AER.png",
+    "group": "A"
+  },
+  {
+    "teamId": "GET",
+    "name": "Getafe Club de Rugby",
+    "leagueName": "Getafe Club de Rugby",
+    "shortName": "Getafe",
+    "city": "Getafe",
+    "stadium": "Campo de Getafe",
+    "colors": {
+      "primary": "#A3262A",
+      "secondary": "#E8B923",
+      "shorts": "#E8B923",
+      "awayPrimary": "#E8B923",
+      "awaySecondary": "#A3262A",
+      "awayShorts": "#A3262A"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.4,
+    "logo": "GET.png",
+    "group": "A"
+  },
+  {
+    "teamId": "HOR",
+    "name": "XV Hortaleza Rojo",
+    "leagueName": "XV Hortaleza Rojo",
+    "shortName": "Hortaleza R.",
+    "city": "Madrid",
+    "stadium": "Campo de Hortaleza R.",
+    "colors": {
+      "primary": "#5B2A86",
+      "secondary": "#D7262E",
+      "shorts": "#D7262E",
+      "awayPrimary": "#D7262E",
+      "awaySecondary": "#5B2A86",
+      "awayShorts": "#5B2A86"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.1,
+    "logo": "HOR.png",
+    "group": "A"
+  },
+  {
+    "teamId": "RUN",
+    "name": "Rugby Unión Norte",
+    "leagueName": "Rugby Unión Norte",
+    "shortName": "Unión Norte",
+    "city": "Madrid",
+    "stadium": "Campo de Unión Norte",
+    "colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#C8102E",
+      "shorts": "#C8102E",
+      "awayPrimary": "#C8102E",
+      "awaySecondary": "#FFFFFF",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.3,
+    "logo": "RUN.png",
+    "group": "A"
+  },
+  {
+    "teamId": "OPB",
+    "name": "Olímpico de Pozuelo B",
+    "leagueName": "Olímpico de Pozuelo B",
+    "shortName": "Olímpico B",
+    "city": "Pozuelo de Alarcón",
+    "stadium": "Campo de Olímpico B",
+    "colors": {
+      "primary": "#1F4E9C",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#1F4E9C",
+      "awayShorts": "#1F4E9C"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.3,
+    "logo": "OPB.png",
+    "group": "A"
+  },
+  {
+    "teamId": "TOL",
+    "name": "PDM Rugby Toledo",
+    "leagueName": "PDM Rugby Toledo",
+    "shortName": "Toledo",
+    "city": "Toledo",
+    "stadium": "Campo de Toledo",
+    "colors": {
+      "primary": "#7B1E1E",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#7B1E1E",
+      "awayShorts": "#7B1E1E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6.4,
+    "logo": "TOL.png",
+    "group": "A"
+  },
+  {
+    "teamId": "OSP",
+    "name": "Osos del Pardo",
+    "leagueName": "Osos del Pardo",
+    "shortName": "Osos",
+    "city": "El Pardo",
+    "stadium": "Campo de Osos",
+    "colors": {
+      "primary": "#F07D1A",
+      "secondary": "#1F3C88",
+      "shorts": "#1F3C88",
+      "awayPrimary": "#1F3C88",
+      "awaySecondary": "#F07D1A",
+      "awayShorts": "#F07D1A"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6.5,
+    "logo": "OSP.png",
+    "group": "A"
+  },
+  {
+    "teamId": "MAJ",
+    "name": "C.R. Majadahonda",
+    "leagueName": "C.R. Majadahonda",
+    "shortName": "Majadahonda",
+    "city": "Majadahonda",
+    "stadium": "Campo de Majadahonda",
+    "colors": {
+      "primary": "#1B2A6B",
+      "secondary": "#C8102E",
+      "shorts": "#C8102E",
+      "awayPrimary": "#C8102E",
+      "awaySecondary": "#1B2A6B",
+      "awayShorts": "#1B2A6B"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 10,
+    "logo": "MAJ.png",
+    "group": "B"
+  },
+  {
+    "teamId": "ARQ",
+    "name": "Arquitectura B",
+    "leagueName": "Arquitectura B",
+    "shortName": "Arquitectura B",
+    "city": "Madrid",
+    "stadium": "Campo de Arquitectura B",
+    "colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#D32F2F",
+      "shorts": "#D32F2F",
+      "awayPrimary": "#D32F2F",
+      "awaySecondary": "#FFFFFF",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.6,
+    "logo": "ARQ.png",
+    "group": "B"
+  },
+  {
+    "teamId": "ALR",
+    "name": "Rugby Alcorcón",
+    "leagueName": "Rugby Alcorcón",
+    "shortName": "Alcorcón",
+    "city": "Alcorcón",
+    "stadium": "Campo de Alcorcón",
+    "colors": {
+      "primary": "#1D3F8F",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#1D3F8F",
+      "awayShorts": "#1D3F8F"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9.1,
+    "logo": "ALR.png",
+    "group": "B"
+  },
+  {
+    "teamId": "GEO",
+    "name": "Geológicas RFUC",
+    "leagueName": "Geológicas RFUC",
+    "shortName": "Geológicas",
+    "city": "Madrid",
+    "stadium": "Campo de Geológicas",
+    "colors": {
+      "primary": "#111111",
+      "secondary": "#C9A227",
+      "shorts": "#C9A227",
+      "awayPrimary": "#C9A227",
+      "awaySecondary": "#111111",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 9,
+    "logo": "GEO.png",
+    "group": "B"
+  },
+  {
+    "teamId": "FIL",
+    "name": "FILO Rugby Club",
+    "leagueName": "FILO Rugby Club",
+    "shortName": "FILO",
+    "city": "Madrid",
+    "stadium": "Campo de FILO",
+    "colors": {
+      "primary": "#F2D21B",
+      "secondary": "#111111",
+      "shorts": "#111111",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#F2D21B",
+      "awayShorts": "#F2D21B"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.3,
+    "logo": "FIL.png",
+    "group": "B"
+  },
+  {
+    "teamId": "JAB",
+    "name": "Jabatos Móstoles R.C.",
+    "leagueName": "Jabatos Móstoles R.C.",
+    "shortName": "Jabatos",
+    "city": "Móstoles",
+    "stadium": "Campo de Jabatos",
+    "colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#111111",
+      "shorts": "#111111",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#FFFFFF",
+      "awayShorts": "#FFFFFF"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.3,
+    "logo": "JAB.png",
+    "group": "B"
+  },
+  {
+    "teamId": "RIV",
+    "name": "CAR Rivas",
+    "leagueName": "CAR Rivas",
+    "shortName": "Rivas",
+    "city": "Rivas-Vaciamadrid",
+    "stadium": "Campo de Rivas",
+    "colors": {
+      "primary": "#2B2B2B",
+      "secondary": "#BDBDBD",
+      "shorts": "#BDBDBD",
+      "awayPrimary": "#BDBDBD",
+      "awaySecondary": "#2B2B2B",
+      "awayShorts": "#2B2B2B"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.1,
+    "logo": "RIV.png",
+    "group": "B"
+  },
+  {
+    "teamId": "DWA",
+    "name": "Villalba Dwarfs",
+    "leagueName": "Villalba Dwarfs",
+    "shortName": "Dwarfs",
+    "city": "Collado Villalba",
+    "stadium": "Campo de Dwarfs",
+    "colors": {
+      "primary": "#2E7D32",
+      "secondary": "#FDD835",
+      "shorts": "#FDD835",
+      "awayPrimary": "#FDD835",
+      "awaySecondary": "#2E7D32",
+      "awayShorts": "#2E7D32"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.8,
+    "logo": "DWA.png",
+    "group": "B"
+  },
+  {
+    "teamId": "AVR",
+    "name": "Ahorramas Vallecas Rugby Unión",
+    "leagueName": "Ahorramas Vallecas Rugby Unión",
+    "shortName": "Vallecas RU",
+    "city": "Madrid",
+    "stadium": "Campo de Vallecas RU",
+    "colors": {
+      "primary": "#D7262E",
+      "secondary": "#111111",
+      "shorts": "#111111",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#D7262E",
+      "awayShorts": "#D7262E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.8,
+    "logo": "AVR.png",
+    "group": "B"
+  },
+  {
+    "teamId": "VET",
+    "name": "C.R. Veterinaria",
+    "leagueName": "C.R. Veterinaria",
+    "shortName": "Veterinaria",
+    "city": "Madrid",
+    "stadium": "Campo de Veterinaria",
+    "colors": {
+      "primary": "#1B5E20",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#1B5E20",
+      "awayShorts": "#1B5E20"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.7,
+    "logo": "VET.png",
+    "group": "B"
+  },
+  {
+    "teamId": "SEG",
+    "name": "BigMat Tabanera Lobos Segovia",
+    "leagueName": "BigMat Tabanera Lobos Segovia",
+    "shortName": "Lobos Segovia",
+    "city": "Segovia",
+    "stadium": "Campo de Lobos Segovia",
+    "colors": {
+      "primary": "#C62828",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#C62828",
+      "awayShorts": "#C62828"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.3,
+    "logo": "SEG.png",
+    "group": "B"
+  },
+  {
+    "teamId": "CPV",
+    "name": "Complutense Cisneros Palito-V",
+    "leagueName": "Complutense Cisneros Palito-V",
+    "shortName": "Palito-V",
+    "city": "Madrid",
+    "stadium": "Campo de Palito-V",
+    "colors": {
+      "primary": "#1B2A4A",
+      "secondary": "#E2B23A",
+      "shorts": "#E2B23A",
+      "awayPrimary": "#E2B23A",
+      "awaySecondary": "#1B2A4A",
+      "awayShorts": "#1B2A4A"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.4,
+    "logo": "CPV.png",
+    "group": "B"
+  }
+]

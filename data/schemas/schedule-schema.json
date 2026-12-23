@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Schedule",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "round",
+      "homeTeamId"
+    ],
+    "properties": {
+      "round": {
+        "type": "integer"
+      },
+      "date": {
+        "type": "string"
+      },
+      "homeTeamId": {
+        "type": "string"
+      },
+      "awayTeamId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "played": {
+        "type": "boolean"
+      }
+    }
+  }
+}

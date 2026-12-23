@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "rugby-championship",
+  "mode": "tournament",
+  "controlledTeamId": null,
+  "name": "The Rugby Championship",
+  "season": "2027",
+  "competition": "The Rugby Championship",
+  "description": "Nueva Zelanda, Sudáfrica, Australia y Argentina con sus jugadores reales. Liga a doble vuelta (6 jornadas). El nivel de cada selección sale del ranking de World Rugby (30/11/2026)."
+}

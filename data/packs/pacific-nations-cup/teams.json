@@ -1,0 +1,128 @@
+[
+  {
+    "teamId": "FIJ",
+    "name": "Fiyi",
+    "leagueName": "Fiyi",
+    "shortName": "Fiyi",
+    "city": "Suva",
+    "stadium": "HFC Bank Stadium",
+    "colors": {
+      "primary": "#FFFFFF",
+      "secondary": "#111111",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#111111",
+      "awaySecondary": "#FFFFFF",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 8.2,
+    "logo": "flag-FIJ.png",
+    "nation": true,
+    "levelRef": 8.625
+  },
+  {
+    "teamId": "SAM",
+    "name": "Samoa",
+    "leagueName": "Samoa",
+    "shortName": "Samoa",
+    "city": "Apia",
+    "stadium": "Apia Park",
+    "colors": {
+      "primary": "#002B7F",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#002B7F",
+      "awayShorts": "#002B7F"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7,
+    "logo": "flag-SAM.png",
+    "nation": true,
+    "levelRef": 8.126
+  },
+  {
+    "teamId": "TGA",
+    "name": "Tonga",
+    "leagueName": "Tonga",
+    "shortName": "Tonga",
+    "city": "Nukualofa",
+    "stadium": "Teufaiva Sport Stadium",
+    "colors": {
+      "primary": "#C10000",
+      "secondary": "#FFFFFF",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#C10000",
+      "awayShorts": "#C10000"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6.7,
+    "logo": "flag-TGA.png",
+    "nation": true,
+    "levelRef": 8.011
+  },
+  {
+    "teamId": "JPN",
+    "name": "Japón",
+    "leagueName": "Japón",
+    "shortName": "Japón",
+    "city": "Tokio",
+    "stadium": "Estadio Nacional de Japón",
+    "colors": {
+      "primary": "#D7000F",
+      "secondary": "#FFFFFF",
+      "shorts": "#1B2A5E",
+      "awayPrimary": "#1B2A5E",
+      "awaySecondary": "#D7000F",
+      "awayShorts": "#1B2A5E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.5,
+    "logo": "flag-JPN.png",
+    "nation": true,
+    "levelRef": 8.327
+  },
+  {
+    "teamId": "CAN",
+    "name": "Canadá",
+    "leagueName": "Canadá",
+    "shortName": "Canadá",
+    "city": "Langford",
+    "stadium": "Starlight Stadium",
+    "colors": {
+      "primary": "#D80621",
+      "secondary": "#FFFFFF",
+      "shorts": "#111111",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#D80621",
+      "awayShorts": "#111111"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 6.4,
+    "logo": "flag-CAN.png",
+    "nation": true,
+    "levelRef": 7.883
+  },
+  {
+    "teamId": "USA",
+    "name": "Estados Unidos",
+    "leagueName": "Estados Unidos",
+    "shortName": "Estados Unidos",
+    "city": "Los Ángeles",
+    "stadium": "Dignity Health Sports Park",
+    "colors": {
+      "primary": "#1B2A5E",
+      "secondary": "#C8102E",
+      "shorts": "#FFFFFF",
+      "awayPrimary": "#FFFFFF",
+      "awaySecondary": "#1B2A5E",
+      "awayShorts": "#1B2A5E"
+    },
+    "isPlayerControlled": false,
+    "aiLevel": 7.1,
+    "logo": "flag-USA.png",
+    "nation": true,
+    "levelRef": 8.173
+  }
+]
