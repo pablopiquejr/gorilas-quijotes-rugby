@@ -6,7 +6,10 @@ import { clamp } from './rng';
 export type EntState = 'idle' | 'run' | 'down' | 'stunned' | 'bound' | 'cheer' | 'out';
 
 /** Cuánto corre un jugador de más al recolocarse entre jugadas (1 = su velocidad). */
-const HUSTLE = 1.45;
+/** Recolocarse (entre fases, en el ruck): más rápido que correr, para no esperar. */
+export const HUSTLE = 1.55;
+/** La defensa se recoloca algo más rápido que corriendo, pero menos que el ataque: quedan huecos, no tripletas sin nadie enfrente. */
+export const DEF_REALIGN = 1.1;
 
 export class Ent {
   p: Player;
@@ -111,7 +114,10 @@ export class Ent {
   }
 }
 
-export interface PassFlight { from: Ent; to: Ent; t: number; dur: number; sx: number; sy: number; forward: boolean; intercepted?: Ent | null; toBase?: boolean; /** Soltado con un rival encima. */ tight?: boolean }
+export interface PassFlight { from: Ent; to: Ent; t: number; dur: number; sx: number; sy: number;
+  /** Punto al que va el balón, fijado al soltarlo: donde estará el receptor a su ritmo (no le persigue si acelera). */
+  ex: number; ey: number;
+  forward: boolean; intercepted?: Ent | null; toBase?: boolean; /** Soltado con un rival encima. */ tight?: boolean }
 
 export class Ball {
   x = 50; y = 35; z = 0;
@@ -351,6 +357,28 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
     }
     marks.set(d, a.e);
   });
+  // los sitios se reparten entre los del mismo grupo (delanteros con delanteros, tres cuartos con tres cuartos) para
+  // que cada uno vaya al que le pilla más cerca: si no, un ala cruzaba el campo entero y llegaba tarde
+  if (kind === 'ruck' || kind === 'tap' || kind === 'restart') {
+    const fw = (d: Ent) => d.pos <= 8;
+    for (let pass = 0; pass < 3; pass++) {
+      let swapped = false;
+      for (let i = 0; i < defs.length; i++) for (let j = i + 1; j < defs.length; j++) {
+        const p = defs[i], q = defs[j];
+        if (fw(p) !== fw(q)) continue;
+        const tp = targets.get(p), tq = targets.get(q);
+        if (!tp || !tq) continue;
+        if (p.dist(tq.x, tq.y) + q.dist(tp.x, tp.y) + 0.5 < p.dist(tp.x, tp.y) + q.dist(tq.x, tq.y)) {
+          targets.set(p, tq); targets.set(q, tp);
+          const mp = marks.get(p), mq = marks.get(q);
+          if (mq) marks.set(p, mq); else marks.delete(p);
+          if (mp) marks.set(q, mp); else marks.delete(q);
+          swapped = true;
+        }
+      }
+      if (!swapped) break;
+    }
+  }
   const d9 = def.find((d) => d.pos === 9);
   if (d9) targets.set(d9, { x: bx + dir * (kind === 'scrum' ? 1.2 : 2.6), y: clamp(by - s * 1.2, 1, 69) });
   const d15 = def.find((d) => d.pos === 15);

@@ -230,6 +230,8 @@ export class Match {
   cam = { x: 0, y: 0 };
   /** Aumento de la cámara (1 normal; menos, alejada). */
   camK = 1;
+  /** Posesiones rivales sin racha imparable que faltan (tras una racha o tras ensayar nosotros). */
+  doomCool = 0;
   /** Dibujando el mundo (ya escalado por camK): toScreen da píxeles sin escalar. */
   private worldPass = false;
   /** Lado abierto de la última fase (para mantener la línea entre rucks). */
@@ -521,6 +523,8 @@ export class Match {
     this.score[team] += pts;
     const idx = team;
     if (kind === 'try') this.stats.tries[idx]++;
+    // tras un ensayo nuestro, la posesión rival siguiente no trae racha imparable
+    if (kind === 'try' && team === 0) this.doomCool = Math.max(this.doomCool, 1);
     if (kind === 'conv') this.stats.conversions[idx]++;
     if (kind === 'pen') this.stats.penalties[idx]++;
     if (kind === 'drop') this.stats.dropGoals[idx]++;

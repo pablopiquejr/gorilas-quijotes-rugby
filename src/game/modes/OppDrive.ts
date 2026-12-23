@@ -69,6 +69,8 @@ export class OppDrive implements Mode {
   doom: { at: number } | null | undefined = undefined;
   /** La carrera de esta fase acaba rompiendo la línea (sin anillo ni placaje). */
   doomBreak = false;
+  /** Placajes de los que ya se ha zafado en esta racha (el siguiente lo tiene más fácil). */
+  doomShrugs = 0;
 
   constructor(m: Match, x: number, reason: string, opts: OppBallOpts = {}) {
     this.m = m;
@@ -98,7 +100,7 @@ export class OppDrive implements Mode {
   get push2(): number {
     const dk = ({ facil: 0.45, normal: 1, dificil: 1.35 } as const)[this.m.cfg.settings.difficulty] ?? 1;
     const sup = clamp(this.L - this.m.userLevel, -3, 6);
-    return dk * clamp(1 + sup * 0.12, 0.6, 1.8) * (1 + this.band * 0.12);
+    return dk * clamp(1 + sup * 0.12, 0.6, 1.8) * (1 + this.band * 0.05);
   }
 
   /** Goma elástica: ensayos (en puntos) que les llevamos de ventaja, de 0 a 3. Si vamos ganando, aprietan más. */
@@ -112,7 +114,9 @@ export class OppDrive implements Mode {
     const base = ({ facil: 0.07, normal: 0.14, dificil: 0.2 } as const)[this.m.cfg.settings.difficulty] ?? 0.14;
     const sup = clamp(this.L - this.m.userLevel, -4, 8);
     const lvl = sup >= 0 ? 1 + sup * 0.22 : Math.max(0.3, 1 + sup * 0.18);
-    return clamp(base * lvl * (1 + this.band * 0.45) * (1 + this.m.edge), 0.02, 0.7);
+    // nunca dos seguidas ni justo después de que ensayemos (la goma no se tiene que notar)
+    if (this.m.doomCool > 0) return 0;
+    return clamp(base * lvl * (1 + this.band * 0.15) * (1 + this.m.edge), 0.02, 0.6);
   }
 
   focus() { return { x: this.m.ball.x, y: this.m.ball.y, lead: this.chase ? -40 : -70 }; }
@@ -572,7 +576,10 @@ export class OppDrive implements Mode {
       return;
     }
 
-    if (this.doom === undefined) this.doom = rng.chance(this.doomChance) ? { at: this.phase + rng.int(0, 2) } : null;
+    if (this.doom === undefined) {
+      this.doom = rng.chance(this.doomChance) ? { at: this.phase + rng.int(0, 2) } : null;
+      m.doomCool = this.doom ? 1 : Math.max(0, m.doomCool - 1);
+    }
     if (this.doom) {
       // racha imparable: un par de fases de carga sin fallos y luego rompe la línea
       const call = this.callPlay();
@@ -764,13 +771,15 @@ export class OppDrive implements Mode {
   }
 
   /**
-   * Racha imparable: un placaje bueno no le tira (se lo quita de encima y sigue); uno perfecto le para a veces, más en
-   * fácil. Si le para, la racha se acaba y la posesión sigue normal.
+   * Racha: un placaje perfecto suele pararle y uno bueno, a veces (más en fácil). Si se zafa, el siguiente placaje lo
+   * tiene más fácil: defendiendo muy bien se le para. Si le para, la racha se acaba y la posesión sigue normal.
    */
   private unstoppable(r: Ent, tk: Ent, perfect: boolean): boolean {
     const m = this.m;
-    const stop = ({ facil: 0.45, normal: 0.28, dificil: 0.15 } as const)[m.cfg.settings.difficulty] ?? 0.28;
-    if (perfect && m.rng.chance(stop / (1 + m.edge) / (1 + this.band * 0.3))) { this.doom = null; return false; }
+    const d = m.cfg.settings.difficulty;
+    const stop = perfect ? ({ facil: 0.85, normal: 0.65, dificil: 0.5 } as const)[d] ?? 0.72 : ({ facil: 0.45, normal: 0.28, dificil: 0.15 } as const)[d] ?? 0.3;
+    if (m.rng.chance(clamp(stop / (1 + m.edge * 0.6) + this.doomShrugs * 0.25, 0, 0.95))) { this.doom = null; return false; }
+    this.doomShrugs++;
     tk.state = 'down'; tk.timer = 1.0;
     m.log.tacklesMissed++;
     m.float('¡SE ZAFA!', r.x, r.y, '#FF7043');

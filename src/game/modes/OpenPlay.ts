@@ -1,5 +1,5 @@
 import type { Match, Mode, UserBallOpts } from '../Match';
-import { Ent, PASS_V, POD_DIVE, POD_IN, POD_OUT, SHORT_POD, formation, type FormOpts, type Formation, type Pod, type SetKind } from '../entities';
+import { DEF_REALIGN, Ent, PASS_V, POD_DIVE, POD_IN, POD_OUT, SHORT_POD, formation, type FormOpts, type Formation, type Pod, type SetKind } from '../entities';
 import { CROSSBAR, FONT, G, POST_HALF, PX_Y, VIEW_W } from '../constants';
 import { clamp } from '../rng';
 import { crowd, sfx } from '../audio';
@@ -940,7 +940,7 @@ export class OpenPlay implements Mode {
         if (!d.canAct || this.inMaul(d) || this.pack.includes(d)) continue;
         const t = this.form.targets.get(d);
         // se alinea; con el maul en marcha, recula con él
-        if (t) d.moveTo(mm ? this.maulLine(mm, d) : t.x, t.y, d.maxSpeed * (mm ? 1.1 : 0.9), dt, 20);
+        if (t) d.moveTo(mm ? this.maulLine(mm, d) : t.x, t.y, d.maxSpeed * (mm ? 1.1 : DEF_REALIGN), dt, mm ? 20 : 30, mm ? undefined : 4.6);
       }
       return;
     }
@@ -1269,7 +1269,7 @@ export class OpenPlay implements Mode {
       if (!e.canAct || r.defRun.includes(e)) continue;
       const t = r.form.targets.get(e);
       if (!t) { e.steer(0, 0, dt, 6); continue; }
-      e.moveTo(t.x, t.y, e.maxSpeed * mul * 1.1, dt, 20);
+      e.moveTo(t.x, t.y, e.maxSpeed * DEF_REALIGN, dt, 30, 4.6);
     }
     if (r.choose) return;
 
@@ -1379,7 +1379,10 @@ export class OpenPlay implements Mode {
     if (forward) m.log.forwardPasses++;
     b.state = 'pass';
     b.holder = null;
-    b.pass = { from: c, to: target, t: 0, dur: clamp(dist / PASS_V, 0.14, 0.9), sx: b.x, sy: b.y, forward, toBase, tight: m.opp.some((d) => d.canAct && d.dist(c.x, c.y) < 2) };
+    const dur = clamp(dist / PASS_V, 0.14, 0.9);
+    // el balón va recto a donde estará el receptor a su ritmo de ahora; si acelera, no le persigue haciendo la curva
+    const ex = toBase ? target.x : target.x + target.vx * dur, ey = toBase ? target.y : clamp(target.y + target.vy * dur, -2, 72);
+    b.pass = { from: c, to: target, t: 0, dur, sx: b.x, sy: b.y, ex, ey, forward, toBase, tight: m.opp.some((d) => d.canAct && d.dist(c.x, c.y) < 2) };
     this.passChecked.clear();
     this.jogT = 0;
     this.steerY = null;
@@ -1392,8 +1395,11 @@ export class OpenPlay implements Mode {
     const pf = b.pass!;
     pf.t += dt;
     const k = Math.min(1, pf.t / pf.dur);
-    b.x = pf.sx + (pf.to.x + pf.to.facing * 0.2 - pf.sx) * k;
-    b.y = pf.sy + (pf.to.y - pf.sy) * k;
+    // recto al punto fijado y, en el último tramo, a las manos del receptor
+    const rc = pf.to, hx = rc.x + rc.facing * 0.2, fx = pf.ex + rc.facing * 0.2;
+    const blend = k > 0.7 ? (k - 0.7) / 0.3 : 0;
+    b.x = pf.sx + (fx - pf.sx) * k + (hx - fx) * blend * k;
+    b.y = pf.sy + (pf.ey - pf.sy) * k + (rc.y - pf.ey) * blend * k;
     b.z = 0.9 + Math.sin(k * Math.PI) * Math.min(1.6, pf.dur * 2.4);
     // Intercepción
     for (const d of m.opp) {
