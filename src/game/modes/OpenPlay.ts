@@ -266,7 +266,7 @@ export class OpenPlay implements Mode {
     return `${head} | ${zone}`;
   }
 
-  /** Jugadas en marcha: "NEGRO > CRUZ" (tripleta y luego línea) o solo una. */
+  /** Jugadas en marcha: "NEGRO > REDOBLE" (tripleta y luego línea) o solo una. */
   private chainLabel(): string | null {
     const calls: PlayCall[] = [];
     if (this.play?.active) calls.push(this.play.call);

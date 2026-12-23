@@ -176,7 +176,7 @@ const LESSONS: Lesson[] = [
     intro: [
       'Ahora, jugadas. El menú solo sale cuando ganáis el primer ruck de cada ataque: el balón espera en el ruck mientras elegís, y las flechas del campo enseñan por dónde va a ir cada uno.',
       'Arriba, la tripleta, los gordos. En ROJO la punta se la da al de fuera, que entra lanzado. En NEGRO, por detrás al 10, y sale jugada. En FUENLABRADA, del 9 al 10 y del 10 a la tripleta, que carga.',
-      'Abajo, la línea: HEINEKEN (a la mano), CRUZ, SOMBRA o ZAGUERO. Al tocar una veis qué hace. Luego, con IZQ y DCHA, el balón va a quien le toca en la jugada. Si solo elegís la de los gordos, sale HEINEKEN.',
+      'Abajo, la línea: HEINEKEN (a la mano), SOMBRA, REDOBLE o ZAGUERO. Al tocar una veis qué hace. Luego, con IZQ y DCHA, el balón va a quien le toca en la jugada. Si solo elegís la de los gordos, sale HEINEKEN.',
       'Si no tocáis nada, salen las últimas. En vuestra melé o touch elegís la de la línea antes de entrar. Y la touch puede ser REDUCIDA: los que sobran montan una tripleta, con su ROJO o su NEGRO.',
     ],
     ok: '¡Jugada pedida! Si sale bien, es mía. Si sale mal, del 10.',

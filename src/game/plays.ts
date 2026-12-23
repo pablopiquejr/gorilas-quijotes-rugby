@@ -7,7 +7,7 @@
  *  - fuenlabrada: el 10 se pone para recibir del 9 y la tripleta espera por fuera de él: del 9 al 10 y del 10 a la punta, que carga.
  * Línea (tres cuartos):
  *  - heineken: jugar a la mano: el balón va de mano en mano por la línea (10, 12, 13 y ala). Es la de serie.
- *  - cruz:     redoble: el 10 se la da al 12, que se lanza hacia dentro, hacia el 10; el 10 se redobla por su espalda y el 12
+ *  - cruz:     REDOBLE (antes CRUZ; el nombre interno sigue siendo cruz): el 10 se la da al 12, que se lanza hacia dentro, hacia el 10; el 10 se redobla por su espalda y el 12
  *              se la devuelve (con el pase a cualquier lado). La línea espera para el pase que sale del redoble, al 13.
  *  - sombra:   el 13 sale por fuera del 12, corre recto un poco y luego se lanza en curva hasta las manos del 10, como si
  *              fuera a quitarle el balón (señuelo), y el 10 se la da al 12, que viene detrás, hondo, por la espalda del 13.
@@ -25,17 +25,18 @@ export type PlayCall = 'rojo' | 'negro' | 'fuenlabrada' | 'heineken' | 'cruz' | 
 export const POD_PLAYS: PlayCall[] = ['rojo', 'negro', 'fuenlabrada'];
 /** Las de la tripleta que se monta con los que sobran en la touch reducida (el 10, detrás de ella). */
 export const LINEOUT_POD_PLAYS: PlayCall[] = ['rojo', 'negro'];
-export const LINE_PLAYS: PlayCall[] = ['heineken', 'cruz', 'sombra', 'zaguero'];
+/** Orden en los paneles: HEINEKEN, SOMBRA, REDOBLE y ZAGUERO. */
+export const LINE_PLAYS: PlayCall[] = ['heineken', 'sombra', 'cruz', 'zaguero'];
 /** Jugada de la línea de serie (si no se elige otra). */
 export const DEFAULT_LINE: PlayCall = 'heineken';
 export const isPodPlay = (c: PlayCall) => POD_PLAYS.includes(c);
 
-const GQJ: Record<PlayCall, string> = { rojo: 'ROJO', negro: 'NEGRO', fuenlabrada: 'FUENLABRADA', heineken: 'HEINEKEN', cruz: 'CRUZ', sombra: 'SOMBRA', zaguero: 'ZAGUERO' };
+const GQJ: Record<PlayCall, string> = { rojo: 'ROJO', negro: 'NEGRO', fuenlabrada: 'FUENLABRADA', heineken: 'HEINEKEN', cruz: 'REDOBLE', sombra: 'SOMBRA', zaguero: 'ZAGUERO' };
 const GENERIC: Record<PlayCall, string> = { rojo: 'TRIPLETA', negro: 'DETRÁS', fuenlabrada: '10 Y TRIPLETA', heineken: 'A LA MANO', cruz: 'REDOBLE', sombra: 'SEÑUELO', zaguero: 'ENTRA EL 15' };
 
 /**
  * Qué hace cada jugada y, en las de la línea, lo que se arriesga: HEINEKEN es con diferencia la que más ensayos da; ZAGUERO
- * mete un hombre más; CRUZ y SOMBRA salen menos veces (el 10 y el 12 reciben con la defensa encima). Cabe en el panel
+ * mete un hombre más; REDOBLE y SOMBRA salen menos veces (el 10 y el 12 reciben con la defensa encima). Cabe en el panel
  * del primer ruck (340 px).
  */
 const HELP: Record<PlayCall, string> = {
@@ -60,7 +61,7 @@ export const playLabel = (c: PlayCall, gqj: boolean) => (gqj ? GQJ : GENERIC)[c]
  */
 export type OppPlay = 'carga' | 'mano' | 'cruce' | 'zaguero';
 const OPP_GENERIC: Record<OppPlay, string> = { carga: 'CARGA', mano: 'A LA MANO', cruce: 'CRUCE', zaguero: 'ENTRA EL 15' };
-const OPP_GQJ: Record<OppPlay, string> = { carga: 'ROJO', mano: 'HEINEKEN', cruce: 'CRUZ', zaguero: 'ZAGUERO' };
+const OPP_GQJ: Record<OppPlay, string> = { carga: 'ROJO', mano: 'HEINEKEN', cruce: 'REDOBLE', zaguero: 'ZAGUERO' };
 export const oppPlayLabel = (p: OppPlay, gqj: boolean) => (gqj ? OPP_GQJ : OPP_GENERIC)[p];
 export const playHelp = (c: PlayCall) => HELP[c];
 /** Color del botón elegido: rosa la de la tripleta, verde la de la línea. */

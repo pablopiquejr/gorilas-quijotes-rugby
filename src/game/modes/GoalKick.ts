@@ -12,6 +12,8 @@ const HORIZON = 98;
 const F = 210;
 const CAM_BACK = 4.5;
 const CAM_H = 1.7;
+/** Al apuntar se ve el vuelo previsto solo hasta esta parte de la distancia a los palos (trayectoria aproximada). */
+const AIM_SHOWN = 0.5;
 
 /** CONVERSION / golpe a palos: vista tras el pateador, deslizar hacia arriba para chutar. */
 export class GoalKick implements Mode {
@@ -131,10 +133,12 @@ export class GoalKick implements Mode {
     const len = Math.hypot(dx, dy);
     const power = clamp((len / 150) * (0.85 + clamp(220 / Math.max(80, dtMs), 0, 1.2) * 0.25), 0.15, 1.25);
     const maxRange = 30 + k * 4.5;
-    const range = power * maxRange;
+    // el pie del pateador: se desvía de la trayectoria que se ve (dirección y fuerza), menos cuanto mejor PAT tenga
+    const foot = noise ? Math.max(0.6, this.m.rng.normal(1, 0.015 + (11 - k) * 0.008)) : 1;
+    const range = power * maxRange * foot;
     const angle = (35 * Math.PI) / 180;
     const v = Math.sqrt((range * G) / Math.sin(2 * angle));
-    const aim = Math.atan2(this.aimL(dx, dy), this.dist) + (noise ? this.m.rng.normal(0, 0.01 + (11 - k) * 0.005) : 0);
+    const aim = Math.atan2(this.aimL(dx, dy), this.dist) + (noise ? this.m.rng.normal(0, 0.012 + (11 - k) * 0.007) : 0);
     return { d: v * Math.cos(angle) * Math.cos(aim), l: v * Math.cos(angle) * Math.sin(aim), h: v * Math.sin(angle) };
   }
 
@@ -326,27 +330,16 @@ export class GoalKick implements Mode {
         dotted(ctx, this.start.x, this.start.y, this.cur.x, this.cur.y, '#FFD54F', 3);
         const dx = this.cur.x - this.start.x, dy = this.cur.y - this.start.y;
         if (dy < -6) {
-          // dirección: la recta desde el tee hasta el punto de la línea de palos al que se apunta
-          const l = this.aimL(dx, dy);
-          const g = this.proj(this.dist, l, 0);
-          dotted(ctx, tee.x, tee.y, g.x, g.y, 'rgba(255,255,255,0.6)', 5);
-          // vuelo previsto (sin viento): llega o se queda corta, y por dónde cruza la línea de palos
+          // trayectoria aproximada: solo el arranque del vuelo previsto (sin viento), que se va apagando. Ni cruz ni recta
+          // hasta los palos: si entra o no se ve al patear, y lo bien que sigue la trayectoria depende de su PAT
           const pts = this.predict(dx, dy, performance.now() - this.start.t);
-          ctx.fillStyle = 'rgba(255,213,79,0.85)';
-          pts.forEach((p, i) => { if (i % 3 === 0) { const q = this.proj(p.d, p.l, p.h); ctx.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 1, 2, 2); } });
-          const end = pts[pts.length - 1];
-          if (end) {
-            const q = this.proj(end.d, end.l, end.h);
-            const reach = end.d >= this.dist - 0.01;
-            const ok = reach && Math.abs(end.l - this.offset) < POST_HALF - 0.1 && end.h > CROSSBAR;
-            const col = ok ? '#7CFC6A' : '#FF5252';
-            const qx = Math.round(q.x), qy = Math.round(q.y);
-            ctx.fillStyle = '#000';
-            ctx.fillRect(qx - 5, qy - 1, 11, 3); ctx.fillRect(qx - 1, qy - 5, 3, 11);
-            ctx.fillStyle = col;
-            ctx.fillRect(qx - 4, qy, 9, 1); ctx.fillRect(qx, qy - 4, 1, 9);
-            if (!reach) textOutline(ctx, 'CORTA', clamp(qx, 30, VIEW_W - 30), qy - 14, col, '#000', 'center', false);
-          }
+          const shown = pts.filter((p) => p.d <= this.dist * AIM_SHOWN);
+          shown.forEach((p, i) => {
+            if (i % 3) return;
+            const q = this.proj(p.d, p.l, p.h);
+            ctx.fillStyle = `rgba(255,213,79,${(0.9 * (1 - i / Math.max(1, shown.length))).toFixed(2)})`;
+            ctx.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 1, 2, 2);
+          });
         }
       } else {
         const bob = Math.round(Math.sin(this.t * 5) * 3);
