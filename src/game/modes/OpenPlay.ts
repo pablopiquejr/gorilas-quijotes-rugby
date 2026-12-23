@@ -1005,7 +1005,7 @@ export class OpenPlay implements Mode {
           const t = clamp(d.dist(target.x, target.y) / (sp * 1.05), 0, 1.0);
           d.moveTo(target.x + target.vx * t, target.y + target.vy * t, sp * 1.05, dt, 14, CHASE_ARRIVE);
         } else {
-          d.moveTo(Math.min(108, Math.max(target.x + 13, d.x - 3)), target.y * 0.65 + 35 * 0.35, sp * 0.85, dt);
+          d.moveTo(Math.min(100, Math.max(target.x + 13, d.x - 3)), target.y * 0.65 + 35 * 0.35, sp * 0.85, dt); // como mucho, en su línea
         }
       } else if (d.mark && d.mark.canAct) {
         const mk = d.mark;

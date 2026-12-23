@@ -355,5 +355,12 @@ export function formation(att: Ent[], def: Ent[], bx: number, by: number, dir: 1
   if (d9) targets.set(d9, { x: bx + dir * (kind === 'scrum' ? 1.2 : 2.6), y: clamp(by - s * 1.2, 1, 69) });
   const d15 = def.find((d) => d.pos === 15);
   if (d15) targets.set(d15, { x: clamp(bx + dir * 18, -8, 108), y: clamp(35 + (by - 35) * 0.3 + s * 6, 8, 62) });
+  // pegados a su línea de ensayo: si la línea de fuera de juego (o el sitio del zaguero) cae dentro de su zona de
+  // ensayo, se ponen sobre su propia línea, no metidos detrás (desde ahí no podrían defender)
+  const tryLine = dir > 0 ? 100 : 0;
+  for (const d of def) {
+    const t = targets.get(d);
+    if (t && (t.x - tryLine) * dir > 0) targets.set(d, { x: tryLine, y: t.y });
+  }
   return { targets, marks, bound, side: s, pods };
 }
