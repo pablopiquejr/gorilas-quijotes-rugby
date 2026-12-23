@@ -67,7 +67,11 @@ export class KickOff implements Mode {
 
   hudRight() { return this.kind === 'kickoff' ? 'SAQUE DE CENTRO' : 'SAQUE DE 22'; }
 
-  private get maxD() { return 24 + this.kicker.attr.kicking * 3.6; }
+  /**
+   * Lo que da su pierna: el saque de centro, alto para disputarlo, se queda en su campo (con 7-8 de patada, entre su 22 y
+   * medio campo: unos 28-30 m, algo pasada la mitad de su campo); el de 22, más largo.
+   */
+  private get maxD() { const k = this.kicker.attr.kicking; return this.kind === 'kickoff' ? 14 + k * 2 : 24 + k * 3.6; }
 
   /** Punto de caída permitido: hacia delante, entre 10 m y lo que dé su pierna, dentro del campo. */
   private clampAim(x: number, y: number) {
