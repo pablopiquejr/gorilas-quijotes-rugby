@@ -35,7 +35,11 @@ const SPARE = ['#1B2A5E', '#111111', '#F07D1A', '#F7E000', '#5B2A86', '#C8102E',
  * distingue bien de todos los nuestros y, si no, la de reserva que más se aleje.
  */
 export function matchOppKit(user: Kit, opp: Kit, oppAway?: Kit): Kit {
-  if (!kitsClash(user, opp)) return opp;
+  return kitsClash(user, opp) ? spareKit(user, opp, oppAway) : opp;
+}
+
+/** Equipación de cambio del rival contra la nuestra: lisa, de su color si se distingue bien y, si no, de reserva. */
+export function spareKit(user: Kit, opp: Kit, oppAway?: Kit): Kit {
   // la franja nuestra ocupa poco: cuenta algo menos que la camiseta y el pantalón
   const far = (c: string) => Math.min(kitColorDist(user.shirt, c), kitColorDist(user.shorts, c), kitColorDist(user.detail, c) + 30);
   const own = [opp.shirt, opp.detail, oppAway?.shirt, oppAway?.detail].filter((c): c is string => !!c && kitColorDist(c, '#FFFFFF') > 90);

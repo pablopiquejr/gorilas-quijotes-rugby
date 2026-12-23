@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Fixture, KoStage, MatchResult, MatchStats, Pack, SeasonSave, Settings } from '../../data/types';
 import { kitOf } from '../../data/types';
+import { spareKit } from '../../data/kits';
 import { Match } from '../../game/Match';
 import { GameHost } from '../../game/GameHost';
 import { fitViewTo, resetViewWidth } from '../../game/constants';
@@ -43,7 +44,8 @@ export function MatchScreen({ pack, save, fixture, setup, settings, onSettings, 
       const m = new Match({
         userTeam: me, oppTeam: opp,
         userXV: setup.userXV, userBench: setup.userBench, oppXV: setup.oppXV, oppBench: setup.oppBench,
-        userKit: kitOf(me, setup.userKit), oppKit: kitOf(opp, setup.oppKit),
+        userKit: kitOf(me, setup.userKit), kitsChosen: true,
+        oppKit: setup.oppKit === 'spare' ? spareKit(kitOf(me, setup.userKit), kitOf(opp, 'home'), kitOf(opp, 'away')) : kitOf(opp, setup.oppKit),
         userIsHome: home, kickerId: setup.kickerId, oppLevel: setup.oppLevel, gap: setup.gap, settings, seed: setup.seed,
         venue: fixture.venue || '', weather: setup.weather, allUserRoster: pack.roster.filter((p) => p.teamId === me.teamId),
       });

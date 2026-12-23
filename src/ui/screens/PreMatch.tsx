@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Fixture, KitChoice, KoStage, Lineup, Pack, Player, SeasonSave, Settings } from '../../data/types';
 import { kitOf } from '../../data/types';
-import { matchOppKit } from '../../data/kits';
+import { kitsClash, spareKit } from '../../data/kits';
 import { POSITIONS, POS_SHORT, autoLineup, displayName, playerAverage, positionFit, positionSuitability, bestKicker } from '../../data/positions';
 import { loadLineup, saveLineup } from '../../save/storage';
 import { KO_LABEL, isKo, teamById, teamLevel, seedFor } from '../../season/season';
@@ -11,9 +11,12 @@ import { WEATHER_FX, weatherFor, type WeatherKind } from '../../game/weather';
 import { rivalReport, rivalVerdict } from '../../game/coach';
 import { INJURY_GAMES, IRON_STAMINA, MAX_STREAK, autoLineupFit, available, fitInfo, withFatigue } from '../../season/fatigue';
 
+/** Equipación del rival: sus dos kits o una de cambio lisa (para que no se confunda con la nuestra). */
+export type OppKitChoice = KitChoice | 'spare';
+
 export interface MatchSetup {
   userXV: Player[]; userBench: Player[]; oppXV: Player[]; oppBench: Player[];
-  userKit: KitChoice; oppKit: KitChoice; kickerId: string | null; receiver: 0 | 1; seed: number; oppLevel: number; gap: number;
+  userKit: KitChoice; oppKit: OppKitChoice; kickerId: string | null; receiver: 0 | 1; seed: number; oppLevel: number; gap: number;
   weather: WeatherKind;
 }
 
@@ -51,17 +54,19 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart, onSim
   const byId = (id: string | null) => players.find((p) => p.id === id) || null;
   const weather = useMemo(() => weatherFor(fixture.date, seedFor(save.createdAt, fixture.id, 'tiempo')), [fixture, save.createdAt]);
 
-  const oppKitChoice: KitChoice = useMemo(() => {
-    const myShirt = kitOf(me, kit).shirt;
-    // El rival viste su primera equipación salvo choque de colores con la nuestra
-    return colorDistance(myShirt, kitOf(opp, 'home').shirt) < 110 ? 'away' : 'home';
-  }, [kit, me, opp, home]);
-  // la que llevará en el campo (si aun así se confunde con la nuestra, una de cambio lisa)
-  const [oppKit, oppKitSpare] = useMemo(() => {
-    const base = kitOf(opp, oppKitChoice);
-    const k = matchOppKit(kitOf(me, kit), base, kitOf(opp, 'away'));
-    return [k, k !== base] as const;
-  }, [me, kit, opp, oppKitChoice]);
+  // Equipación del rival: la elige el usuario; si no la toca, su primera salvo choque con la nuestra (entonces la
+  // segunda y, si aún se confunden, la de cambio lisa)
+  const [oppPick, setOppPick] = useState<OppKitChoice | null>(null);
+  const autoOpp: OppKitChoice = useMemo(() => {
+    const mine = kitOf(me, kit);
+    const first: KitChoice = colorDistance(mine.shirt, kitOf(opp, 'home').shirt) < 110 ? 'away' : 'home';
+    return kitsClash(mine, kitOf(opp, first)) ? 'spare' : first;
+  }, [kit, me, opp]);
+  const oppKitChoice = oppPick ?? autoOpp;
+  const oppKitOf = (c: OppKitChoice) => (c === 'spare' ? spareKit(kitOf(me, kit), kitOf(opp, 'home'), kitOf(opp, 'away')) : kitOf(opp, c));
+  const oppKit = oppKitOf(oppKitChoice);
+  const kitClash = kitsClash(kitOf(me, kit), oppKit);
+  const [kitWarn, setKitWarn] = useState(false);
 
   const assign = (p: Player) => {
     if (slot === null) return;
@@ -166,16 +171,33 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart, onSim
               <>
                 <div className="scroll col">
                 <div className="row" style={{ alignItems: 'flex-start' }}>
-                  <div className="col center">
-                    <Portrait ap={(byId(lineup.starters[9]) || players[0]).appearance} kit={kitOf(me, kit)} scale={4} />
-                  </div>
                   <div className="col grow">
-                    <h3>Equipación</h3>
-                    <div className="row">
-                      <button className={'sm dark ' + (kit === 'home' ? 'active' : '')} onClick={() => setKit('home')}><KitSwatch kit={kitOf(me, 'home')} /> Kit 1</button>
-                      <button className={'sm dark ' + (kit === 'away' ? 'active' : '')} onClick={() => setKit('away')}><KitSwatch kit={kitOf(me, 'away')} /> Kit 2</button>
+                    <h3>Equipaciones</h3>
+                    <div className="row" style={{ alignItems: 'flex-end', gap: 14 }}>
+                      <div className="col center">
+                        <Portrait ap={(byId(lineup.starters[9]) || players[0]).appearance} kit={kitOf(me, kit)} scale={3} />
+                        <b className="small pink">{me.teamId}</b>
+                      </div>
+                      <span className="muted">vs</span>
+                      <div className="col center">
+                        <Portrait ap={(oppXV[9] ?? oppPlayers[0]).appearance} kit={oppKit} scale={3} />
+                        <b className="small">{opp.teamId}</b>
+                      </div>
                     </div>
-                    <div className="small muted row">Rival: <KitSwatch kit={oppKit} /> {oppKitSpare ? 'Kit de cambio' : oppKitChoice === 'home' ? 'Kit 1' : 'Kit 2'}</div>
+                    <div className="row small"><span style={{ width: 40 }}>{me.teamId}</span>
+                      <button className={'sm dark ' + (kit === 'home' ? 'active' : '')} onClick={() => { sfx.click(); setKit('home'); }}><KitSwatch kit={kitOf(me, 'home')} /> Kit 1</button>
+                      <button className={'sm dark ' + (kit === 'away' ? 'active' : '')} onClick={() => { sfx.click(); setKit('away'); }}><KitSwatch kit={kitOf(me, 'away')} /> Kit 2</button>
+                    </div>
+                    <div className="row small"><span style={{ width: 40 }}>{opp.teamId}</span>
+                      {(['home', 'away', 'spare'] as const).map((c) => (
+                        <button key={c} className={'sm dark ' + (oppKitChoice === c ? 'active' : '')} onClick={() => { sfx.click(); setOppPick(c); }}>
+                          <KitSwatch kit={oppKitOf(c)} /> {c === 'home' ? 'Kit 1' : c === 'away' ? 'Kit 2' : 'Cambio'}
+                        </button>
+                      ))}
+                    </div>
+                    {kitClash
+                      ? <div className="small red">⚠ Las dos equipaciones se parecen: en el campo os podéis confundir al pasar.</div>
+                      : <div className="small lime">Se distinguen bien.</div>}
                     <h3>Pateador</h3>
                     <select value={lineup.kicker || ''} onChange={(e) => setLineup({ ...lineup, kicker: e.target.value })}>
                       {(lineup.starters.map(byId).filter(Boolean) as Player[]).sort((a, b) => b.attributes.kicking - a.attributes.kicking).map((p) => (
@@ -205,7 +227,18 @@ export function PreMatch({ pack, save, fixture, settings, onBack, onStart, onSim
                 </div>
                 {onSim
                   ? <button className="green" disabled={!startersOk} onClick={() => { sfx.click(); saveLineup(pack.meta.id, meId, lineup); onSim(); }}>Simular con esta alineación</button>
-                  : <button className="green" disabled={!startersOk} onClick={() => { sfx.click(); setStep('toss'); }}>Sorteo y al campo</button>}
+                  : kitWarn
+                    ? (
+                      <div className="fatigue-box col" style={{ gap: 6 }}>
+                        <div className="small red">⚠ {me.teamId} y {opp.teamId} van con equipaciones parecidas: os vais a confundir al pasar. ¿Cambiáis alguna?</div>
+                        <div className="row">
+                          <button className="green sm" onClick={() => { sfx.click(); setOppPick('spare'); setKitWarn(false); }}>Rival con la de cambio</button>
+                          <button className="dark sm" onClick={() => { sfx.click(); setKitWarn(false); }}>Elegir yo</button>
+                          <button className="dark sm" onClick={() => { sfx.click(); setKitWarn(false); setStep('toss'); }}>Jugar igual</button>
+                        </div>
+                      </div>
+                    )
+                    : <button className="green" disabled={!startersOk} onClick={() => { sfx.click(); if (kitClash) setKitWarn(true); else setStep('toss'); }}>Sorteo y al campo</button>}
               </>
             ) : (
               <>

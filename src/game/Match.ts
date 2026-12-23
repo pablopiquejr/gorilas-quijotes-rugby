@@ -59,6 +59,8 @@ export interface MatchConfig {
   oppBench: Player[];
   userKit: Kit;
   oppKit: Kit;
+  /** Equipaciones elegidas a mano antes del partido: se respetan aunque se parezcan (ya se avisó). */
+  kitsChosen?: boolean;
   userIsHome: boolean;
   kickerId: string | null;
   /** Nivel del rival, de 1 a 10. */
@@ -308,7 +310,7 @@ export class Match {
 
   constructor(cfg: MatchConfig) {
     // si la equipación del rival se confunde con la nuestra, juega con una de cambio lisa
-    cfg = { ...cfg, oppKit: matchOppKit(cfg.userKit, cfg.oppKit, cfg.oppTeam?.colors ? kitOf(cfg.oppTeam, 'away') : undefined) };
+    if (!cfg.kitsChosen) cfg = { ...cfg, oppKit: matchOppKit(cfg.userKit, cfg.oppKit, cfg.oppTeam?.colors ? kitOf(cfg.oppTeam, 'away') : undefined) };
     this.cfg = cfg;
     this.rng = new Rng(cfg.seed);
     this.oppLevel = cfg.oppLevel + (cfg.gap ?? 0);
